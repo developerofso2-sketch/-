@@ -22,6 +22,7 @@ ap.add_argument("--band", default="0.78,0.97", help="top,bottom of subtitle stri
 ap.add_argument("--fps", type=float, default=4.0)
 ap.add_argument("--lang", default="kaz+rus")
 ap.add_argument("--min-conf", type=float, default=70)
+ap.add_argument("--any-color", action="store_true", help="text may be coloured (yellow etc.), not only white")
 a = ap.parse_args()
 
 cap = cv2.VideoCapture(a.video)
@@ -51,7 +52,7 @@ def prep(frame):
     band = cv2.resize(band, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     hsv = cv2.cvtColor(band, cv2.COLOR_BGR2HSV)
     # subtitle text = bright, unsaturated pixels that sit next to a dark outline/box
-    bright = ((hsv[..., 2] > 190) & (hsv[..., 1] < 60)).astype(np.uint8) * 255
+    bright = ((hsv[..., 2] > 170) & ((hsv[..., 1] < 60) | a.any_color)).astype(np.uint8) * 255
     dark = (hsv[..., 2] < 70).astype(np.uint8) * 255
     near_dark = cv2.dilate(dark, np.ones((7, 7), np.uint8))
     th = cv2.bitwise_and(bright, near_dark)

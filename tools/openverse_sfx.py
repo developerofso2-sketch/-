@@ -63,7 +63,8 @@ def get(path, params, use_cache=True):
         try:
             with urllib.request.urlopen(urllib.request.Request(q, headers=h), timeout=40) as r:
                 d = json.load(r)
-            json.dump(d, open(key, "w"))
+            if d.get("result_count"):
+                json.dump(d, open(key, "w"))  # never cache an empty answer
             time.sleep(0.7)  # stay far under 100/min
             return d
         except urllib.error.HTTPError as e:
@@ -80,8 +81,8 @@ def get(path, params, use_cache=True):
 
 
 def search(q, licenses="cc0,by", max_dur=6.0, min_dur=0.05, n=20, page=1):
-    d = get("audio/", {"q": q, "license": licenses, "category": "sound_effect", "page_size": n, "page": page,
-                       "mature": "false"})
+    # no "category" filter: most Freesound items in Openverse carry no category and would be dropped
+    d = get("audio/", {"q": q, "license": licenses, "page_size": n, "page": page, "source": "freesound,wikimedia_audio"})
     out = []
     for r in d.get("results", []):
         dur = (r.get("duration") or 0) / 1000.0
@@ -169,7 +170,7 @@ def fetch(category, query, take=4, licenses="cc0,by", max_dur=6.0, min_dur=0.05,
             continue
         if dur < 0.03:
             os.remove(dst); continue
-        rows.append({"file": f"{category}/{name}", "type": typ or PACK_TYPE.get(category, "other"), "source": r["id"][:8], "hit": 1,
+        rows.append({"file": f"{category}/{name}", "type": typ or PACK_TYPE.get(category, "other"), "source": "openverse:" + r["id"][:8], "hit": 1,
                      "hits_in_source": 1, "category": category, "title": r.get("title"), "creator": r.get("creator"),
                      "license": r["license"], "license_version": r.get("license_version"),
                      "provider": r.get("provider"), "landing_url": r.get("foreign_landing_url"),

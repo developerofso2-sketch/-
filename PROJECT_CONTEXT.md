@@ -86,6 +86,17 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   in environment settings (proposed fix was declined on 2026-12-05).
 - ffmpeg 6.1.1 is older than upstream CVE-2026-8461 fix (MagicYUV decoder) — not used for our inputs.
 
+## Jobs
+- **j1** (2026-12-05) «Трейдингті тегін үйретемін», 29.5 s. Source 720×1280 one take; guide subs read by Claude from
+  frames (tesseract fails on small yellow text); faster-whisper large-v3 (kk) for word timing via numpy input (PyAV
+  `metadata_errors` bug with file paths). Edit: 3 gaps trimmed, guide band cropped, HyperFrames captions (Oswald 700,
+  chest zone) + graphics ($100 counter, course cards, −$, 1 тиын crossed, ТЕГІН stamp, checklist, candles, ПОДРОБНЕЕ
+  CTA). Music: Mixkit «brainiac» from 16.3 s, −31 LUFS, sidechain-ducked. SFX: 25 events, Real SFX critique PASS
+  (lowest 8.3), sfx_qa all PASS, final −15.1 LUFS / −1.5 dBTP. Outputs in `jobs/j1/out/` (git-ignored).
+  Open question for the user: 23.2–24.1 s guide «барлығының санын» vs ASR «барлың сағаны» — left without captions.
+- Lessons: keyword pulse must stay ≤ 1.05 or adjacent keywords touch; Real SFX index ids change after every
+  `build_index.py` — map by searching again; give each repeat its own take (earshot `make "three variations…"`).
+
 ## Next steps (sound)
 - Fill `sfx_library/` from `sfx_library/plan.json` (57 queries over 16 categories) when the Openverse quota allows.
 - First real job: run the sound pipeline on the user's next reel.
