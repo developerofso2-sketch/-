@@ -13,3 +13,4 @@ refs/analysis/*.timeline.txt
 jobs/*/hf/assets/*.mp4
 jobs/*/hf/.hyperframes/
 jobs/*/hf/assets/fonts/
+deliveries/

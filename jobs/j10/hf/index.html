@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:200 700;font-display:block}
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:400 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Oswald KZ"}
+#cam{position:absolute;inset:0;transform-origin:470px 640px}
+#cam video{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 45% 38%,rgba(0,0,0,0) 55%,rgba(0,0,0,.4) 100%)}
+#flash{position:absolute;inset:0;background:#ff2a2a;mix-blend-mode:soft-light;opacity:0}
+#white{position:absolute;inset:0;background:#fff;opacity:0}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:80px;right:80px;top:1180px;text-align:center;color:#fff;font:700 104px/1.02 "Oswald KZ";
+  text-transform:uppercase;opacity:0;text-shadow:0 6px 22px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.6)}
+.cap.hi{top:1040px}
+.cap.top{top:700px}
+.kw{display:inline-block}
+.cap .w{display:inline-block;margin:0 .16em;opacity:0}
+.kw.y{color:#FFD23F;text-shadow:0 0 26px rgba(255,210,63,.55),0 4px 14px rgba(0,0,0,.6)}
+.kw.g{color:#3DFF8C;text-shadow:0 0 28px rgba(61,255,140,.55),0 4px 14px rgba(0,0,0,.6)}
+.kw.r{color:#FF4545;text-shadow:0 0 26px rgba(255,69,69,.5),0 4px 14px rgba(0,0,0,.6)}
+.kw.b{color:#4CC3FF;text-shadow:0 0 26px rgba(76,195,255,.55),0 4px 14px rgba(0,0,0,.6)}
+.panel{position:absolute;background:rgba(9,13,22,.8);border:2px solid rgba(255,255,255,.14);border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+
+.cap{top:1200px}
+.cap.hi{top:1380px}
+.cap.hi .w{background:rgba(8,11,18,.72);border-radius:14px;padding:2px 14px 6px;margin:0 .06em}
+#chip{position:absolute;left:50%;top:230px;margin-left:-300px;width:600px;height:110px;opacity:0;display:flex;align-items:center;justify-content:center;gap:16px;
+  background:rgba(8,11,18,.84);border:2px solid rgba(255,210,63,.45);border-radius:30px;font:800 44px "Golos KZ";color:#fff}
+#chip b{color:#FFD23F}
+#pnl{position:absolute;left:50%;top:120px;margin-left:-330px;width:660px;text-align:center;opacity:0;padding:20px 0 26px;border-radius:34px;
+  background:rgba(6,30,18,.88);border:3px solid #3DFF8C;box-shadow:0 0 60px rgba(61,255,140,.45)}
+#pnl .l{font:800 40px "Golos KZ";color:#bff5d4;letter-spacing:.1em}
+#pnl .n{font:700 150px/1 "Oswald KZ";color:#3DFF8C;text-shadow:0 0 40px rgba(61,255,140,.6)}
+/* days -> month */
+#dy{left:50%;top:180px;width:700px;height:250px;margin-left:-350px;opacity:0}
+.dd{position:absolute;top:40px;width:180px;height:170px;border-radius:24px;background:#fff;text-align:center;opacity:0}
+.dd .t{height:44px;background:#e5484d;border-radius:24px 24px 0 0}
+.dd .n{font:700 80px/1.3 "Oswald KZ";color:#111}
+#dy .ar{position:absolute;left:255px;top:90px;font:700 70px "Oswald KZ";color:#fff;opacity:0}
+#dy .x{position:absolute;left:30px;right:250px;top:115px;height:20px;background:#FF3030;border-radius:10px;transform-origin:left;transform:scaleX(0);box-shadow:0 0 24px rgba(255,48,48,.7)}
+#mo{position:absolute;left:50%;top:170px;margin-left:-280px;width:560px;height:240px;opacity:0;border-radius:30px;background:rgba(9,13,22,.86);border:2px solid rgba(255,210,63,.5);
+  display:flex;align-items:center;justify-content:center;gap:24px}
+#mo .c{width:150px;height:160px;border-radius:22px;background:#fff;text-align:center;overflow:hidden}
+#mo .c .t{height:42px;background:#e5484d}
+#mo .c .n{font:700 84px/1.35 "Oswald KZ";color:#111}
+#mo .tx{font:700 90px/1 "Oswald KZ";color:#FFD23F}
+#mo .tx small{display:block;font:800 36px "Golos KZ";color:#fff;margin-top:6px}
+/* gold crash */
+#gd{left:50%;top:140px;width:740px;height:420px;margin-left:-370px;opacity:0}
+#gd .hd{position:absolute;left:30px;top:22px;display:flex;align-items:center;gap:16px;font:800 42px "Golos KZ";color:#fff}
+#gd .bar{width:66px;height:42px;border-radius:8px;background:linear-gradient(135deg,#ffe38a,#d4a21c 60%,#a5780a);transform:skewX(-12deg)}
+#gd svg{position:absolute;left:30px;top:100px;width:680px;height:290px;overflow:visible}
+#gd .ln{fill:none;stroke:#ff5a5f;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1300;stroke-dashoffset:1300;filter:drop-shadow(0 0 12px rgba(255,90,95,.6))}
+#gd .pc{position:absolute;right:30px;top:18px;font:700 76px "Oswald KZ";color:#ff5a5f}
+/* experts */
+.ex{position:absolute;opacity:0;background:#fff;color:#1b2338;font:800 40px "Golos KZ";padding:18px 26px;border-radius:28px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.ex:after{content:"";position:absolute;left:40px;bottom:-16px;border-left:16px solid transparent;border-right:16px solid transparent;border-top:18px solid #fff}
+#mute{position:absolute;left:50%;top:170px;margin-left:-90px;width:180px;height:180px;border-radius:50%;background:#e5484d;opacity:0;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 40px rgba(229,72,77,.6)}
+#mute svg{width:110px;height:110px}
+/* avoid list + free list */
+.lst{left:50%;top:150px;width:720px;height:400px;margin-left:-360px;opacity:0}
+.nx{position:absolute;left:30px;right:30px;height:96px;display:flex;align-items:center;gap:22px;opacity:0;font:800 46px "Golos KZ";color:#fff}
+.nx .xx{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.nx .xx svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nx.bad .xx{background:#e5484d} .nx.ok .xx{background:#17b26a}
+.nx .pz{margin-left:auto;font:700 46px "Oswald KZ";color:#3DFF8C}
+#fr{position:absolute;left:50%;top:230px;margin-left:-260px;width:520px;text-align:center;background:#FFD23F;color:#111;font:700 150px/1.1 "Oswald KZ";
+  border-radius:26px;opacity:0;box-shadow:0 0 70px rgba(255,210,63,.6);overflow:hidden}
+#fr .shn{position:absolute;top:-20%;bottom:-20%;width:100px;left:-140px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+#tgc{position:absolute;left:50%;top:80px;width:700px;margin-left:-350px;border-radius:40px;overflow:hidden;opacity:0;background:#17212b;box-shadow:0 30px 70px rgba(0,0,0,.6);border:2px solid rgba(255,255,255,.12)}
+#tgc .cv{height:230px;background:url(assets/tg_cover.jpg) center/cover;position:relative}
+#tgc .cv:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 45%,rgba(23,33,43,1))}
+#tgc .av{position:absolute;left:30px;top:170px;width:116px;height:116px;border-radius:50%;border:6px solid #17212b;background:url(assets/tg_avatar.jpg) center/cover;z-index:2}
+#tgc .bd{padding:18px 30px 26px 170px}
+#tgc .nm{font:800 50px "Golos KZ";color:#fff}
+#tgc .sb{font:600 30px "Golos KZ";color:#8fa3b8;margin-top:2px}
+#tgc .ln{font:700 30px "Golos KZ";color:#5fb8ff;margin-top:4px}
+#tgc .row2{display:flex;align-items:center;gap:20px;margin:18px 0 0 -140px}
+#tgc .btn{flex:1;text-align:center;background:#2AABEE;color:#fff;font:800 46px "Golos KZ";padding:14px 0 18px;border-radius:24px;position:relative}
+#tgc .rip{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;border-radius:50%;border:6px solid #fff;opacity:0}
+#tgc .arr{width:76px;height:76px}
+#tgc .arr svg{width:76px;height:76px;fill:none;stroke:#FFD23F;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 14px rgba(255,210,63,.7))}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="44.167" data-width="1080" data-height="1920">
+  <div id="cam"><video id="src" class="clip" src="assets/edit.mp4" data-start="0" data-duration="44.167" data-track-index="0" data-has-audio="true"></video></div>
+  <div class="layer clip" id="fx" data-start="0" data-duration="44.167" data-track-index="1"><div id="vig"></div><div id="flash"></div><div id="white"></div></div>
+  <div class="layer clip" id="gfx" data-start="0" data-duration="44.167" data-track-index="2">
+    <div id="chip">МЫНАНЫ&nbsp;<b>ҚАРАҢЫЗ 👇</b></div>
+    <div id="pnl"><div class="l">ПАЙДА</div><div class="n">+$<span id="pn">0</span></div></div>
+    <div class="panel" id="dy"><div class="dd" id="dd1" style="left:40px"><div class="t"></div><div class="n">1</div></div><div class="ar">→</div>
+      <div class="dd" id="dd2" style="left:340px"><div class="t"></div><div class="n">2</div></div><div class="x"></div></div>
+    <div id="mo"><div class="c"><div class="t"></div><div class="n" id="mn">1</div></div><div class="tx"><span id="mt">АЙ</span><small>БҰРЫН · ПЛАН</small></div></div>
+    <div class="panel" id="gd"><div class="hd"><div class="bar"></div>АЛТЫН</div><div class="pc" id="gpc">$5400</div>
+      <svg viewBox="0 0 680 290"><path class="ln" d="M0 260 L60 230 L110 240 L170 180 L220 190 L280 120 L330 130 L380 40 L420 20 L470 90 L520 80 L580 190 L640 210 L680 250"/></svg></div>
+    <div class="ex" id="e0" style="left:120px;top:220px">ЗОНА ✓</div>
+    <div class="ex" id="e1" style="left:480px;top:330px">▲ BUY · КІРДІК</div>
+    <div id="mute" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div class="panel lst" id="nl"><div class="nx bad" id="n0" style="top:30px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>1 КУРС АЛУ</div></div><div class="nx bad" id="n1" style="top:146px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>АҚША ТӨЛЕУ</div></div><div class="nx bad" id="n2" style="top:262px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>МИЛЛИОНДАП ТӨЛЕУ</div></div></div>
+    <div class="panel lst" id="kl"><div class="nx ok" id="k0" style="top:30px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div>АВТОР СТРАТЕГИЯ</div><div class="pz">0 ₸</div></div><div class="nx ok" id="k1" style="top:146px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div>СИГНАЛ КАНАЛ</div><div class="pz">0 ₸</div></div><div class="nx ok" id="k2" style="top:262px"><div class="xx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div>КУРАТОР</div><div class="pz">0 ₸</div></div></div>
+    <div id="fr">ТЕГІН<div class="shn"></div></div>
+    <div id="tgc"><div class="cv"></div><div class="av"></div><div class="bd"><div class="nm">Едон трейдинг</div><div class="sb">1 001 подписчик</div>
+      <div class="ln">t.me/edon_crypto</div>
+      <div class="row2"><div class="btn">ПОДРОБНЕЕ<div class="rip"></div></div><div class="arr"><svg viewBox="0 0 76 76"><path d="M38 8v52M16 38l22 22 22-22"/></svg></div></div></div></div>
+  </div>
+
+  <div class="layer clip" id="caps" data-start="0" data-duration="44.167" data-track-index="3">
+<div class="cap hi" id="c0" style="font-size:82px"><span class="w">МЫНАНЫ</span><span class="w">ҚАРАҢЫЗДАРШЫ</span></div>
+<div class="cap hi" id="c1" style="font-size:104px"><span class="w">МЕН</span><span class="w">ДӘЛ</span><span class="w">ҚАЗІР</span></div>
+<div class="cap hi" id="c2" style="font-size:82px"><span class="w"><span class="kw g">31</span></span><span class="w"><span class="kw g">000</span></span><span class="w">ПОЧТИ</span><span class="w">ДОЛЛАР</span></div>
+<div class="cap hi" id="c3" style="font-size:104px"><span class="w">ПАЙДА</span><span class="w">ТҰРМЫН</span></div>
+<div class="cap hi" id="c4" style="font-size:104px"><span class="w">БҰЛ</span><span class="w">АҚШАНЫ</span><span class="w">ТАБУ</span></div>
+<div class="cap" id="c5" style="font-size:104px"><span class="w">ҮШІН</span><span class="w">МЕН</span></div>
+<div class="cap" id="c6" style="font-size:104px"><span class="w">ЯҒНИ</span><span class="w"><span class="kw y">1</span></span><span class="w"><span class="kw y">АЙ</span></span></div>
+<div class="cap" id="c7" style="font-size:104px"><span class="w">БҰРЫН,</span><span class="w"><span class="kw y">2</span></span><span class="w"><span class="kw y">АЙ</span></span></div>
+<div class="cap" id="c8" style="font-size:92px"><span class="w">БҰРЫН,</span><span class="w"><span class="kw y">3</span></span><span class="w"><span class="kw y">АЙ</span></span><span class="w">БҰРЫН</span></div>
+<div class="cap" id="c9" style="font-size:78px"><span class="w">ОЛ</span><span class="w">БАРЛЫҒЫ</span><span class="w"><span class="kw g">ПЛАНДАЛЫП</span></span></div>
+<div class="cap" id="c10" style="font-size:104px"><span class="w">КЕЛАТҚАН</span><span class="w">НӘРСЕ</span></div>
+<div class="cap" id="c11" style="font-size:92px"><span class="w">ЯҒНИ</span><span class="w"><span class="kw y">АЛТЫН</span></span><span class="w">БАҒАСЫ</span></div>
+<div class="cap" id="c12" style="font-size:104px"><span class="w">ТОҚТАМАЙ</span><span class="w">ӨСТІ</span></div>
+<div class="cap" id="c13" style="font-size:104px"><span class="w"><span class="kw g">5400</span></span></div>
+<div class="cap" id="c14" style="font-size:104px"><span class="w">ДОЛЛАРҒА</span><span class="w">ДЕЙІН</span></div>
+<div class="cap" id="c15" style="font-size:104px"><span class="w">И</span><span class="w">СОСЫН</span><span class="w">ҚҰЛАДЫ</span></div>
+<div class="cap" id="c16" style="font-size:82px"><span class="w"><span class="kw r">30</span></span><span class="w"><span class="kw r">ПРОЦЕНТКЕ</span></span><span class="w">ҚҰЛАДЫ</span></div>
+<div class="cap" id="c17" style="font-size:92px"><span class="w">КЕЛГЕН</span><span class="w">ЗОНАМЫЗДАН</span></div>
+<div class="cap" id="c18" style="font-size:104px"><span class="w"><span class="kw g">БАЙҒА</span></span><span class="w">СДЕЛКАҒА</span></div>
+<div class="cap" id="c19" style="font-size:92px"><span class="w">КІРГЕН</span><span class="w">БОЛАТЫНМЫЗ</span></div>
+<div class="cap" id="c20" style="font-size:76px"><span class="w">ЕНДІ</span><span class="w">ДОСТАР,</span><span class="w">БҰНДАЙ</span><span class="w">АҚШАНЫ</span></div>
+<div class="cap" id="c21" style="font-size:104px"><span class="w"><span class="kw g">ТАБЫС</span></span><span class="w">ТАБУ</span><span class="w">ҮШІН</span></div>
+<div class="cap" id="c22" style="font-size:76px"><span class="w">БҰНДАЙ</span><span class="w">СІЗДЕРГЕ</span><span class="w">НӘТИЖЕ</span></div>
+<div class="cap" id="c23" style="font-size:104px"><span class="w">ҮШІН</span><span class="w">ЕШКІМНЕН</span><span class="w">1</span></div>
+<div class="cap" id="c24" style="font-size:104px"><span class="w">КУРС</span><span class="w">АЛМАЙ</span></div>
+<div class="cap" id="c25" style="font-size:82px"><span class="w">ОҒАН</span><span class="w">ЕЩЕ</span><span class="w"><span class="kw r">АҚША</span></span><span class="w"><span class="kw r">ТӨЛЕП</span></span></div>
+<div class="cap" id="c26" style="font-size:76px"><span class="w">БӘЛЕНБАЙ</span><span class="w"><span class="kw r">МИЛЛИОНДАП</span></span><span class="w">ТӨЛЕП</span></div>
+<div class="cap" id="c27" style="font-size:104px"><span class="w"><span class="kw r">ҚАЖЕТІ</span></span><span class="w"><span class="kw r">ЖОҚ</span></span></div>
+<div class="cap" id="c28" style="font-size:76px"><span class="w">НЕГЕ?</span><span class="w">ӨЙТКЕНІ</span><span class="w">ҚАЗІРГІ</span><span class="w">ЗАМАНДА</span></div>
+<div class="cap" id="c29" style="font-size:76px"><span class="w">БАРЛЫҒЫН</span><span class="w">МЕН</span><span class="w">ӨЗІМ</span><span class="w">СІЗДЕРГЕ</span></div>
+<div class="cap" id="c30" style="font-size:76px"><span class="w"><span class="kw y">АВТОРСКИЙ</span></span><span class="w">СТРАТЕГИЯМДЫ</span></div>
+<div class="cap" id="c31" style="font-size:87px"><span class="w"><span class="kw y">ТЕГІН</span></span><span class="w">БЕРІВАТЫРМЫН</span></div>
+<div class="cap" id="c32" style="font-size:76px"><span class="w"><span class="kw g">СИГНАЛ</span></span><span class="w">КАНАЛҒА</span><span class="w">КІРЕСІЗДЕР</span></div>
+<div class="cap" id="c33" style="font-size:104px"><span class="w">ҚАЛАЙ</span><span class="w"><span class="kw y">КУРАТОР</span></span></div>
+<div class="cap" id="c34" style="font-size:92px"><span class="w">ЖҰМЫС</span><span class="w">ЖАСАУ</span><span class="w">КЕРЕК</span></div>
+<div class="cap" id="c35" style="font-size:76px"><span class="w">ҚАЛАЙ</span><span class="w">ТАБЫС</span><span class="w">ТАБУ</span><span class="w">КЕРЕК</span></div>
+<div class="cap" id="c36" style="font-size:76px"><span class="w">БАРЛЫҒЫН</span><span class="w"><span class="kw y">ТЕГІН</span></span><span class="w">БЕРЕМІН</span></div>
+<div class="cap" id="c37" style="font-size:104px"><span class="w">ОЛ</span><span class="w">САБАҚТЫ</span><span class="w">ДА</span></div>
+<div class="cap" id="c38" style="font-size:76px"><span class="w"><span class="kw y">КУРАТОРДЫҢ</span></span><span class="w">НОМЕРІН</span><span class="w">ДЕ</span></div>
+<div class="cap" id="c39" style="font-size:87px"><span class="w">АЛУ</span><span class="w">ҮШІН</span><span class="w">ТӨМЕНДЕГІ</span></div>
+<div class="cap" id="c40" style="font-size:76px"><span class="w"><span class="kw b">TELEGRAM</span></span><span class="w">КАНАЛҒА</span><span class="w">ӨТІП</span></div>
+<div class="cap" id="c41" style="font-size:98px"><span class="w">І</span><span class="w"><span class="kw y">ТЕГІН</span></span><span class="w">ТІРКЕЛІП</span></div>
+<div class="cap" id="c42" style="font-size:92px"><span class="w">АЛСАҢЫЗДАР</span><span class="w">БОЛАДЫ</span></div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const T = {"chip": 0.04, "pnl": 1.647, "pnlOut": 3.667, "d1": 5.387, "d2": 5.967, "dX": 6.767, "dOut": 7.167, "m1": 7.187, "mOut": 10.807, "gold": 10.887, "g30": 14.88, "g40": 15.8, "goldOut": 16.38, "exp": 17.27, "e1": 18.77, "e2": 19.32, "eX": 18.6, "expOut": 20.34, "x0": 24.307, "x1": 25.58, "x2": 26.68, "xOut": 28.167, "k0": 31.153, "k1": 33.51, "k2": 34.74, "kOut": 36.9, "free": 37.333, "freeOut": 37.753, "tg": 38.527, "tap": 42.533};
+const CAPS = [[0.04, 0.66], [0.997, 1.647], [1.647, 2.807], [2.807, 3.637], [3.847, 4.787], [4.787, 5.387], [7.187, 7.847], [7.847, 8.487], [8.487, 9.157], [9.367, 10.307], [10.307, 10.807], [10.887, 11.867], [12.063, 12.633], [12.633, 13.373], [13.563, 14.073], [14.073, 14.653], [14.88, 16.38], [17.27, 18.56], [18.77, 19.32], [19.32, 20.34], [20.527, 21.487], [21.487, 22.407], [22.597, 23.347], [23.347, 24.307], [24.307, 24.977], [25.18, 26.2], [26.32, 27.6], [27.787, 28.187], [28.187, 29.667], [29.883, 31.153], [31.153, 32.233], [32.233, 33.303], [33.51, 34.62], [34.74, 35.34], [35.34, 36.04], [36.04, 36.8], [36.993, 37.733], [37.733, 38.323], [38.527, 39.72], [39.72, 40.64], [40.823, 42.233], [42.443, 43.413], [43.413, 44.133]];
+const CAM = [[0.0, 1.06, 408, 1106, "snap"], [0.997, 1.0, 540, 800, "snap"], [1.647, 1.08, 540, 800, "snap"], [3.847, 1.06, 413, 841, "snap"], [4.787, 1.18, 456, 962, "snap"], [7.187, 1.08, 489, 1081, "snap"], [8.487, 1.2, 594, 1028, "snap"], [9.367, 1.08, 566, 1012, "snap"], [9.367, 1.16, 566, 1012, "push"], [10.887, 1.1, 522, 1004, "snap"], [12.633, 1.26, 564, 1018, "snap"], [13.563, 1.1, 557, 977, "snap"], [14.88, 1.3, 587, 969, "snap"], [17.27, 1.1, 698, 974, "snap"], [18.77, 1.22, 581, 873, "snap"], [20.527, 1.08, 621, 1065, "snap"], [21.487, 1.18, 556, 898, "snap"], [22.597, 1.08, 565, 923, "snap"], [25.18, 1.18, 532, 858, "snap"], [26.32, 1.1, 575, 993, "snap"], [27.787, 1.32, 535, 943, "snap"], [28.187, 1.08, 515, 945, "snap"], [29.883, 1.06, 532, 924, "snap"], [29.883, 1.14, 532, 924, "push"], [32.233, 1.26, 550, 898, "snap"], [33.51, 1.1, 530, 978, "snap"], [34.74, 1.18, 546, 950, "snap"], [36.04, 1.08, 531, 881, "snap"], [36.993, 1.24, 535, 879, "snap"], [37.733, 1.08, 475, 915, "snap"], [38.527, 1.16, 581, 921, "snap"], [40.823, 1.1, 593, 859, "snap"], [42.443, 1.22, 552, 862, "snap"], [43.413, 1.1, 473, 837, "snap"]];
+const DUR = 44.167;
+let prev = 1.0;
+CAM.forEach(([t, s, x, y, k], i) => {
+  const next = CAM[i + 1] ? CAM[i + 1][0] : DUR;
+  const o = x + "px " + y + "px";
+  if (k === "snap") tl.set("#cam", { scale: s, transformOrigin: o }, t);
+  else tl.fromTo("#cam", { scale: prev, transformOrigin: o }, { scale: s, duration: Math.max(0.3, next - t), ease: "sine.inOut", immediateRender: false }, t);
+  prev = s;
+});
+CAPS.forEach(([s, e], i) => {
+  const id = "#c" + i;
+  const next = CAPS[i + 1] ? CAPS[i + 1][0] : DUR;
+  const out = Math.min(e + 0.25, next);
+  tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.01 }, s);
+  tl.fromTo(id + " .w", { opacity: 0, y: 26, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, stagger: 0.06, ease: "back.out(1.3)", immediateRender: false }, s);
+  tl.fromTo(id + " .kw", { scale: 1 }, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, s + 0.18);
+  tl.to(id, { opacity: 0, duration: 0.06 }, out - 0.06);
+});
+
+tl.fromTo("#chip", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.25, ease: "back.out(2)" }, T.chip);
+tl.to("#chip", { opacity: 0, y: -30, duration: 0.2 }, T.pnl - 0.3);
+const pn = { v: 0 };
+tl.fromTo("#pnl", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, T.pnl - 0.1);
+tl.fromTo(pn, { v: 0 }, { v: 31000, duration: 0.9, ease: "power2.out", onUpdate: () => { document.getElementById("pn").textContent = Math.round(pn.v / 100) * 100 === 0 ? "0" : (Math.round(pn.v / 100) * 100).toLocaleString("ru-RU"); } }, T.pnl);
+tl.to("#pnl", { opacity: 0, y: -30, duration: 0.2 }, T.pnlOut);
+// "1 day, 2 days" -> crossed -> "over 1 month"
+tl.fromTo("#dy", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.22 }, T.d1 - 0.05);
+tl.fromTo("#dd1", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, T.d1);
+tl.fromTo("#dy .ar", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.2 }, T.d2 - 0.15);
+tl.fromTo("#dd2", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, T.d2);
+tl.fromTo("#dy .x", { scaleX: 0 }, { scaleX: 1, duration: 0.14, ease: "power3.out", immediateRender: false }, T.dX);
+tl.to("#dy", { opacity: 0, y: -30, duration: 0.2 }, T.dOut);
+tl.fromTo("#mo", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2)" }, T.m1);
+tl.set("#mn", { textContent: "2" }, T.m1 + 0.66);
+tl.set("#mn", { textContent: "3" }, T.m1 + 1.30);
+tl.fromTo("#mo .c", { rotationX: 0 }, { rotationX: 360, duration: 0.3, immediateRender: false }, T.m1 + 0.55);
+tl.fromTo("#mo .c", { rotationX: 0 }, { rotationX: 360, duration: 0.3, immediateRender: false }, T.m1 + 1.2);
+tl.to("#mo", { opacity: 0, y: -30, duration: 0.2 }, T.mOut);
+// gold crash
+tl.fromTo("#gd", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.25 }, T.gold);
+tl.fromTo("#gd .ln", { strokeDashoffset: 1300 }, { strokeDashoffset: 0, duration: 4.0, ease: "none", immediateRender: false }, T.gold + 0.2);
+tl.set("#gpc", { textContent: "−30%" }, T.g30);
+tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.6, duration: 0.05 }, T.g30);
+tl.to("#flash", { opacity: 0, duration: 0.4 }, T.g30 + 0.06);
+tl.to("#gd", { opacity: 0, y: -30, duration: 0.2 }, T.goldOut);
+// experts said nothing
+tl.fromTo("#mute", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.6)" }, T.exp);
+tl.to("#mute", { opacity: 0, scale: 0.7, duration: 0.18 }, T.eX + 0.3);
+tl.fromTo("#e0", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)" }, T.e1);
+tl.fromTo("#e1", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2.4)" }, T.e2);
+tl.to(["#e0", "#e1"], { opacity: 0, scaleY: 0.05, duration: 0.12 }, T.expOut);
+// what you avoid
+tl.fromTo("#nl", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.22 }, T.x0 - 0.1);
+[T.x0, T.x1, T.x2].forEach((t, i) => { tl.fromTo("#n" + i, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.2, ease: "power3.out" }, t); });
+tl.to("#nl", { opacity: 0, y: -30, duration: 0.2 }, T.xOut);
+// what you get free
+tl.fromTo("#kl", { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.22 }, T.k0 - 0.1);
+[T.k0, T.k1, T.k2].forEach((t, i) => { tl.fromTo("#k" + i, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.2, ease: "power3.out" }, t); });
+tl.to("#kl", { opacity: 0, y: -30, duration: 0.2 }, T.kOut);
+tl.fromTo("#fr", { opacity: 0, scale: 2.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.16, ease: "power4.in" }, T.free);
+tl.fromTo("#white", { opacity: 0 }, { opacity: 0.3, duration: 0.03 }, T.free + 0.16);
+tl.to("#white", { opacity: 0, duration: 0.25 }, T.free + 0.2);
+tl.fromTo("#fr .shn", { x: 0 }, { x: 800, duration: 0.45, ease: "power2.inOut", immediateRender: false }, T.free + 0.2);
+tl.to("#fr", { opacity: 0, scale: 0.85, duration: 0.15 }, T.freeOut);
+tl.fromTo("#tgc", { opacity: 0, y: -80, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, T.tg);
+tl.fromTo("#tgc .arr", { y: 0 }, { y: 16, duration: 0.3, yoyo: true, repeat: 7, ease: "sine.inOut", immediateRender: false }, T.tg + 0.5);
+tl.fromTo("#tgc .btn", { scale: 1 }, { scale: 0.92, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, T.tap);
+tl.fromTo("#tgc .rip", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 3.6, duration: 0.5, ease: "power2.out", immediateRender: false }, T.tap);
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

@@ -110,6 +110,11 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   courses, falling НӘТИЖЕ line → receipt «ҚАЙТАРУ ✗», РОБОТ/ИНДИКАТОР ✗, signal channel with ▲▼ messages, КУРАТОР
   online + board, Telegram CTA. Music brainiac from 46 s. SFX 28 events, critique PASS 8.5 (remaining flag = hook
   whoosh over measured silence, false alarm), QA PASS. Jobs j3/j4 share `jobs/j3/build_comp_tpl.py` + per-job parts.py.
+- **j5–j10** (2026-12-05 night batch, user asleep): signal-proof & free-course reels, 27–45 s each, all with the
+  user's Telegram channel card (Едон трейдинг, t.me/edon_crypto, from their screenshot) at the CTA. Pipeline now:
+  `tools/cut_edit.sh` → `jobs/jN/parts.py` + `tools/make_comp.py` (shared template) → HyperFrames render →
+  `tools/finish_job.py` (voice chain, music, SFX by file name, critique, QA, deliverables) → `tools/kz_sheet.py`.
+  Copies in `deliveries/` (git-ignored). Open caption questions listed in each `jobs/jN/brief.md`.
 - **Fixed 2026-12-05:** phone videos are VFR; trim by time could add a frame per segment and concat padded audio →
   caption/SFX timing drifted up to 5 frames (j3 caught before render; j2 had ≤1 frame, j1 none). `cut_edit.sh` now
   applies fps=30 before trim → video and audio lengths equal the planned cut exactly.
