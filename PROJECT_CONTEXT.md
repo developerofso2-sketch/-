@@ -1,0 +1,78 @@
+# PROJECT_CONTEXT — Kazakh Reels studio
+
+_Last updated: 2026-12-05_
+
+## Status
+Setup phase complete. Toolchain installed and verified in the cloud container; Kazakh typography problem diagnosed,
+fixed and tested in both render engines. **No reel edited yet in this repo** — waiting for the first source video.
+
+## Why earlier reels had broken Kazakh letters (diagnosed 2026-12-05)
+1. **ghost-editor ships Cyrillic font subsets without Kazakh letters** (Inter, Inter Tight, Montserrat, Oswald,
+   Caveat, Fira Sans, Unbounded, JetBrains Mono miss ӘҒҚҢӨҮҺ). The browser drew those letters from another font →
+   letters of a different style/width ("stretched Қ").
+2. Its `@font-face unicode-range` (`U+0400-045F, U+0490-0491, U+04B0-04B1`) **also excluded** the Kazakh codepoints,
+   so even a good font file would not have been used for them.
+3. Display fonts Unbounded / Russo One have no Kazakh glyphs at all.
+4. Found while testing: libass with variable fonts ignores Bold, and a non-matching family name is **silently
+   replaced** by a system font (Golos → Inter).
+
+Fixes: full-coverage subsets rebuilt from Google Fonts masters (`patches/ghost-editor/…`), unicode-range widened to
+`U+0400-04FF` in all ghost-editor scripts/recipes, static named fonts `KZ <Family> <Weight>` for libass, two checkers.
+Evidence: `tests/kk_typography/chromium_test.png`, `tests/kk_typography/libass_test.png`,
+`tests/kk_hyperframes/kk_test.mp4` + `sheet.png` (real HyperFrames render, 1080×1920, 30 fps).
+
+## Installed tools (cloud container; restored by `bootstrap.sh`)
+| Repo | Kind | Location | Notes |
+|---|---|---|---|
+| kajisho5/ffmpeg-skill 4.40.8 | Claude skill (stdlib Python + ffmpeg) | `~/.claude/skills/ffmpeg-skill` | doctor: 94 caps ok; no local ASR engine registered |
+| AgriciDaniel/claude-shorts | Claude skill `shorts` + Remotion | `~/.claude/skills/shorts`, venv `~/.shorts-skill` (py3.12, mediapipe 0.10.21) | rsync step fails in install.sh → we copy remotion manually; skip its caption/transcript-fix steps |
+| heygen-com/hyperframes | Claude skills: hyperframes, hyperframes-cli, -registry, media-use, reverse-any-video, style-sampling | `~/.claude/skills/…` | CLI 0.10.15 via `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs`; Chrome at /usr/bin/google-chrome; render works (screenshot mode, software GL). Telemetry `events` not sent. |
+| kurbaitaev/ghost-editor | Claude skill | `~/.claude/skills/ghost-editor` | Mac-first, works here; Kazakh font patch applied; SFX kit (79) + music restored; no Gemini key (B-roll vision check skipped); optional venvs not installed |
+| calesthio/OpenMontage | standalone agent project (AGPL-3.0) | `/home/user/OpenMontage` (.venv py3.12) | 27 tools discovered; .env has no paid keys — keep it that way unless the user consents |
+| Clones for reading | — | `/home/user/tools/` | |
+
+Conflicts: shorts (Remotion) and ghost-editor/OpenMontage (HyperFrames) use different renderers — no shared files,
+no conflict. ghost-editor pins hyperframes 0.8.159 via its own `scripts/HF_VERSION`; standalone skills use 0.10.15.
+
+Also available: tesseract 5 with `kaz` + `rus`; openai-whisper; Playwright Chromium; ffmpeg 6.1.1 (libass, libvpx,
+x264/x265). ElevenLabs connector is attached (paid credits — ask first).
+
+## Fonts (`assets/fonts/`)
+Variable masters: Golos Text, Montserrat (+Italic), Noto Sans, Rubik, Oswald, Onest. Static instances in
+`static/` named `KZ <Family> <Weight>` (Medium/SemiBold/Bold/ExtraBold/Black). Rejected sample: `_bad/Unbounded`.
+Default pairing: **Golos Text 800 captions + Golos 900 / Montserrat 900 caps for hooks**, Oswald 600 for condensed
+headlines.
+
+## Repo layout
+- `CLAUDE.md` rules · `PROJECT_CONTEXT.md` this file · `bootstrap.sh` restore
+- `tools/kk_font_check.py`, `tools/ass_font_guard.py`, `tools/ocr_subs.py`
+- `patches/ghost-editor/` Kazakh-complete woff2 subsets
+- `tests/` typography + HyperFrames + OCR tests
+- `jobs/<name>/` per-reel work (sources and renders git-ignored)
+
+## Working commands
+```bash
+bash bootstrap.sh
+python3 tools/kk_font_check.py FONT...
+python3 tools/ass_font_guard.py subs.ass
+python3 tools/ocr_subs.py SRC.mp4 -o jobs/X/build/guide_subs.json --band 0.78,0.97
+HF="node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs"; $HF lint; $HF render --quality delivery -o out.mp4
+ffmpeg -i out.mp4 -vf "blackdetect=d=0.1,freezedetect=n=0.003:d=1" -f null -
+```
+Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥12 Mbps, AAC 48 kHz 192k, −14 LUFS.
+
+## Known issues
+- OCR of guide subs: on very busy backgrounds `і` can read as `:`; such lines get flagged. Best accuracy when the
+  user's guide subs are white with a black outline or on a dark box. Cross-check with ASR when flagged.
+- Kazakh ASR (from earlier sessions, user memory): Sybyrla / Tulpar Whisper on CPU, ~2.2 min per 60 s, ~10.5 GB RAM;
+  Russian loanwords may be misheard → never guess, flag.
+- User's own SFX pack (`sfx_pack/`, earlier branch) is **not in this container** — ask the user to re-send the three
+  SFX reference videos if needed; until then use ghost-editor's Mixkit kit.
+- Environment setup script contains bare hostnames (fails with exit 127). Harmless but noisy; the user can replace it
+  in environment settings (proposed fix was declined on 2026-12-05).
+- ffmpeg 6.1.1 is older than upstream CVE-2026-8461 fix (MagicYUV decoder) — not used for our inputs.
+
+## Next steps
+1. User sends first source video (+ optional script and reference Reels).
+2. OCR guide subs → meaning map → edit plan (hook, beats, B-roll/graphics, SFX) → render → QA gate → deliver.
+3. Build a reusable Kazakh caption component (HyperFrames) from `tests/kk_hyperframes` once a real reel's style is set.

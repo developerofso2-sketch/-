@@ -1,0 +1,9 @@
+jobs/*/src/
+jobs/*/build/
+jobs/*/out/
+*.mov
+*.MOV
+node_modules/
+.hyperframes/
+__pycache__/
+tests/ocr/src.mp4
