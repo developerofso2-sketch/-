@@ -102,6 +102,14 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   (ҚАЖЕТІ ЖОҚ), «?», locked АВТОРЛЫҚ СТРАТЕГИЯ folder unlocking to ТЕГІН, ПОДРОБНЕЕ tap → paper plane → Telegram chip
   (×2), КУРС + ОБУЧЕНИЕ = ТЕГІН. Music: brainiac from 36 s. SFX 30 events, critique PASS (lowest 9.3), QA PASS.
   `tools/cut_edit.sh` now does the base cut for any job.
+- **j3** (2026-12-05) «Курсқа ақша төлемей-ақ», 31.6 s. Hook = the source's own whip-pan chart→speaker. Graphics:
+  BUY/SELL on a chart, cash → ТРЕЙДЕР, price tag $$$→0, guru bubbles glitching out (ҚАЖЕТІ ЖОҚ), growth bars
+  КҮНІНЕ/АЙЫНА, progress 0→100 % ТЕГІН, CTA ×2. Face-tracked punch-ins (Haar, build/face.json). Music: brainiac
+  from 1.0 s (d&b intro). SFX 31 events incl. Openverse clicks; critique PASS 9.9; QA PASS.
+- **Fixed 2026-12-05:** phone videos are VFR; trim by time could add a frame per segment and concat padded audio →
+  caption/SFX timing drifted up to 5 frames (j3 caught before render; j2 had ≤1 frame, j1 none). `cut_edit.sh` now
+  applies fps=30 before trim → video and audio lengths equal the planned cut exactly.
+- Quiet sources: compress (acompressor 3:1, -30 dB) before make-up gain; never push a limiter > ~4 dB.
 - Lessons: word entrance overshoot (back.out 2.4) also closes word gaps → use back.out(1.3) + .16em margins;
   suffix after a highlighted word («TELEGRAM-ЫМА») must stay in the same word span; emoji render tiny in the
   headless renderer → draw icons as SVG.
