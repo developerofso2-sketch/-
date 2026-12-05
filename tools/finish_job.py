@@ -97,7 +97,7 @@ json.dump(d, open(cues, "w"), ensure_ascii=False, indent=1)
 
 # 3. mix + critique
 res = os.path.join(B, "sfx", "result", f"{name}_sfx.mp4")
-out = sh(["python3", os.path.join(RS, "mix.py"), cues, "--out", res, "--voice-safe", "--target-lufs", "-14", "--ceiling-db", "-1"], cwd=os.path.dirname(RS))
+out = sh(["python3", os.path.join(RS, "mix.py"), cues, "--out", res, "--voice-safe", "--target-lufs", "-14", "--ceiling-db", "-1.5"], cwd=os.path.dirname(RS))
 print([l for l in out.splitlines() if l.startswith("loudness")][0][:90])
 rc = res.replace(".mp4", "_resolved_cues.json"); trk = res.replace(".mp4", "_sfx_track.wav")
 crit = subprocess.run(["python3", os.path.join(RS, "critique.py"), rc, trk], capture_output=True, text=True, cwd=os.path.dirname(RS)).stdout
