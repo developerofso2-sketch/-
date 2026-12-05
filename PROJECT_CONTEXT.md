@@ -97,6 +97,14 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
 - **Bug fixed 2026-12-05 (user report):** voice vanished in the last 2.5 s — ffmpeg `loudnorm` (one pass, inside a
   filter graph with amix duration=first) truncated the voice stream. Never use one-pass loudnorm in a premix: measure
   LUFS, apply a fixed `volume`, then `alimiter`. QA must compare speech envelopes to the end of the file.
+- **j2** (2026-12-05) «Авторлық стратегиямды тегін беремін», 27.9 s. Greeting cut, hook = punch-in on the cash.
+  Graphics: day→month calendar + income line, cursor chasing a КУРС card, bank card −$, three mini cards crossed out
+  (ҚАЖЕТІ ЖОҚ), «?», locked АВТОРЛЫҚ СТРАТЕГИЯ folder unlocking to ТЕГІН, ПОДРОБНЕЕ tap → paper plane → Telegram chip
+  (×2), КУРС + ОБУЧЕНИЕ = ТЕГІН. Music: brainiac from 36 s. SFX 30 events, critique PASS (lowest 9.3), QA PASS.
+  `tools/cut_edit.sh` now does the base cut for any job.
+- Lessons: word entrance overshoot (back.out 2.4) also closes word gaps → use back.out(1.3) + .16em margins;
+  suffix after a highlighted word («TELEGRAM-ЫМА») must stay in the same word span; emoji render tiny in the
+  headless renderer → draw icons as SVG.
 - Lessons: keyword pulse must stay ≤ 1.05 or adjacent keywords touch; Real SFX index ids change after every
   `build_index.py` — map by searching again; give each repeat its own take (earshot `make "three variations…"`).
 
