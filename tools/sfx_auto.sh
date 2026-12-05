@@ -46,6 +46,7 @@ mix)
   python3 "$RS/levels.py" "$rc" "$trk" --json "$job/levels.json" >/dev/null 2>&1 || true
   grep -E "^\*\*(OK|FIX)|lowest axis" "$job/critique.txt" || true
   python3 "$ROOT/tools/sfx_qa.py" "$video" "$out" --sfx "$trk" --json "$job/qa.json"
+  python3 "$ROOT/tools/sfx_credits.py" "$rc" -o "$job/result/credits.txt"
   echo "RESULT: $out"; echo "SFX TRACK: $trk"
   ;;
 *) echo "usage: sfx_auto.sh draft|mix VIDEO JOB_DIR [...]"; exit 2;;

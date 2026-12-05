@@ -68,6 +68,7 @@ beat give a reason to keep watching? Fix and re-check before saying "done". Send
 | Font checks | `tools/kk_font_check.py`, `tools/ass_font_guard.py` |
 | Sound design (event map → real SFX → MP4 + SFX stem) | `tools/sfx_auto.sh draft|mix` (Real SFX skill) — rules in `docs/SOUND_DESIGN.md` |
 | Find licensed SFX | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
+| Credit lines for a finished mix | `tools/sfx_credits.py RESOLVED_CUES.json` — give CC BY lines to the user with the video |
 | Make / hear missing sounds | `earshot` CLI, skill and MCP (`earshot make`, `build`, `timeline`, `describe`) |
 
 ## Housekeeping
