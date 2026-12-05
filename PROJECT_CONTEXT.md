@@ -106,6 +106,10 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   BUY/SELL on a chart, cash → ТРЕЙДЕР, price tag $$$→0, guru bubbles glitching out (ҚАЖЕТІ ЖОҚ), growth bars
   КҮНІНЕ/АЙЫНА, progress 0→100 % ТЕГІН, CTA ×2. Face-tracked punch-ins (Haar, build/face.json). Music: brainiac
   from 1.0 s (d&b intro). SFX 31 events incl. Openverse clicks; critique PASS 9.9; QA PASS.
+- **j4** (2026-12-05) «Тегін сигнал канал + куратор», 31.5 s. Free-items checklist → ТЕГІН stamp, crowd buying
+  courses, falling НӘТИЖЕ line → receipt «ҚАЙТАРУ ✗», РОБОТ/ИНДИКАТОР ✗, signal channel with ▲▼ messages, КУРАТОР
+  online + board, Telegram CTA. Music brainiac from 46 s. SFX 28 events, critique PASS 8.5 (remaining flag = hook
+  whoosh over measured silence, false alarm), QA PASS. Jobs j3/j4 share `jobs/j3/build_comp_tpl.py` + per-job parts.py.
 - **Fixed 2026-12-05:** phone videos are VFR; trim by time could add a frame per segment and concat padded audio →
   caption/SFX timing drifted up to 5 frames (j3 caught before render; j2 had ≤1 frame, j1 none). `cut_edit.sh` now
   applies fps=30 before trim → video and audio lengths equal the planned cut exactly.
