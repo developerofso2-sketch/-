@@ -1,0 +1,143 @@
+
+=== ref1 15.6s LUFS -20.9 TP -1.0 tempo 141.3 (none)
+  section {'start': 0.0, 'end': 15.63, 'label': 'funk music?, vocal chop | voice: voice-over narration'}
+    0.12 hit   low   250ms pk  -6.6 prom 12.8 c  545 WHOOSH  | a whip pan whoosh transition, a chat message pop, a fast air whoosh
+    0.95 hit   high   98ms pk  -8.7 prom 13.3 c  744 UI      | a chat message pop, a snare drum hit, a drum hit
+    1.20 hit   high   68ms pk  -8.2 prom 14.0 c  722 FOLEY   | a wooden block hit, a whip pan whoosh transition, a chat message pop
+    1.40 hit   high   49ms pk  -8.0 prom 14.4 c  580 UI      | a chat message pop, a short vocal sound, a small soft footstep
+    1.66 swell full   60ms pk -10.7 prom 26.8 c  566 UI      | a chat message pop, a bubble pop, a wooden block hit
+    2.00 hit   full  190ms pk -11.6 prom 19.0 c  570 UI      | a chat message pop, a short vocal sound, a punchy impact hit
+    6.64 hit   high  613ms pk  -8.0 prom 16.4 c  505 UI      | a chat message pop, a short vocal sound, a spoken word
+    7.18 swell full   80ms pk -10.7 prom 12.2 c  859 WHOOSH  | a whip pan whoosh transition, a spoken word, a chat message pop
+    7.73 swell full  410ms pk  -8.9 prom 16.2 c 1850 FOLEY   | a bubble pop, a chat message pop, a short vocal sound
+    8.70 hit   high 2000ms pk  -7.7 prom 15.8 c  281 UI      | a chat message pop, a spoken word, a bubble pop
+    9.61 hit   full 1221ms pk -12.3 prom 13.9 c  625 WHOOSH  | a whip pan whoosh transition, a chat message pop, a glockenspiel note
+   11.11 hit   high   82ms pk -16.3 prom 12.4 c  282 UI      | a chat message pop, a whip pan whoosh transition, a fast air whoosh
+   11.61 hit   full    3ms pk -14.9 prom 12.5 c   99 WHOOSH  | a whip pan whoosh transition, a chat message pop, a fast air whoosh
+   11.66 hit   high   70ms pk  -7.8 prom 15.0 c  428 UI      | a chat message pop, a whip pan whoosh transition, a fast air whoosh
+   11.91 hit   high  232ms pk  -7.6 prom 11.7 c  615 UI      | a chat message pop, a short vocal sound, a notification ding
+   11.98 hit   high  170ms pk  -7.6 prom 14.0 c  893 UI      | a chat message pop, a short vocal sound, a notification ding
+   14.73 hit   high  434ms pk  -4.6 prom 11.9 c  938 UI      | a chat message pop, a short vocal sound, a spoken word
+
+=== ref2 19.1s LUFS -33.7 TP -11.2 tempo 81.7 (none)
+  section {'start': 0.0, 'end': 19.07, 'label': 'voice: voice-over narration'}
+    0.03 hit   full 2000ms pk -15.7 prom 59.1 c  567 UI      | a chat message pop, a spoken word, a sub bass drop
+    0.82 hit   high 1054ms pk -20.7 prom 18.5 c  435 UI      | a chat message pop, a spoken word, a short vocal sound
+    2.54 hit   full   25ms pk -22.5 prom 13.1 c  408 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a short vocal sound
+    9.30 hit   high  901ms pk -16.9 prom 20.4 c 1240 KEY     | a spacebar press, a whip pan whoosh transition, a camera shutter click
+    9.33 hit   full  817ms pk -16.9 prom 26.0 c  890 WHOOSH  | a whip pan whoosh transition, a chat message pop, a spacebar press
+    9.38 hit   low   509ms pk -16.9 prom 26.7 c 4465 WHOOSH  | a whip pan whoosh transition, a spacebar press, a chat message pop
+    9.73 hit   high  125ms pk -15.3 prom 12.1 c 3161 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a short swish
+    9.79 hit   high   65ms pk -15.3 prom 13.7 c 2803 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a short swish
+   11.04 hit   high 1685ms pk -27.0 prom 12.2 c  461 UI      | a chat message pop, a spoken word, a short vocal sound
+   11.11 hit   high 1518ms pk -24.1 prom 12.6 c  183 UI      | a chat message pop, a spoken word, a short vocal sound
+   12.67 hit   high   34ms pk -30.7 prom 14.1 c  291 UI      | a chat message pop, a bubble pop, a spoken word
+   14.11 hit   full  793ms pk -21.8 prom 16.6 c  575 WHOOSH  | a whip pan whoosh transition, a spoken word, a chat message pop
+   18.03 hit   high  166ms pk -19.7 prom 18.1 c  689 UI      | a chat message pop, a short vocal sound, a notification ding
+
+=== ref3 20.7s LUFS -24.4 TP -8.1 tempo 80.1 (none)
+  section {'start': 0.0, 'end': 9.95, 'label': 'funk music?, vocal chop, confident and cool | also: heart murmur, heart sounds, heartbeat (AST) | voice: voice-over narration'}
+  section {'start': 9.95, 'end': 20.74, 'label': 'funk music?, vocal chop | also: plop (AST) | voice: voice-over narration'}
+    2.06 hit   high  235ms pk -10.4 prom 18.6 c   70 UI      | a soft UI button tap, a chat message pop, a short vocal sound
+    2.54 hit   high  194ms pk -16.6 prom 24.8 c 8120 FOLEY   | a water drop, a short vocal sound, a bubble pop
+    3.68 hit   full  528ms pk  -9.9 prom 23.6 c  415 UI      | a chat message pop, a spoken word, a bubble pop
+    8.51 hit   low  2000ms pk -19.5 prom 20.2 c  101 UI      | a chat message pop, a short vocal sound, a spoken word
+    8.63 hit   high  498ms pk -15.0 prom 25.6 c   65 UI      | a chat message pop, a spoken word, a short vocal sound
+    9.93 hit   high  239ms pk -12.3 prom 12.2 c 7129 STEP    | a small soft footstep, a soft UI button tap, a short vocal sound
+   10.03 hit   high 1409ms pk -12.3 prom 21.0 c  460 UI      | a chat message pop, a spoken word, a short vocal sound
+   13.20 hit   high  381ms pk  -9.8 prom 13.3 c   56 UI      | a chat message pop, a short vocal sound, a notification ding
+   13.54 hit   high   22ms pk  -9.6 prom 12.8 c  408 UI      | a chat message pop, a short vocal sound, a cork pop
+   15.51 hit   full   71ms pk  -9.8 prom 27.7 c  436 FOLEY   | a bubble pop, a cork pop, a water drop
+   16.02 hit   high  126ms pk -10.1 prom 11.3 c  253 WHOOSH  | a fast air whoosh, a whip pan whoosh transition, a small soft footstep
+   17.21 hit   high  703ms pk -13.3 prom 17.2 c  688 UI      | a chat message pop, a short vocal sound, a whip pan whoosh transition
+   18.86 hit   high  716ms pk -12.0 prom 11.0 c  145 UI      | a chat message pop, a spoken word, a bubble pop
+
+=== ref4 17.1s LUFS -14.8 TP -1.5 tempo 75.8 (none)
+  section {'start': 0.0, 'end': 7.15, 'label': 'also: ding (AST)'}
+  section {'start': 7.15, 'end': 17.07, 'label': 'unclear (no confident music / ambience / voice tag)'}
+    0.30 hit   full  877ms pk  -3.9 prom 64.4 c   97 UI      | a notification ding, a reverse cymbal swell, a chat message pop
+    0.51 hit   high   85ms pk  -3.9 prom 12.7 c 2441 UI      | a notification ding, a spacebar press, a toggle switch click
+    0.54 hit   high   54ms pk  -3.9 prom 12.2 c 6222 KEY     | a spacebar press, a toggle switch click, a notification ding
+    2.02 hit   high 1502ms pk  -9.9 prom 57.2 c  235 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a swoosh passing by
+    2.12 hit   high   39ms pk -11.4 prom 61.8 c  919 UI      | a mouse click, a spacebar press, a mechanical keyboard key press
+    2.20 hit   high  139ms pk  -9.9 prom 22.1 c  128 UI      | a mouse click, a toggle switch click, a plastic click
+    2.30 hit   high   40ms pk  -9.9 prom 19.7 c 2701 KEY     | a spacebar press, a mouse click, a mechanical keyboard key press
+    2.39 hit   high 1105ms pk  -9.0 prom 19.2 c 1984 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a swoosh passing by
+    2.46 hit   high   49ms pk -11.1 prom 17.4 c 1780 UI      | a mouse click, a spacebar press, a mechanical keyboard key press
+    2.55 hit   high  767ms pk  -9.0 prom 16.2 c  141 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a rising riser building tension
+    2.64 hit   high  854ms pk -10.3 prom 15.1 c 2333 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a swoosh passing by
+    2.71 hit   high  606ms pk  -5.6 prom 13.5 c  212 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a short swish
+    2.79 hit   high  511ms pk  -5.6 prom 13.1 c  210 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a spacebar press
+    2.87 hit   high  234ms pk  -5.6 prom 11.7 c  888 WHOOSH  | a whip pan whoosh transition, a fast air whoosh, a swoosh passing by
+    2.94 hit   high  130ms pk  -5.6 prom 11.0 c  229 HIT     | a deep cinematic boom, a heavy thud, a drum hit
+    4.35 hit   full  522ms pk  -6.3 prom 46.8 c 3457 WHOOSH  | a fast air whoosh, a whip pan whoosh transition, a camera shutter click
+    4.42 hit   full  369ms pk  -6.3 prom 59.3 c 2767 WHOOSH  | a whip pan whoosh transition, a camera shutter click, a fast air whoosh
+    4.50 hit   low   274ms pk  -6.3 prom 37.7 c  164 UI      | a camera shutter click, a punchy impact hit, a whip pan whoosh transition
+    4.53 hit   low   187ms pk  -6.3 prom 27.2 c  279 HIT     | a punchy impact hit, a camera shutter click, a heavy thud
+    5.19 hit   high   10ms pk -20.9 prom 44.0 c 4196 KEY     | a laptop key click, a short swish, a mouse click
+    6.00 hit   full  233ms pk  -6.1 prom 69.0 c 8998 UI      | a notification ding, a water drop, a bell chime
+    6.13 hit   low    34ms pk -13.6 prom 30.7 c 8051 UI      | a notification ding, a soft UI button tap, a piano note
+    7.22 hit   high  155ms pk -16.1 prom 57.1 c 4643 WHOOSH  | a whip pan whoosh transition, a camera shutter click, a cork pop
+    9.10 hit   full 1112ms pk -29.9 prom 41.5 c 1348 FOLEY   | paper rustling, a reverse cymbal swell, an uplifter sweep
+    9.94 hit   low   230ms pk  -7.5 prom 11.0 c  959 FOLEY   | paper rustling, a spacebar press, a short swish
+   10.33 hit   low    37ms pk -19.1 prom 14.0 c  368 FOLEY   | a wooden block hit, a cork pop, a bubble pop
+   11.12 hit   full  870ms pk -17.8 prom 59.7 c  414 RISER   | a reverse cymbal swell, a glockenspiel note, a notification ding
+   12.80 hit   full 2000ms pk -13.7 prom 42.3 c  118 HIT     | a deep cinematic boom, a sub bass drop, a heavy thud
+   15.79 hit   full   52ms pk -18.4 prom 62.4 c 1760 UI      | a chat message pop, a glockenspiel note, a bubble pop
+
+=== ref5 5.3s LUFS -21.7 TP 3.1 tempo 80.5 (weak)
+  section {'start': 0.0, 'end': 5.27, 'label': 'also: whoosh, swoosh, swish (AST)'}
+    0.02 hit   full  513ms pk  -4.5 prom 47.3 c  350 WHOOSH  | a fast air whoosh, a whip pan whoosh transition, a swoosh passing by
+    0.61 hit   high    6ms pk  -0.2 prom 39.7 c  728 FOLEY   | a wooden block hit, a bubble pop, a soft UI button tap
+    1.57 hit   full    4ms pk  -5.5 prom 66.5 c 1814 KEY     | a laptop key click, a wooden block hit, lego bricks clicking
+    2.45 hit   high    8ms pk  -6.3 prom 65.3 c 9723 UI      | a camera shutter click, a toggle switch click, a hi-hat
+    3.19 hit   full    7ms pk   2.9 prom 80.3 c 3354 UI      | a toggle switch click, a wooden block hit, a plastic click
+    3.94 hit   full   77ms pk  -6.2 prom 67.2 c 1017 FOLEY   | a bubble pop, a wooden block hit, a cork pop
+    4.00 hit   full   11ms pk  -6.2 prom 67.2 c  846 FOLEY   | a bubble pop, a wooden block hit, a cork pop
+    4.76 hit   full    9ms pk  -0.5 prom 71.3 c 9593 UI      | a camera shutter click, a hi-hat, a toggle switch click
+
+=== ref6 15.6s LUFS -19.7 TP 1.2 tempo 89.7 (none)
+  section {'start': 0.0, 'end': 15.58, 'label': 'also: ding, clang (AST)'}
+    0.02 hit   low    59ms pk  -8.1 prom 69.1 c 1282 NOTE    | a glockenspiel note, a wooden block hit, a chat message pop
+    1.91 hit   full  162ms pk -11.1 prom 65.8 c  625 DRUM    | a drum hit, a wooden block hit, a sub bass drop
+    2.78 hit   full  799ms pk -10.7 prom 65.9 c 1849 FOLEY   | a water drop, a short swish, a bubble pop
+    2.85 hit   full  238ms pk -10.7 prom 69.2 c 2314 UI      | a chat message pop, a spacebar press, a camera shutter click
+    2.99 hit   low   572ms pk -12.7 prom 41.8 c 4111 FOLEY   | a cork pop, a reverse cymbal swell, a glockenspiel note
+    3.99 hit   full   98ms pk  -9.3 prom 69.6 c 3385 UI      | a chat message pop, a cork pop, a celesta note
+    4.65 hit   full 2000ms pk -11.0 prom 35.0 c 3136 RISER   | a reverse cymbal swell, a short vocal sound, a whip pan whoosh transition
+    4.69 hit   full 2000ms pk -11.0 prom 37.9 c 5924 RISER   | a reverse cymbal swell, a short vocal sound, a whip pan whoosh transition
+    4.79 hit   full 1173ms pk -11.0 prom 65.8 c 1172 RISER   | a reverse cymbal swell, a whip pan whoosh transition, a short vocal sound
+    7.28 hit   full  694ms pk  -9.6 prom 64.9 c 1351 NOTE    | a glockenspiel note, a notification ding, a bubble pop
+    9.08 hit   full  175ms pk  -1.1 prom 71.8 c  430 UI      | a chat message pop, a notification ding, a reverse cymbal swell
+    9.18 hit   full   71ms pk  -1.1 prom 76.6 c  684 FOLEY   | a wooden block hit, a cork pop, a chat message pop
+   10.34 hit   full 2000ms pk   1.1 prom 76.5 c11335 NOTE    | a glockenspiel note, a notification ding, a bell chime
+   10.42 hit   full  407ms pk   1.1 prom 77.2 c 7214 NOTE    | a bell chime, a glockenspiel note, a notification ding
+
+=== ref7 13.4s LUFS -17.5 TP 1.7 tempo 61.9 (none)
+  section {'start': 0.0, 'end': 4.95, 'label': 'also: plop (AST)'}
+  section {'start': 4.95, 'end': 13.45, 'label': 'unclear (no confident music / ambience / voice tag)'}
+    0.07 hit   full  917ms pk -15.7 prom 56.4 c 8491 KEY     | typing on a computer keyboard, a breath, a hi-hat
+    0.17 hit   full  377ms pk -15.7 prom 21.9 c13012 FOLEY   | glass clinking, a hi-hat, lego bricks clicking
+    1.78 hit   full    6ms pk  -0.7 prom 73.0 c 1578 FOLEY   | a water drop, a wooden block hit, a bubble pop
+    1.88 hit   full   24ms pk -27.3 prom 32.8 c 1521 FOLEY   | a water drop, a short swish, a bubble pop
+    2.61 hit   high  206ms pk -10.8 prom 63.8 c10527 DRUM    | a hi-hat, a mouse click, glass clinking
+    2.65 hit   high  175ms pk -10.8 prom 64.2 c10511 FOLEY   | a water drop, a hi-hat, a mouse click
+    2.72 hit   high   97ms pk -10.8 prom 65.9 c10315 FOLEY   | lego bricks clicking, a notification ding, a mouse click
+    2.77 hit   full   50ms pk -10.8 prom 31.5 c10604 KEY     | a mechanical keyboard key press, a soft UI button tap, a laptop key click
+    3.00 hit   full   11ms pk   0.8 prom 66.2 c 2612 KEY     | a mechanical keyboard key press, typing on a computer keyboard, a laptop key click
+    3.08 hit   full   21ms pk  -5.6 prom 60.4 c 3869 KEY     | a laptop key click, a mechanical keyboard key press, a spacebar press
+    4.93 hit   full   13ms pk   1.5 prom 72.6 c 2962 KEY     | a spacebar press, a mechanical keyboard key press, a camera shutter click
+    5.02 hit   full 1025ms pk  -5.4 prom 66.7 c 3587 WHOOSH  | a fast air whoosh, a reverse cymbal swell, a swoosh passing by
+    6.57 hit   high  731ms pk -16.0 prom 24.8 c 3973 RISER   | a reverse cymbal swell, a breath, a fast air whoosh
+    7.60 swell full  100ms pk   0.6 prom 45.8 c   64 WHOOSH  | a fast air whoosh, a swoosh passing by, a reverse cymbal swell
+    8.45 hit   high   17ms pk  -5.8 prom 40.1 c 4869 UI      | a camera shutter click, a laptop key click, a toggle switch click
+    8.62 hit   high   16ms pk  -5.1 prom 46.2 c 4205 UI      | a toggle switch click, a laptop key click, a spacebar press
+    8.79 hit   high   15ms pk  -5.9 prom 57.6 c 4099 UI      | a toggle switch click, a spacebar press, a camera shutter click
+   10.28 hit   full  367ms pk   0.1 prom 78.3 c  376 FOLEY   | a bubble pop, a glockenspiel note, a notification ding
+   10.33 hit   full  258ms pk   0.1 prom 78.3 c  407 FOLEY   | a wooden block hit, a bubble pop, a cork pop
+   11.73 hit   full  287ms pk -12.1 prom 62.4 c10502 FOLEY   | glass clinking, a mouse click, a hi-hat
+   11.77 hit   full  231ms pk -12.1 prom 62.9 c10504 DRUM    | a hi-hat, glass clinking, a water drop
+   11.86 hit   high  159ms pk -12.1 prom 63.9 c10564 DRUM    | a hi-hat, glass clinking, a water drop
+   11.90 hit   high  102ms pk -12.1 prom 19.4 c10498 DRUM    | a hi-hat, glass clinking, a mouse click
+   12.57 hit   low   198ms pk  -0.3 prom 25.4 c   64 DRUM    | a kick drum, a sub bass drop, a drum hit
+   12.60 hit   high   99ms pk  -0.3 prom 23.3 c   66 DRUM    | a kick drum, a sub bass drop, a drum hit

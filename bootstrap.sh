@@ -38,8 +38,31 @@ log "5/5 OpenMontage (project, not a skill)"
 clone calesthio/OpenMontage /home/user/OpenMontage
 [ -x /home/user/OpenMontage/.venv/bin/python ] || (cd /home/user/OpenMontage && make setup PYTHON_VERSION=3.12 >/dev/null 2>&1) || true
 
+log "6/8 Real SFX (Clipwing/skills/real-sfx) + uisfx + yamnet ears"
+clone Clipwing/skills "$T/clipwing-skills"
+if [ ! -f ~/.claude/skills/real-sfx/config.json ]; then
+  cp -r "$T/clipwing-skills/skills/real-sfx" ~/.claude/skills/real-sfx
+  (cd ~/.claude/skills/real-sfx && python3 scripts/setup.py init --uisfx >/dev/null && python3 scripts/listen.py install --yes >/dev/null) || true
+fi
+RSX=~/.claude/skills/real-sfx/scripts
+grep -q ghost_mixkit ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library ghost_mixkit ~/.claude/skills/ghost-editor/library/sfx --tier extra >/dev/null
+grep -q kz_library ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library kz_library "$R/sfx_library" --tier main >/dev/null
+python3 $RSX/build_index.py >/dev/null 2>&1 || true
+
+log "7/8 earshot (CLI + MCP + skills; listening models ~1.1 GB)"
+command -v earshot >/dev/null || ~/.local/bin/uv tool install --python 3.12 --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match "earshot[listen,measure,images,mcp] @ git+https://github.com/Leonxlnx/earshot" >/dev/null 2>&1
+clone Leonxlnx/earshot "$T/earshot"
+[ -d ~/.claude/skills/earshot ] || cp -r "$T/earshot/skills/earshot" "$T/earshot/skills/real-sound" ~/.claude/skills/
+claude mcp list 2>/dev/null | grep -q '^earshot' || claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- "$(command -v earshot || echo ~/.local/bin/earshot)" mcp >/dev/null 2>&1 || true
+earshot doctor --fetch >/dev/null 2>&1 || true
+
+log "8/8 Openverse client (public API; repo itself is a web service, not installed)"
+python3 -c "import urllib.request" && echo "use: python3 tools/openverse_sfx.py fetch|plan|search (set OPENVERSE_CLIENT_ID/SECRET for a personal quota)"
+
 log "verify"
 python3 "$R/tools/kk_font_check.py" "$R"/assets/fonts/static/*.ttf | grep -c '^OK' | sed 's/^/kk static fonts OK: /'
 python3 "$R/tools/kk_font_check.py" "$G"/templates/fonts/{inter,inter-tight,montserrat,oswald}-cyrillic.woff2 | sed 's/^/ghost-editor: /'
 ls ~/.claude/skills
+earshot doctor 2>/dev/null | grep -E "^(extras|problems|models_cached)" || echo "earshot missing"
+python3 ~/.claude/skills/real-sfx/scripts/setup.py check 2>/dev/null | grep -E "index|uisfx|librar"
 echo "Restart the session (or start a new one) so new skills are listed."

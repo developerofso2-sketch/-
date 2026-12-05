@@ -1,0 +1,2496 @@
+{
+ "file": "refs/src/ref4.mp4",
+ "video": "refs/src/ref4.mp4",
+ "start": 0.0,
+ "end": 17.068,
+ "duration": 17.068,
+ "file_duration": 17.068,
+ "context": [
+  0.0,
+  17.068
+ ],
+ "has_audio": true,
+ "lossy": true,
+ "loudness": {
+  "integrated_lufs": -14.8,
+  "true_peak_dbtp": -1.5,
+  "digital_silence": false,
+  "max_momentary": {
+   "t": 13.7,
+   "lufs": -6.7
+  },
+  "momentary": {
+   "t0": 0.2,
+   "dt": 0.1,
+   "lufs": [
+    -25.6,
+    -21.4,
+    -17.5,
+    -16.7,
+    -16.9,
+    -17.5,
+    -20.6,
+    -21.5,
+    -22.0,
+    -23.3,
+    -25.2,
+    -29.4,
+    -68.1,
+    -70.0,
+    -70.0,
+    -70.0,
+    -64.5,
+    -38.7,
+    -33.0,
+    -29.6,
+    -28.1,
+    -27.2,
+    -26.6,
+    -26.6,
+    -25.5,
+    -23.8,
+    -21.1,
+    -19.7,
+    -19.7,
+    -20.4,
+    -23.0,
+    -27.8,
+    -31.4,
+    -35.3,
+    -38.5,
+    -48.4,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -48.6,
+    -36.7,
+    -21.5,
+    -19.6,
+    -19.5,
+    -19.6,
+    -23.9,
+    -35.7,
+    -44.5,
+    -44.7,
+    -44.7,
+    -44.7,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -50.6,
+    -20.5,
+    -18.3,
+    -18.2,
+    -18.2,
+    -22.1,
+    -35.1,
+    -50.6,
+    -68.9,
+    -70.0,
+    -70.0,
+    -70.0,
+    -57.5,
+    -34.1,
+    -33.5,
+    -33.2,
+    -32.3,
+    -35.4,
+    -36.1,
+    -36.2,
+    -38.0,
+    -38.6,
+    -38.7,
+    -39.8,
+    -40.7,
+    -48.0,
+    -50.3,
+    -54.9,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -47.9,
+    -43.2,
+    -40.7,
+    -38.6,
+    -36.1,
+    -33.6,
+    -31.0,
+    -28.2,
+    -25.2,
+    -21.5,
+    -19.4,
+    -19.7,
+    -20.3,
+    -22.8,
+    -34.7,
+    -34.7,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -32.1,
+    -27.2,
+    -24.6,
+    -22.6,
+    -21.4,
+    -20.7,
+    -20.3,
+    -19.6,
+    -18.6,
+    -19.5,
+    -20.6,
+    -22.8,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -66.1,
+    -44.8,
+    -36.3,
+    -29.1,
+    -23.5,
+    -14.8,
+    -12.7,
+    -10.7,
+    -8.0,
+    -7.2,
+    -7.2,
+    -6.7,
+    -7.4,
+    -7.6,
+    -8.0,
+    -8.9,
+    -10.4,
+    -12.8,
+    -13.4,
+    -15.4,
+    -17.3,
+    -20.8,
+    -22.4,
+    -25.4,
+    -30.6,
+    -40.5,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -33.3,
+    -32.0,
+    -32.0,
+    -32.0,
+    -37.9,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0
+   ]
+  },
+  "max_short_term": {
+   "start": 11.5,
+   "end": 14.5,
+   "lufs": -12.1
+  },
+  "short_term": {
+   "t0": 1.5,
+   "dt": 0.5,
+   "lufs": [
+    -22.7,
+    -23.0,
+    -26.0,
+    -26.7,
+    -24.5,
+    -24.8,
+    -26.6,
+    -24.6,
+    -24.6,
+    -24.5,
+    -26.8,
+    -26.8,
+    -26.8,
+    -38.9,
+    -32.6,
+    -27.6,
+    -27.7,
+    -26.2,
+    -23.4,
+    -23.4,
+    -23.8,
+    -18.4,
+    -13.1,
+    -12.1,
+    -12.1,
+    -12.1,
+    -12.1,
+    -13.1,
+    -18.3
+   ]
+  },
+  "lra_lu": 15.5,
+  "silences": [
+   {
+    "start": 0.0,
+    "end": 0.3,
+    "dur": 0.3,
+    "kind": "near silence",
+    "level_lufs": -70.0,
+    "where": "lead-in"
+   },
+   {
+    "start": 1.2,
+    "end": 2.0,
+    "dur": 0.8,
+    "kind": "drop",
+    "level_lufs": -68.7
+   },
+   {
+    "start": 3.5,
+    "end": 4.45,
+    "dur": 0.95,
+    "kind": "drop",
+    "level_lufs": -63.6
+   },
+   {
+    "start": 4.8,
+    "end": 6.0,
+    "dur": 1.2,
+    "kind": "drop",
+    "level_lufs": -64.6
+   },
+   {
+    "start": 6.2,
+    "end": 7.25,
+    "dur": 1.05,
+    "kind": "drop",
+    "level_lufs": -60.9
+   },
+   {
+    "start": 7.25,
+    "end": 9.5,
+    "dur": 2.25,
+    "kind": "drop",
+    "level_lufs": -49.2
+   },
+   {
+    "start": 10.35,
+    "end": 11.1,
+    "dur": 0.75,
+    "kind": "drop",
+    "level_lufs": -67.5
+   },
+   {
+    "start": 12.0,
+    "end": 12.9,
+    "dur": 0.9,
+    "kind": "drop",
+    "level_lufs": -65.8
+   },
+   {
+    "start": 14.95,
+    "end": 15.75,
+    "dur": 0.8,
+    "kind": "drop",
+    "level_lufs": -68.2
+   },
+   {
+    "start": 15.8,
+    "end": 17.07,
+    "dur": 1.27,
+    "kind": "drop",
+    "level_lufs": -67.7,
+    "where": "tail"
+   }
+  ],
+  "clipping": {
+   "samples": 0,
+   "runs": 0,
+   "times": []
+  }
+ },
+ "music": {
+  "tempo": 75.8,
+  "tempo_alt": null,
+  "beats": [
+   0.29,
+   1.17,
+   1.98,
+   2.77,
+   3.56,
+   4.38,
+   5.18,
+   5.9,
+   6.62,
+   7.33,
+   8.05,
+   8.81,
+   9.57,
+   10.32,
+   11.11,
+   11.9,
+   12.79,
+   13.47,
+   14.24,
+   14.98,
+   15.78,
+   16.57
+  ],
+  "downbeats": [
+   0.29,
+   3.56,
+   6.62,
+   9.57,
+   12.79,
+   15.78
+  ],
+  "pulse_clarity": 0.101,
+  "beat_regularity": 0.066,
+  "confidence": "none",
+  "note": "beats at 10 ms resolution; downbeats are a guess (4/4 assumed); tempo may be half/double the felt tempo"
+ },
+ "events": [
+  {
+   "t": 0.301,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 53.4,
+   "length_ms": 877,
+   "prominence_db": 64.4,
+   "bed_db": -80.0,
+   "peak_dbfs": -3.9,
+   "local_lufs": -21.4,
+   "centroid_hz": 97,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.35
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.98
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.53
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": true,
+   "ast": [
+    [
+     "Ding",
+     0.135
+    ],
+    [
+     "Beep, bleep",
+     0.077
+    ],
+    [
+     "Sound effect",
+     0.067
+    ]
+   ]
+  },
+  {
+   "t": 0.509,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 25.4,
+   "z": 4.4,
+   "length_ms": 85,
+   "prominence_db": 12.7,
+   "bed_db": -20.8,
+   "peak_dbfs": -3.9,
+   "local_lufs": -16.7,
+   "centroid_hz": 2441,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.81
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.6
+    },
+    {
+     "tag": "a toggle switch click",
+     "kind": "UI",
+     "z": 1.49
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.158
+    ],
+    [
+     "Sound effect",
+     0.138
+    ],
+    [
+     "Beep, bleep",
+     0.086
+    ]
+   ]
+  },
+  {
+   "t": 0.54,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.3,
+   "z": 8.0,
+   "length_ms": 54,
+   "prominence_db": 12.2,
+   "bed_db": -20.3,
+   "peak_dbfs": -3.9,
+   "local_lufs": -16.9,
+   "centroid_hz": 6222,
+   "tags": [
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.77
+    },
+    {
+     "tag": "a toggle switch click",
+     "kind": "UI",
+     "z": 1.58
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.48
+    }
+   ],
+   "kind": "KEY",
+   "label": "spacebar press",
+   "exposed": true
+  },
+  {
+   "t": 1.177,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 35.9,
+   "z": 33.3,
+   "length_ms": 2,
+   "prominence_db": 0.0,
+   "bed_db": -20.8,
+   "peak_dbfs": -17.3,
+   "local_lufs": -24.7,
+   "centroid_hz": 619,
+   "tags": [
+    {
+     "tag": "a small soft footstep",
+     "kind": "STEP",
+     "z": 2.14
+    },
+    {
+     "tag": "a soft UI button tap",
+     "kind": "UI",
+     "z": 1.96
+    },
+    {
+     "tag": "a laptop key click",
+     "kind": "KEY",
+     "z": 1.83
+    }
+   ],
+   "kind": "STEP",
+   "label": "small soft footstep",
+   "exposed": false
+  },
+  {
+   "t": 2.02,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 60.0,
+   "z": 28.0,
+   "length_ms": 1502,
+   "prominence_db": 57.2,
+   "bed_db": -80.0,
+   "peak_dbfs": -9.9,
+   "local_lufs": -32.1,
+   "centroid_hz": 235,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.46
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.18
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 1.66
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true
+  },
+  {
+   "t": 2.117,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 42.8,
+   "z": 23.5,
+   "length_ms": 39,
+   "prominence_db": 61.8,
+   "bed_db": -80.0,
+   "peak_dbfs": -11.4,
+   "local_lufs": -29.4,
+   "centroid_hz": 919,
+   "tags": [
+    {
+     "tag": "a mouse click",
+     "kind": "UI",
+     "z": 2.0
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.83
+    },
+    {
+     "tag": "a mechanical keyboard key press",
+     "kind": "KEY",
+     "z": 1.81
+    }
+   ],
+   "kind": "UI",
+   "label": "mouse click",
+   "exposed": true,
+   "ast": [
+    [
+     "Computer keyboard",
+     0.114
+    ],
+    [
+     "Typing",
+     0.074
+    ],
+    [
+     "Speech",
+     0.067
+    ],
+    [
+     "Vehicle",
+     0.066
+    ]
+   ]
+  },
+  {
+   "t": 2.198,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 40.1,
+   "z": 25.5,
+   "length_ms": 139,
+   "prominence_db": 22.1,
+   "bed_db": -40.2,
+   "peak_dbfs": -9.9,
+   "local_lufs": -28.1,
+   "centroid_hz": 128,
+   "tags": [
+    {
+     "tag": "a mouse click",
+     "kind": "UI",
+     "z": 2.01
+    },
+    {
+     "tag": "a toggle switch click",
+     "kind": "UI",
+     "z": 1.75
+    },
+    {
+     "tag": "a plastic click",
+     "kind": "FOLEY",
+     "z": 1.75
+    }
+   ],
+   "kind": "UI",
+   "label": "mouse click",
+   "exposed": true
+  },
+  {
+   "t": 2.296,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 36.0,
+   "z": 20.1,
+   "length_ms": 40,
+   "prominence_db": 19.7,
+   "bed_db": -37.8,
+   "peak_dbfs": -9.9,
+   "local_lufs": -27.2,
+   "centroid_hz": 2701,
+   "tags": [
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 2.05
+    },
+    {
+     "tag": "a mouse click",
+     "kind": "UI",
+     "z": 1.95
+    },
+    {
+     "tag": "a mechanical keyboard key press",
+     "kind": "KEY",
+     "z": 1.79
+    }
+   ],
+   "kind": "KEY",
+   "label": "spacebar press",
+   "exposed": true
+  },
+  {
+   "t": 2.386,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 34.1,
+   "z": 21.3,
+   "length_ms": 1105,
+   "prominence_db": 19.2,
+   "bed_db": -36.9,
+   "peak_dbfs": -9.0,
+   "local_lufs": -27.0,
+   "centroid_hz": 1984,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.76
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.33
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 1.78
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true
+  },
+  {
+   "t": 2.458,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 33.2,
+   "z": 25.2,
+   "length_ms": 49,
+   "prominence_db": 17.4,
+   "bed_db": -35.1,
+   "peak_dbfs": -11.1,
+   "local_lufs": -26.3,
+   "centroid_hz": 1780,
+   "tags": [
+    {
+     "tag": "a mouse click",
+     "kind": "UI",
+     "z": 2.08
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 2.06
+    },
+    {
+     "tag": "a mechanical keyboard key press",
+     "kind": "KEY",
+     "z": 1.72
+    }
+   ],
+   "kind": "UI",
+   "label": "mouse click",
+   "exposed": true
+  },
+  {
+   "t": 2.551,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 32.6,
+   "z": 16.5,
+   "length_ms": 767,
+   "prominence_db": 16.2,
+   "bed_db": -33.2,
+   "peak_dbfs": -9.0,
+   "local_lufs": -25.8,
+   "centroid_hz": 141,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.85
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.56
+    },
+    {
+     "tag": "a rising riser building tension",
+     "kind": "RISER",
+     "z": 1.5
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true
+  },
+  {
+   "t": 2.636,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 31.7,
+   "z": 17.7,
+   "length_ms": 854,
+   "prominence_db": 15.1,
+   "bed_db": -31.9,
+   "peak_dbfs": -10.3,
+   "local_lufs": -24.9,
+   "centroid_hz": 2333,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.89
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.79
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 2.15
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.161
+    ],
+    [
+     "Door",
+     0.068
+    ]
+   ]
+  },
+  {
+   "t": 2.707,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 28.5,
+   "z": 14.4,
+   "length_ms": 606,
+   "prominence_db": 13.5,
+   "bed_db": -30.9,
+   "peak_dbfs": -5.6,
+   "local_lufs": -23.6,
+   "centroid_hz": 212,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 3.04
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.67
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 2.06
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true
+  },
+  {
+   "t": 2.792,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 25.1,
+   "z": 8.7,
+   "length_ms": 511,
+   "prominence_db": 13.1,
+   "bed_db": -29.6,
+   "peak_dbfs": -5.6,
+   "local_lufs": -21.3,
+   "centroid_hz": 210,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.34
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.09
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 2.03
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true
+  },
+  {
+   "t": 2.874,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 19.3,
+   "z": 6.2,
+   "length_ms": 234,
+   "prominence_db": 11.7,
+   "bed_db": -27.5,
+   "peak_dbfs": -5.6,
+   "local_lufs": -20.0,
+   "centroid_hz": 888,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.42
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.37
+    },
+    {
+     "tag": "a swoosh passing by",
+     "kind": "WHOOSH",
+     "z": 1.98
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": false
+  },
+  {
+   "t": 2.944,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.1,
+   "z": 3.9,
+   "length_ms": 130,
+   "prominence_db": 11.0,
+   "bed_db": -24.5,
+   "peak_dbfs": -5.6,
+   "local_lufs": -19.7,
+   "centroid_hz": 229,
+   "tags": [
+    {
+     "tag": "a deep cinematic boom",
+     "kind": "HIT",
+     "z": 2.32
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.0
+    },
+    {
+     "tag": "a drum hit",
+     "kind": "DRUM",
+     "z": 1.82
+    }
+   ],
+   "kind": "HIT",
+   "label": "deep cinematic boom",
+   "exposed": false
+  },
+  {
+   "t": 4.346,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 48.7,
+   "z": 22.2,
+   "length_ms": 522,
+   "prominence_db": 46.8,
+   "bed_db": -80.0,
+   "peak_dbfs": -6.3,
+   "local_lufs": -26.3,
+   "centroid_hz": 3457,
+   "tags": [
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 2.55
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.44
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 2.2
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "fast air whoosh",
+   "exposed": true
+  },
+  {
+   "t": 4.423,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 4.4,
+   "length_ms": 369,
+   "prominence_db": 59.3,
+   "bed_db": -80.0,
+   "peak_dbfs": -6.3,
+   "local_lufs": -20.8,
+   "centroid_hz": 2767,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.74
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 2.19
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 1.88
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.062
+    ]
+   ]
+  },
+  {
+   "t": 4.5,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 50.1,
+   "z": 10.6,
+   "length_ms": 274,
+   "prominence_db": 37.7,
+   "bed_db": -49.6,
+   "peak_dbfs": -6.3,
+   "local_lufs": -19.6,
+   "centroid_hz": 164,
+   "tags": [
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 2.49
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.14
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.04
+    }
+   ],
+   "kind": "UI",
+   "label": "camera shutter click",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.066
+    ],
+    [
+     "Music",
+     0.066
+    ],
+    [
+     "Sound effect",
+     0.052
+    ]
+   ]
+  },
+  {
+   "t": 4.53,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 37.0,
+   "z": 12.1,
+   "length_ms": 187,
+   "prominence_db": 27.2,
+   "bed_db": -39.2,
+   "peak_dbfs": -6.3,
+   "local_lufs": -19.6,
+   "centroid_hz": 279,
+   "tags": [
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.39
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 1.78
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 1.57
+    }
+   ],
+   "kind": "HIT",
+   "label": "punchy impact hit",
+   "exposed": true
+  },
+  {
+   "t": 4.646,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 5.8,
+   "z": 4.7,
+   "length_ms": 18,
+   "prominence_db": 10.8,
+   "bed_db": -26.9,
+   "peak_dbfs": -11.2,
+   "local_lufs": -19.5,
+   "centroid_hz": 401,
+   "tags": [
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 2.64
+    },
+    {
+     "tag": "a snare drum hit",
+     "kind": "DRUM",
+     "z": 1.65
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.5
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "cork pop",
+   "exposed": false,
+   "ast": [
+    [
+     "Single-lens reflex camera",
+     0.709
+    ],
+    [
+     "Camera",
+     0.123
+    ]
+   ]
+  },
+  {
+   "t": 4.696,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 5.5,
+   "z": 10.4,
+   "length_ms": 3,
+   "prominence_db": 0.0,
+   "bed_db": -18.2,
+   "peak_dbfs": -17.4,
+   "local_lufs": -19.6,
+   "centroid_hz": 4472,
+   "tags": [
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 2.19
+    },
+    {
+     "tag": "a fast air whoosh",
+     "kind": "WHOOSH",
+     "z": 1.76
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.59
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "cork pop",
+   "exposed": false
+  },
+  {
+   "t": 5.188,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 52.2,
+   "z": 43.6,
+   "length_ms": 10,
+   "prominence_db": 44.0,
+   "bed_db": -72.0,
+   "peak_dbfs": -20.9,
+   "local_lufs": -44.7,
+   "centroid_hz": 4196,
+   "tags": [
+    {
+     "tag": "a laptop key click",
+     "kind": "KEY",
+     "z": 1.97
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.86
+    },
+    {
+     "tag": "a mouse click",
+     "kind": "UI",
+     "z": 1.82
+    }
+   ],
+   "kind": "KEY",
+   "label": "laptop key click",
+   "exposed": true,
+   "ast": [
+    [
+     "Tick",
+     0.071
+    ],
+    [
+     "Sound effect",
+     0.053
+    ]
+   ]
+  },
+  {
+   "t": 6.003,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 39.8,
+   "length_ms": 233,
+   "prominence_db": 69.0,
+   "bed_db": -80.0,
+   "peak_dbfs": -6.1,
+   "local_lufs": -18.3,
+   "centroid_hz": 8998,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.56
+    },
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 1.95
+    },
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 1.86
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": true,
+   "ast": [
+    [
+     "Bicycle bell",
+     0.125
+    ],
+    [
+     "Sound effect",
+     0.082
+    ]
+   ]
+  },
+  {
+   "t": 6.131,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 4.3,
+   "z": 5.9,
+   "length_ms": 34,
+   "prominence_db": 30.7,
+   "bed_db": -44.3,
+   "peak_dbfs": -13.6,
+   "local_lufs": -18.2,
+   "centroid_hz": 8051,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.67
+    },
+    {
+     "tag": "a soft UI button tap",
+     "kind": "UI",
+     "z": 1.87
+    },
+    {
+     "tag": "a piano note",
+     "kind": "NOTE",
+     "z": 1.69
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.084
+    ],
+    [
+     "Bicycle bell",
+     0.061
+    ],
+    [
+     "Ding",
+     0.055
+    ]
+   ]
+  },
+  {
+   "t": 7.224,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 60.0,
+   "z": 37.7,
+   "length_ms": 155,
+   "prominence_db": 57.1,
+   "bed_db": -80.0,
+   "peak_dbfs": -16.1,
+   "local_lufs": -33.5,
+   "centroid_hz": 4643,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.21
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 1.97
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.73
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": true,
+   "ast": [
+    [
+     "Single-lens reflex camera",
+     0.188
+    ],
+    [
+     "Coin (dropping)",
+     0.136
+    ],
+    [
+     "Music",
+     0.053
+    ]
+   ]
+  },
+  {
+   "t": 7.434,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 9.8,
+   "z": 3.4,
+   "length_ms": 61,
+   "prominence_db": 3.4,
+   "bed_db": -35.3,
+   "peak_dbfs": -34.2,
+   "local_lufs": -33.5,
+   "centroid_hz": 4639,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.17
+    },
+    {
+     "tag": "a laptop key click",
+     "kind": "KEY",
+     "z": 1.6
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.51
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": false
+  },
+  {
+   "t": 9.102,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 44.9,
+   "z": 14.8,
+   "length_ms": 1112,
+   "prominence_db": 41.5,
+   "bed_db": -80.0,
+   "peak_dbfs": -29.9,
+   "local_lufs": -43.1,
+   "centroid_hz": 1348,
+   "tags": [
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 2.23
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.97
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.75
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "paper rustling",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.17
+    ],
+    [
+     "Music",
+     0.129
+    ],
+    [
+     "Speech",
+     0.108
+    ]
+   ]
+  },
+  {
+   "t": 9.434,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 9.0,
+   "z": 3.4,
+   "length_ms": 731,
+   "prominence_db": 7.4,
+   "bed_db": -38.6,
+   "peak_dbfs": -21.5,
+   "local_lufs": -35.2,
+   "centroid_hz": 2793,
+   "tags": [
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 2.26
+    },
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 2.21
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.1
+    }
+   ],
+   "kind": "RISER",
+   "label": "uplifter sweep",
+   "exposed": false
+  },
+  {
+   "t": 9.495,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.6,
+   "z": 3.4,
+   "length_ms": 693,
+   "prominence_db": 7.8,
+   "bed_db": -37.7,
+   "peak_dbfs": -19.5,
+   "local_lufs": -33.8,
+   "centroid_hz": 1827,
+   "tags": [
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 2.19
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.93
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.82
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "paper rustling",
+   "exposed": false
+  },
+  {
+   "t": 9.613,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 13.9,
+   "z": 4.0,
+   "length_ms": 575,
+   "prominence_db": 7.0,
+   "bed_db": -35.5,
+   "peak_dbfs": -16.0,
+   "local_lufs": -30.8,
+   "centroid_hz": 2719,
+   "tags": [
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 2.03
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.94
+    },
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 1.9
+    }
+   ],
+   "kind": "RISER",
+   "label": "uplifter sweep",
+   "exposed": false
+  },
+  {
+   "t": 9.688,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.6,
+   "z": 3.0,
+   "length_ms": 470,
+   "prominence_db": 7.6,
+   "bed_db": -33.1,
+   "peak_dbfs": -14.7,
+   "local_lufs": -28.7,
+   "centroid_hz": 1891,
+   "tags": [
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 2.53
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.92
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.88
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "paper rustling",
+   "exposed": false
+  },
+  {
+   "t": 9.748,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 11.9,
+   "z": 7.5,
+   "length_ms": 438,
+   "prominence_db": 7.5,
+   "bed_db": -31.4,
+   "peak_dbfs": -10.1,
+   "local_lufs": -26.6,
+   "centroid_hz": 1363,
+   "tags": [
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 2.24
+    },
+    {
+     "tag": "an uplifter sweep",
+     "kind": "RISER",
+     "z": 1.93
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.6
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "paper rustling",
+   "exposed": false
+  },
+  {
+   "t": 9.825,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 14.3,
+   "z": 3.5,
+   "length_ms": 346,
+   "prominence_db": 9.4,
+   "bed_db": -29.8,
+   "peak_dbfs": -7.8,
+   "local_lufs": -24.2,
+   "centroid_hz": 1908,
+   "tags": [
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 2.0
+    },
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 1.94
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.66
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "short swish",
+   "exposed": false
+  },
+  {
+   "t": 9.941,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 13.9,
+   "z": 3.4,
+   "length_ms": 230,
+   "prominence_db": 11.0,
+   "bed_db": -27.3,
+   "peak_dbfs": -7.5,
+   "local_lufs": -20.0,
+   "centroid_hz": 959,
+   "tags": [
+    {
+     "tag": "paper rustling",
+     "kind": "FOLEY",
+     "z": 1.94
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.93
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.6
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "paper rustling",
+   "exposed": false
+  },
+  {
+   "t": 10.036,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 21.8,
+   "z": 6.3,
+   "length_ms": 134,
+   "prominence_db": 10.1,
+   "bed_db": -23.3,
+   "peak_dbfs": -7.5,
+   "local_lufs": -19.5,
+   "centroid_hz": 205,
+   "tags": [
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.71
+    },
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 1.87
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 1.49
+    }
+   ],
+   "kind": "HIT",
+   "label": "sub bass drop",
+   "exposed": false
+  },
+  {
+   "t": 10.08,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 25.6,
+   "z": 4.5,
+   "length_ms": 89,
+   "prominence_db": 8.7,
+   "bed_db": -21.9,
+   "peak_dbfs": -7.5,
+   "local_lufs": -19.6,
+   "centroid_hz": 236,
+   "tags": [
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 1.47
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.36
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.32
+    }
+   ],
+   "kind": "HIT",
+   "label": "sub bass drop",
+   "exposed": false
+  },
+  {
+   "t": 10.117,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 21.6,
+   "z": 7.8,
+   "length_ms": 52,
+   "prominence_db": 7.2,
+   "bed_db": -20.7,
+   "peak_dbfs": -7.5,
+   "local_lufs": -19.8,
+   "centroid_hz": 279,
+   "tags": [
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 1.83
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.58
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.3
+    }
+   ],
+   "kind": "VOICE",
+   "label": "breath",
+   "exposed": false
+  },
+  {
+   "t": 10.331,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 47.2,
+   "z": 56.4,
+   "length_ms": 37,
+   "prominence_db": 14.0,
+   "bed_db": -35.0,
+   "peak_dbfs": -19.1,
+   "local_lufs": -26.7,
+   "centroid_hz": 368,
+   "tags": [
+    {
+     "tag": "a wooden block hit",
+     "kind": "FOLEY",
+     "z": 1.95
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.94
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.73
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "wooden block hit",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.152
+    ],
+    [
+     "Music",
+     0.05
+    ]
+   ]
+  },
+  {
+   "t": 11.121,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 59.8,
+   "z": 25.7,
+   "length_ms": 870,
+   "prominence_db": 59.7,
+   "bed_db": -80.0,
+   "peak_dbfs": -17.8,
+   "local_lufs": -26.4,
+   "centroid_hz": 414,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 3.8
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.88
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.64
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Chirp tone",
+     0.451
+    ],
+    [
+     "Singing bowl",
+     0.199
+    ],
+    [
+     "Sine wave",
+     0.192
+    ],
+    [
+     "Music",
+     0.097
+    ]
+   ]
+  },
+  {
+   "t": 12.8,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 43.8,
+   "z": 7.7,
+   "length_ms": 2000,
+   "prominence_db": 42.3,
+   "bed_db": -80.0,
+   "peak_dbfs": -13.7,
+   "local_lufs": -36.3,
+   "centroid_hz": 118,
+   "tags": [
+    {
+     "tag": "a deep cinematic boom",
+     "kind": "HIT",
+     "z": 2.23
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.0
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 1.87
+    }
+   ],
+   "kind": "HIT",
+   "label": "deep cinematic boom",
+   "exposed": true,
+   "ast": [
+    [
+     "Explosion",
+     0.682
+    ],
+    [
+     "Burst, pop",
+     0.23
+    ],
+    [
+     "Eruption",
+     0.224
+    ]
+   ]
+  },
+  {
+   "t": 13.441,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 35.9,
+   "z": 30.5,
+   "length_ms": 79,
+   "prominence_db": 10.0,
+   "bed_db": -12.2,
+   "peak_dbfs": -1.5,
+   "local_lufs": -7.5,
+   "centroid_hz": 242,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 3.2
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.11
+    },
+    {
+     "tag": "a punchy impact hit",
+     "kind": "HIT",
+     "z": 2.0
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.622,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 5.1,
+   "z": 5.0,
+   "length_ms": 83,
+   "prominence_db": 2.9,
+   "bed_db": -6.9,
+   "peak_dbfs": -1.8,
+   "local_lufs": -6.9,
+   "centroid_hz": 36,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.93
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.18
+    },
+    {
+     "tag": "a deep cinematic boom",
+     "kind": "HIT",
+     "z": 2.13
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.721,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 9.0,
+   "z": 3.1,
+   "length_ms": 112,
+   "prominence_db": 0.0,
+   "bed_db": -5.4,
+   "peak_dbfs": -1.8,
+   "local_lufs": -6.9,
+   "centroid_hz": 102,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 3.12
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.38
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.12
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.774,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 15.6,
+   "z": 3.6,
+   "length_ms": 59,
+   "prominence_db": 2.7,
+   "bed_db": -5.4,
+   "peak_dbfs": -1.8,
+   "local_lufs": -7.3,
+   "centroid_hz": 71,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.19
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.12
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.04
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.878,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.6,
+   "z": 6.9,
+   "length_ms": 51,
+   "prominence_db": 2.1,
+   "bed_db": -7.1,
+   "peak_dbfs": -1.8,
+   "local_lufs": -7.8,
+   "centroid_hz": 70,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.53
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.45
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.06
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.919,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 12.4,
+   "z": 3.0,
+   "length_ms": 94,
+   "prominence_db": 4.3,
+   "bed_db": -7.6,
+   "peak_dbfs": -1.8,
+   "local_lufs": -7.6,
+   "centroid_hz": 47,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.35
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.29
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.22
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 13.995,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 11.7,
+   "z": 3.3,
+   "length_ms": 77,
+   "prominence_db": 4.8,
+   "bed_db": -7.8,
+   "peak_dbfs": -1.9,
+   "local_lufs": -7.9,
+   "centroid_hz": 82,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.82
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.53
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 2.13
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 14.05,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 22.4,
+   "z": 16.4,
+   "length_ms": 52,
+   "prominence_db": 4.3,
+   "bed_db": -7.3,
+   "peak_dbfs": -1.8,
+   "local_lufs": -9.1,
+   "centroid_hz": 73,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.5
+    },
+    {
+     "tag": "a deep cinematic boom",
+     "kind": "HIT",
+     "z": 2.11
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.1
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 14.097,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 6.5,
+   "z": 3.7,
+   "length_ms": 23,
+   "prominence_db": 0.0,
+   "bed_db": -6.3,
+   "peak_dbfs": -4.1,
+   "local_lufs": -8.9,
+   "centroid_hz": 128,
+   "tags": [
+    {
+     "tag": "a kick drum",
+     "kind": "DRUM",
+     "z": 2.5
+    },
+    {
+     "tag": "a deep cinematic boom",
+     "kind": "HIT",
+     "z": 2.24
+    },
+    {
+     "tag": "a heavy thud",
+     "kind": "HIT",
+     "z": 2.15
+    }
+   ],
+   "kind": "DRUM",
+   "label": "kick drum",
+   "exposed": false
+  },
+  {
+   "t": 14.994,
+   "shape": "hit",
+   "band": "high",
+   "contrast_db": 17.3,
+   "z": 8.5,
+   "length_ms": 2,
+   "prominence_db": 0.0,
+   "bed_db": -25.1,
+   "peak_dbfs": -39.5,
+   "local_lufs": -30.3,
+   "centroid_hz": 1232,
+   "tags": [
+    {
+     "tag": "a small soft footstep",
+     "kind": "STEP",
+     "z": 2.27
+    },
+    {
+     "tag": "a soft UI button tap",
+     "kind": "UI",
+     "z": 2.09
+    },
+    {
+     "tag": "a laptop key click",
+     "kind": "KEY",
+     "z": 1.7
+    }
+   ],
+   "kind": "STEP",
+   "label": "small soft footstep",
+   "exposed": false
+  },
+  {
+   "t": 15.785,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 99.0,
+   "length_ms": 52,
+   "prominence_db": 62.4,
+   "bed_db": -80.0,
+   "peak_dbfs": -18.4,
+   "local_lufs": -32.0,
+   "centroid_hz": 1760,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.58
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.56
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.54
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true,
+   "ast": [
+    [
+     "Beep, bleep",
+     0.522
+    ],
+    [
+     "Sound effect",
+     0.053
+    ]
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "start": 0.0,
+   "end": 7.15,
+   "windows": 5,
+   "coherence": 0.829,
+   "music_genre": [
+    {
+     "tag": "glitch hop music",
+     "cat": "music_genre",
+     "z": 1.77,
+     "cos": 0.224
+    },
+    {
+     "tag": "minimal electronic music",
+     "cat": "music_genre",
+     "z": 1.11,
+     "cos": 0.155
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "futuristic music",
+     "cat": "music_mood",
+     "z": 1.06,
+     "cos": 0.15
+    },
+    {
+     "tag": "suspenseful build-up music",
+     "cat": "music_mood",
+     "z": 0.67,
+     "cos": 0.109
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "crisp hi-hats",
+     "cat": "instruments",
+     "z": 1.14,
+     "cos": 0.158
+    },
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 1.13,
+     "cos": 0.157
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "skylarks over a meadow",
+     "cat": "ambience",
+     "z": -0.23,
+     "cos": 0.014
+    },
+    {
+     "tag": "a crackling fire",
+     "cat": "ambience",
+     "z": -0.28,
+     "cos": 0.009
+    }
+   ],
+   "voice": [
+    {
+     "tag": "a person breathing",
+     "cat": "voice",
+     "z": -0.68,
+     "cos": -0.033
+    },
+    {
+     "tag": "a person coughing",
+     "cat": "voice",
+     "z": -1.06,
+     "cos": -0.073
+    }
+   ],
+   "lufs": -21.0,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.122,
+    "Speech": 0.005,
+    "Silence": 0.002
+   },
+   "ast_top": [
+    [
+     "Music",
+     0.122
+    ],
+    [
+     "Sound effect",
+     0.105
+    ],
+    [
+     "Ding",
+     0.09
+    ],
+    [
+     "Mechanisms",
+     0.062
+    ]
+   ],
+   "label": "also: ding (AST)"
+  },
+  {
+   "start": 7.15,
+   "end": 17.07,
+   "windows": 6,
+   "coherence": 0.815,
+   "music_genre": [
+    {
+     "tag": "glitch hop music",
+     "cat": "music_genre",
+     "z": 2.35,
+     "cos": 0.249
+    },
+    {
+     "tag": "trap beat",
+     "cat": "music_genre",
+     "z": 2.18,
+     "cos": 0.233
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "futuristic music",
+     "cat": "music_mood",
+     "z": 1.94,
+     "cos": 0.209
+    },
+    {
+     "tag": "aggressive music",
+     "cat": "music_mood",
+     "z": 0.93,
+     "cos": 0.111
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "a deep sub bass",
+     "cat": "instruments",
+     "z": 1.78,
+     "cos": 0.193
+    },
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 1.69,
+     "cos": 0.185
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "a thunderstorm",
+     "cat": "ambience",
+     "z": 0.17,
+     "cos": 0.038
+    },
+    {
+     "tag": "skylarks over a meadow",
+     "cat": "ambience",
+     "z": -0.14,
+     "cos": 0.008
+    }
+   ],
+   "voice": [
+    {
+     "tag": "a person breathing",
+     "cat": "voice",
+     "z": -0.41,
+     "cos": -0.018
+    },
+    {
+     "tag": "singing vocals",
+     "cat": "voice",
+     "z": -1.03,
+     "cos": -0.078
+    }
+   ],
+   "lufs": -12.4,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.135,
+    "Speech": 0.008,
+    "Silence": 0.015
+   },
+   "ast_top": [
+    [
+     "Music",
+     0.135
+    ],
+    [
+     "Sound effect",
+     0.053
+    ]
+   ],
+   "label": "unclear (no confident music / ambience / voice tag)"
+  }
+ ],
+ "sync": {},
+ "cuts": [],
+ "cut_method": "frame difference (earshot.video.cuts)",
+ "fps": 30.0,
+ "model_calls": {
+  "clap_event_windows": 52,
+  "ast_event_windows": 16,
+  "clap_section_windows": 11,
+  "ast_section_windows": 2
+ },
+ "timing_s": {
+  "decode_s": 0.14,
+  "loudness_s": 0.26,
+  "events_s": 0.17,
+  "beats_s": 0.11,
+  "cuts_s": 0.53,
+  "tag_events_s": 10.83,
+  "sections_s": 1.27,
+  "total_s": 13.31
+ },
+ "detail": "high",
+ "summary": "ref4.mp4: 0:00.00-0:17.07 (17.1 s). Loudness -14.8 LUFS integrated, true peak -1.5 dBTP, LRA 15.5 LU; loudest 0:11.50-0:14.50 (-12.1 LUFS short-term). 8 stop-down(s)/gap(s): 0:01.20 0.8 s drop, 0:03.50 0.9 s drop, 0:04.80 1.2 s drop, 0:06.20 1.1 s drop, 0:07.25 2.2 s drop. Quiet lead-in 0.3 s (near silence) and tail 1.3 s (drop). No steady beat grid (pulse clarity 0.10 < 0.15). 2 section(s): 0:00.00-0:07.15 also: ding (AST); 0:07.15-0:17.07 unclear (no confident music / ambience / voice tag). 52 events (3.0/s); 52 tagged (11 whoosh, 10 ui, 9 drum, 8 foley, 5 hit, 3 key, 3 riser, 2 step, 1 voice; tags are hints). Strongest accents over a running bed: 0:04.50 +38 dB (camera shutter click), 0:06.13 +31 dB (notification ding), 0:02.20 +22 dB (mouse click).",
+ "text": "ref4.mp4: 0:00.00-0:17.07 (17.1 s). Loudness -14.8 LUFS integrated, true peak -1.5 dBTP, LRA 15.5 LU; loudest 0:11.50-0:14.50 (-12.1 LUFS short-term). 8 stop-down(s)/gap(s): 0:01.20 0.8 s drop, 0:03.50 0.9 s drop, 0:04.80 1.2 s drop, 0:06.20 1.1 s drop, 0:07.25 2.2 s drop. Quiet lead-in 0.3 s (near silence) and tail 1.3 s (drop). No steady beat grid (pulse clarity 0.10 < 0.15). 2 section(s): 0:00.00-0:07.15 also: ding (AST); 0:07.15-0:17.07 unclear (no confident music / ambience / voice tag). 52 events (3.0/s); 52 tagged (11 whoosh, 10 ui, 9 drum, 8 foley, 5 hit, 3 key, 3 riser, 2 step, 1 voice; tags are hints). Strongest accents over a running bed: 0:04.50 +38 dB (camera shutter click), 0:06.13 +31 dB (notification ding), 0:02.20 +22 dB (mouse click).\n\nSECTIONS\n  0:00.00-0:07.15  also: ding (AST)  -21 LUFS  [AST music 0.12, speech 0.01]\n  0:07.15-0:17.07  unclear (no confident music / ambience / voice tag)  -12 LUFS  [AST music 0.14, speech 0.01]\n\nTRANSCRIPT   time  kind   what (CLAP tag / runner-up)                     peak  over bed  length  centroid  | sync\n== 0:00.00-0:07.15  also: ding (AST)\n 0:00.00  GAP    near silence 0.30 s (< -70 LUFS) = lead-in\n 0:00.30  UI     notification ding / reverse cymbal swell         -3.9 dBFS   silent   877 ms    97 Hz  [AST Ding 0.14]\n 0:00.51  UI     notification ding / spacebar press               -3.9 dBFS +12.7 dB    85 ms  2.4 kHz  [AST Sound effect 0.14]\n 0:00.54  KEY    spacebar press / toggle switch click             -3.9 dBFS +12.2 dB    54 ms  6.2 kHz\n 0:01.18  STEP?  small soft footstep / soft UI button tap        -17.3 dBFS  +0.0 dB     2 ms   619 Hz\n 0:01.20  GAP    drop 0.80 s (-69 LUFS)\n 0:02.02  WHOOSH whip pan whoosh transition                       -9.9 dBFS   silent  1502 ms   235 Hz\n 0:02.12  UI     mouse click / spacebar press                    -11.4 dBFS   silent    39 ms   919 Hz  [AST Computer keyboard 0.11]\n 0:02.20  UI     mouse click / plastic click                      -9.9 dBFS +22.1 dB   139 ms   128 Hz  | strong accent (summary)\n 0:02.30  KEY    spacebar press / mouse click                     -9.9 dBFS +19.7 dB    40 ms  2.7 kHz\n 0:02.39  WHOOSH whip pan whoosh transition                       -9.0 dBFS +19.2 dB  1105 ms  2.0 kHz\n 0:02.46  UI     mouse click / spacebar press                    -11.1 dBFS +17.4 dB    49 ms  1.8 kHz\n 0:02.55  WHOOSH whip pan whoosh transition / rising riser buil   -9.0 dBFS +16.2 dB   767 ms   141 Hz\n 0:02.64  WHOOSH whip pan whoosh transition                      -10.3 dBFS +15.1 dB   854 ms  2.3 kHz  [AST Sound effect 0.16]\n 0:02.71  WHOOSH whip pan whoosh transition                       -5.6 dBFS +13.5 dB   606 ms   212 Hz\n 0:02.79  WHOOSH whip pan whoosh transition / spacebar press      -5.6 dBFS +13.1 dB   511 ms   210 Hz\n 0:02.87  WHOOSH? whip pan whoosh transition                       -5.6 dBFS +11.7 dB   234 ms   888 Hz\n 0:02.94  HIT?   deep cinematic boom / drum hit                   -5.6 dBFS +11.0 dB   130 ms   229 Hz\n 0:03.50  GAP    drop 0.95 s (-64 LUFS)\n 0:04.35  WHOOSH fast air whoosh / camera shutter click           -6.3 dBFS   silent   522 ms  3.5 kHz\n 0:04.42  WHOOSH whip pan whoosh transition / camera shutter cl   -6.3 dBFS   silent   369 ms  2.8 kHz  [AST Speech 0.06]\n 0:04.50  UI     camera shutter click / punchy impact hit         -6.3 dBFS +37.7 dB   274 ms   164 Hz  [AST Speech 0.07]  | strong accent (summary)\n 0:04.53  HIT    punchy impact hit / camera shutter click         -6.3 dBFS +27.2 dB   187 ms   279 Hz\n 0:04.65  FOLEY? cork pop / snare drum hit                       -11.2 dBFS +10.8 dB    18 ms   401 Hz  [AST Single-lens reflex camera 0.71]\n 0:04.70  FOLEY? cork pop / fast air whoosh                      -17.4 dBFS  +0.0 dB     3 ms  4.5 kHz\n 0:04.80  GAP    drop 1.20 s (-65 LUFS)\n 0:05.19  KEY    laptop key click / short swish                  -20.9 dBFS   silent    10 ms  4.2 kHz  [AST Tick 0.07]\n 0:06.00  UI     notification ding / water drop                   -6.1 dBFS   silent   233 ms  9.0 kHz  [AST Bicycle bell 0.12]\n 0:06.13  UI     notification ding / piano note                  -13.6 dBFS +30.7 dB    34 ms  8.1 kHz  [AST Sound effect 0.08]  | strong accent (summary)\n 0:06.20  GAP    drop 1.05 s (-61 LUFS)\n== 0:07.15-0:17.07  unclear (no confident music / ambience / voice tag)\n 0:07.22  WHOOSH whip pan whoosh transition / camera shutter cl  -16.1 dBFS   silent   155 ms  4.6 kHz  [AST Single-lens reflex camera 0.19]\n 0:07.25  GAP    drop 2.25 s (-49 LUFS)\n 0:07.43  UI?    chat message pop / laptop key click             -34.2 dBFS  +3.4 dB    61 ms  4.6 kHz\n 0:09.10  FOLEY  paper rustling / reverse cymbal swell           -29.9 dBFS   silent  1112 ms  1.3 kHz  [AST Sound effect 0.17]\n 0:09.43  RISER? uplifter sweep / paper rustling                 -21.5 dBFS  +7.4 dB   731 ms  2.8 kHz\n 0:09.49  FOLEY? paper rustling / reverse cymbal swell           -19.5 dBFS  +7.8 dB   693 ms  1.8 kHz\n 0:09.61  RISER? uplifter sweep / paper rustling                 -16.0 dBFS  +7.0 dB   575 ms  2.7 kHz\n 0:09.69  FOLEY? paper rustling / breath                         -14.7 dBFS  +7.6 dB   470 ms  1.9 kHz\n 0:09.75  FOLEY? paper rustling / uplifter sweep                 -10.1 dBFS  +7.5 dB   438 ms  1.4 kHz\n 0:09.82  WHOOSH? short swish / paper rustling                     -7.8 dBFS  +9.4 dB   346 ms  1.9 kHz\n 0:09.94  FOLEY? paper rustling / spacebar press                  -7.5 dBFS +11.0 dB   230 ms   959 Hz\n 0:10.04  HIT?   sub bass drop / kick drum                        -7.5 dBFS +10.1 dB   134 ms   205 Hz\n 0:10.08  HIT?   sub bass drop / spacebar press                   -7.5 dBFS  +8.7 dB    89 ms   236 Hz\n 0:10.12  VOICE? breath / cork pop                                -7.5 dBFS  +7.2 dB    52 ms   279 Hz\n 0:10.33  FOLEY  wooden block hit                                -19.1 dBFS +14.0 dB    37 ms   368 Hz  [AST Sound effect 0.15]\n 0:10.35  GAP    drop 0.75 s (-68 LUFS)\n 0:11.12  RISER  reverse cymbal swell / glockenspiel note        -17.8 dBFS   silent   870 ms   414 Hz  [AST Chirp tone 0.45]\n 0:12.00  GAP    drop 0.90 s (-66 LUFS)\n 0:12.80  HIT    deep cinematic boom                             -13.7 dBFS   silent  2000 ms   118 Hz  [AST Explosion 0.68]\n 0:13.44  DRUM?  kick drum / heavy thud                           -1.5 dBFS +10.0 dB    79 ms   242 Hz\n 0:13.62  DRUM?  kick drum / heavy thud                           -1.8 dBFS  +2.9 dB    83 ms    36 Hz\n 0:13.72  DRUM?  kick drum / sub bass drop                        -1.8 dBFS  +0.0 dB   112 ms   102 Hz\n 0:13.77  DRUM?  kick drum / heavy thud                           -1.8 dBFS  +2.7 dB    59 ms    71 Hz\n 0:13.88  DRUM?  kick drum / heavy thud                           -1.8 dBFS  +2.1 dB    51 ms    70 Hz\n 0:13.92  DRUM?  kick drum / heavy thud                           -1.8 dBFS  +4.3 dB    94 ms    47 Hz\n 0:13.99  DRUM?  kick drum / heavy thud                           -1.9 dBFS  +4.8 dB    77 ms    82 Hz\n 0:14.05  DRUM?  kick drum / deep cinematic boom                  -1.8 dBFS  +4.3 dB    52 ms    73 Hz\n 0:14.10  DRUM?  kick drum / deep cinematic boom                  -4.1 dBFS  +0.0 dB    23 ms   128 Hz\n 0:14.95  GAP    drop 0.80 s (-68 LUFS)\n 0:14.99  STEP?  small soft footstep / soft UI button tap        -39.5 dBFS  +0.0 dB     2 ms  1.2 kHz\n 0:15.79  UI     chat message pop / glockenspiel note            -18.4 dBFS   silent    52 ms  1.8 kHz  [AST Beep, bleep 0.52]\n 0:15.80  GAP    drop 1.27 s (-68 LUFS) = tail\n\nNOTES  times, levels, loudness and sync offsets are measurements. Event kinds / tags are CLAP guesses: '?' = the event is less than 12 dB over its bed, so its excerpt is mostly bed and the tag a weak hint (right kind about 1 in 4 on the tuning mixes, 1 in 2 for exposed events; often wrong on music and voice). Where AST ran, its speech overrides the kind with VOICE. Section genres marked ? are weak. 'over bed' = how far the event rises over the level just before it; 'silent' = that bed was below -60 (after a gap the rise means nothing). Full data: --json.",
+ "cached": false
+}

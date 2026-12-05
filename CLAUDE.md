@@ -31,7 +31,8 @@ across sentences so the meaning changes). 7. The ending that pays off the hook.
 - Hook in the first 1–2 s: no greetings/intros. Open on the strongest line or a visual contrast.
 - Every 2–4 s something new: punch-in/out (1.0→1.12 on emphasis), B-roll, graphic, layout change — motivated by
   the words. Kill dead air (keep natural breaths, ~0.15–0.25 s).
-- Sound: user's SFX pack first (see memory/PROJECT_CONTEXT), music ducked under voice (voice −14 LUFS integrated
+- Sound: follow `docs/SOUND_DESIGN.md` (rules from the user's reference reels); every sound has a visual owner;
+  never cover the voice; picture is never re-encoded by the sound step (`tools/sfx_qa.py` checks); music ducked under voice (voice −14 LUFS integrated
   final, music −28…−32 under speech).
 - End on a payoff line + clean outro beat, never a random cut.
 
@@ -64,6 +65,9 @@ beat give a reason to keep watching? Fix and re-check before saying "done". Send
 | Full produced pieces (explainers, stock montage) | OpenMontage in `/home/user/OpenMontage` (no paid keys) |
 | Guide-subtitle transcript | `tools/ocr_subs.py` |
 | Font checks | `tools/kk_font_check.py`, `tools/ass_font_guard.py` |
+| Sound design (event map → real SFX → MP4 + SFX stem) | `tools/sfx_auto.sh draft|mix` (Real SFX skill) — rules in `docs/SOUND_DESIGN.md` |
+| Find licensed SFX | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
+| Make / hear missing sounds | `earshot` CLI, skill and MCP (`earshot make`, `build`, `timeline`, `describe`) |
 
 ## Housekeeping
 Keep `PROJECT_CONTEXT.md` current (progress, decisions, known issues, next steps) before a session ends; commit and

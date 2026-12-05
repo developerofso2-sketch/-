@@ -37,6 +37,20 @@ no conflict. ghost-editor pins hyperframes 0.8.159 via its own `scripts/HF_VERSI
 Also available: tesseract 5 with `kaz` + `rus`; openai-whisper; Playwright Chromium; ffmpeg 6.1.1 (libass, libvpx,
 x264/x265). ElevenLabs connector is attached (paid credits — ask first).
 
+## Sound design (added 2026-12-05)
+- References: 7 TikToks the user likes, analysed in `docs/SOUND_DESIGN.md` (media in `refs/src/`, git-ignored).
+- **Real SFX** (Clipwing/skills/real-sfx): skill at `~/.claude/skills/real-sfx`, uisfx (78 CC0 UI cues), yamnet ears
+  installed; libraries in its `config.json`: `kz_library` = `sfx_library/` (ours), `ghost_mixkit` (78 Mixkit files).
+  Tested end to end on ref3/ref7: picture MD5 identical, lag 0 ms, original kept (corr 1.000), separate SFX WAV.
+- **earshot 1.0.0** (Leonxlnx/earshot): `uv tool` at `~/.local/bin/earshot` (py3.12, CPU torch), extras
+  listen/measure/images/mcp, models cached (~2.2 GB in `~/.cache/earshot`), skills `earshot` + `real-sound`,
+  MCP server `earshot` (user scope, 20 tools — verified with a JSON-RPC handshake). `make`, `build`, `timeline` tested.
+- **Openverse**: the GitHub repo is the web service itself (Django API + Airflow catalog + Nuxt site); self-hosting
+  it gives an empty index, so we use its **public API** via `tools/openverse_sfx.py` (licence filter cc0/pdm/by,
+  sound_effect category, trim + normalise, catalog.csv in Real SFX format, CREDITS.md). Anonymous quota is per IP
+  (1000/day) and the cloud IP is shared → often 429. Fix: personal API key (needs an email — ask the user).
+- Pipeline: `tools/sfx_auto.sh draft|mix`, hard QA `tools/sfx_qa.py`.
+
 ## Fonts (`assets/fonts/`)
 Variable masters: Golos Text, Montserrat (+Italic), Noto Sans, Rubik, Oswald, Onest. Static instances in
 `static/` named `KZ <Family> <Weight>` (Medium/SemiBold/Bold/ExtraBold/Black). Rejected sample: `_bad/Unbounded`.
@@ -71,6 +85,10 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
 - Environment setup script contains bare hostnames (fails with exit 127). Harmless but noisy; the user can replace it
   in environment settings (proposed fix was declined on 2026-12-05).
 - ffmpeg 6.1.1 is older than upstream CVE-2026-8461 fix (MagicYUV decoder) — not used for our inputs.
+
+## Next steps (sound)
+- Fill `sfx_library/` from `sfx_library/plan.json` (57 queries over 16 categories) when the Openverse quota allows.
+- First real job: run the sound pipeline on the user's next reel.
 
 ## Next steps
 1. User sends first source video (+ optional script and reference Reels).

@@ -1,0 +1,1538 @@
+{
+ "file": "refs/src/ref6.mp4",
+ "video": "refs/src/ref6.mp4",
+ "start": 0.0,
+ "end": 15.582,
+ "duration": 15.582,
+ "file_duration": 15.582,
+ "context": [
+  0.0,
+  15.582
+ ],
+ "has_audio": true,
+ "lossy": true,
+ "loudness": {
+  "integrated_lufs": -19.7,
+  "true_peak_dbtp": 1.2,
+  "digital_silence": false,
+  "max_momentary": {
+   "t": 10.6,
+   "lufs": -12.9
+  },
+  "momentary": {
+   "t0": 0.2,
+   "dt": 0.1,
+   "lufs": [
+    -22.1,
+    -26.7,
+    -29.5,
+    -31.7,
+    -34.1,
+    -38.5,
+    -40.3,
+    -42.7,
+    -44.7,
+    -46.7,
+    -49.0,
+    -52.8,
+    -56.4,
+    -58.8,
+    -65.2,
+    -48.4,
+    -24.8,
+    -24.3,
+    -24.2,
+    -24.3,
+    -33.7,
+    -46.8,
+    -58.2,
+    -70.0,
+    -68.5,
+    -23.4,
+    -21.3,
+    -19.3,
+    -19.3,
+    -21.5,
+    -23.7,
+    -46.9,
+    -49.1,
+    -52.1,
+    -55.5,
+    -60.1,
+    -30.1,
+    -23.5,
+    -23.5,
+    -23.5,
+    -24.6,
+    -50.8,
+    -70.0,
+    -65.0,
+    -41.8,
+    -22.9,
+    -20.0,
+    -19.1,
+    -18.4,
+    -19.7,
+    -21.8,
+    -23.2,
+    -25.3,
+    -27.1,
+    -29.0,
+    -30.8,
+    -32.6,
+    -34.1,
+    -35.4,
+    -36.5,
+    -37.1,
+    -37.3,
+    -37.5,
+    -38.2,
+    -38.4,
+    -39.1,
+    -40.6,
+    -42.7,
+    -47.0,
+    -31.2,
+    -23.0,
+    -21.0,
+    -20.1,
+    -20.0,
+    -22.1,
+    -24.5,
+    -27.1,
+    -29.7,
+    -32.4,
+    -35.4,
+    -39.1,
+    -43.2,
+    -48.3,
+    -54.7,
+    -70.0,
+    -70.0,
+    -70.0,
+    -29.4,
+    -16.6,
+    -13.3,
+    -13.3,
+    -13.4,
+    -16.0,
+    -52.4,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -15.3,
+    -14.0,
+    -13.3,
+    -12.9,
+    -15.7,
+    -17.1,
+    -17.9,
+    -18.4,
+    -19.0,
+    -19.5,
+    -19.9,
+    -20.8,
+    -21.8,
+    -22.4,
+    -23.3,
+    -25.1,
+    -25.5,
+    -25.9,
+    -27.5,
+    -28.8,
+    -30.6,
+    -33.2,
+    -38.4,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0,
+    -70.0
+   ]
+  },
+  "max_short_term": {
+   "start": 9.0,
+   "end": 12.0,
+   "lufs": -17.8
+  },
+  "short_term": {
+   "t0": 1.5,
+   "dt": 0.5,
+   "lufs": [
+    -26.2,
+    -26.8,
+    -26.6,
+    -25.8,
+    -24.5,
+    -23.5,
+    -24.5,
+    -25.2,
+    -25.4,
+    -24.5,
+    -25.7,
+    -27.6,
+    -27.9,
+    -21.0,
+    -21.1,
+    -19.7,
+    -18.5,
+    -18.0,
+    -17.8,
+    -19.8,
+    -19.8,
+    -21.8,
+    -25.8,
+    -30.6,
+    -37.5,
+    -70.0
+   ]
+  },
+  "lra_lu": 9.8,
+  "silences": [
+   {
+    "start": 0.7,
+    "end": 1.9,
+    "dur": 1.2,
+    "kind": "drop",
+    "level_lufs": -54.7
+   },
+   {
+    "start": 2.05,
+    "end": 2.8,
+    "dur": 0.75,
+    "kind": "drop",
+    "level_lufs": -60.8
+   },
+   {
+    "start": 3.1,
+    "end": 3.95,
+    "dur": 0.85,
+    "kind": "drop",
+    "level_lufs": -57.5
+   },
+   {
+    "start": 4.1,
+    "end": 4.75,
+    "dur": 0.65,
+    "kind": "drop",
+    "level_lufs": -64.3
+   },
+   {
+    "start": 6.8,
+    "end": 7.25,
+    "dur": 0.45,
+    "kind": "drop",
+    "level_lufs": -63.3
+   },
+   {
+    "start": 8.15,
+    "end": 9.05,
+    "dur": 0.9,
+    "kind": "drop",
+    "level_lufs": -63.0
+   },
+   {
+    "start": 9.25,
+    "end": 10.4,
+    "dur": 1.15,
+    "kind": "drop",
+    "level_lufs": -66.4
+   },
+   {
+    "start": 12.4,
+    "end": 15.58,
+    "dur": 3.18,
+    "kind": "near silence",
+    "level_lufs": -70.0,
+    "where": "tail"
+   }
+  ],
+  "clipping": {
+   "samples": 2,
+   "runs": 0,
+   "times": []
+  }
+ },
+ "music": {
+  "tempo": 89.7,
+  "tempo_alt": null,
+  "beats": [
+   0.01,
+   0.68,
+   1.27,
+   1.88,
+   2.56,
+   3.25,
+   3.98,
+   4.65,
+   5.32,
+   5.95,
+   6.62,
+   7.27,
+   7.93,
+   8.5,
+   9.08,
+   9.71,
+   10.35,
+   11.06,
+   11.74,
+   12.38,
+   13.05,
+   13.72,
+   14.39,
+   15.06
+  ],
+  "downbeats": [
+   1.88,
+   4.65,
+   7.27,
+   9.71,
+   12.38,
+   15.06
+  ],
+  "pulse_clarity": 0.107,
+  "beat_regularity": 0.059,
+  "confidence": "none",
+  "note": "beats at 10 ms resolution; downbeats are a guess (4/4 assumed); tempo may be half/double the felt tempo"
+ },
+ "events": [
+  {
+   "t": 0.021,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 29.0,
+   "z": 99.0,
+   "length_ms": 59,
+   "prominence_db": 69.1,
+   "bed_db": -80.0,
+   "peak_dbfs": -8.1,
+   "local_lufs": -22.1,
+   "centroid_hz": 1282,
+   "tags": [
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.44
+    },
+    {
+     "tag": "a wooden block hit",
+     "kind": "FOLEY",
+     "z": 2.19
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.95
+    }
+   ],
+   "kind": "NOTE",
+   "label": "glockenspiel note",
+   "exposed": true,
+   "ast": [
+    [
+     "Music",
+     0.223
+    ],
+    [
+     "Sound effect",
+     0.069
+    ],
+    [
+     "Ding",
+     0.066
+    ]
+   ]
+  },
+  {
+   "t": 0.105,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 5.8,
+   "z": 3.6,
+   "length_ms": 98,
+   "prominence_db": 0.0,
+   "bed_db": -17.7,
+   "peak_dbfs": -17.8,
+   "local_lufs": -22.1,
+   "centroid_hz": 2237,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.66
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.24
+    },
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 1.78
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": false
+  },
+  {
+   "t": 0.192,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 3.7,
+   "z": 4.7,
+   "length_ms": 11,
+   "prominence_db": 0.0,
+   "bed_db": -22.1,
+   "peak_dbfs": -19.4,
+   "local_lufs": -22.1,
+   "centroid_hz": 2013,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.37
+    },
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 2.22
+    },
+    {
+     "tag": "glass clinking",
+     "kind": "FOLEY",
+     "z": 2.0
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": false
+  },
+  {
+   "t": 0.25,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 5.7,
+   "z": 3.1,
+   "length_ms": 3,
+   "prominence_db": 0.0,
+   "bed_db": -22.9,
+   "peak_dbfs": -21.9,
+   "local_lufs": -24.9,
+   "centroid_hz": 5885,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.61
+    },
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 2.51
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.22
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": false
+  },
+  {
+   "t": 0.36,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.4,
+   "z": 13.4,
+   "length_ms": 52,
+   "prominence_db": 0.0,
+   "bed_db": -24.4,
+   "peak_dbfs": -19.2,
+   "local_lufs": -28.0,
+   "centroid_hz": 5171,
+   "tags": [
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 2.12
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.08
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.05
+    }
+   ],
+   "kind": "NOTE",
+   "label": "bell chime",
+   "exposed": false
+  },
+  {
+   "t": 0.624,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 5.9,
+   "z": 6.0,
+   "length_ms": 3,
+   "prominence_db": 0.0,
+   "bed_db": -30.6,
+   "peak_dbfs": -29.8,
+   "local_lufs": -34.9,
+   "centroid_hz": 4053,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.1
+    },
+    {
+     "tag": "glass clinking",
+     "kind": "FOLEY",
+     "z": 1.66
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.5
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": false
+  },
+  {
+   "t": 0.704,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.6,
+   "z": 5.0,
+   "length_ms": 95,
+   "prominence_db": 0.0,
+   "bed_db": -35.4,
+   "peak_dbfs": -31.1,
+   "local_lufs": -38.6,
+   "centroid_hz": 6711,
+   "tags": [
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.86
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.78
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.71
+    }
+   ],
+   "kind": "UI",
+   "label": "notification ding",
+   "exposed": false
+  },
+  {
+   "t": 0.922,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 9.2,
+   "z": 5.9,
+   "length_ms": 58,
+   "prominence_db": 0.0,
+   "bed_db": -40.9,
+   "peak_dbfs": -36.2,
+   "local_lufs": -43.2,
+   "centroid_hz": 2363,
+   "tags": [
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 1.88
+    },
+    {
+     "tag": "a piano note",
+     "kind": "NOTE",
+     "z": 1.72
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.63
+    }
+   ],
+   "kind": "NOTE",
+   "label": "bell chime",
+   "exposed": false
+  },
+  {
+   "t": 1.048,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 8.3,
+   "z": 12.0,
+   "length_ms": 13,
+   "prominence_db": 0.6,
+   "bed_db": -42.4,
+   "peak_dbfs": -35.8,
+   "local_lufs": -45.6,
+   "centroid_hz": 1557,
+   "tags": [
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.0
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.79
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.77
+    }
+   ],
+   "kind": "NOTE",
+   "label": "glockenspiel note",
+   "exposed": false,
+   "ast": [
+    [
+     "Bicycle bell",
+     0.16
+    ],
+    [
+     "Ding",
+     0.111
+    ],
+    [
+     "Bell",
+     0.111
+    ]
+   ]
+  },
+  {
+   "t": 1.145,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 4.4,
+   "z": 5.0,
+   "length_ms": 8,
+   "prominence_db": 0.0,
+   "bed_db": -43.8,
+   "peak_dbfs": -44.0,
+   "local_lufs": -48.0,
+   "centroid_hz": 6137,
+   "tags": [
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.98
+    },
+    {
+     "tag": "a piano note",
+     "kind": "NOTE",
+     "z": 1.76
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.71
+    }
+   ],
+   "kind": "NOTE",
+   "label": "celesta note",
+   "exposed": false
+  },
+  {
+   "t": 1.385,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 10.5,
+   "z": 7.6,
+   "length_ms": 31,
+   "prominence_db": 5.9,
+   "bed_db": -53.1,
+   "peak_dbfs": -41.7,
+   "local_lufs": -55.9,
+   "centroid_hz": 893,
+   "tags": [
+    {
+     "tag": "a small soft footstep",
+     "kind": "STEP",
+     "z": 2.16
+    },
+    {
+     "tag": "a plucked string note",
+     "kind": "NOTE",
+     "z": 2.07
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.91
+    }
+   ],
+   "kind": "STEP",
+   "label": "small soft footstep",
+   "exposed": false,
+   "ast": [
+    [
+     "Beep, bleep",
+     0.084
+    ],
+    [
+     "Sound effect",
+     0.083
+    ]
+   ]
+  },
+  {
+   "t": 1.913,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 56.9,
+   "length_ms": 162,
+   "prominence_db": 65.8,
+   "bed_db": -80.0,
+   "peak_dbfs": -11.1,
+   "local_lufs": -24.3,
+   "centroid_hz": 625,
+   "tags": [
+    {
+     "tag": "a drum hit",
+     "kind": "DRUM",
+     "z": 2.51
+    },
+    {
+     "tag": "a wooden block hit",
+     "kind": "FOLEY",
+     "z": 2.4
+    },
+    {
+     "tag": "a sub bass drop",
+     "kind": "HIT",
+     "z": 1.84
+    }
+   ],
+   "kind": "DRUM",
+   "label": "drum hit",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.138
+    ],
+    [
+     "Grunt",
+     0.057
+    ]
+   ]
+  },
+  {
+   "t": 2.777,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 33.9,
+   "z": 7.6,
+   "length_ms": 799,
+   "prominence_db": 65.9,
+   "bed_db": -80.0,
+   "peak_dbfs": -10.7,
+   "local_lufs": -21.4,
+   "centroid_hz": 1849,
+   "tags": [
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 2.12
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.75
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.72
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "water drop",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.202
+    ],
+    [
+     "Quack",
+     0.08
+    ]
+   ]
+  },
+  {
+   "t": 2.847,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 5.2,
+   "length_ms": 238,
+   "prominence_db": 69.2,
+   "bed_db": -80.0,
+   "peak_dbfs": -10.7,
+   "local_lufs": -20.2,
+   "centroid_hz": 2314,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.05
+    },
+    {
+     "tag": "a spacebar press",
+     "kind": "KEY",
+     "z": 1.63
+    },
+    {
+     "tag": "a camera shutter click",
+     "kind": "UI",
+     "z": 1.59
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true,
+   "ast": [
+    [
+     "Quack",
+     0.084
+    ],
+    [
+     "Speech",
+     0.06
+    ],
+    [
+     "Sound effect",
+     0.053
+    ]
+   ]
+  },
+  {
+   "t": 2.988,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 9.3,
+   "z": 4.4,
+   "length_ms": 572,
+   "prominence_db": 41.8,
+   "bed_db": -53.7,
+   "peak_dbfs": -12.7,
+   "local_lufs": -19.3,
+   "centroid_hz": 4111,
+   "tags": [
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.74
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.72
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.69
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "cork pop",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.088
+    ],
+    [
+     "Owl",
+     0.071
+    ],
+    [
+     "Squeal",
+     0.058
+    ],
+    [
+     "Squawk",
+     0.055
+    ]
+   ]
+  },
+  {
+   "t": 3.045,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 9.0,
+   "z": 7.9,
+   "length_ms": 304,
+   "prominence_db": 14.9,
+   "bed_db": -26.8,
+   "peak_dbfs": -12.7,
+   "local_lufs": -19.3,
+   "centroid_hz": 3905,
+   "tags": [
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 2.82
+    },
+    {
+     "tag": "a breath",
+     "kind": "VOICE",
+     "z": 2.45
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.49
+    }
+   ],
+   "kind": "VOICE",
+   "label": "short vocal sound",
+   "exposed": true
+  },
+  {
+   "t": 3.991,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 74.1,
+   "length_ms": 98,
+   "prominence_db": 69.6,
+   "bed_db": -80.0,
+   "peak_dbfs": -9.3,
+   "local_lufs": -23.5,
+   "centroid_hz": 3385,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.99
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.58
+    },
+    {
+     "tag": "a celesta note",
+     "kind": "NOTE",
+     "z": 1.22
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true,
+   "ast": [
+    [
+     "Squeak",
+     0.211
+    ]
+   ]
+  },
+  {
+   "t": 4.654,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 33.1,
+   "z": 14.3,
+   "length_ms": 2000,
+   "prominence_db": 35.0,
+   "bed_db": -80.0,
+   "peak_dbfs": -11.0,
+   "local_lufs": -26.2,
+   "centroid_hz": 3136,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 2.94
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.87
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.42
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true
+  },
+  {
+   "t": 4.69,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 44.4,
+   "z": 4.3,
+   "length_ms": 2000,
+   "prominence_db": 37.9,
+   "bed_db": -80.0,
+   "peak_dbfs": -11.0,
+   "local_lufs": -23.6,
+   "centroid_hz": 5924,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 3.35
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.97
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.74
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true
+  },
+  {
+   "t": 4.791,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 37.8,
+   "z": 23.5,
+   "length_ms": 1173,
+   "prominence_db": 65.8,
+   "bed_db": -80.0,
+   "peak_dbfs": -11.0,
+   "local_lufs": -20.2,
+   "centroid_hz": 1172,
+   "tags": [
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 3.51
+    },
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 1.84
+    },
+    {
+     "tag": "a short vocal sound",
+     "kind": "VOICE",
+     "z": 1.57
+    }
+   ],
+   "kind": "RISER",
+   "label": "reverse cymbal swell",
+   "exposed": true,
+   "ast": [
+    [
+     "Speech",
+     0.066
+    ],
+    [
+     "Gasp",
+     0.064
+    ]
+   ]
+  },
+  {
+   "t": 5.165,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 17.6,
+   "z": 5.9,
+   "length_ms": 238,
+   "prominence_db": 0.0,
+   "bed_db": -17.8,
+   "peak_dbfs": -13.2,
+   "local_lufs": -21.0,
+   "centroid_hz": 1368,
+   "tags": [
+    {
+     "tag": "a whip pan whoosh transition",
+     "kind": "WHOOSH",
+     "z": 2.14
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.58
+    },
+    {
+     "tag": "a short swish",
+     "kind": "WHOOSH",
+     "z": 1.42
+    }
+   ],
+   "kind": "WHOOSH",
+   "label": "whip pan whoosh transition",
+   "exposed": false,
+   "ast": [
+    [
+     "Speech",
+     0.224
+    ],
+    [
+     "Music",
+     0.179
+    ],
+    [
+     "Sound effect",
+     0.057
+    ]
+   ]
+  },
+  {
+   "t": 7.282,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 54.5,
+   "length_ms": 694,
+   "prominence_db": 64.9,
+   "bed_db": -80.0,
+   "peak_dbfs": -9.6,
+   "local_lufs": -21.3,
+   "centroid_hz": 1351,
+   "tags": [
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 1.88
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.47
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.47
+    }
+   ],
+   "kind": "NOTE",
+   "label": "glockenspiel note",
+   "exposed": true,
+   "ast": [
+    [
+     "Vehicle horn, car horn, honking",
+     0.717
+    ],
+    [
+     "Sound effect",
+     0.197
+    ],
+    [
+     "Air horn, truck horn",
+     0.073
+    ]
+   ]
+  },
+  {
+   "t": 9.082,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 32.6,
+   "length_ms": 175,
+   "prominence_db": 71.8,
+   "bed_db": -80.0,
+   "peak_dbfs": -1.1,
+   "local_lufs": -13.3,
+   "centroid_hz": 430,
+   "tags": [
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 2.05
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 1.82
+    },
+    {
+     "tag": "a reverse cymbal swell",
+     "kind": "RISER",
+     "z": 1.32
+    }
+   ],
+   "kind": "UI",
+   "label": "chat message pop",
+   "exposed": true,
+   "ast": [
+    [
+     "Ringtone",
+     0.4
+    ],
+    [
+     "Sound effect",
+     0.149
+    ],
+    [
+     "Music",
+     0.063
+    ],
+    [
+     "Telephone bell ringing",
+     0.062
+    ]
+   ]
+  },
+  {
+   "t": 9.183,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 33.4,
+   "length_ms": 71,
+   "prominence_db": 76.6,
+   "bed_db": -80.0,
+   "peak_dbfs": -1.1,
+   "local_lufs": -13.3,
+   "centroid_hz": 684,
+   "tags": [
+    {
+     "tag": "a wooden block hit",
+     "kind": "FOLEY",
+     "z": 2.04
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.89
+    },
+    {
+     "tag": "a chat message pop",
+     "kind": "UI",
+     "z": 1.55
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "wooden block hit",
+   "exposed": true,
+   "ast": [
+    [
+     "Sound effect",
+     0.132
+    ],
+    [
+     "Beep, bleep",
+     0.075
+    ],
+    [
+     "Clang",
+     0.057
+    ]
+   ]
+  },
+  {
+   "t": 10.343,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 20.6,
+   "z": 3.7,
+   "length_ms": 2000,
+   "prominence_db": 76.5,
+   "bed_db": -80.0,
+   "peak_dbfs": 1.1,
+   "local_lufs": -14.6,
+   "centroid_hz": 11335,
+   "tags": [
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.92
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.3
+    },
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 2.3
+    }
+   ],
+   "kind": "NOTE",
+   "label": "glockenspiel note",
+   "exposed": true,
+   "ast": [
+    [
+     "Ding",
+     0.794
+    ],
+    [
+     "Clang",
+     0.056
+    ]
+   ]
+  },
+  {
+   "t": 10.424,
+   "shape": "hit",
+   "band": "full",
+   "contrast_db": 60.0,
+   "z": 99.0,
+   "length_ms": 407,
+   "prominence_db": 77.2,
+   "bed_db": -80.0,
+   "peak_dbfs": 1.1,
+   "local_lufs": -13.8,
+   "centroid_hz": 7214,
+   "tags": [
+    {
+     "tag": "a bell chime",
+     "kind": "NOTE",
+     "z": 3.03
+    },
+    {
+     "tag": "a glockenspiel note",
+     "kind": "NOTE",
+     "z": 2.87
+    },
+    {
+     "tag": "a notification ding",
+     "kind": "UI",
+     "z": 2.33
+    }
+   ],
+   "kind": "NOTE",
+   "label": "bell chime",
+   "exposed": true,
+   "ast": [
+    [
+     "Bicycle bell",
+     0.435
+    ],
+    [
+     "Ding",
+     0.105
+    ],
+    [
+     "Bell",
+     0.059
+    ]
+   ]
+  },
+  {
+   "t": 12.384,
+   "shape": "hit",
+   "band": "low",
+   "contrast_db": 10.1,
+   "z": 35.1,
+   "length_ms": 3,
+   "prominence_db": 0.0,
+   "bed_db": -27.8,
+   "peak_dbfs": -55.2,
+   "local_lufs": -32.7,
+   "centroid_hz": 3016,
+   "tags": [
+    {
+     "tag": "a water drop",
+     "kind": "FOLEY",
+     "z": 2.29
+    },
+    {
+     "tag": "a bubble pop",
+     "kind": "FOLEY",
+     "z": 1.85
+    },
+    {
+     "tag": "a cork pop",
+     "kind": "FOLEY",
+     "z": 1.67
+    }
+   ],
+   "kind": "FOLEY",
+   "label": "water drop",
+   "exposed": false,
+   "ast": [
+    [
+     "Sound effect",
+     0.055
+    ]
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "start": 0.0,
+   "end": 15.58,
+   "windows": 10,
+   "coherence": 0.73,
+   "music_genre": [
+    {
+     "tag": "glitch hop music",
+     "cat": "music_genre",
+     "z": 2.01,
+     "cos": 0.252
+    },
+    {
+     "tag": "trap beat",
+     "cat": "music_genre",
+     "z": 1.57,
+     "cos": 0.203
+    }
+   ],
+   "music_mood": [
+    {
+     "tag": "futuristic music",
+     "cat": "music_mood",
+     "z": 1.55,
+     "cos": 0.201
+    },
+    {
+     "tag": "playful and quirky music",
+     "cat": "music_mood",
+     "z": 1.14,
+     "cos": 0.156
+    }
+   ],
+   "instruments": [
+    {
+     "tag": "a vocal chop",
+     "cat": "instruments",
+     "z": 2.26,
+     "cos": 0.28
+    },
+    {
+     "tag": "a glockenspiel",
+     "cat": "instruments",
+     "z": 1.4,
+     "cos": 0.184
+    }
+   ],
+   "ambience": [
+    {
+     "tag": "a summer meadow with insects",
+     "cat": "ambience",
+     "z": -0.04,
+     "cos": 0.025
+    },
+    {
+     "tag": "crickets at night",
+     "cat": "ambience",
+     "z": -0.14,
+     "cos": 0.014
+    }
+   ],
+   "voice": [
+    {
+     "tag": "singing vocals",
+     "cat": "voice",
+     "z": -0.12,
+     "cos": 0.016
+    },
+    {
+     "tag": "a person coughing",
+     "cat": "voice",
+     "z": -0.86,
+     "cos": -0.066
+    }
+   ],
+   "lufs": -19.7,
+   "digital_silence": false,
+   "ast": {
+    "Music": 0.097,
+    "Speech": 0.004,
+    "Silence": 0.006
+   },
+   "ast_top": [
+    [
+     "Ding",
+     0.811
+    ],
+    [
+     "Clang",
+     0.164
+    ],
+    [
+     "Music",
+     0.097
+    ]
+   ],
+   "label": "also: ding, clang (AST)"
+  }
+ ],
+ "sync": {},
+ "cuts": [],
+ "cut_method": "frame difference (earshot.video.cuts)",
+ "fps": 30.0,
+ "model_calls": {
+  "clap_event_windows": 27,
+  "ast_event_windows": 16,
+  "clap_section_windows": 10,
+  "ast_section_windows": 2
+ },
+ "timing_s": {
+  "decode_s": 0.15,
+  "loudness_s": 0.22,
+  "events_s": 0.15,
+  "beats_s": 0.09,
+  "cuts_s": 0.92,
+  "tag_events_s": 9.51,
+  "sections_s": 1.25,
+  "total_s": 12.28
+ },
+ "detail": "high",
+ "summary": "ref6.mp4: 0:00.00-0:15.58 (15.6 s). Loudness -19.7 LUFS integrated, true peak 1.2 dBTP, LRA 9.8 LU; loudest 0:09.00-0:12.00 (-17.8 LUFS short-term). True peak +1.2 dBTP on decoded lossy audio: above 0 dBTP it clips on playback (the master should leave the mixer at <= -1 dBTP before encoding). 7 stop-down(s)/gap(s): 0:00.70 1.2 s drop, 0:02.05 0.8 s drop, 0:03.10 0.8 s drop, 0:04.10 0.7 s drop, 0:06.80 0.5 s drop. Quiet tail 3.2 s (near silence). No steady beat grid (pulse clarity 0.11 < 0.15). 1 section(s): 0:00.00-0:15.58 also: ding, clang (AST). 27 events (1.7/s); 27 tagged (8 note, 8 ui, 4 foley, 3 riser, 1 step, 1 drum, 1 voice, 1 whoosh; tags are hints). Strongest accents over a running bed: 0:02.99 +42 dB (cork pop), 0:01.39 +6 dB (small soft footstep), 0:00.10 +0 dB (notification ding).",
+ "text": "ref6.mp4: 0:00.00-0:15.58 (15.6 s). Loudness -19.7 LUFS integrated, true peak 1.2 dBTP, LRA 9.8 LU; loudest 0:09.00-0:12.00 (-17.8 LUFS short-term). True peak +1.2 dBTP on decoded lossy audio: above 0 dBTP it clips on playback (the master should leave the mixer at <= -1 dBTP before encoding). 7 stop-down(s)/gap(s): 0:00.70 1.2 s drop, 0:02.05 0.8 s drop, 0:03.10 0.8 s drop, 0:04.10 0.7 s drop, 0:06.80 0.5 s drop. Quiet tail 3.2 s (near silence). No steady beat grid (pulse clarity 0.11 < 0.15). 1 section(s): 0:00.00-0:15.58 also: ding, clang (AST). 27 events (1.7/s); 27 tagged (8 note, 8 ui, 4 foley, 3 riser, 1 step, 1 drum, 1 voice, 1 whoosh; tags are hints). Strongest accents over a running bed: 0:02.99 +42 dB (cork pop), 0:01.39 +6 dB (small soft footstep), 0:00.10 +0 dB (notification ding).\n\nSECTIONS\n  0:00.00-0:15.58  also: ding, clang (AST)  -20 LUFS  [AST music 0.10, speech 0.00]\n\nTRANSCRIPT   time  kind   what (CLAP tag / runner-up)                     peak  over bed  length  centroid  | sync\n== 0:00.00-0:15.58  also: ding, clang (AST)\n 0:00.02  NOTE   glockenspiel note / wooden block hit             -8.1 dBFS   silent    59 ms  1.3 kHz  [AST Sound effect 0.07]\n 0:00.10  UI?    notification ding / bell chime                  -17.8 dBFS  +0.0 dB    98 ms  2.2 kHz  | strong accent (summary)\n 0:00.19  UI?    notification ding / bell chime                  -19.4 dBFS  +0.0 dB    11 ms  2.0 kHz\n 0:00.25  UI?    notification ding / bell chime                  -21.9 dBFS  +0.0 dB     3 ms  5.9 kHz\n 0:00.36  NOTE?  bell chime / notification ding                  -19.2 dBFS  +0.0 dB    52 ms  5.2 kHz\n 0:00.62  UI?    notification ding / glass clinking              -29.8 dBFS  +0.0 dB     3 ms  4.1 kHz\n 0:00.70  GAP    drop 1.20 s (-55 LUFS)\n 0:00.70  UI?    notification ding / celesta note                -31.1 dBFS  +0.0 dB    95 ms  6.7 kHz\n 0:00.92  NOTE?  bell chime / notification ding                  -36.2 dBFS  +0.0 dB    58 ms  2.4 kHz\n 0:01.05  NOTE?  glockenspiel note / notification ding           -35.8 dBFS  +0.6 dB    13 ms  1.6 kHz  [AST Bicycle bell 0.16]\n 0:01.15  NOTE?  celesta note / chat message pop                 -44.0 dBFS  +0.0 dB     8 ms  6.1 kHz\n 0:01.39  STEP?  small soft footstep / plucked string note       -41.7 dBFS  +5.9 dB    31 ms   893 Hz  [AST Beep, bleep 0.08]  | strong accent (summary)\n 0:01.91  DRUM   drum hit / wooden block hit                     -11.1 dBFS   silent   162 ms   625 Hz  [AST Sound effect 0.14]\n 0:02.05  GAP    drop 0.75 s (-61 LUFS)\n 0:02.78  FOLEY  water drop / short swish                        -10.7 dBFS   silent   799 ms  1.8 kHz  [AST Sound effect 0.20]\n 0:02.85  UI     chat message pop / spacebar press               -10.7 dBFS   silent   238 ms  2.3 kHz  [AST Quack 0.08]\n 0:02.99  FOLEY  cork pop / reverse cymbal swell                 -12.7 dBFS +41.8 dB   572 ms  4.1 kHz  [AST Sound effect 0.09]  | strong accent (summary)\n 0:03.04  VOICE  short vocal sound / glockenspiel note           -12.7 dBFS +14.9 dB   304 ms  3.9 kHz\n 0:03.10  GAP    drop 0.85 s (-58 LUFS)\n 0:03.99  UI     chat message pop / cork pop                      -9.3 dBFS   silent    98 ms  3.4 kHz  [AST Squeak 0.21]\n 0:04.10  GAP    drop 0.65 s (-64 LUFS)\n 0:04.65  RISER  reverse cymbal swell / short vocal sound        -11.0 dBFS   silent  2000 ms  3.1 kHz\n 0:04.69  RISER  reverse cymbal swell / short vocal sound        -11.0 dBFS   silent  2000 ms  5.9 kHz\n 0:04.79  RISER  reverse cymbal swell / whip pan whoosh transit  -11.0 dBFS   silent  1173 ms  1.2 kHz  [AST Speech 0.07]\n 0:05.17  WHOOSH? whip pan whoosh transition / reverse cymbal sw  -13.2 dBFS  +0.0 dB   238 ms  1.4 kHz  [AST Speech 0.22]\n 0:06.80  GAP    drop 0.45 s (-63 LUFS)\n 0:07.28  NOTE   glockenspiel note / notification ding            -9.6 dBFS   silent   694 ms  1.4 kHz  [AST Vehicle horn, car horn, honking 0.72]\n 0:08.15  GAP    drop 0.90 s (-63 LUFS)\n 0:09.08  UI     chat message pop / reverse cymbal swell          -1.1 dBFS   silent   175 ms   430 Hz  [AST Ringtone 0.40]\n 0:09.18  FOLEY  wooden block hit / chat message pop              -1.1 dBFS   silent    71 ms   684 Hz  [AST Sound effect 0.13]\n 0:09.25  GAP    drop 1.15 s (-66 LUFS)\n 0:10.34  NOTE   glockenspiel note / notification ding             1.1 dBFS   silent  2000 ms 11.3 kHz  [AST Ding 0.79]\n 0:10.42  NOTE   bell chime / notification ding                    1.1 dBFS   silent   407 ms  7.2 kHz  [AST Bicycle bell 0.43]\n 0:12.38  FOLEY? water drop                                      -55.2 dBFS  +0.0 dB     3 ms  3.0 kHz  [AST Sound effect 0.06]\n 0:12.40  GAP    near silence 3.18 s (< -70 LUFS) = tail\n\nNOTES  times, levels, loudness and sync offsets are measurements. Event kinds / tags are CLAP guesses: '?' = the event is less than 12 dB over its bed, so its excerpt is mostly bed and the tag a weak hint (right kind about 1 in 4 on the tuning mixes, 1 in 2 for exposed events; often wrong on music and voice). Where AST ran, its speech overrides the kind with VOICE. Section genres marked ? are weak. 'over bed' = how far the event rises over the level just before it; 'silent' = that bed was below -60 (after a gap the rise means nothing). Full data: --json.",
+ "cached": false
+}

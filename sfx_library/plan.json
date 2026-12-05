@@ -1,0 +1,344 @@
+[
+ {
+  "category": "01_whoosh_transitions",
+  "q": "whoosh",
+  "take": 4,
+  "max_dur": 2.5
+ },
+ {
+  "category": "01_whoosh_transitions",
+  "q": "swoosh transition",
+  "take": 3,
+  "max_dur": 2.5
+ },
+ {
+  "category": "01_whoosh_transitions",
+  "q": "whip swish",
+  "take": 3,
+  "max_dur": 1.5
+ },
+ {
+  "category": "01_whoosh_transitions",
+  "q": "air pass by fast",
+  "take": 2,
+  "max_dur": 2.5
+ },
+ {
+  "category": "02_impacts",
+  "q": "impact hit",
+  "take": 4,
+  "max_dur": 3
+ },
+ {
+  "category": "02_impacts",
+  "q": "punch hit",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "02_impacts",
+  "q": "deep boom",
+  "take": 3,
+  "max_dur": 5
+ },
+ {
+  "category": "02_impacts",
+  "q": "sub bass drop",
+  "take": 2,
+  "max_dur": 5
+ },
+ {
+  "category": "02_impacts",
+  "q": "thud",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "03_ui_clicks",
+  "q": "mouse click",
+  "take": 3,
+  "max_dur": 0.6
+ },
+ {
+  "category": "03_ui_clicks",
+  "q": "button click",
+  "take": 3,
+  "max_dur": 0.6
+ },
+ {
+  "category": "03_ui_clicks",
+  "q": "switch click",
+  "take": 3,
+  "max_dur": 0.6
+ },
+ {
+  "category": "03_ui_clicks",
+  "q": "tap",
+  "take": 2,
+  "max_dur": 0.5
+ },
+ {
+  "category": "04_risers_accents",
+  "q": "riser",
+  "take": 3,
+  "max_dur": 6
+ },
+ {
+  "category": "04_risers_accents",
+  "q": "reverse cymbal",
+  "take": 3,
+  "max_dur": 4
+ },
+ {
+  "category": "04_risers_accents",
+  "q": "uplifter sweep",
+  "take": 2,
+  "max_dur": 6
+ },
+ {
+  "category": "04_risers_accents",
+  "q": "tension build",
+  "take": 2,
+  "max_dur": 6
+ },
+ {
+  "category": "05_glitch_digital",
+  "q": "glitch",
+  "take": 4,
+  "max_dur": 2
+ },
+ {
+  "category": "05_glitch_digital",
+  "q": "digital noise burst",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "05_glitch_digital",
+  "q": "static interference",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "05_glitch_digital",
+  "q": "data computer beep",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "06_cinematic_atmos",
+  "q": "cinematic drone",
+  "take": 2,
+  "max_dur": 12
+ },
+ {
+  "category": "06_cinematic_atmos",
+  "q": "room tone ambience",
+  "take": 2,
+  "max_dur": 12
+ },
+ {
+  "category": "06_cinematic_atmos",
+  "q": "thunder",
+  "take": 2,
+  "max_dur": 8
+ },
+ {
+  "category": "06_cinematic_atmos",
+  "q": "heartbeat",
+  "take": 2,
+  "max_dur": 6
+ },
+ {
+  "category": "07_text_appear",
+  "q": "pop",
+  "take": 4,
+  "max_dur": 0.6
+ },
+ {
+  "category": "07_text_appear",
+  "q": "blip",
+  "take": 3,
+  "max_dur": 0.6
+ },
+ {
+  "category": "07_text_appear",
+  "q": "tick",
+  "take": 3,
+  "max_dur": 0.4
+ },
+ {
+  "category": "07_text_appear",
+  "q": "soft woosh short",
+  "take": 2,
+  "max_dur": 0.8
+ },
+ {
+  "category": "08_object_motion",
+  "q": "slide",
+  "take": 3,
+  "max_dur": 1.5
+ },
+ {
+  "category": "08_object_motion",
+  "q": "swing whoosh object",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "08_object_motion",
+  "q": "drop object table",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "08_object_motion",
+  "q": "spring boing",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "09_camera_flash",
+  "q": "camera shutter",
+  "take": 3,
+  "max_dur": 1.5
+ },
+ {
+  "category": "09_camera_flash",
+  "q": "camera flash charge",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "10_money_counter",
+  "q": "coins",
+  "take": 3,
+  "max_dur": 2
+ },
+ {
+  "category": "10_money_counter",
+  "q": "cash register",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "10_money_counter",
+  "q": "counting money bills",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "10_money_counter",
+  "q": "slot machine counter",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "11_reactions_meme",
+  "q": "bell ding",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "11_reactions_meme",
+  "q": "error buzzer",
+  "take": 2,
+  "max_dur": 1.5
+ },
+ {
+  "category": "11_reactions_meme",
+  "q": "cartoon",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "11_reactions_meme",
+  "q": "record scratch",
+  "take": 2,
+  "max_dur": 2
+ },
+ {
+  "category": "12_typing_keys",
+  "q": "keyboard typing",
+  "take": 3,
+  "max_dur": 4
+ },
+ {
+  "category": "12_typing_keys",
+  "q": "typewriter",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "13_paper_marker",
+  "q": "marker writing",
+  "take": 3,
+  "max_dur": 3
+ },
+ {
+  "category": "13_paper_marker",
+  "q": "paper page turn",
+  "take": 3,
+  "max_dur": 2
+ },
+ {
+  "category": "13_paper_marker",
+  "q": "pen scribble",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "14_shine_sparkle",
+  "q": "sparkle",
+  "take": 3,
+  "max_dur": 2.5
+ },
+ {
+  "category": "14_shine_sparkle",
+  "q": "glass shine chime",
+  "take": 2,
+  "max_dur": 2.5
+ },
+ {
+  "category": "14_shine_sparkle",
+  "q": "magic shimmer",
+  "take": 2,
+  "max_dur": 3
+ },
+ {
+  "category": "15_bubble_pop",
+  "q": "bubble pop",
+  "take": 3,
+  "max_dur": 0.8
+ },
+ {
+  "category": "15_bubble_pop",
+  "q": "cork pop",
+  "take": 2,
+  "max_dur": 0.8
+ },
+ {
+  "category": "15_bubble_pop",
+  "q": "water drop",
+  "take": 2,
+  "max_dur": 0.8
+ },
+ {
+  "category": "16_notify_ding",
+  "q": "notification",
+  "take": 3,
+  "max_dur": 1.5
+ },
+ {
+  "category": "16_notify_ding",
+  "q": "chime",
+  "take": 3,
+  "max_dur": 2.5
+ },
+ {
+  "category": "16_notify_ding",
+  "q": "success",
+  "take": 2,
+  "max_dur": 2
+ }
+]
