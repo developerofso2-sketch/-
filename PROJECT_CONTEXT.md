@@ -94,6 +94,9 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   CTA). Music: Mixkit «brainiac» from 16.3 s, −31 LUFS, sidechain-ducked. SFX: 25 events, Real SFX critique PASS
   (lowest 8.3), sfx_qa all PASS, final −15.1 LUFS / −1.5 dBTP. Outputs in `jobs/j1/out/` (git-ignored).
   Open question for the user: 23.2–24.1 s guide «барлығының санын» vs ASR «барлың сағаны» — left without captions.
+- **Bug fixed 2026-12-05 (user report):** voice vanished in the last 2.5 s — ffmpeg `loudnorm` (one pass, inside a
+  filter graph with amix duration=first) truncated the voice stream. Never use one-pass loudnorm in a premix: measure
+  LUFS, apply a fixed `volume`, then `alimiter`. QA must compare speech envelopes to the end of the file.
 - Lessons: keyword pulse must stay ≤ 1.05 or adjacent keywords touch; Real SFX index ids change after every
   `build_index.py` — map by searching again; give each repeat its own take (earshot `make "three variations…"`).
 

@@ -51,7 +51,8 @@ across sentences so the meaning changes). 7. The ending that pays off the hook.
 
 ## QA gate before delivering (look at the rendered file, not the code)
 1. Kazakh letters correct and same font (zoomed frames). 2. Caption text = spoken words. 3. A/V sync.
-4. `ffmpeg -vf blackdetect,freezedetect` clean. 5. Captions in safe zone, not on face. 6. No stretched elements.
+4. `ffmpeg -vf blackdetect,freezedetect` clean; voice present to the last word (speech-band envelope of the final vs
+the edit over the last 3 s, corr ≥ 0.9). Never one-pass `loudnorm` in a filter graph (it cut the ending once). 5. Captions in safe zone, not on face. 6. No stretched elements.
 7. Resolution/bitrate not degraded (1080×1920, ≥ 12 Mbps H.264, AAC 48 kHz). 8. Watch-through sense check: does each
 beat give a reason to keep watching? Fix and re-check before saying "done". Send a contact sheet with the video.
 
