@@ -121,7 +121,9 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   `build_index.py` — map by searching again; give each repeat its own take (earshot `make "three variations…"`).
 
 ## Next steps (sound)
-- Fill `sfx_library/` from `sfx_library/plan.json` (57 queries over 16 categories) when the Openverse quota allows.
+- `sfx_library/` filled 2026-12-05: 192 Openverse sounds (126 CC0, 51 CC BY → credit lines in CREDITS.md when used,
+  a few PDM) + 14 earshot-made, 16 categories, indexed by Real SFX as `kz_library` (main). Wikimedia rate-limits bulk
+  downloads (429) — fetch slowly. Openverse anonymous quota is shared per IP; a personal key needs the user's email.
 - First real job: run the sound pipeline on the user's next reel.
 
 ## Next steps
