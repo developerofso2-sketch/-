@@ -135,3 +135,12 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
 1. User sends first source video (+ optional script and reference Reels).
 2. OCR guide subs → meaning map → edit plan (hook, beats, B-roll/graphics, SFX) → render → QA gate → deliver.
 3. Build a reusable Kazakh caption component (HyperFrames) from `tests/kk_hyperframes` once a real reel's style is set.
+
+## Telegram content manager (added 2026-12-06)
+- Folder `telegram/`: `publish.py` (check/validate/send --at/status/recent), `PIPELINE.md`, `STYLE.md`, `CONTENT_PLAN.md`,
+  `drafts/YYYY-MM-DD.json`, `history.jsonl` (published posts), `publish_log.jsonl` (every attempt/error).
+- Scheduled tasks (fresh cloud session each fire, Asia/Almaty): 17:45 research+post at 18:00 (trig_01HWdRbviXRtpmL2U8eSULHK),
+  18:20 safety check (trig_01H25XCyd8kh6ZUxTWMDCAvQ). Both work on branch ccr-86f6aadf-jtn5w9.
+- Needs env vars in the cloud environment: TELEGRAM_BOT_TOKEN (secret) and TELEGRAM_CHAT_ID (or chat_id in telegram/config.json).
+  Bot API puts the token in the URL path, so header-injected network secrets cannot be used.
+- Style screenshots from the user not received yet.
