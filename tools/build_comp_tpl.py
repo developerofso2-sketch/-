@@ -31,7 +31,12 @@ def cap_html(i, text, col):
 
 
 caps = "\n".join(cap_html(i, t, c) for i, (s, e, t, c) in enumerate(CAPS))
-js_caps = json.dumps([[tm(s), tm(e)] for s, e, _, _ in CAPS])
+_cc = [[tm(s), tm(e)] for s, e, _, _ in CAPS]
+for (a_, b_), c_ in zip(_cc, CAPS):
+    assert b_ - a_ > 0.15, f"caption maps badly: {c_} -> {a_}..{b_}"
+for (a_, b_), (c_, d_) in zip(_cc, _cc[1:]):
+    assert c_ >= a_, f"captions out of order at {a_} / {c_}"
+js_caps = json.dumps(_cc)
 js_cam = json.dumps([[tm(t), s, x, y, k] for t, s, x, y, k in CAM])
 
 PLANE = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#2AABEE"/><path d="M14 31.5l31-12.4c1.5-.6 2.8.4 2.3 2.6l-5.3 25c-.4 1.8-1.5 2.2-3 1.4l-8.2-6-4 3.8c-.4.4-.8.8-1.7.8l.6-8.4 15.2-13.8c.7-.6-.1-.9-1-.3L21.1 37.6l-8.1-2.5c-1.8-.6-1.8-1.8.4-2.6z" fill="#fff"/></svg>'
