@@ -6,14 +6,14 @@ SEGS = [tuple(map(float, p)) for p in zip(*[iter(open(os.path.join(HERE, "build"
 
 def tm(t):
     acc = 0.0
-    best = None
+    starts = []
     for s, e in SEGS:
         if s - 0.06 <= t <= e + 0.06:
             return round(acc + min(max(t - s, 0), e - s), 3)
-        if best is None and t < s:
-            best = acc
+        starts.append((s, acc))
         acc += e - s
-    return round(best if best is not None else acc, 3)
+    nxt = [(s, a) for s, a in starts if s > t]
+    return round(min(nxt)[1] if nxt else acc, 3)
 
 
 DUR = round(sum(e - s for s, e in SEGS), 3)

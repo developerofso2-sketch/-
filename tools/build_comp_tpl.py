@@ -15,6 +15,20 @@ if not os.path.exists(os.path.join(P, "assets", "edit.mp4")):
 
 @@DATA@@
 
+def _split(caps, limit=33):
+    out_ = []
+    for s0, e0, t0, c0 in caps:
+        if len(t0.replace("*", "")) <= limit:
+            out_.append((s0, e0, t0, c0)); continue
+        w = t0.split(); h = len(w) // 2
+        while "*" in " ".join(w[:h]) and " ".join(w[:h]).count("*") % 2: h += 1
+        a_, b_ = " ".join(w[:h]), " ".join(w[h:])
+        m = s0 + (e0 - s0) * len(a_) / max(1, len(a_) + len(b_))
+        out_ += [(s0, m, a_, c0), (m, e0, b_, c0)]
+    return out_
+CAPS[:] = _split(CAPS)
+
+
 def cap_html(i, text, col):
     import re as _re
     # "*A B*" -> "*A* *B*" so each word is its own span; "*TELEGRAM*-ЫМА" stays one word
