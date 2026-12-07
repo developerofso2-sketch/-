@@ -14,3 +14,6 @@ jobs/*/hf/assets/*.mp4
 jobs/*/hf/.hyperframes/
 jobs/*/hf/assets/fonts/
 deliveries/
+jobs/*/hf/assets/*.jpg
+jobs/*/hf/CLAUDE.md
+jobs/*/hf/AGENTS.md
