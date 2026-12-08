@@ -19,14 +19,14 @@ SEGS = [tuple(map(float, p)) for p in zip(*[iter(open(os.path.join(HERE, "build"
 
 def tm(t):
     acc = 0.0
-    best = None
+    starts = []
     for s, e in SEGS:
         if s - 0.06 <= t <= e + 0.06:
             return round(acc + min(max(t - s, 0), e - s), 3)
-        if best is None and t < s:
-            best = acc
+        starts.append((s, acc))
         acc += e - s
-    return round(best if best is not None else acc, 3)
+    nxt = [(s, a) for s, a in starts if s > t]
+    return round(min(nxt)[1] if nxt else acc, 3)
 
 
 DUR = round(sum(e - s for s, e in SEGS), 3)
@@ -122,6 +122,20 @@ T = {k: tm(v) for k, v in dict(
     tg=62.25, tap=66.30).items()}
 
 TOPCAP = []
+
+
+def _split(caps, limit=33):
+    out_ = []
+    for s0, e0, t0, c0 in caps:
+        if len(t0.replace("*", "")) <= limit:
+            out_.append((s0, e0, t0, c0)); continue
+        w = t0.split(); h = len(w) // 2
+        while "*" in " ".join(w[:h]) and " ".join(w[:h]).count("*") % 2: h += 1
+        a_, b_ = " ".join(w[:h]), " ".join(w[h:])
+        m = s0 + (e0 - s0) * len(a_) / max(1, len(a_) + len(b_))
+        out_ += [(s0, m, a_, c0), (m, e0, b_, c0)]
+    return out_
+CAPS[:] = _split(CAPS)
 
 
 def cap_html(i, text, col):
