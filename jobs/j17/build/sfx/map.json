@@ -1,0 +1,95 @@
+{
+ "pop": {
+  "names": [
+   "pop-2__ov7b1f829e"
+  ],
+  "role": "pop"
+ },
+ "pop2": {
+  "names": [
+   "bubble-pop__ov54410e5a"
+  ],
+  "role": "pop"
+ },
+ "pop3": {
+  "names": [
+   "single-water-drop"
+  ],
+  "role": "pop"
+ },
+ "pop4": {
+  "names": [
+   "bubble-pop__es_1"
+  ],
+  "role": "pop"
+ },
+ "k1": {
+  "names": [
+   "metal-tick-1"
+  ],
+  "role": "click"
+ },
+ "k2": {
+  "names": [
+   "button-clicking-2-single"
+  ],
+  "role": "click"
+ },
+ "k3": {
+  "names": [
+   "soft-ui-button-click"
+  ],
+  "role": "click"
+ },
+ "k4": {
+  "names": [
+   "videogame-menu-button-clicking-sound-18"
+  ],
+  "role": "click"
+ },
+ "cash": {
+  "names": [
+   "cash-register-chching"
+  ],
+  "role": "coin"
+ },
+ "coin": {
+  "names": [
+   "coin-get__ov"
+  ],
+  "role": "coin"
+ },
+ "coin2": {
+  "names": [
+   "coin-clink__es_1"
+  ],
+  "role": "coin"
+ },
+ "notif": {
+  "names": [
+   "notification-sound__ov63ef9260"
+  ],
+  "role": "ui"
+ },
+ "blip": {
+  "names": [
+   "reverse-blip"
+  ],
+  "role": "pop"
+ },
+ "drop2": {
+  "names": [
+   "chime-notification"
+  ],
+  "role": "pop"
+ },
+ "whoosh": {
+  "names": [
+   "whoosh-cine",
+   "whoosh-1",
+   "send-swoosh",
+   "whoosh-2"
+  ],
+  "role": "whoosh"
+ }
+}

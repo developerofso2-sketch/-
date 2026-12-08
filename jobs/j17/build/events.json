@@ -1,0 +1,172 @@
+[
+ {
+  "t": 0.01,
+  "type": "whoosh",
+  "g": 0.45,
+  "note": "hook: open on profit screen",
+  "len": 0.35
+ },
+ {
+  "t": 1.35,
+  "type": "cash",
+  "g": 0.7,
+  "note": "580 доллар lands"
+ },
+ {
+  "t": 3.19,
+  "type": "pop",
+  "g": 0.5,
+  "note": "caption: бір күндік пайданы"
+ },
+ {
+  "t": 7.89,
+  "type": "pop2",
+  "g": 0.5,
+  "note": "caption: бір адамдарды"
+ },
+ {
+  "t": 10.39,
+  "type": "whoosh",
+  "g": 0.55,
+  "note": "cut: car -> flower kiosk",
+  "len": 0.35
+ },
+ {
+  "t": 18.12,
+  "type": "pop3",
+  "g": 0.4,
+  "note": "close-up of the kiosk window"
+ },
+ {
+  "t": 25.79,
+  "type": "whoosh",
+  "g": 0.5,
+  "note": "cut: she walks to the kiosk",
+  "len": 0.35
+ },
+ {
+  "t": 34.65,
+  "type": "pop4",
+  "g": 0.45,
+  "note": "reveal: ініме көмектескен"
+ },
+ {
+  "t": 36.46,
+  "type": "whoosh",
+  "g": 0.5,
+  "note": "cut: close-up of the seller",
+  "len": 0.35
+ },
+ {
+  "t": 42.01,
+  "type": "coin2",
+  "g": 0.45,
+  "note": "caption 10 мың / 20 мың"
+ },
+ {
+  "t": 56.74,
+  "type": "pop2",
+  "g": 0.45,
+  "note": "caption: екі есесін"
+ },
+ {
+  "t": 61.41,
+  "type": "whoosh",
+  "g": 0.45,
+  "note": "cut: wide two-shot",
+  "len": 0.35
+ },
+ {
+  "t": 75.71,
+  "type": "whoosh",
+  "g": 0.55,
+  "note": "cut: giveaway announcement",
+  "len": 0.35
+ },
+ {
+  "t": 77.49,
+  "type": "coin",
+  "g": 0.6,
+  "note": "20 мың теңге"
+ },
+ {
+  "t": 84.86,
+  "type": "whoosh",
+  "g": 0.45,
+  "note": "cut: phone, choosing a winner",
+  "len": 0.35
+ },
+ {
+  "t": 85.24,
+  "type": "k2",
+  "g": 0.5,
+  "note": "tap"
+ },
+ {
+  "t": 86.54,
+  "type": "k3",
+  "g": 0.5,
+  "note": "scroll tap"
+ },
+ {
+  "t": 87.94,
+  "type": "k2",
+  "g": 0.5,
+  "note": "opens profile"
+ },
+ {
+  "t": 92.39,
+  "type": "k1",
+  "g": 0.45,
+  "note": "typing"
+ },
+ {
+  "t": 92.64,
+  "type": "k4",
+  "g": 0.4,
+  "note": "typing"
+ },
+ {
+  "t": 92.89,
+  "type": "k1",
+  "g": 0.45,
+  "note": "typing"
+ },
+ {
+  "t": 93.14,
+  "type": "k3",
+  "g": 0.4,
+  "note": "typing"
+ },
+ {
+  "t": 93.41,
+  "type": "notif",
+  "g": 0.6,
+  "note": "proof: Kaspi receipt card"
+ },
+ {
+  "t": 93.69,
+  "type": "cash",
+  "g": 0.6,
+  "note": "20 000 ₸ on the receipt"
+ },
+ {
+  "t": 95.81,
+  "type": "whoosh",
+  "g": 0.5,
+  "note": "cut: CTA",
+  "len": 0.35
+ },
+ {
+  "t": 100.02,
+  "type": "blip",
+  "g": 0.45,
+  "note": "caption: тек қана"
+ },
+ {
+  "t": 102.49,
+  "type": "drop2",
+  "g": 0.55,
+  "note": "end beat"
+ }
+]

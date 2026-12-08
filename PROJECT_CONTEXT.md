@@ -135,3 +135,9 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
 1. User sends first source video (+ optional script and reference Reels).
 2. OCR guide subs → meaning map → edit plan (hook, beats, B-roll/graphics, SFX) → render → QA gate → deliver.
 3. Build a reusable Kazakh caption component (HyperFrames) from `tests/kk_hyperframes` once a real reel's style is set.
+- **j17** (2026-12-08) «Бір күндік пайданы не істеймін?» — kindness reel, source from Google Drive (public link,
+  drive.usercontent.google.com download works; user's chat upload limit is 30 MB). Style from ref8 (`refs/src/ref8_bauyrsak.mp4`):
+  sparse two-line key-phrase captions (Montserrat 900, cream-yellow + white typewriter), long emotional takes, phone insert.
+  Kazakh ASR: `d1nagul00/kazakh-whisper-turbo-ct2` (faster-whisper CT2) is much better than large-v3 → `ASR_MODEL=<path>` in
+  tools/asr_chunked.py. Own comp script `jobs/j17/build_comp.py`; Kaspi receipt proof inserted (receipt № and sender blurred,
+  phone numbers never shown). Music miss-you. Open: «бір гүл алсам бола ма» (models: болады ма / болма).
