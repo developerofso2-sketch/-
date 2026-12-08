@@ -17,3 +17,4 @@ deliveries/
 jobs/*/hf/assets/*.jpg
 jobs/*/hf/CLAUDE.md
 jobs/*/hf/AGENTS.md
+sources/
