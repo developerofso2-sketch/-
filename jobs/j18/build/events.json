@@ -1,0 +1,182 @@
+[
+ {
+  "t": 0.02,
+  "type": "whoosh",
+  "g": 0.45,
+  "note": "hook open",
+  "len": 0.35
+ },
+ {
+  "t": 1.15,
+  "type": "cash",
+  "g": 0.75,
+  "note": "20 000 ₸ counter slams in"
+ },
+ {
+  "t": 1.35,
+  "type": "coin",
+  "g": 0.5,
+  "note": "bills rain"
+ },
+ {
+  "t": 1.95,
+  "type": "coin2",
+  "g": 0.45,
+  "note": "counter lands 20 000"
+ },
+ {
+  "t": 2.75,
+  "type": "whoosh",
+  "g": 0.4,
+  "note": "cut",
+  "len": 0.35
+ },
+ {
+  "t": 4.85,
+  "type": "pop",
+  "g": 0.45,
+  "note": "caption ол үшін"
+ },
+ {
+  "t": 8.6,
+  "type": "pop2",
+  "g": 0.5,
+  "note": "picker card"
+ },
+ {
+  "t": 9.2,
+  "type": "k1",
+  "g": 0.4,
+  "note": "scroll tick"
+ },
+ {
+  "t": 9.85,
+  "type": "k2",
+  "g": 0.45,
+  "note": "tap"
+ },
+ {
+  "t": 10.6,
+  "type": "k3",
+  "g": 0.4,
+  "note": "tick"
+ },
+ {
+  "t": 11.15,
+  "type": "k2",
+  "g": 0.45,
+  "note": "tap"
+ },
+ {
+  "t": 11.9,
+  "type": "k4",
+  "g": 0.4,
+  "note": "tick"
+ },
+ {
+  "t": 12.3,
+  "type": "drop2",
+  "g": 0.5,
+  "note": "picker 100%"
+ },
+ {
+  "t": 12.55,
+  "type": "whoosh",
+  "g": 0.4,
+  "note": "cut to DM",
+  "len": 0.35
+ },
+ {
+  "t": 13.05,
+  "type": "pop",
+  "g": 0.45,
+  "note": "caption жекеге жазамын"
+ },
+ {
+  "t": 13.95,
+  "type": "k1",
+  "g": 0.4,
+  "note": "typing"
+ },
+ {
+  "t": 14.2,
+  "type": "k3",
+  "g": 0.35,
+  "note": "typing"
+ },
+ {
+  "t": 14.45,
+  "type": "k1",
+  "g": 0.4,
+  "note": "typing"
+ },
+ {
+  "t": 15.05,
+  "type": "whoosh",
+  "g": 0.55,
+  "note": "proof phone slides up",
+  "len": 0.35
+ },
+ {
+  "t": 15.2,
+  "type": "notif",
+  "g": 0.6,
+  "note": "proof label"
+ },
+ {
+  "t": 16.6,
+  "type": "whoosh",
+  "g": 0.35,
+  "note": "zoom to receipt",
+  "len": 0.35
+ },
+ {
+  "t": 17.2,
+  "type": "pop3",
+  "g": 0.5,
+  "note": "green ring on 20 000 ₸"
+ },
+ {
+  "t": 17.35,
+  "type": "cash",
+  "g": 0.6,
+  "note": "ДӘЛЕЛ badge"
+ },
+ {
+  "t": 19.2,
+  "type": "whoosh",
+  "g": 0.4,
+  "note": "back to her",
+  "len": 0.35
+ },
+ {
+  "t": 22.2,
+  "type": "coin",
+  "g": 0.6,
+  "note": "coin burst ақшалай сыйлық"
+ },
+ {
+  "t": 22.3,
+  "type": "spin",
+  "g": 0.45,
+  "note": "coins"
+ },
+ {
+  "t": 24.7,
+  "type": "pop4",
+  "g": 0.5,
+  "note": "follow button"
+ },
+ {
+  "t": 25.75,
+  "type": "tap",
+  "g": 0.6,
+  "note": "tap follow"
+ },
+ {
+  "t": 25.85,
+  "type": "drop2",
+  "g": 0.25,
+  "note": "button turns green"
+ }
+]

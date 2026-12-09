@@ -141,3 +141,7 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   Kazakh ASR: `d1nagul00/kazakh-whisper-turbo-ct2` (faster-whisper CT2) is much better than large-v3 → `ASR_MODEL=<path>` in
   tools/asr_chunked.py. Own comp script `jobs/j17/build_comp.py`; Kaspi receipt proof inserted (receipt № and sender blurred,
   phone numbers never shown). Music miss-you. Open: «бір гүл алсам бола ма» (models: болады ма / болма).
+- **j18** (2026-12-09) giveaway reel «20 мың теңге ұтып ал», 26.2 s. User's CapCut export (28 MB, upscaled) matched by audio
+  correlation to Drive source 107.4–143 → cut from the original. Motion: 0→20 000 ₸ counter + bill rain, random-pick progress
+  card, whole Instagram DM as proof (both phone numbers, receipt № and sender hidden: gblur + filled box), coin burst,
+  «+ ТІРКЕЛУ» tap. Music happy-times. Script `jobs/j18/build_comp.py` (edit-time based).
