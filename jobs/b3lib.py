@@ -160,7 +160,7 @@ def build(GFX, CTA):
         y = ypos(g)
         if k == "chip":
             n = len(_h.unescape(__import__("re").sub("<[^>]+>", "", g["html"])))
-            fs = min(50, int(50 * 27 / max(n, 1)))
+            fs = min(50, int(900 / (max(n, 1) * 0.80)))
             html.append(f'<div class="g-chip" id="{gid}" style="top:{y}px;font-size:{fs}px">{g["html"]}</div>')
             js.append(f'pop("#{gid}", T.{gid}_in); out("#{gid}", T.{gid}_out - 0.2);')
             sfx.append((g["t"], g.get("snd", "pop"), 0.65, f"chip {gid}"))
@@ -188,7 +188,8 @@ def build(GFX, CTA):
                 sfx.append((t, (["t1", "t2", "t3", "t4"] if g["kind"] == "ok" else ["k1", "k2", "k3", "k4"])[j % 4], 0.8, f"row {r}"))
         elif k == "stamp":
             col = COLORS[g.get("color", "y")]
-            html.append(f'<div class="g-stamp" id="{gid}" style="top:{y}px;background:{col}">{esc(g["text"])}<div class="shn"></div></div>')
+            sfs = min(128, int(820 / (max(len(g["text"]), 1) * 0.62)))
+            html.append(f'<div class="g-stamp" id="{gid}" style="top:{y}px;background:{col};font-size:{sfs}px">{esc(g["text"])}<div class="shn"></div></div>')
             js.append(f'stampG("#{gid}", T.{gid}_in); out("#{gid}", T.{gid}_out - 0.2);')
             sfx.append((g["t"], "stamp", 0.8, f"stamp {g['text']}"))
         elif k == "vs":
@@ -212,7 +213,7 @@ def build(GFX, CTA):
             col = COLORS["g" if g["dir"] == "up" else "r" if g["dir"] == "down" else "y"]
             val = g.get("val")
             vh = f'<div class="val" id="{gid}v" style="color:{col}">{esc(val[0])}</div>' if val else ""
-            lfs = min(42, int(42 * (18 if val else 26) / max(len(g["label"]), 1)))
+            lfs = min(42, int((600 if val else 740) / (max(len(g["label"]), 1) * 0.80)))
             html.append(f'<div class="g-chart" id="{gid}" style="top:{y}px"><div class="hd" style="font-size:{lfs}px;white-space:nowrap">{esc(g["label"])}</div>{vh}'
                         f'<svg viewBox="0 0 756 230" preserveAspectRatio="none"><path class="ln" style="stroke:{col};filter:drop-shadow(0 0 10px {col}99)" d="{PATHS[g["dir"]]}"/></svg></div>')
             js.append(f'pop("#{gid}", T.{gid}_in); tl.fromTo("#{gid} .ln", {{{{ strokeDashoffset: 1400 }}}}, {{{{ strokeDashoffset: 0, '
