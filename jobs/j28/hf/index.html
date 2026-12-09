@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:200 700;font-display:block}
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:400 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"Oswald KZ"}
+#cam{position:absolute;inset:0;transform-origin:470px 640px}
+#cam video{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 45% 38%,rgba(0,0,0,0) 55%,rgba(0,0,0,.4) 100%)}
+#flash{position:absolute;inset:0;background:#ff2a2a;mix-blend-mode:soft-light;opacity:0}
+#white{position:absolute;inset:0;background:#fff;opacity:0}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:80px;right:80px;top:1180px;text-align:center;color:#fff;font:700 104px/1.02 "Oswald KZ";
+  text-transform:uppercase;opacity:0;text-shadow:0 6px 22px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.6)}
+.cap.hi{top:1040px}
+.cap.top{top:700px}
+.kw{display:inline-block}
+.cap .w{display:inline-block;margin:0 .16em;opacity:0}
+.kw.y{color:#FFD23F;text-shadow:0 0 26px rgba(255,210,63,.55),0 4px 14px rgba(0,0,0,.6)}
+.kw.g{color:#3DFF8C;text-shadow:0 0 28px rgba(61,255,140,.55),0 4px 14px rgba(0,0,0,.6)}
+.kw.r{color:#FF4545;text-shadow:0 0 26px rgba(255,69,69,.5),0 4px 14px rgba(0,0,0,.6)}
+.kw.b{color:#4CC3FF;text-shadow:0 0 26px rgba(76,195,255,.55),0 4px 14px rgba(0,0,0,.6)}
+.panel{position:absolute;background:rgba(9,13,22,.8);border:2px solid rgba(255,255,255,.14);border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+
+.cap{top:1250px}
+.cap.hi{top:1250px}
+.panel{position:absolute;background:rgba(9,13,22,.84);border:2px solid rgba(255,255,255,.14);border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.chip{position:absolute;left:50%;opacity:0;display:flex;align-items:center;justify-content:center;gap:16px;transform:translateX(-50%);white-space:nowrap;
+  background:rgba(8,11,18,.86);border:2px solid rgba(255,210,63,.5);border-radius:30px;font:800 46px "Golos KZ";color:#fff;padding:18px 34px}
+.chip b{color:#FFD23F}
+.big{position:absolute;left:0;right:0;text-align:center;opacity:0;font:700 190px/1 "Oswald KZ";color:#FFD23F;text-shadow:0 0 50px rgba(255,210,63,.55),0 10px 30px rgba(0,0,0,.5)}
+.big small{display:block;font:800 52px "Golos KZ";color:#fff;letter-spacing:.06em;margin-top:6px;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+.lst{left:50%;width:740px;margin-left:-370px;opacity:0}
+.nx{position:absolute;left:30px;right:30px;height:96px;display:flex;align-items:center;gap:22px;opacity:0;font:800 46px "Golos KZ";color:#fff}
+.nx .xx{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.nx .xx svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nx.bad .xx{background:#e5484d} .nx.ok .xx{background:#17b26a}
+.nx .pz{margin-left:auto;font:700 46px "Oswald KZ";color:#3DFF8C}
+.stamp{position:absolute;left:50%;text-align:center;background:#FFD23F;color:#111;font:700 130px/1.1 "Oswald KZ";border-radius:26px;opacity:0;
+  box-shadow:0 0 70px rgba(255,210,63,.6);overflow:hidden;padding:0 50px;transform:translateX(-50%)}
+.stamp .shn{position:absolute;top:-20%;bottom:-20%;width:100px;left:-140px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+/* Telegram CTA card (speaker's own channel; no invented stats) */
+.tg{position:absolute;left:50%;top:70px;width:700px;margin-left:-350px;border-radius:36px;opacity:0;background:#17212b;box-shadow:0 30px 70px rgba(0,0,0,.6);
+  border:2px solid rgba(76,195,255,.4);padding:28px 30px 30px}
+.tg .row{display:flex;align-items:center;gap:24px}
+.tg .av{width:120px;height:120px;border-radius:50%;background:url(assets/av.jpg) center/cover;border:4px solid #2AABEE;flex:none}
+.tg .nm{font:800 54px "Golos KZ";color:#fff}
+.tg .sb{font:700 32px "Golos KZ";color:#5fb8ff;margin-top:4px;display:flex;align-items:center;gap:10px}
+.tg .sb svg{width:40px;height:40px}
+.tg .tags{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.tg .tags span{background:#22303f;color:#dfe7ef;font:700 32px "Golos KZ";padding:8px 18px;border-radius:14px}
+.tg .tags span.f{background:#FFD23F;color:#111}
+.tg .bt{margin-top:24px;text-align:center;background:#2AABEE;color:#fff;font:800 50px "Golos KZ";padding:16px 0 20px;border-radius:24px;position:relative}
+.tg .rip{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;border-radius:50%;border:6px solid #fff;opacity:0}
+
+.cap{top:1390px;white-space:nowrap;-webkit-text-stroke:10px #0d0d0d;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cap.hi{top:1390px}
+.kw.y,.kw.g,.kw.r,.kw.b{-webkit-text-stroke:10px #0d0d0d;paint-order:stroke fill}
+.g-chip{position:absolute;left:50%;opacity:0;display:block;text-align:center;white-space:nowrap;
+  background:rgba(10,13,20,.9);border:3px solid rgba(255,210,63,.55);border-radius:34px;font:800 50px "Golos KZ";color:#fff;padding:20px 38px;
+  box-shadow:0 18px 44px rgba(0,0,0,.35);transform:translateX(-50%)}
+.g-chip b{color:#FFD23F}
+.g-big{position:absolute;left:0;right:0;text-align:center;opacity:0;font:700 210px/1 "Oswald KZ";-webkit-text-stroke:12px #0d0d0d;paint-order:stroke fill}
+.g-big small{display:block;font:900 58px "Golos KZ";color:#fff;letter-spacing:.04em;margin-top:8px;-webkit-text-stroke:8px #0d0d0d;paint-order:stroke fill}
+.g-panel{position:absolute;left:50%;width:820px;margin-left:-410px;opacity:0;background:rgba(10,13,20,.9);border:2px solid rgba(255,255,255,.16);
+  border-radius:34px;box-shadow:0 22px 54px rgba(0,0,0,.4);padding:22px 32px 24px}
+.g-panel .hd{font:800 40px "Golos KZ";color:#FFD23F;margin-bottom:8px}
+.g-row{display:flex;align-items:center;gap:20px;height:0;overflow:hidden;opacity:0;font:800 44px "Golos KZ";color:#fff;white-space:nowrap}
+.g-row .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.g-row .ic svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.g-row.ok .ic{background:#17b26a} .g-row.bad .ic{background:#e5484d}
+.g-stamp{position:absolute;left:50%;opacity:0;overflow:hidden;white-space:nowrap;padding:6px 54px 12px;border-radius:28px;font:700 128px/1.1 "Oswald KZ";
+  color:#111;transform:translateX(-50%) rotate(-5deg);box-shadow:0 0 70px rgba(255,210,63,.5)}
+.g-stamp .shn{position:absolute;top:-20%;bottom:-20%;width:110px;left:-150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+.g-vs{position:absolute;left:50%;width:960px;margin-left:-480px;height:300px;opacity:0}
+.g-vs .o{position:absolute;top:0;width:450px;height:300px;border-radius:32px;background:rgba(10,13,20,.9);padding:26px 84px 26px 28px;opacity:0;overflow:hidden}
+.g-vs .a{padding-right:28px}
+.g-vs .o .t{font:700 60px/1.04 "Oswald KZ";color:#fff}
+.g-vs .o .s{font:800 32px/1.18 "Golos KZ";color:#cfd6df;margin-top:12px}
+.g-vs .a{left:0;border:4px solid #e5484d} .g-vs .b{left:510px;border:4px solid #17b26a}
+.g-vs .vv{position:absolute;left:50%;top:110px;width:84px;height:84px;margin-left:-42px;border-radius:50%;background:#FFD23F;color:#111;
+  font:700 40px/84px "Oswald KZ";text-align:center;opacity:0;z-index:2}
+.g-vs .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
+.g-vs .x svg{width:190px;height:190px;fill:none;stroke:#FF3030;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(255,48,48,.8))}
+.g-vs .ok{position:absolute;right:20px;top:20px;width:66px;height:66px;border-radius:18px;background:#17b26a;opacity:0;display:flex;align-items:center;justify-content:center}
+.g-vs .ok svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.g-chart{position:absolute;left:50%;width:820px;height:300px;margin-left:-410px;opacity:0;background:rgba(10,13,20,.9);border-radius:34px;
+  border:2px solid rgba(255,255,255,.16);box-shadow:0 22px 54px rgba(0,0,0,.4)}
+.g-chart .hd{position:absolute;left:32px;top:22px;font:800 42px "Golos KZ";color:#fff}
+.g-chart .val{position:absolute;right:32px;top:14px;font:700 62px "Oswald KZ"}
+.g-chart svg{position:absolute;left:32px;top:92px;width:756px;height:180px;overflow:visible}
+.g-chart .ln{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400}
+.g-cta{position:absolute;left:50%;width:840px;margin-left:-420px;opacity:0;border-radius:38px;background:#121923;border:2px solid rgba(255,210,63,.45);
+  box-shadow:0 30px 70px rgba(0,0,0,.55);padding:22px 30px 24px}
+.g-cta .tt{font:900 48px/1.1 "Golos KZ";color:#fff}
+.g-cta .tags{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.g-cta .tags span{background:#232d3a;color:#e6edf3;font:800 30px "Golos KZ";padding:6px 16px;border-radius:12px}
+.g-cta .tags span.f{background:#FFD23F;color:#111}
+.g-cta .bt{margin-top:16px;text-align:center;background:#17b26a;color:#fff;font:900 48px "Golos KZ";padding:12px 0 16px;border-radius:26px;position:relative}
+.g-cta .bt.tgb{background:#2AABEE}
+.g-cta .rip{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;border:6px solid #fff;opacity:0}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="34.7" data-width="1080" data-height="1920">
+  <div id="cam"><video id="src" class="clip" src="assets/edit.mp4" data-start="0" data-duration="34.7" data-track-index="0" data-has-audio="true"></video></div>
+  <div class="layer clip" id="fx" data-start="0" data-duration="34.7" data-track-index="1"><div id="vig"></div><div id="flash"></div><div id="white"></div></div>
+  <div class="layer clip" id="gfx" data-start="0" data-duration="34.7" data-track-index="2">
+<div class="g-panel" id="g0" style="top:1060px"><div class="hd">МАҢЫЗДЫ ЕМЕС:</div><div class="g-row bad" id="g0r0"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>ЖАС</div></div><div class="g-row bad" id="g0r1"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>ДИПЛОМ</div></div><div class="g-row bad" id="g0r2"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div>МАШИНА</div></div></div><div class="g-chip" id="g1" style="top:130px;font-size:50px">НАРЫҚ СІЗДІ <b>БІЛМЕЙДІ</b></div><div class="g-stamp" id="g2" style="top:130px;background:#FF4D4D;font-size:101px">САЛЫСТЫРМАҢЫЗ<div class="shn"></div></div><div class="g-chip" id="g3" style="top:130px;font-size:50px">ҚАТЕЛІКПЕН <b>ҮЙРЕНІҢІЗ</b></div><div class="g-chip" id="g4" style="top:130px;font-size:46px">НАВЫК ЖОҚ? <b>ЖАТТЫҚТЫРЫҢЫЗ</b></div><div class="g-panel" id="g5" style="top:1060px"><div class="hd">ДЕМО-СЧЕТТА ҮЙРЕНІҢІЗ:</div><div class="g-row ok" id="g5r0"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div>STOP LOSS ҚАЙДА</div></div><div class="g-row ok" id="g5r1"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div>ЛОНГ ҚАЙДА</div></div></div><div class="g-stamp" id="g6" style="top:130px;background:#3DFF8C;font-size:120px">СОДАН КЕЙІН<div class="shn"></div></div><div class="g-cta" id="cta" style="top:1065px"><div class="tt">TELEGRAM КАНАЛ · АЛТЫН</div><div class="tags"><span class="f">ТЕГІН</span><span class="">ФИШКАЛАР</span></div><div class="bt tgb">КАНАЛҒА ТІРКЕЛУ<div class="rip"></div></div></div>
+  </div>
+
+  <div class="layer clip" id="caps" data-start="0" data-duration="34.7" data-track-index="3">
+<div class="cap" id="c0" style="font-size:79px"><span class="w">НЕГІЗІ</span><span class="w"><span class="kw y">ТРЕЙДИНГТЕ</span></span></div>
+<div class="cap" id="c1" style="font-size:96px"><span class="w">СІЗДІҢ</span><span class="w"><span class="kw y">ЖАСЫҢЫЗ</span></span></div>
+<div class="cap" id="c2" style="font-size:100px"><span class="w"><span class="kw y">ДИПЛОМЫҢЫЗ</span></span></div>
+<div class="cap" id="c3" style="font-size:100px"><span class="w">НЕМЕСЕ</span><span class="w">ҚАНДАЙ</span></div>
+<div class="cap" id="c4" style="font-size:100px"><span class="w"><span class="kw y">МАШИНАМЕН</span></span></div>
+<div class="cap" id="c5" style="font-size:100px"><span class="w">ЖҮРГЕНІҢІЗ</span></div>
+<div class="cap" id="c6" style="font-size:100px"><span class="w"><span class="kw r">МАҢЫЗДЫ</span></span><span class="w"><span class="kw r">ЕМЕС</span></span></div>
+<div class="cap" id="c7" style="font-size:100px"><span class="w">НАРЫҚ</span><span class="w">СІЗДІ</span></div>
+<div class="cap" id="c8" style="font-size:75px"><span class="w">МҮЛДЕ</span><span class="w"><span class="kw r">БІЛМЕЙДІ</span></span><span class="w">ҒОЙ</span></div>
+<div class="cap" id="c9" style="font-size:100px"><span class="w">СОЛ</span><span class="w">СЕБЕПТІ</span></div>
+<div class="cap" id="c10" style="font-size:96px"><span class="w">ӨЗІҢІЗДІ</span><span class="w">БАСҚА</span></div>
+<div class="cap" id="c11" style="font-size:100px"><span class="w">ТРЕЙДЕРЛЕРМЕН</span></div>
+<div class="cap" id="c12" style="font-size:71px"><span class="w">МҮЛДЕ</span><span class="w"><span class="kw r">САЛЫСТЫРМАҢЫЗ</span></span></div>
+<div class="cap" id="c13" style="font-size:66px"><span class="w">БҮГІН</span><span class="w"><span class="kw r">ҚАТЕЛЕСТІҢІЗ</span></span><span class="w"><span class="kw r">БЕ</span></span></div>
+<div class="cap" id="c14" style="font-size:84px"><span class="w">СОЛ</span><span class="w">ҚАТЕЛІҢІЗБЕН</span></div>
+<div class="cap" id="c15" style="font-size:96px"><span class="w">АЛДАҒЫ</span><span class="w">УАҚЫТТА</span></div>
+<div class="cap" id="c16" style="font-size:66px"><span class="w">ЖҰМЫС</span><span class="w">ЖАСАП</span><span class="w"><span class="kw g">ҮЙРЕНІҢІЗ</span></span></div>
+<div class="cap" id="c17" style="font-size:100px"><span class="w">ЕГЕР</span><span class="w"><span class="kw y">НАВЫК</span></span></div>
+<div class="cap" id="c18" style="font-size:100px"><span class="w">ЖОҚ</span><span class="w">БОЛСАҢЫЗ</span></div>
+<div class="cap" id="c19" style="font-size:100px"><span class="w">ҚОЛЫҢЫЗДЫ</span></div>
+<div class="cap" id="c20" style="font-size:90px"><span class="w">ӘБДЕН</span><span class="w">ҮЙРЕТІҢІЗ</span></div>
+<div class="cap" id="c21" style="font-size:100px"><span class="w"><span class="kw g">ЖАТТЫҚТЫРЫҢЫЗ</span></span></div>
+<div class="cap" id="c22" style="font-size:100px"><span class="w"><span class="kw y">ДЕМО-СЧЕТПЕН</span></span></div>
+<div class="cap" id="c23" style="font-size:100px"><span class="w">ЖҰМЫС</span><span class="w">ЖАСАҢЫЗ</span></div>
+<div class="cap" id="c24" style="font-size:67px"><span class="w">ҚАЙ</span><span class="w">ЖЕРДЕН</span><span class="w"><span class="kw r">СТОП-ЛОСС</span></span></div>
+<div class="cap" id="c25" style="font-size:100px"><span class="w">ҚАЙ</span><span class="w">ЖЕРДЕН</span></div>
+<div class="cap" id="c26" style="font-size:96px"><span class="w"><span class="kw g">ЛОНГ</span></span><span class="w">ҚОЮ</span><span class="w">КЕРЕК</span></div>
+<div class="cap" id="c27" style="font-size:96px"><span class="w">СОНЫҢ</span><span class="w">БАРЛЫҒЫН</span></div>
+<div class="cap" id="c28" style="font-size:100px"><span class="w">АЛДЫМЕН</span></div>
+<div class="cap" id="c29" style="font-size:90px"><span class="w">БІРІНШІ</span><span class="w"><span class="kw g">ҮЙРЕНІП</span></span></div>
+<div class="cap" id="c30" style="font-size:100px"><span class="w"><span class="kw g">АЛЫҢЫЗ</span></span></div>
+<div class="cap" id="c31" style="font-size:100px"><span class="w">СОДАН</span><span class="w">КЕЙІН</span></div>
+<div class="cap" id="c32" style="font-size:66px"><span class="w"><span class="kw g">СДЕЛКАҒА</span></span><span class="w">КІРГЕН</span><span class="w">ДҰРЫС</span></div>
+<div class="cap" id="c33" style="font-size:71px"><span class="w">ЖАЛПЫ</span><span class="w">МЕНІҢ</span><span class="w">ӨЗІМНІҢ</span></div>
+<div class="cap" id="c34" style="font-size:100px"><span class="w"><span class="kw g">ТЕГІН</span></span><span class="w">ОСЫ</span></div>
+<div class="cap" id="c35" style="font-size:90px"><span class="w">АЛТЫНҒА</span><span class="w">ҚАТЫСТЫ</span></div>
+<div class="cap" id="c36" style="font-size:67px"><span class="w"><span class="kw b">TELEGRAM</span></span><span class="w">КАНАЛЫМ</span><span class="w">БАР</span></div>
+<div class="cap" id="c37" style="font-size:90px"><span class="w">СОЛ</span><span class="w">КАНАЛДА</span><span class="w">БІЗ</span></div>
+<div class="cap" id="c38" style="font-size:100px"><span class="w">КӨПТЕГЕН</span></div>
+<div class="cap" id="c39" style="font-size:90px"><span class="w">АЛТЫНҒА</span><span class="w">ҚАТЫСТЫ</span></div>
+<div class="cap" id="c40" style="font-size:100px"><span class="w"><span class="kw y">ФИШКАЛАРМЕН</span></span></div>
+<div class="cap" id="c41" style="font-size:79px"><span class="w">БӨЛІСЕТІН</span><span class="w">БОЛАМЫЗ</span></div>
+<div class="cap" id="c42" style="font-size:96px"><span class="w">МЕНІҢ</span><span class="w">КАНАЛЫМА</span></div>
+<div class="cap" id="c43" style="font-size:84px"><span class="w"><span class="kw y">ТЕЗІРЕК</span></span><span class="w">ТІРКЕЛІП</span></div>
+<div class="cap" id="c44" style="font-size:79px"><span class="w">ЖАЗЫЛЫП</span><span class="w">АЛЫҢЫЗДАР</span></div>
+<div class="cap" id="c45" style="font-size:75px"><span class="w">СОЛ</span><span class="w">ЖАҚТА</span><span class="w">СІЗДЕРДІ</span></div>
+<div class="cap" id="c46" style="font-size:90px"><span class="w">КҮТЕТІН</span><span class="w">БОЛАМЫН</span></div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const T = {"g0_in": 0.0, "g0_out": 4.733, "g0r0": 1.113, "g0r1": 1.673, "g0r2": 3.053, "g1_in": 4.773, "g1_out": 6.313, "g2_in": 7.673, "g2_out": 9.453, "g3_in": 9.473, "g3_out": 13.333, "g4_in": 13.447, "g4_out": 16.467, "g5_in": 16.467, "g5_out": 21.433, "g5r0": 18.053, "g5r1": 18.853, "g6_in": 21.483, "g6_out": 23.517, "cta_in": 23.557, "cta_tap": 31.85, "s0": 0.0, "s1": 1.113, "s2": 1.673, "s3": 3.053, "s4": 4.773, "s5": 7.673, "s6": 9.473, "s7": 13.447, "s8": 16.467, "s9": 18.053, "s10": 18.853, "s11": 21.483, "s12": 23.557, "s13": 31.85};
+const CAPS = [[0.0, 0.753], [0.753, 1.673], [1.673, 2.453], [2.453, 3.103], [3.103, 3.653], [3.653, 4.133], [4.133, 4.733], [4.773, 5.593], [5.593, 6.313], [6.333, 7.213], [7.213, 7.918], [7.918, 8.573], [8.573, 9.433], [9.473, 10.893], [10.893, 11.773], [11.773, 12.633], [12.633, 13.283], [13.447, 14.027], [14.027, 14.607], [14.607, 15.019], [15.019, 15.707], [15.707, 16.467], [16.467, 17.193], [17.193, 17.623], [17.623, 18.693], [18.693, 19.051], [19.051, 19.623], [19.623, 20.196], [20.196, 20.483], [20.483, 21.163], [21.163, 21.483], [21.483, 22.607], [22.607, 23.517], [23.557, 24.887], [24.887, 25.331], [25.331, 25.937], [25.937, 27.067], [27.167, 28.007], [28.37, 28.749], [28.749, 29.46], [29.46, 29.954], [29.954, 30.6], [30.71, 31.57], [31.57, 32.203], [32.203, 32.8], [32.88, 33.88], [33.88, 34.6]];
+const CAM = [[0.001, 1.0, 598, 566, "snap"], [0.04, 1.04, 598, 566, "push"], [4.133, 1.2, 532, 596, "snap"], [4.173, 1.23, 532, 596, "push"], [5.735, 1.04, 530, 602, "snap"], [5.773, 1.07, 530, 602, "push"], [8.573, 1.2, 562, 602, "snap"], [8.613, 1.23, 562, 602, "push"], [10.175, 1.04, 576, 600, "snap"], [10.213, 1.07, 576, 600, "push"], [13.435, 1.07, 542, 602, "snap"], [13.447, 1.2, 542, 602, "snap"], [13.474, 1.11, 542, 602, "push"], [13.487, 1.23, 542, 602, "push"], [15.049, 1.04, 538, 626, "snap"], [15.087, 1.07, 538, 626, "push"], [16.467, 1.0, 532, 612, "snap"], [16.506, 1.04, 532, 612, "push"], [22.601, 1.07, 538, 594, "snap"], [22.607, 1.2, 538, 594, "snap"], [22.64, 1.11, 538, 594, "push"], [22.647, 1.23, 538, 594, "push"], [24.001, 1.0, 544, 584, "snap"], [24.002, 1.04, 544, 584, "snap"], [24.04, 1.04, 544, 584, "push"], [24.04, 1.07, 544, 584, "push"], [28.368, 1.07, 592, 596, "snap"], [28.407, 1.11, 592, 596, "push"]];
+const DUR = 34.7;
+let prev = 1.0;
+CAM.forEach(([t, s, x, y, k], i) => {
+  const next = CAM[i + 1] ? CAM[i + 1][0] : DUR;
+  const o = x + "px " + y + "px";
+  if (k === "snap") tl.set("#cam", { scale: s, transformOrigin: o }, t);
+  else tl.fromTo("#cam", { scale: prev, transformOrigin: o }, { scale: s, duration: Math.max(0.3, next - t), ease: "sine.inOut", immediateRender: false }, t);
+  prev = s;
+});
+CAPS.forEach(([s, e], i) => {
+  const id = "#c" + i;
+  const next = CAPS[i + 1] ? CAPS[i + 1][0] : DUR;
+  const out = Math.min(e + 0.25, next);
+  tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.01 }, s);
+  tl.fromTo(id + " .w", { opacity: 0, y: 26, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.16, stagger: 0.06, ease: "back.out(1.3)", immediateRender: false }, s);
+  tl.fromTo(id + " .kw", { scale: 1 }, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out", immediateRender: false }, s + 0.18);
+  tl.to(id, { opacity: 0, duration: 0.06 }, out - 0.06);
+});
+
+const pop = (sel, t, from) => tl.fromTo(sel, from || { opacity: 0, y: -40, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "back.out(2)" }, t);
+const out = (sel, t) => tl.to(sel, { opacity: 0, y: -30, duration: 0.2 }, t);
+const row = (sel, t) => tl.fromTo(sel, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.2, ease: "power3.out" }, t);
+const stamp = (sel, t) => {
+  tl.fromTo(sel, { opacity: 0, scale: 2.4, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.16, ease: "power4.in" }, t);
+  tl.fromTo("#white", { opacity: 0 }, { opacity: 0.3, duration: 0.03 }, t + 0.16);
+  tl.to("#white", { opacity: 0, duration: 0.25 }, t + 0.2);
+  tl.fromTo(sel + " .shn", { x: 0 }, { x: 900, duration: 0.45, ease: "power2.inOut", immediateRender: false }, t + 0.22);
+};
+const tap = (sel, t) => {
+  tl.fromTo(sel + " .bt", { scale: 1 }, { scale: 0.92, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, t);
+  tl.fromTo(sel + " .rip", { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 3.6, duration: 0.5, ease: "power2.out", immediateRender: false }, t);
+};
+const count = (id, from, to, t, d, fmt) => { const o = { v: from }; tl.fromTo(o, { v: from }, { v: to, duration: d, ease: "power2.out", immediateRender: false,
+  onUpdate: () => { document.getElementById(id).textContent = fmt(o.v); } }, t); };
+
+const popX = (sel, t, dx) => tl.fromTo(sel, { opacity: 0, x: dx }, { opacity: 1, x: 0, duration: 0.25, ease: "back.out(2)" }, t);
+const stampG = (sel, t) => {
+  tl.fromTo(sel, { opacity: 0, scale: 2.4 }, { opacity: 1, scale: 1, duration: 0.16, ease: "power4.in" }, t);
+  tl.fromTo("#white", { opacity: 0 }, { opacity: 0.25, duration: 0.03 }, t + 0.16);
+  tl.to("#white", { opacity: 0, duration: 0.25 }, t + 0.2);
+  tl.fromTo(sel + " .shn", { x: 0 }, { x: 1100, duration: 0.5, ease: "power2.inOut", immediateRender: false }, t + 0.22);
+};
+pop("#g0", T.g0_in); out("#g0", T.g0_out - 0.2);
+tl.fromTo("#g0r0", { opacity: 0, height: 0, x: -50 }, { opacity: 1, height: 78, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, T.g0r0);
+tl.fromTo("#g0r1", { opacity: 0, height: 0, x: -50 }, { opacity: 1, height: 78, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, T.g0r1);
+tl.fromTo("#g0r2", { opacity: 0, height: 0, x: -50 }, { opacity: 1, height: 78, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, T.g0r2);
+pop("#g1", T.g1_in); out("#g1", T.g1_out - 0.2);
+stampG("#g2", T.g2_in); out("#g2", T.g2_out - 0.2);
+pop("#g3", T.g3_in); out("#g3", T.g3_out - 0.2);
+pop("#g4", T.g4_in); out("#g4", T.g4_out - 0.2);
+pop("#g5", T.g5_in); out("#g5", T.g5_out - 0.2);
+tl.fromTo("#g5r0", { opacity: 0, height: 0, x: -50 }, { opacity: 1, height: 78, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, T.g5r0);
+tl.fromTo("#g5r1", { opacity: 0, height: 0, x: -50 }, { opacity: 1, height: 78, x: 0, duration: 0.22, ease: "power3.out", immediateRender: false }, T.g5r1);
+stampG("#g6", T.g6_in); out("#g6", T.g6_out - 0.2);
+pop("#cta", T.cta_in, { opacity: 0, y: 90, scale: 0.92 }); tap("#cta", T.cta_tap);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>
