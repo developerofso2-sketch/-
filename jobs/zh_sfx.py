@@ -26,7 +26,8 @@ M = {"pop": {"names": ["pop-2__ov7b1f829e"], "role": "pop"},
      "glitch": {"names": ["vhs-glitch"], "role": "glitch"},
      "sw": {"names": ["switch-click-5"], "role": "click"},
      "blip": {"names": ["reverse-blip"], "role": "pop"}, "radar": {"names": ["loading-chime"], "role": "pop"},
-     "drop2": {"names": ["chime-notification"], "role": "pop"}, "spin": {"names": ["coin-drop-spin__es"], "role": "coin"}}
+     "drop2": {"names": ["chime-notification"], "role": "pop"}, "spin": {"names": ["coin-drop-spin__es"], "role": "coin"},
+     "whoosh": {"names": ["whoosh-cine", "whoosh-1", "send-swoosh", "whoosh-2"], "role": "whoosh"}}
 ev = []
 for key, off, kind, g, note in p.SFX:
     t = (T[key] if isinstance(key, str) else float(key)) + off

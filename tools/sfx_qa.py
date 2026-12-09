@@ -23,6 +23,11 @@ def pcm(path, sr=SR):
     return np.frombuffer(raw, dtype=np.float32)
 
 
+def pcm_st(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-ar", "48000", "-f", "f32le", "-"], capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
 def md5(path):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0", "-f", "md5", "-"], capture_output=True, text=True)
     return r.stdout.strip()
@@ -93,8 +98,9 @@ def main():
     ok_tp = tp is not None and (tp <= -1.0 or (inherited and tp <= tp0 + 0.1))
     put("true_peak", ok_tp, f"{tp} dBTP (original {tp0})" + (" — source itself is over -1 dBTP; not made worse" if inherited and ok_tp else ""))
     put("integrated", None, f"{I} LUFS (original {I0}; Reels target about -14)")
-    c1 = int(np.sum(np.abs(pcm(a.result, 48000)) >= 0.999))
-    c0 = int(np.sum(np.abs(pcm(a.original, 48000)) >= 0.999))
+    # per channel (an AAC decoder asked for mono sums L+R without halving, which reads as false clipping)
+    c1 = int(np.sum(np.abs(pcm_st(a.result)) >= 0.999))
+    c0 = int(np.sum(np.abs(pcm_st(a.original)) >= 0.999))
     put("clipping", c1 <= c0 + 2, f"{c1} samples at full scale (original {c0})")
     if a.json:
         json.dump(res, open(a.json, "w"), indent=1)

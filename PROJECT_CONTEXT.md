@@ -145,3 +145,15 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   correlation to Drive source 107.4–143 → cut from the original. Motion: 0→20 000 ₸ counter + bill rain, random-pick progress
   card, whole Instagram DM as proof (both phone numbers, receipt № and sender hidden: gblur + filled box), coin burst,
   «+ ТІРКЕЛУ» tap. Music happy-times. Script `jobs/j18/build_comp.py` (edit-time based).
+- **Batch 3, j19–j28** (2026-12-09): 10 talking-head trading reels, sources from a public Drive folder (`gdown --folder`,
+  IMG_2659…2687.MOV, 1080p HEVC rotated). New generic pipeline:
+  - `tools/b3_segs.py` (cut list from ASR words + speech energy: fillers/false starts dropped by index, silences > 0.28 s cut),
+    snap to frames; `tools/cut_edit2.sh` (one ffmpeg per segment + concat; the one-graph cut OOMs on 1080p HEVC).
+  - ASR: kk CT2 model + large-v3 cross-check (`asr_v3.json`); a word dropped as a "stutter" by one model can be real
+    (j19 «номер») — always cross-check before dropping; recover gaps with a focused pass (j26 1.4–5.9 s).
+  - `jobs/jN/spec.py` (CAPS in source time, GFX components, CTA) → `tools/b3_parts.py` → `parts.py` → make_comp (CAPFIT: one
+    line, ≤21 chars auto-split) → `tools/b3_render.sh` (render --workers 3, finish with --ceiling -2.5: AAC overshoot on voice
+    clipped at -1.5). `jobs/b3lib.py` validates: no overlapping graphics/captions, chip/stamp widths, every glyph present in
+    Golos/Oswald (✓ and → are NOT in Oswald; ✓ not in Golos). Graphic zones: above head (y 130) or on the sweater (y 1060),
+    captions at y 1390 with black stroke (white sweater).
+  - QA sheet: `tools/b3_sheet.py jN` (frame 0.8 s after each graphic). Lists grow row by row (no empty panel).
