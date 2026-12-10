@@ -1,0 +1,29 @@
+{
+  "name": "case-67",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:yandex": "tsc --noEmit && vite build --mode yandex && node scripts/zip-yandex.mjs",
+    "build:android": "tsc --noEmit && vite build --mode android && npx cap sync android",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check:content": "tsx scripts/check-content.ts",
+    "e2e": "node tests/e2e/playthrough.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^8.6.3",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1"
+  }
+}

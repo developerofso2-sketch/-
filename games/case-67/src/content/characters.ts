@@ -1,0 +1,26 @@
+// Cast of CASE №67. Biographies live in locales (char.<id>.bio<n>), revealed by conditions.
+import { P } from '../art/palette'
+import { characterDefs } from './registry'
+import type { CharacterDef } from './types'
+
+const C = (d: CharacterDef) => { characterDefs[d.id] = d; return d }
+export const characters: Record<string, CharacterDef> = {
+  hale: C({ id: 'hale', age: 32, sprite: { coat: '#3f434e', coat2: '#30333c', pants: P.ink3, skin: P.skin2, hair: P.ink2, hat: 'fedora', faceHidden: true }, portrait: { skin: P.skin2, hair: P.ink2, coat: '#3f434e', hairStyle: 'short', hat: 'fedora', faceHidden: true }, voice: { pitch: 110, rate: 1, wave: 'triangle' }, bios: ['ch>=1', 'flag:ch2_wetcoat', 'ded:d_hale1971', 'flag:mirror_seen', 'ded:d_no_transfer', 'ch>=8'] }),
+  daniel: C({ id: 'daniel', age: 32, sprite: { coat: '#2b2d35', coat2: '#212228', pants: P.ink2, skin: P.skin2, hair: P.ink1, hat: 'fedora', faceHidden: true }, portrait: { skin: P.skin2, hair: P.ink1, coat: '#2b2d35', hairStyle: 'short', hat: 'fedora', faceHidden: true }, voice: { pitch: 98, rate: 0.85, wave: 'triangle' }, bios: ['ch>=8', 'seen:dlg.d_daniel.twins'] }),
+  morrow: C({ id: 'morrow', age: 56, sprite: { coat: P.grn2, pants: P.grn1, skin: P.skin1, hair: P.grey4, hat: 'none', glasses: true, skirt: true }, portrait: { skin: P.skin1, hair: P.grey4, coat: P.grn2, hairStyle: 'bun', glasses: true }, voice: { pitch: 175, rate: 0.9, wave: 'sine' }, bios: ['ch>=1', 'ch>=4', 'flag:morrow_confessed'] }),
+  brandt: C({ id: 'brandt', age: 27, sprite: { coat: P.blu3, pants: P.blu2, skin: P.skin1, hair: P.wood3, hat: 'none' }, portrait: { skin: P.skin1, hair: P.wood3, coat: P.blu3, hairStyle: 'short' }, voice: { pitch: 150, rate: 1.25, wave: 'square' }, bios: ['ch>=1', 'seen:dlg.d_brandt.danny'] }),
+  victor: C({ id: 'victor', age: 52, sprite: { coat: P.red1, pants: P.ink3, skin: P.skin2, hair: P.ink3, hat: 'none' }, portrait: { skin: P.skin2, hair: P.ink3, coat: P.red1, hairStyle: 'short', mustache: true }, voice: { pitch: 125, rate: 0.9, wave: 'sawtooth' }, bios: ['ch>=1', 'ev:e_t_victor'] }),
+  martha: C({ id: 'martha', age: 71, sprite: { coat: P.wood2, coat2: P.red2, pants: P.wood1, skin: P.skin1, hair: P.grey4, hat: 'scarf', build: 'old', skirt: true }, portrait: { skin: P.skin1, hair: P.grey4, coat: P.wood2, hairStyle: 'grey', scarf: true }, voice: { pitch: 210, rate: 1.1, wave: 'sine' }, bios: ['ch>=1', 'ev:e_t_martha'] }),
+  nora: C({ id: 'nora', age: 38, sprite: { coat: P.grn3, pants: P.ink3, skin: P.skin0, hair: P.red2, hat: 'none', skirt: true }, portrait: { skin: P.skin0, hair: P.red2, coat: P.grn3, hairStyle: 'long' }, voice: { pitch: 195, rate: 1, wave: 'sine' }, bios: ['ch>=2', 'dec:nora=honest', 'dec:nora=promise'] }),
+  gus: C({ id: 'gus', age: 61, sprite: { coat: P.wood1, pants: P.blu2, skin: P.skin3, hair: P.grey3, hat: 'cap', beard: true, build: 'wide' }, portrait: { skin: P.skin3, hair: P.grey3, coat: P.wood1, hairStyle: 'grey', hat: 'cap', beard: true }, voice: { pitch: 95, rate: 0.8, wave: 'sawtooth' }, bios: ['ch>=3', 'dec:gus=report', 'dec:gus=spare'] }),
+  iris: C({ id: 'iris', age: 44, sprite: { coat: P.plum2, pants: P.ink3, skin: P.skin1, hair: P.ink2, hat: 'none', glasses: true, skirt: true }, portrait: { skin: P.skin1, hair: P.ink2, coat: P.plum2, hairStyle: 'long', glasses: true }, voice: { pitch: 185, rate: 0.95, wave: 'triangle' }, bios: ['ch>=4', 'dec:file=logged', 'dec:file=taken'] }),
+  fenn: C({ id: 'fenn', age: 63, sprite: { coat: P.grey5, pants: P.grey1, skin: P.skin1, hair: P.grey4, hat: 'none', beard: true, glasses: true }, portrait: { skin: P.skin1, hair: P.grey4, coat: P.grey5, hairStyle: 'bald', beard: true, glasses: true }, voice: { pitch: 120, rate: 0.85, wave: 'sine' }, bios: ['ch>=5', 'ev:e_burn_card', 'ch>=7'] }),
+  edith: C({ id: 'edith', age: 79, sprite: { coat: P.ink3, pants: P.ink2, skin: P.skin0, hair: P.grey5, hat: 'none', build: 'old', skirt: true }, portrait: { skin: P.skin0, hair: P.grey5, coat: P.ink3, hairStyle: 'bun' }, voice: { pitch: 220, rate: 0.75, wave: 'sine' }, bios: ['ch>=6', 'ev:e_t_edith'] }),
+  owen: C({ id: 'owen', age: 24, sprite: { coat: P.wood4, pants: P.blu2, skin: P.skin1, hair: P.wood1, hat: 'none' }, portrait: { skin: P.skin1, hair: P.wood1, coat: P.wood4, hairStyle: 'curly' }, voice: { pitch: 160, rate: 1.3, wave: 'square' }, bios: ['ch>=2', 'dec:owen=story', 'dec:owen=silent'] }),
+}
+// Voices heard only on tape / phone
+characterDefs.vey = { id: 'vey', age: 60, sprite: characters.gus.sprite, portrait: characters.gus.portrait, voice: { pitch: 105, rate: 0.9, wave: 'sawtooth' }, bios: [] }
+characters.vey = characterDefs.vey
+characters.voice = { id: 'voice', age: null, sprite: characters.daniel.sprite, portrait: characters.daniel.portrait, voice: { pitch: 90, rate: 0.8, wave: 'triangle' }, bios: [] }
+characters.hale71 = { id: 'hale71', age: null, sprite: characters.hale.sprite, portrait: characters.hale.portrait, voice: { pitch: 112, rate: 1, wave: 'triangle' }, bios: [] }
+characters.clerk = { id: 'clerk', age: null, sprite: characters.brandt.sprite, portrait: { skin: P.skin2, hair: P.wood1, coat: P.blu2, hairStyle: 'short' }, voice: { pitch: 140, rate: 1.1, wave: 'square' }, bios: [] }
