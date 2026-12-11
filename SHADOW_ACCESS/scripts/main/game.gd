@@ -40,15 +40,34 @@ func setup(save: Dictionary, main_node: Node) -> void:
 		GameState.restore(save)
 
 
+var built := false
+var build_error := ""
+
+
 func _ready() -> void:
 	GameState.world = self
+	# The world is built by build_async(), driven by the loader in main.gd.
+
+
+## Builds the mission in stages, yielding a frame between them so the loading screen can
+## draw real progress. progress(fraction, stage_key) is called after each stage.
+## Returns true on success; on failure build_error says what broke.
+func build_async(progress: Callable) -> bool:
 	var q := int(GameState.settings["quality"])
+	progress.call(0.05, "load_stage_env")
+	await get_tree().process_frame
 	_build_environment(q)
+	progress.call(0.12, "load_stage_level")
+	await get_tree().process_frame
 	level = ComplexLevel.new()
 	level.build(self, q)
 	zones = level.zones
 	graph = level.graph
-	# player + camera
+	if level.b.shape_count < 50 or graph.ids.is_empty():
+		build_error = "level geometry"
+		return false
+	progress.call(0.45, "load_stage_player")
+	await get_tree().process_frame
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
@@ -67,25 +86,35 @@ func _ready() -> void:
 	player.global_position = start
 	cam.set_yaw_rad(yaw)
 	cam.snap_to_target()
-	# NPCs
-	for d in GameData.npcs:
+	# NPCs in small batches
+	var defs: Array = GameData.npcs
+	for i in defs.size():
 		var n := NPC.new()
-		n.setup(d, self, graph)
+		n.setup(defs[i], self, graph)
 		add_child(n)
 		npcs.append(n)
 		if n.npc_id == "speaker":
 			speaker = n
-	# restore world state from flags/items
+		if i % 4 == 3:
+			progress.call(0.5 + 0.35 * float(i + 1) / defs.size(), "load_stage_npc")
+			await get_tree().process_frame
+	if npcs.size() != defs.size():
+		build_error = "npc"
+		return false
+	progress.call(0.88, "load_stage_mission")
+	await get_tree().process_frame
 	for it in level.interactables:
 		if it is Pickup:
 			(it as Pickup).sync_from_state()
 	if GameState.has_flag("archive_unlocked") and level.doors.has("archive"):
 		level.doors["archive"].unlocked_by_code = true
-	# mission
 	mission = Mission.new()
 	mission.name = "Mission"
 	add_child(mission)
 	mission.setup(GameState.mission_id)
+	if mission.objectives.is_empty():
+		build_error = "mission data"
+		return false
 	# UI
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 5
@@ -103,20 +132,29 @@ func _ready() -> void:
 	_ui_layer.add_child(overlays)
 	overlays.closed.connect(func(): touch.release_all())
 	_fade = ColorRect.new()
-	_fade.color = Color(0, 0, 0, 1)
+	_fade.color = Color(0, 0, 0, 0)
 	UiTheme.full_rect(_fade)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui_layer.add_child(_fade)
-	create_tween().tween_property(_fade, "color:a", 0.0, 0.8)
-	# events
 	Events.mission_completed.connect(_on_mission_completed)
 	Events.settings_changed.connect(_apply_graphics)
 	Events.alarm_raised.connect(func(_s): Sfx.set_music("", -60.0))
 	_apply_graphics()
 	hud._rebuild_objectives()
+	progress.call(0.97, "load_stage_warmup")
+	# one rendered frame so shaders and meshes are uploaded before play starts
+	await get_tree().process_frame
+	await get_tree().process_frame
+	built = true
+	progress.call(1.0, "load_stage_done")
+	return true
+
+
+## Called by the loader once the loading screen is gone.
+func begin() -> void:
 	Sfx.set_music("music_lounge", -14.0)
 	if _show_intro:
-		overlays.open_intro.call_deferred()
+		overlays.open_intro()
 
 
 func _exit_tree() -> void:
@@ -206,7 +244,7 @@ func is_outdoors(p: Vector3) -> bool:
 
 # ------------------------------------------------------------------ loop
 func _process(delta: float) -> void:
-	if player == null:
+	if not built or player == null:
 		return
 	# action prompt
 	var f := player.focused
@@ -258,6 +296,8 @@ func _update_alarm(dt: float) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if not built:
+		return
 	if overlays.is_open():
 		return
 	if e.is_action_pressed("pause"):
@@ -423,6 +463,8 @@ func _notification(what: int) -> void:
 		if mission and not mission.finished and not _caught:
 			GameState.save_checkpoint()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if not built:
+			return
 		if overlays and not overlays.is_open():
 			overlays.open_pause()
 		elif overlays:

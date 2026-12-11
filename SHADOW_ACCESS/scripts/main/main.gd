@@ -12,6 +12,7 @@ var _sub: Control = null
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().set_auto_accept_quit(false)
 	ui = CanvasLayer.new()
 	ui.layer = 20
@@ -39,6 +40,8 @@ func _ready() -> void:
 
 
 func show_menu() -> void:
+	_loading_busy = false
+	_load_token += 1
 	get_tree().paused = false
 	if game:
 		game.queue_free()
@@ -149,55 +152,135 @@ func _open_credits() -> void:
 	v.add_child(UiTheme.button(Loc.t("menu_back"), _close_sub, 260))
 
 
+var _load_token := 0
+var _loading_busy := false
+var _bar_fill: ColorRect
+var _bar_label: Label
+var _stage_label: Label
+
+
 func _show_loading() -> void:
 	_clear_ui()
 	loading = Control.new()
+	loading.process_mode = Node.PROCESS_MODE_ALWAYS
 	UiTheme.full_rect(loading)
+	loading.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui.add_child(loading)
-	var bg := ColorRect.new()
-	bg.color = UiTheme.BG_SOLID
+	var bg := MenuBackground.new()
+	bg.dim = 0.55
 	UiTheme.full_rect(bg)
 	loading.add_child(bg)
-	var c := CenterContainer.new()
-	UiTheme.full_rect(c)
-	loading.add_child(c)
+	var m := MarginContainer.new()
+	UiTheme.full_rect(m)
+	m.add_theme_constant_override("margin_left", 80)
+	m.add_theme_constant_override("margin_right", 80)
+	m.add_theme_constant_override("margin_bottom", 70)
+	loading.add_child(m)
 	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	c.add_child(v)
-	var t := UiTheme.title(Loc.t("mission_title").to_upper(), 40)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
-	var l := UiTheme.label(Loc.t("loading"), 20, UiTheme.ACCENT, true)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(l)
-	var tip := UiTheme.label(Loc.t("loading_tip_%d" % (randi() % 5)), 18, UiTheme.MUTED)
-	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.alignment = BoxContainer.ALIGNMENT_END
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+	v.add_child(UiTheme.hud_label(Loc.t("loading").to_upper(), 16, UiTheme.MUTED))
+	v.add_child(UiTheme.hud_label(Loc.t("mission_title").to_upper(), 40, UiTheme.TEXT, true))
+	var tip := UiTheme.hud_label(Loc.t("loading_tip_%d" % (randi() % 5)), 18, UiTheme.MUTED)
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip.custom_minimum_size = Vector2(700, 0)
+	tip.custom_minimum_size = Vector2(760, 0)
 	v.add_child(tip)
+	var bar := ColorRect.new()
+	bar.color = Color(1, 1, 1, 0.15)
+	bar.custom_minimum_size = Vector2(0, 4)
+	v.add_child(bar)
+	_bar_fill = ColorRect.new()
+	_bar_fill.color = Color(1, 1, 1, 0.95)
+	_bar_fill.size = Vector2(0, 4)
+	bar.add_child(_bar_fill)
+	var row := HBoxContainer.new()
+	v.add_child(row)
+	_stage_label = UiTheme.hud_label("", 15, UiTheme.MUTED)
+	_stage_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_stage_label)
+	_bar_label = UiTheme.hud_label("0%", 15, UiTheme.TEXT, true)
+	row.add_child(_bar_label)
+
+
+func _on_load_progress(frac: float, stage_key: String) -> void:
+	if _bar_fill == null or not is_instance_valid(_bar_fill):
+		return
+	var parent := _bar_fill.get_parent() as Control
+	_bar_fill.size = Vector2(parent.size.x * clampf(frac, 0.0, 1.0), 4)
+	_bar_label.text = "%d%%" % int(round(frac * 100.0))
+	_stage_label.text = Loc.t(stage_key)
+
+
+func _hide_loading() -> void:
+	if loading and is_instance_valid(loading):
+		var l := loading
+		loading = null
+		# the loading node processes while the tree is paused, so this always finishes
+		var tw := l.create_tween()
+		tw.tween_property(l, "modulate:a", 0.0, 0.35)
+		tw.tween_callback(l.queue_free)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _show_load_error(reason: String) -> void:
+	_loading_busy = false
+	get_tree().paused = false
+	if game and is_instance_valid(game):
+		game.queue_free()
+	game = null
+	_clear_ui()
+	var v := _modal(760)
+	v.add_child(UiTheme.title(Loc.t("load_error_title"), 32))
+	var l := UiTheme.label(Loc.t("load_error_body", [reason]), 19)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(680, 0)
+	v.add_child(l)
+	v.add_child(UiTheme.button(Loc.t("load_retry"), func(): start_game(SaveSystem.read()), 360))
+	v.add_child(UiTheme.button(Loc.t("menu_back"), show_menu, 360))
+	push_error("Mission failed to load: " + reason)
 
 
 func start_game(save: Dictionary) -> void:
+	if _loading_busy:
+		return
+	_loading_busy = true
+	_load_token += 1
+	var token := _load_token
 	get_tree().paused = false
-	if game:
+	if game and is_instance_valid(game):
 		game.queue_free()
 		game = null
+		await get_tree().process_frame
 	Sfx.stop_all_loops()
 	_show_loading()
-	# let the loading screen draw before the heavy build
+	_on_load_progress(0.0, "load_stage_start")
 	await get_tree().process_frame
-	await get_tree().process_frame
-	if game:
+	# watchdog: never leave the player on an endless loading screen
+	var dog := get_tree().create_timer(90.0, true, false, true)
+	dog.timeout.connect(func():
+		if _loading_busy and token == _load_token:
+			_show_load_error("timeout"))
+	if GAME_SCENE == null:
+		_show_load_error("scene")
 		return
 	var g: Game = GAME_SCENE.instantiate()
+	if g == null:
+		_show_load_error("scene")
+		return
 	g.setup(save, self)
+	g.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game = g
 	add_child(g)
-	await get_tree().process_frame
-	if loading and is_instance_valid(loading):
-		var tw := create_tween()
-		tw.tween_property(loading, "modulate:a", 0.0, 0.4)
-		tw.tween_callback(func(): if is_instance_valid(loading): loading.queue_free())
+	var ok: bool = await g.build_async(_on_load_progress)
+	if token != _load_token or not is_instance_valid(g):
+		return
+	if not ok:
+		_show_load_error(g.build_error)
+		return
+	_loading_busy = false
+	_hide_loading()
+	g.begin()
 
 
 func _notification(what: int) -> void:

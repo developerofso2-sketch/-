@@ -185,7 +185,7 @@ func _test_world() -> void:
 	await frames(2)
 	main.start_game({})
 	var t := 0
-	while GameState.world == null and t < 600:
+	while (GameState.world == null or not GameState.world.built) and t < 1200:
 		await frames(1)
 		t += 1
 	game = GameState.world
@@ -497,7 +497,7 @@ func _test_bot_route_b() -> void:
 	main.start_game({})
 	var t := 0
 	await frames(5)
-	while (GameState.world == null or GameState.world == game) and t < 600:
+	while (GameState.world == null or GameState.world == game or not GameState.world.built) and t < 1200:
 		await frames(1)
 		t += 1
 	game = GameState.world
@@ -550,7 +550,7 @@ func _test_caught_and_checkpoint() -> void:
 	main.start_game({})
 	var t := 0
 	await frames(5)
-	while (GameState.world == null or GameState.world == game) and t < 600:
+	while (GameState.world == null or GameState.world == game or not GameState.world.built) and t < 1200:
 		await frames(1)
 		t += 1
 	game = GameState.world

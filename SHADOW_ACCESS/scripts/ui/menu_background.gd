@@ -4,6 +4,7 @@ extends Control
 ## building's floor plan, abstracted) and a soft warm glow. Drawn in code, no textures.
 
 var _t := 0.0
+var dim := 0.0
 
 
 func _ready() -> void:

@@ -151,3 +151,20 @@ static func dim_bg(alpha: float = 0.72) -> ColorRect:
 	full_rect(r)
 	r.mouse_filter = Control.MOUSE_FILTER_STOP
 	return r
+
+
+## HUD-style text: no panel, soft drop shadow for readability over the 3D scene (as in the
+## reference: white condensed caps over the picture).
+static func hud_label(text: String, size: int = 18, col: Color = TEXT, bold: bool = false) -> Label:
+	load_fonts()
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 4)
+	if bold:
+		l.add_theme_font_override("font", font_bold)
+	return l

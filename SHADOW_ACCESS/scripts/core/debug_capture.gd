@@ -33,7 +33,7 @@ func _run() -> void:
 		shots.pop_front()
 	main.start_game({})
 	await _wait(20)
-	while GameState.world == null:
+	while GameState.world == null or not GameState.world.built:
 		await _wait(5)
 	var g: Game = GameState.world
 	await _wait(30)
