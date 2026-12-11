@@ -57,7 +57,7 @@ export const stBrigid: RoomDef = {
   props: [
     { kind: 'window', x: 1.5, y: 1.3, interact: { id: 'br_window', verb: 'examine' } }, { kind: 'window', x: 6, y: 1.3 },
     { kind: 'portrait_frame', x: 9.2, y: 1.6, interact: { id: 'br_photos', verb: 'examine' } }, { kind: 'portrait_frame', x: 10.2, y: 1.5 },
-    { kind: 'painting', x: 11.4, y: 1.45, tint: P.grey2, interact: { id: 'br_group', verb: 'examine', steps: [['if', 'ev:e_orphan_photo', [['doc', 'e_orphan_photo']], [['note', 'int.br_group'], ['say', 'edith', 'int.br_group_edith'], ['give', 'e_orphan_photo']]]] } },
+    { kind: 'painting', x: 11.4, y: 1.45, tint: P.grey2, interact: { id: 'br_group', verb: 'examine', steps: [['if', 'ev:e_orphan_photo', [['doc', 'e_orphan_photo']], [['note', 'int.br_group'], ['note', 'int.br_group_edith'], ['give', 'e_orphan_photo']]]] } },
     { kind: 'portrait_frame', x: 13.1, y: 1.6 },
     { kind: 'clock', x: 15, y: 1.45, interact: { id: 'br_clock', verb: 'examine' } },
     { kind: 'calendar', x: 16.6, y: 1.5, interact: { id: 'br_calendar', verb: 'read' } },

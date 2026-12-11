@@ -18,8 +18,8 @@ export const walkthrough = {
   8: [
     ['act', 'pr8_note'], ['act', 'pr8_key'], ['stand', 10, 6], ['act', 'pr_basement'],
     ['stand', 9.5, 4.5], ['act', 'oh_paper'], ['act', 'oh_67'],
-    ['stand', 6.5, 6], ['expect', 'seen:dlg.d_daniel.open'],
-    ['act', 'o67_cups'], ['act', 'o67_typewriter'],
-    ['act', 'daniel', ['Это вы приходили', 'Кто из нас', 'Хватит', 'Вписать девять имён', 'Не установлен']],
+    // entering the office starts the conversation; it runs through the report, ending, epilogue and credits
+    ['stand', 6.5, 6, ['Это вы приходили', 'Кто из нас', 'Почему я ничего', 'Хватит', 'Вписать девять имён', 'Не установлен']],
+    ['expect', 'ending:unsolved'],
   ],
 }

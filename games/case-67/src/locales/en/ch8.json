@@ -35,7 +35,6 @@
   "ded.d_same_board.title": "One board for two",
   "ded.d_same_board.text": "The 1971 board and my 1978 case are the same diagram. I didn't start this investigation. I picked it up where it left off.",
   "cmp.c_board_reg": "On the board: “T. or D.” In the clerk's register: “T. Hale” and “D. Hale”. One hand. One riddle.",
-
   "dlg.d_daniel.open.0": "Sit down, Tom. You're late again. I poured you some tea — it went cold back in seventy-one.",
   "dlg.d_daniel.open.1": "Who are you?",
   "dlg.d_daniel.open.2": "You know who I am. You carry me on your shoulder.",
@@ -92,7 +91,6 @@
   "dlg.d_daniel.a_cert.0": "It says here I died. It's the most honest paper in the whole case: one of us really did die that night.",
   "dlg.d_daniel.a_edith.0": "The old girl's right. There was one Hale. There were two of us.",
   "dlg.d_daniel.a_def.0": "That changes nothing, Tom. Show me something that does.",
-
   "ch8.report.q": "Report, Case No. 67. Guilty party:",
   "ch8.report.daniel": "Daniel Hale.",
   "ch8.report.thomas": "Thomas Hale.",
@@ -127,5 +125,7 @@
   "epi.file.taken": "The 1971 file is still under my mattress. Iris Calloway no longer says hello, but once she sent me a catalogue card: “Hale, T./D. — whereabouts: unknown.”",
   "epi.file.logged": "Iris Calloway entered the 1971 file in the public catalogue. Now anyone in Greywood can read it. Mostly, she says, they read it at night.",
   "epi.owen.story": "Owen Pike won a state prize for his series. At the ceremony he said the hero of the story wished to remain anonymous. The room laughed. He didn't.",
-  "epi.owen.silent": "Owen Pike never wrote about Case No. 67. He left the Ledger and, they say, is writing a novel about two brothers. Sometimes I think it's about me."
+  "epi.owen.silent": "Owen Pike never wrote about Case No. 67. He left the Ledger and, they say, is writing a novel about two brothers. Sometimes I think it's about me.",
+  "dlg.d_daniel.menu.c8": "Not yet. I need to think.",
+  "dlg.d_daniel.later.0": "Think, then. Nobody's in a hurry down here. Not even me."
 }

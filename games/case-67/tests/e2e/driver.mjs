@@ -5,14 +5,15 @@ export function makeDriver(page, log = console.log) {
   const errors = []
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message))
-  const S = () => page.evaluate(() => window.__case67.state())
+  // after the credits the game reloads to the title: read the final state from the autosave then
+  const S = () => page.evaluate(() => document.getElementById('title') ? JSON.parse(localStorage.getItem('case67.save.auto')).data : window.__case67.state())
 
   /** Click through whatever UI is up until the game is idle again. `pick` decides dialogue choices. */
-  async function pump(pick = [], maxMs = 120000) {
+  async function pump(pick = [], maxMs = 60000) {
     const t0 = Date.now()
     let idle = 0
     while (Date.now() - t0 < maxMs) {
-      const ui = await page.evaluate(() => ({
+      const ui = await page.evaluate(() => ({ ready: !!window.__case67,
         choices: [...document.querySelectorAll('#choices button')].map((b) => ({ t: b.textContent, cls: b.className })),
         dlg: document.querySelector('#dlg.on') !== null,
         card: document.querySelector('.card-screen') !== null,
@@ -21,12 +22,16 @@ export function makeDriver(page, log = console.log) {
         board: document.querySelector('#board') !== null,
         credits: document.querySelector('#credits') !== null,
         title: document.querySelector('.chapter-title') !== null,
-        busy: window.__case67.game.busy,
-      }))
+        busy: window.__case67?.game.busy ?? 1,
+        titleScreen: document.getElementById('title') !== null,
+      })).catch(() => ({ ready: false, choices: [] }))
+      if (ui.titleScreen) return 'title'
+      if (!ui.ready) { await page.waitForTimeout(300); continue }
       if (ui.choices.length) {
         let idx = -1
         for (const want of pick) { idx = ui.choices.findIndex((c) => c.t.includes(want)); if (idx >= 0) { pick.splice(pick.indexOf(want), 1); break } }
         if (idx < 0) idx = ui.choices.findIndex((c) => !c.cls.includes('seen') && !c.cls.includes('leave') && !c.cls.includes('present') && !c.cls.includes('accuse'))
+        if (idx < 0) idx = ui.choices.findIndex((c) => c.cls.includes('accuse'))
         if (idx < 0) idx = ui.choices.findIndex((c) => c.cls.includes('leave'))
         if (idx < 0) idx = ui.choices.findIndex((c) => !c.cls.includes('present'))
         await page.locator('#choices button').nth(idx).click({ timeout: 3000 }).catch(() => {})
@@ -42,7 +47,9 @@ export function makeDriver(page, log = console.log) {
       if (++idle > 3) return
       await page.waitForTimeout(120)
     }
-    throw new Error('pump timeout')
+    const snap = await page.evaluate(() => ({ choices: [...document.querySelectorAll('#choices button')].map((b) => b.className + ':' + b.textContent), dlg: document.querySelector('#dlg.on .line')?.textContent, busy: window.__case67.game.busy, overlays: [...document.querySelectorAll('#ui > *')].map((e) => e.id || e.className).join(' ') }))
+    await page.screenshot({ path: (process.env.OUT ?? '/tmp') + '/pump-timeout.png' }).catch(() => {})
+    throw new Error('pump timeout ' + JSON.stringify(snap))
   }
 
   /** Teleport next to an interactable (or NPC) in the current room and use it. */
@@ -70,10 +77,10 @@ export function makeDriver(page, log = console.log) {
     await pump()
   }
   /** Stand inside a trigger area (tile coords) and let the game fire it */
-  async function stand(tx, ty) {
+  async function stand(tx, ty, pick = []) {
     await page.evaluate(([x, y]) => { const g = window.__case67.game; g.player.x = x * 16 + 8; g.player.y = y * 16 + 12 }, [tx, ty])
     await page.waitForTimeout(300)
-    await pump()
+    await pump(pick)
   }
   async function link(a, b) {
     const made = await page.evaluate(([a, b]) => { const C = window.__case67; for (const id of [a, b]) { const e = C.state().evidence[id]; if (!e) throw new Error('missing evidence ' + id); e.pinned = true } return C.toggleLink(a, b) }, [a, b])

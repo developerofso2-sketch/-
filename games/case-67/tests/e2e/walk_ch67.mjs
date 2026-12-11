@@ -14,7 +14,8 @@ export const steps = {
     ['act', 'pr_nameplate'], ['expect', 'ev:e_nameplate'],
     ['link', 'e_t_portellis', 'e_transfer'], ['expect', 'ded:d_no_transfer'],
     // Morrow's confession
-    ['act', 'pr_morrow_door'], ['act', 'morrow'], ['expect', 'flag:morrow_confessed'], ['expect', 'ev:e_t_morrow'],
+    ['act', 'pr_morrow_door'], ['act', 'morrow'], ['act', 'morrow'], // twice: a mid-game start shows her ch1 briefing first
+    ['expect', 'flag:morrow_confessed'], ['expect', 'ev:e_t_morrow'],
     ['go', 'precinct', 'office'], // fires the St Brigid's hint trigger
     ['link', 'e_t_morrow', 'e_personnel71'],
     // bus to St Brigid's
