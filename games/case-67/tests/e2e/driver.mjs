@@ -72,7 +72,7 @@ export function makeDriver(page, log = console.log) {
     await pump(pick)
   }
   async function go(room, spawn) {
-    await page.evaluate(([room, spawn]) => window.__case67.game.goTo(room, spawn), [room, spawn])
+    await page.evaluate(([room, spawn]) => { void window.__case67.game.goTo(room, spawn) }, [room, spawn]) // not awaited: entry scripts wait for clicks
     await page.waitForTimeout(900)
     await pump()
   }

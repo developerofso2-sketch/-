@@ -132,7 +132,7 @@ export const morrowOffice: RoomDef = {
     { kind: 'chair_back', x: 5.1, y: 5.4 },
     { kind: 'plant', x: 10.2, y: 6.6 },
   ],
-  npcs: [{ id: 'morrow', x: 5, y: 3, dir: 'down', dialogue: 'd_morrow', cond: '!flag:morrow_out' }],
+  npcs: [{ id: 'morrow', x: 5, y: 3, dir: 'down', dialogue: 'd_morrow' }],
   exits: [{ x: 5, y: 9, w: 2, h: 1, to: 'precinct', spawn: 'office' }],
   spawns: { door: [5.5, 7, 'up'] },
 }
