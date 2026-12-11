@@ -47,7 +47,7 @@ func show_menu() -> void:
 		game.queue_free()
 		game = null
 	Sfx.stop_all_loops()
-	Sfx.set_music("music_lounge", -16.0)
+	Sfx.set_music("music_menu", -10.0)
 	_build_menu()
 
 
@@ -69,43 +69,49 @@ func _build_menu() -> void:
 	menu.add_child(bg)
 	var margin := MarginContainer.new()
 	UiTheme.full_rect(margin)
-	margin.add_theme_constant_override("margin_left", 90)
-	margin.add_theme_constant_override("margin_top", 60)
-	margin.add_theme_constant_override("margin_bottom", 50)
+	margin.add_theme_constant_override("margin_left", 72)
+	margin.add_theme_constant_override("margin_top", 44)
+	margin.add_theme_constant_override("margin_bottom", 40)
 	menu.add_child(margin)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 14)
+	v.add_theme_constant_override("separation", 6)
 	margin.add_child(v)
-	var kicker := UiTheme.label(Loc.t("menu_subtitle").to_upper(), 18, UiTheme.ACCENT, true)
-	v.add_child(kicker)
-	var t := UiTheme.title("SHADOW ACCESS", 76)
+	v.add_child(UiTheme.hud_label(Loc.t("menu_subtitle").to_upper(), 16, Color(1, 1, 1, 0.7), true))
+	var t := UiTheme.title("SHADOW ACCESS", 64)
+	t.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	t.add_theme_constant_override("shadow_offset_y", 3)
 	v.add_child(t)
 	var line := ColorRect.new()
-	line.color = UiTheme.ACCENT
-	line.custom_minimum_size = Vector2(80, 3)
+	line.color = Color(1, 1, 1, 0.8)
+	line.custom_minimum_size = Vector2(440, 1)
 	var hl := HBoxContainer.new()
 	hl.add_child(line)
 	v.add_child(hl)
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 18)
+	spacer.custom_minimum_size = Vector2(0, 14)
 	v.add_child(spacer)
 	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 12)
+	buttons.add_theme_constant_override("separation", 2)
 	buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	v.add_child(buttons)
 	var has_save := SaveSystem.exists()
-	if has_save:
-		buttons.add_child(UiTheme.button(Loc.t("menu_continue"), func(): start_game(SaveSystem.read()), 380))
-	buttons.add_child(UiTheme.button(Loc.t("menu_new"), func(): SaveSystem.delete(); start_game({}), 380))
-	buttons.add_child(UiTheme.button(Loc.t("menu_settings"), _open_settings, 380))
-	buttons.add_child(UiTheme.button(Loc.t("menu_credits"), _open_credits, 380))
+	var cont := UiTheme.menu_item(Loc.t("menu_continue"), func(): start_game(SaveSystem.read()), has_save,
+		"" if has_save else "· " + Loc.t("menu_no_save"))
+	buttons.add_child(cont)
+	buttons.add_child(UiTheme.menu_item(Loc.t("menu_new"), func(): SaveSystem.delete(); start_game({})))
+	buttons.add_child(UiTheme.menu_item(Loc.t("menu_settings"), _open_settings))
+	buttons.add_child(UiTheme.menu_item(Loc.t("menu_credits"), _open_credits))
 	if not OS.has_feature("web"):
-		buttons.add_child(UiTheme.button(Loc.t("menu_quit"), func(): get_tree().quit(), 380))
-	var ver := UiTheme.label(Loc.t("menu_version", [ProjectSettings.get_setting("application/config/version", "0.1")]), 15, UiTheme.MUTED)
+		buttons.add_child(UiTheme.menu_item(Loc.t("menu_quit"), func(): get_tree().quit()))
+	var ver := UiTheme.hud_label(Loc.t("menu_version", [ProjectSettings.get_setting("application/config/version", "0.1")]), 14, Color(1, 1, 1, 0.55))
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	ver.position = Vector2(-330, -40)
+	ver.position = Vector2(-330, -36)
 	menu.add_child(ver)
+	# entrance animation
+	v.modulate.a = 0.0
+	menu.create_tween().tween_property(v, "modulate:a", 1.0, 0.5)
+	(cont if has_save else buttons.get_child(1)).grab_focus.call_deferred()
 
 
 func _modal(width: float) -> VBoxContainer:

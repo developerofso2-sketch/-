@@ -58,6 +58,14 @@ func _run() -> void:
 		g.cam.snap_to_target()
 		if sd.has("time"):
 			GameState.mission_time = float(sd["time"])
+		g.player.visible = not sd.get("hide_player", false)
+		if sd.has("ambient"):
+			g.world_env.environment.ambient_light_energy = float(sd["ambient"])
+			g.world_env.environment.glow_intensity = float(sd.get("glow", 0.9))
+			g.world_env.environment.fog_enabled = false
+			g.world_env.environment.tonemap_exposure = float(sd.get("exposure", 1.0))
+		g.hud.visible = not sd.get("hide_hud", false)
+		g.touch.visible = not sd.get("hide_hud", false)
 		if sd.has("crouch"):
 			g.player.crouch_toggle = bool(sd["crouch"])
 		if sd.has("move"):

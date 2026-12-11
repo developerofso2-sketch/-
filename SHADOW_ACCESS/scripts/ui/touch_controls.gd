@@ -51,7 +51,7 @@ func _layout() -> void:
 		"inventory": {"c": Vector2(right.call(m + 135 * s), m + 42 * s), "r": 38.0 * s, "label": Loc.t("hud_inventory")},
 		"pause": {"c": Vector2(right.call(m + 42 * s), m + 42 * s), "r": 38.0 * s, "label": "II"},
 	}
-	joy_rest = Vector2((m + 150 * s) if not _mirror else sz.x - m - 150 * s, sz.y - m - 140 * s)
+	joy_rest = Vector2((m + 330 * s) if not _mirror else sz.x - m - 330 * s, sz.y - m - 140 * s)
 	if joy_touch == -1:
 		joy_center = joy_rest
 	queue_redraw()

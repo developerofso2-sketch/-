@@ -555,8 +555,14 @@ func _furnish_upper() -> void:
 		server_rack(Vector3(xx, y, -8.6), Vector3(xx + 1.4, y + 2.1, -7.8))
 		server_rack(Vector3(xx, y, -6.4), Vector3(xx + 1.4, y + 2.1, -5.6))
 	b.block(Vector3(0.6, y, -1.9), Vector3(2.6, y + 0.76, -1.25), "white", true)
-	b.block(Vector3(1.3, y + 0.76, -1.45), Vector3(1.9, y + 1.12, -1.42), "screen", false)
-	light_panel(Vector3(5, y + 3.58, -4), 4.0, 0.3)
+	b.block(Vector3(1.0, y + 0.76, -1.5), Vector3(2.2, y + 1.5, -1.44), "black", false)
+	b.block(Vector3(1.05, y + 0.8, -1.52), Vector3(2.15, y + 1.46, -1.5), "screen_green", false)
+	b.block(Vector3(3.0, y + 1.0, -9.85), Vector3(6.0, y + 2.6, -9.8), "screen_green", false)
+	# red neon strips along the ceiling and down the racks
+	for zz in [-7.0, -4.4]:
+		b.block(Vector3(0.4, y + 3.45, zz - 0.04), Vector3(9.6, y + 3.52, zz + 0.04), "neon_red", false)
+	b.block(Vector3(0.4, y + 3.45, -9.6), Vector3(0.48, y + 3.52, -1.4), "neon_red", false)
+	b.block(Vector3(9.52, y + 3.45, -9.6), Vector3(9.6, y + 3.52, -1.4), "neon_red", false)
 	# upper corridor lights
 	for xx in [-24.0, -14.0, -4.0, 6.0]:
 		light_panel(Vector3(xx, y + 3.58, 0.5), 1.6, 0.3)
@@ -1024,7 +1030,8 @@ func _lights() -> void:
 	_omni(Vector3(3, y + 3.2, 0.5), 1.0, 8.0, neutral)
 	_omni(Vector3(-22, y + 3.2, -5.5), 1.0, 8.0, neutral)
 	_omni(Vector3(-7.5, y + 3.2, -5.5), 1.0, 8.0, warm)
-	_omni(Vector3(5, y + 3.2, -5), 1.0, 7.0, Color(0.6, 0.8, 1.0))
+	_omni(Vector3(5, y + 3.2, -5), 1.6, 8.0, Color(1.0, 0.12, 0.08))
+	_omni(Vector3(1.6, y + 1.3, -2.2), 0.6, 3.0, Color(0.4, 1.0, 0.3))
 	_omni(Vector3(13, y + 3.2, -5), 0.8, 7.0, neutral)
 	# outside
 	_omni(Vector3(0, 3.0, 22.5), 1.2, 7.0, warm)

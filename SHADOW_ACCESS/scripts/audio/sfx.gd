@@ -7,9 +7,12 @@ const SOUNDS := [
 	"step_concrete_1", "step_concrete_2", "step_concrete_3", "step_concrete_4",
 	"door_slide", "door_locked", "unlock", "elevator_ding", "ui_tap", "ui_open", "ui_close",
 	"pickup", "paper", "objective", "mission_done", "suspicious", "alert", "cloth", "typing",
-	"keypad", "locker", "drawer", "applause",
+	"keypad", "locker", "drawer", "applause", "ui_switch", "ui_confirm", "ui_notify",
 ]
-const LOOPS := ["amb_cafe", "amb_room", "amb_city", "amb_hum", "amb_kitchen", "music_lounge"]
+const LOOPS := ["amb_cafe", "amb_room", "amb_city", "amb_hum", "amb_kitchen", "music_lounge", "music_menu", "music_alarm"]
+const MIN_REPEAT_MS := 70          # the same one-shot is not restarted faster than this
+
+var _last_played: Dictionary = {}
 
 var _streams: Dictionary = {}
 var _ui_players: Array[AudioStreamPlayer] = []
@@ -65,8 +68,16 @@ func has_sound(n: String) -> bool:
 	return _streams.has(n)
 
 
+func _throttled(n: String) -> bool:
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(n, -100000)) < MIN_REPEAT_MS:
+		return true
+	_last_played[n] = now
+	return false
+
+
 func play_ui(n: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
-	if not _streams.has(n):
+	if not _streams.has(n) or _throttled(n):
 		return
 	for p in _ui_players:
 		if not p.playing:
@@ -82,6 +93,8 @@ func play_ui(n: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 ## 3D one-shot. `world` is the node whose tree hosts the pool (the current level).
 func play_at(n: String, pos: Vector3, volume_db: float = 0.0, pitch: float = 1.0, max_dist: float = 22.0) -> void:
 	if not _streams.has(n) or GameState.world == null:
+		return
+	if not n.begins_with("step_") and _throttled(n):
 		return
 	if _pool3d.is_empty() or not is_instance_valid(_pool3d[0]):
 		_pool3d.clear()

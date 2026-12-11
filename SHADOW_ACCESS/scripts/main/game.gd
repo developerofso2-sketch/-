@@ -138,7 +138,7 @@ func build_async(progress: Callable) -> bool:
 	_ui_layer.add_child(_fade)
 	Events.mission_completed.connect(_on_mission_completed)
 	Events.settings_changed.connect(_apply_graphics)
-	Events.alarm_raised.connect(func(_s): Sfx.set_music("", -60.0))
+	Events.alarm_raised.connect(func(_s): Sfx.set_music("music_alarm", -9.0))
 	_apply_graphics()
 	hud._rebuild_objectives()
 	progress.call(0.97, "load_stage_warmup")

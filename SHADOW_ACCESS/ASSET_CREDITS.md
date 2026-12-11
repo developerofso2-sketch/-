@@ -24,3 +24,22 @@ Earshot не включает аудиозаписи: каждая модель 
   `bed/warm` — инструменты, обученные на нотах Versilian Studios VCSL (CC0): `earshot/data/notes/CREDITS.md`.
 
 Материалы HITMAN или других коммерческих игр не используются.
+
+## Добавлено в 0.2.0
+| Ресурс | Источник | Лицензия |
+|---|---|---|
+| `assets/models/characters/security_guard.glb` (модель охранника; также тело героя с перекраской одежды) | «Security Guard – Rigged 3D Model», автор **Q.SARDOR**, https://sketchfab.com/3d-models/security-guard-rigged-3d-model-1e3307732bbf4453b30f021bfec5bcaf (файл из папки пользователя на Google Drive) | **CC BY 4.0**: указание автора обязательно (есть в титрах игры) |
+| `assets/animations/ual_standard.glb` — Universal Animation Library [Standard] | Quaternius, https://opengameart.org/content/universal-animation-library | CC0 1.0 |
+| `assets/audio/music_menu.ogg` — «Espionage» | HaelDB, https://opengameart.org/content/espionage | CC0 1.0 (громкость выровнена) |
+| `assets/audio/music_alarm.ogg` — «Covert Operations» | artisticdude, https://opengameart.org/content/covert-operations | CC0 1.0 (громкость выровнена) |
+| `ui_switch.ogg`, `ui_confirm.ogg`, `ui_notify.ogg` | earshot 1.0.0 (MIT), тональные модели по нотам VCSL (CC0) | MIT / CC0 |
+| `assets/ui/menu_background.jpg` | рендер серверной ALTAIR CENTER движком проекта | собственный |
+
+## Не использовано и почему
+- `hitman_blood_money.glb` (Sketchfab, 00amza): фанатская модель персонажа HITMAN (IO Interactive). Метка CC-BY
+  загрузившего не даёт прав на чужого персонажа; по правилам проекта материалы HITMAN не используются.
+- `pistol__usp-s_weapon_model_cs2.glb` (Sketchfab, 6lucius): модель, извлечённая из Counter-Strike 2 (внутри пути
+  `weapons/models/usp_silencer/...vmdl_c`), — ресурс Valve; права у загрузившего отсутствуют.
+- Второе изображение из сообщения (промо-кадр HITMAN 3 с Агентом 47) — собственность IO Interactive; фон меню заменён
+  собственным рендером в похожем настроении. Свой фон: замените `assets/ui/menu_background.jpg` (любое соотношение
+  сторон, масштабируется без искажений).

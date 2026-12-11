@@ -168,3 +168,42 @@ static func hud_label(text: String, size: int = 18, col: Color = TEXT, bold: boo
 	if bold:
 		l.add_theme_font_override("font", font_bold)
 	return l
+
+
+## Main-menu entry: large white caps over the picture; the selected / pressed entry turns
+## into a light bar with dark text. Plays a select sound on hover/focus, confirm on press.
+static func menu_item(text: String, cb: Callable, enabled: bool = true, note: String = "") -> Button:
+	load_fonts()
+	var b := Button.new()
+	b.text = text.to_upper() + (("   " + note) if note != "" else "")
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(440, 58)
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_override("font", font_bold)
+	b.add_theme_font_size_override("font_size", 26)
+	b.add_theme_color_override("font_color", TEXT)
+	b.add_theme_color_override("font_hover_color", Color(0.06, 0.06, 0.07))
+	b.add_theme_color_override("font_focus_color", Color(0.06, 0.06, 0.07))
+	b.add_theme_color_override("font_pressed_color", Color(0.06, 0.06, 0.07))
+	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.32))
+	b.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	var empty := StyleBoxFlat.new()
+	empty.bg_color = Color(0, 0, 0, 0)
+	empty.content_margin_left = 18
+	empty.content_margin_right = 18
+	var lit := StyleBoxFlat.new()
+	lit.bg_color = Color(0.95, 0.95, 0.94, 0.94)
+	lit.content_margin_left = 18
+	lit.content_margin_right = 18
+	b.add_theme_stylebox_override("normal", empty)
+	b.add_theme_stylebox_override("disabled", empty)
+	b.add_theme_stylebox_override("hover", lit)
+	b.add_theme_stylebox_override("focus", lit)
+	b.add_theme_stylebox_override("pressed", lit)
+	b.disabled = not enabled
+	b.mouse_entered.connect(func(): if not b.disabled: Sfx.play_ui("ui_switch", -12.0))
+	b.focus_entered.connect(func(): Sfx.play_ui("ui_switch", -12.0))
+	b.pressed.connect(func(): Sfx.play_ui("ui_confirm", -6.0))
+	b.pressed.connect(cb)
+	return b

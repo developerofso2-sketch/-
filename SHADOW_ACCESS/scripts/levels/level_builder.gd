@@ -144,6 +144,8 @@ func _make_materials() -> void:
 	_emissive("led_green", Color(0.2, 0.9, 0.4), 3.0)
 	_emissive("led_amber", Color(1.0, 0.6, 0.15), 3.0)
 	_emissive("sign", Color(0.95, 0.86, 0.62), 1.6)
+	_emissive("neon_red", Color(1.0, 0.08, 0.06), 4.0)
+	_emissive("screen_green", Color(0.35, 1.0, 0.25), 1.6)
 	# Plain opaque colours share a few vertex-colour materials (fewer draw calls).
 	for n in mats.keys():
 		var m: StandardMaterial3D = mats[n]
@@ -465,7 +467,7 @@ func commit() -> int:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.name = "Geo_" + key.replace("|", "_").replace("-", "m")
-		if mat_name in ["glass", "glass_frosted", "light_panel", "light_warm", "led_green", "led_amber", "screen", "screen_dark", "screen_red", "sign"]:
+		if mat_name in ["glass", "glass_frosted", "light_panel", "light_warm", "led_green", "led_amber", "screen", "screen_dark", "screen_red", "sign", "neon_red", "screen_green"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 		count += 1
