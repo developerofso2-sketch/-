@@ -15,7 +15,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [platformHtml(mode)],
   define: { __PLATFORM__: JSON.stringify(mode === 'yandex' || mode === 'android' ? mode : 'browser') },
   build: {
-    outDir: mode === 'yandex' ? 'dist-yandex' : mode === 'android' ? 'dist-android' : 'dist',
+    outDir: mode === 'yandex' ? 'dist-yandex' : mode === 'android' ? 'dist-android' : mode === 'single' ? 'dist-single' : 'dist',
+    // single-file build: one JS bundle so it can be inlined into one HTML (for HTML→APK converter apps)
+    rollupOptions: mode === 'single' ? { output: { inlineDynamicImports: true } } : {},
     assetsInlineLimit: 0,
     target: 'es2020',
     chunkSizeWarningLimit: 1500,
