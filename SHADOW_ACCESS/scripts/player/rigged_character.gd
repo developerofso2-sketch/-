@@ -11,24 +11,34 @@ const MODEL := "res://assets/models/characters/security_guard.glb"
 const ANIMS := "res://assets/animations/ual_standard.glb"
 const TARGET_HEIGHT := 1.78
 const BAKE_FPS := 30.0
+const KENNEY_DIR := "res://assets/models/kenney/"
 const CLIPS := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
-	"Idle_Talking", "Interact", "PickUp_Table", "Sitting_Idle", "Sitting_Talking"]
+	"Idle_Talking", "Interact", "PickUp_Table", "Sitting_Idle", "Sitting_Talking", "Death01",
+	"Pistol_Idle", "Pistol_Aim_Neutral", "Pistol_Shoot", "Pistol_Reload", "Hit_Chest"]
 const LOOPING := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
-	"Idle_Talking", "Sitting_Idle", "Sitting_Talking", "Interact"]
+	"Idle_Talking", "Sitting_Idle", "Sitting_Talking", "Interact", "Pistol_Idle", "Pistol_Aim_Neutral"]
 # UAL bone -> Mixamo bone (without the "mixamorig" prefix)
 const MAP := {
-	"DEF-hips": "Hips", "DEF-spine.001": "Spine", "DEF-spine.002": "Spine1", "DEF-spine.003": "Spine2",
+	"DEF-hips": "Hips", "DEF-spine.001": "Spine", "DEF-spine.002": "Spine1|Chest", "DEF-spine.003": "Spine2|UpperChest",
 	"DEF-neck": "Neck", "DEF-head": "Head",
 	"DEF-shoulder.L": "LeftShoulder", "DEF-upper_arm.L": "LeftArm", "DEF-forearm.L": "LeftForeArm", "DEF-hand.L": "LeftHand",
 	"DEF-shoulder.R": "RightShoulder", "DEF-upper_arm.R": "RightArm", "DEF-forearm.R": "RightForeArm", "DEF-hand.R": "RightHand",
-	"DEF-thigh.L": "LeftUpLeg", "DEF-shin.L": "LeftLeg", "DEF-foot.L": "LeftFoot", "DEF-toe.L": "LeftToeBase",
-	"DEF-thigh.R": "RightUpLeg", "DEF-shin.R": "RightLeg", "DEF-foot.R": "RightFoot", "DEF-toe.R": "RightToeBase",
+	"DEF-thigh.L": "LeftUpLeg", "DEF-shin.L": "LeftLeg", "DEF-foot.L": "LeftFoot", "DEF-toe.L": "LeftToeBase|LeftToes",
+	"DEF-thigh.R": "RightUpLeg", "DEF-shin.R": "RightLeg", "DEF-foot.R": "RightFoot", "DEF-toe.R": "RightToeBase|RightToes",
 }
 
-static var _scene: PackedScene
-static var _library: AnimationLibrary
-static var _skel_path: NodePath
+static var _scenes: Dictionary = {}       # model path -> PackedScene
+static var _libraries: Dictionary = {}    # model path -> AnimationLibrary
 static var _bake_ms := 0
+static var _mask: Texture2D
+static var _shader: Shader
+static var _skin_cache: Dictionary = {}
+
+var model_path := MODEL
+var kenney := false
+var dead := false
+var hand: BoneAttachment3D
+var _skel_path: NodePath
 
 var model: Node3D
 var skeleton: Skeleton3D
@@ -55,9 +65,11 @@ static func bake_time_ms() -> int:
 
 func build(l: Dictionary, vis_end: float = 0.0, _seed: int = 0) -> void:
 	look = l
-	if _scene == null:
-		_scene = load(MODEL)
-	model = _scene.instantiate()
+	model_path = str(l.get("model", MODEL))
+	kenney = model_path.begins_with(KENNEY_DIR)
+	if not _scenes.has(model_path):
+		_scenes[model_path] = load(model_path)
+	model = (_scenes[model_path] as PackedScene).instantiate()
 	model.name = "Model"
 	add_child(model)
 	skeleton = model.find_child("Skeleton3D", true, false)
@@ -76,15 +88,15 @@ func build(l: Dictionary, vis_end: float = 0.0, _seed: int = 0) -> void:
 	var s := TARGET_HEIGHT / maxf(aabb, 0.1) * float(l.get("height", 1.0))
 	model.scale = Vector3.ONE * s
 	model.rotation.y = PI
-	if _library == null:
+	if not _libraries.has(model_path):
 		var t0 := Time.get_ticks_msec()
-		_library = _bake(skeleton)
-		_bake_ms = Time.get_ticks_msec() - t0
+		_libraries[model_path] = _bake(skeleton, _skel_path)
+		_bake_ms += Time.get_ticks_msec() - t0
 	player = AnimationPlayer.new()
 	player.name = "Anim"
 	model.add_child(player)
 	player.root_node = NodePath("..")
-	player.add_animation_library("", _library)
+	player.add_animation_library("", _libraries[model_path])
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for i in skeleton.get_bone_count():
 		if _norm(skeleton.get_bone_name(i)) == "Head":
@@ -93,7 +105,16 @@ func build(l: Dictionary, vis_end: float = 0.0, _seed: int = 0) -> void:
 	hips.name = "HipsProxy"
 	add_child(hips)
 	hips.position.y = 0.95
-	_capture_materials()
+	hand = BoneAttachment3D.new()
+	hand.name = "RightHand"
+	skeleton.add_child(hand)
+	for i in skeleton.get_bone_count():
+		if _norm(skeleton.get_bone_name(i)) == "RightHand":
+			hand.bone_name = skeleton.get_bone_name(i)
+	if kenney:
+		_setup_kenney_material()
+	else:
+		_capture_materials()
 	apply_outfit(l)
 	_play("Idle", 0.0)
 
@@ -128,7 +149,7 @@ static func _norm(bone_name: String) -> String:
 
 
 # ------------------------------------------------------------------ retargeting
-static func _bake(tgt: Skeleton3D) -> AnimationLibrary:
+static func _bake(tgt: Skeleton3D, skel_path: NodePath) -> AnimationLibrary:
 	var src_root: Node = (load(ANIMS) as PackedScene).instantiate()
 	var src: Skeleton3D = src_root.get_node("Rig/Skeleton3D")
 	var src_ap: AnimationPlayer = src_root.get_node("AnimationPlayer")
@@ -138,9 +159,10 @@ static func _bake(tgt: Skeleton3D) -> AnimationLibrary:
 	var pairs: Dictionary = {}            # target bone -> source bone
 	for sname in MAP.keys():
 		var si := src.find_bone(sname)
-		var tn: String = MAP[sname]
-		if si >= 0 and tgt_index.has(tn):
-			pairs[tgt_index[tn]] = si
+		for tn in str(MAP[sname]).split("|"):
+			if si >= 0 and tgt_index.has(tn):
+				pairs[tgt_index[tn]] = si
+				break
 	var ref := src_ap.get_animation("A_TPose")
 	var src_ref_g := _src_globals(src, ref, 0.0)
 	var tgt_ref_g: Array = []
@@ -162,10 +184,10 @@ static func _bake(tgt: Skeleton3D) -> AnimationLibrary:
 		var rot_tracks: Dictionary = {}
 		for ti in pairs.keys():
 			var tr := out.add_track(Animation.TYPE_ROTATION_3D)
-			out.track_set_path(tr, NodePath("%s:%s" % [_skel_path, tgt.get_bone_name(ti)]))
+			out.track_set_path(tr, NodePath("%s:%s" % [skel_path, tgt.get_bone_name(ti)]))
 			rot_tracks[ti] = tr
 		var pos_track := out.add_track(Animation.TYPE_POSITION_3D)
-		out.track_set_path(pos_track, NodePath("%s:%s" % [_skel_path, tgt.get_bone_name(t_hips)]))
+		out.track_set_path(pos_track, NodePath("%s:%s" % [skel_path, tgt.get_bone_name(t_hips)]))
 		var steps := maxi(2, int(ceil(a.length * BAKE_FPS)) + 1)
 		for k in steps:
 			var time := minf(a.length, k / BAKE_FPS)
@@ -248,23 +270,53 @@ func _capture_materials() -> void:
 				_body_mats.append([mi, si, m])
 
 
-## Outfit look: tints the clothing (texture keeps its folds and detail), head untouched.
+func _setup_kenney_material() -> void:
+	if _shader == null:
+		_shader = load("res://assets/shaders/outfit_recolor.gdshader")
+		_mask = load(KENNEY_DIR + "outfit_mask.png")
+	var skin_name := str(look.get("skin", "humanMaleA"))
+	if not _skin_cache.has(skin_name):
+		_skin_cache[skin_name] = load(KENNEY_DIR + skin_name + ".png")
+	var m := ShaderMaterial.new()
+	m.shader = _shader
+	m.set_shader_parameter("base_tex", _skin_cache[skin_name])
+	m.set_shader_parameter("mask_tex", _mask)
+	for mi in meshes:
+		mi.material_override = m
+	_body_mats = [m]
+
+
+## Outfit look. Kenney bodies: clothing areas recoloured by shader (jacket, shirt, tie,
+## trousers, shoes). Guard model: the clothing texture is tinted strongly enough to read
+## as a different uniform; the head is never touched.
 func apply_outfit(outfit_look: Dictionary) -> void:
+	if kenney:
+		var m: ShaderMaterial = _body_mats[0]
+		var cols: Dictionary = outfit_look.get("colors", look.get("colors", {}))
+		var style := str(outfit_look.get("style", look.get("style", "suit")))
+		m.set_shader_parameter("jacket_col", Humanoid.color_of(cols.get("jacket", "#2a2e36")))
+		m.set_shader_parameter("shirt_col", Humanoid.color_of(cols.get("shirt", "#e6e2d8")))
+		m.set_shader_parameter("tie_col", Humanoid.color_of(cols.get("accent", "#5c1d28")))
+		m.set_shader_parameter("pants_col", Humanoid.color_of(cols.get("pants", "#22252b")))
+		m.set_shader_parameter("shoes_col", Humanoid.color_of(cols.get("shoes", "#141414")))
+		m.set_shader_parameter("strip", 0.0 if style in ["dress", "technician", "chef", "security"] else 1.0)
+		look["style"] = style
+		return
 	var tint: Color = Color.WHITE
 	var style := str(outfit_look.get("style", "security"))
 	match style:
 		"security":
 			tint = Color.WHITE
 		"suit":
-			tint = Color(0.42, 0.44, 0.5)
+			tint = Color(0.32, 0.33, 0.38)
 		"waiter":
-			tint = Color(1.25, 1.25, 1.22)
+			tint = Color(1.9, 1.9, 1.85)
 		"technician":
-			tint = Color(0.62, 0.78, 1.0)
+			tint = Color(0.45, 0.75, 1.5)
 		"admin":
-			tint = Color(0.55, 0.62, 0.95)
+			tint = Color(0.3, 0.42, 1.3)
 		"housekeeping":
-			tint = Color(0.85, 0.72, 1.05)
+			tint = Color(1.25, 0.85, 1.6)
 		_:
 			tint = Color(0.8, 0.8, 0.8)
 	if outfit_look.has("tint"):
@@ -302,6 +354,21 @@ func current_clip() -> String:
 ## Same signature as Humanoid.animate(). action: "", talk, work, observe, speech, phone, change, sit, sit_talk
 func animate(delta: float, speed: float, crouch: bool, action: String = "") -> void:
 	_t += delta
+	if dead:
+		player.advance(delta)
+		return
+	if action in ["aim", "shoot", "reload", "draw"] and speed < 0.2:
+		match action:
+			"shoot":
+				_play("Pistol_Shoot", 0.05)
+			"reload":
+				_play("Pistol_Reload", 0.1)
+			"draw":
+				_play("Pistol_Idle", 0.15)
+			_:
+				_play("Pistol_Aim_Neutral", 0.15)
+		player.advance(delta)
+		return
 	if crouch:
 		if speed > 0.2:
 			_play("Crouch_Fwd", 0.2, clampf(speed / 1.2, 0.6, 1.4))
@@ -334,6 +401,19 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 		var q := skeleton.get_bone_pose_rotation(_head_bone)
 		skeleton.set_bone_pose_rotation(_head_bone, Quaternion(Vector3.UP, _head_yaw * 0.6) * q)
 	_head_yaw = move_toward(_head_yaw, 0.0, delta * 2.0)
+
+
+func die() -> void:
+	if dead:
+		return
+	dead = true
+	_current = ""
+	_play("Death01", 0.1)
+
+
+func attach_to_hand(n: Node3D) -> void:
+	if hand:
+		hand.add_child(n)
 
 
 func look_at_point(p: Vector3, weight: float = 1.0) -> void:

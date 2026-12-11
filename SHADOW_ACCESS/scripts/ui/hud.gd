@@ -23,6 +23,8 @@ var susp_text: Label
 var alarm_label: Label
 var toast_box: VBoxContainer
 var fps_label: Label
+var aim: AimOverlay
+var equip_label: Label
 var _bottom_left: VBoxContainer
 var _tick := 0.0
 var _last_zone := ""
@@ -85,6 +87,9 @@ func _build() -> void:
 	progress_track.color = Color(1, 1, 1, 0.25)
 	progress_track.custom_minimum_size = Vector2(320, 2)
 	pr.add_child(progress_track)
+	equip_label = UiTheme.hud_label("", 15, UiTheme.TEXT, true)
+	equip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pr.add_child(equip_label)
 	progress_fill = ColorRect.new()
 	progress_fill.color = Color(1, 1, 1, 0.95)
 	progress_fill.size = Vector2(0, 2)
@@ -92,8 +97,9 @@ func _build() -> void:
 	# --- suspicion + alarm, top-centre
 	var top := VBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.position = Vector2(-240, 18)
-	top.custom_minimum_size = Vector2(480, 0)
+	# kept clear of the mission/progress block on the right (starts 560 px from the edge)
+	top.position = Vector2(-300, 18)
+	top.custom_minimum_size = Vector2(460, 0)
 	top.add_theme_constant_override("separation", 4)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top)
@@ -102,6 +108,8 @@ func _build() -> void:
 	top.add_child(susp_root)
 	susp_text = UiTheme.hud_label("", 16, UiTheme.WARN, true)
 	susp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	susp_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	susp_text.custom_minimum_size = Vector2(460, 0)
 	susp_root.add_child(susp_text)
 	var track := ColorRect.new()
 	track.color = Color(1, 1, 1, 0.2)
@@ -113,6 +121,8 @@ func _build() -> void:
 	track.add_child(susp_fill)
 	alarm_label = UiTheme.hud_label("", 18, UiTheme.DANGER, true)
 	alarm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	alarm_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	alarm_label.custom_minimum_size = Vector2(460, 0)
 	top.add_child(alarm_label)
 	# --- bottom-left: disguise / zone + mini map
 	_bottom_left = VBoxContainer.new()
@@ -136,6 +146,8 @@ func _build() -> void:
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toast_box)
+	aim = AimOverlay.new()
+	add_child(aim)
 	fps_label = UiTheme.hud_label("", 13, UiTheme.MUTED)
 	fps_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	fps_label.position = Vector2(28, 0)
@@ -245,6 +257,14 @@ func _process(delta: float) -> void:
 		return
 	_tick = 0.1
 	_update_status(false)
+	if equip_label and world and world.player and world.player.weapon:
+		var w: Weapon = world.player.weapon
+		if GameState.weapon_drawn:
+			equip_label.text = "%s   %s%s" % [Loc.t("item_pistol").to_upper(), w.ammo_text(), ("  · " + Loc.t("hud_reloading")) if w.reloading else ""]
+		elif GameState.has_item("pistol_usp"):
+			equip_label.text = Loc.t("hud_hands").to_upper()
+		else:
+			equip_label.text = ""
 	if fps_label.visible:
 		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 

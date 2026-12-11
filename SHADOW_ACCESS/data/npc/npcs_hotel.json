@@ -2,6 +2,9 @@
  "npcs": [
   {
    "id": "h_guard_lobby",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Кирилл Панов",
    "role": "security",
    "look": {
@@ -49,6 +52,9 @@
   },
   {
    "id": "h_guard_floor",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Тагир Ниязов",
    "role": "security",
    "look": {
@@ -96,6 +102,9 @@
   },
   {
    "id": "h_guard_service",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Денис Рахимов",
    "role": "security",
    "look": {
@@ -149,6 +158,9 @@
   },
   {
    "id": "h_guard_pool",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Арсен Галиев",
    "role": "security",
    "look": {
@@ -196,6 +208,9 @@
   },
   {
    "id": "h_security_chief",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Глеб Орлов",
    "role": "security_chief",
    "dialog": "h_chief",
@@ -250,6 +265,9 @@
   },
   {
    "id": "h_bodyguard",
+   "carries": [
+    "suite_key"
+   ],
    "name": "Стас Мельник",
    "role": "bodyguard",
    "look": {
@@ -623,6 +641,9 @@
   },
   {
    "id": "h_maid",
+   "carries": [
+    "master_key"
+   ],
    "name": "Надежда Ли",
    "role": "housekeeper",
    "dialog": "h_maid",

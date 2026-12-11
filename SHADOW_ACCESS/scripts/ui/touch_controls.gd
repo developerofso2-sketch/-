@@ -50,6 +50,9 @@ func _layout() -> void:
 		"crouch": {"c": Vector2(right.call(m + 70 * s), sz.y - m - 265 * s), "r": 50.0 * s, "label": Loc.t("hud_crouch")},
 		"inventory": {"c": Vector2(right.call(m + 135 * s), m + 42 * s), "r": 38.0 * s, "label": Loc.t("hud_inventory")},
 		"pause": {"c": Vector2(right.call(m + 42 * s), m + 42 * s), "r": 38.0 * s, "label": "II"},
+		"weapon": {"c": Vector2(right.call(m + 330 * s), sz.y - m - 140 * s), "r": 42.0 * s, "label": Loc.t("hud_weapon")},
+		"fire": {"c": Vector2(right.call(m + 230 * s), sz.y - m - 210 * s), "r": 60.0 * s, "label": ""},
+		"reload": {"c": Vector2(right.call(m + 330 * s), sz.y - m - 270 * s), "r": 34.0 * s, "label": ""},
 	}
 	joy_rest = Vector2((m + 330 * s) if not _mirror else sz.x - m - 330 * s, sz.y - m - 140 * s)
 	if joy_touch == -1:
@@ -68,6 +71,10 @@ func _button_at(p: Vector2) -> String:
 	for n in buttons.keys():
 		var b: Dictionary = buttons[n]
 		if n == "interact" and interact_prompt == "":
+			continue
+		if n in ["fire", "reload"] and not GameState.weapon_drawn:
+			continue
+		if n == "weapon" and not GameState.has_item("pistol_usp"):
 			continue
 		if p.distance_to(b["c"]) <= float(b["r"]) * 1.15:
 			return n
@@ -188,6 +195,12 @@ func _draw() -> void:
 			active = player.run_toggle
 		if n == "crouch" and player:
 			active = player.crouch_toggle
+		if n in ["fire", "reload"] and not GameState.weapon_drawn:
+			continue
+		if n == "weapon":
+			if not GameState.has_item("pistol_usp"):
+				continue
+			active = GameState.weapon_drawn
 		if n == "interact":
 			if interact_prompt == "":
 				draw_arc(c, br * 0.55, 0, TAU, 32, Color(1, 1, 1, 0.12 * a), 2.0, true)
@@ -209,10 +222,19 @@ func _draw() -> void:
 			"pause":
 				draw_rect(Rect2(c + Vector2(-br * 0.28, -br * 0.32), Vector2(br * 0.18, br * 0.64)), col)
 				draw_rect(Rect2(c + Vector2(br * 0.1, -br * 0.32), Vector2(br * 0.18, br * 0.64)), col)
+			"weapon":
+				_draw_gun(c, br * 0.55, col)
+			"fire":
+				draw_arc(c, br * 0.42, 0, TAU, 28, col, 3.0, true)
+				for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+					draw_line(c + d * br * 0.18, c + d * br * 0.62, col, 3.0, true)
+			"reload":
+				draw_arc(c, br * 0.45, 0.4, TAU - 0.3, 24, col, 3.0, true)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(br * 0.45, -br * 0.05), c + Vector2(br * 0.25, -br * 0.32), c + Vector2(br * 0.62, -br * 0.3)]), col)
 			"inventory":
 				draw_rect(Rect2(c + Vector2(-br * 0.36, -br * 0.22), Vector2(br * 0.72, br * 0.5)), col, false, 2.5)
 				draw_rect(Rect2(c + Vector2(-br * 0.16, -br * 0.38), Vector2(br * 0.32, br * 0.16)), col, false, 2.5)
-		if n in ["run", "crouch"]:
+		if n in ["run", "crouch", "weapon"]:
 			var fs := int(15 * _s)
 			draw_string(font, c + Vector2(-br, br + fs + 4), str(b["label"]), HORIZONTAL_ALIGNMENT_CENTER, br * 2, fs, Color(1, 1, 1, 0.8 * a))
 	# interaction prompt pill
@@ -230,6 +252,13 @@ func _draw() -> void:
 		draw_string(font, rect.position + Vector2(18, 30 * _s), interact_prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, UiTheme.TEXT)
 		if interact_detail != "":
 			draw_string(UiTheme.font_regular, rect.position + Vector2(18, 56 * _s), interact_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, fs3, UiTheme.MUTED)
+
+
+func _draw_gun(c: Vector2, s: float, col: Color) -> void:
+	# side view of a silenced pistol
+	draw_rect(Rect2(c + Vector2(-s, -s * 0.35), Vector2(s * 1.6, s * 0.4)), col)
+	draw_rect(Rect2(c + Vector2(s * 0.6, -s * 0.28), Vector2(s * 0.6, s * 0.26)), col)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.9, 0.05 * s), c + Vector2(-s * 0.45, 0.05 * s), c + Vector2(-s * 0.6, s * 0.85), c + Vector2(-s * 1.0, s * 0.85)]), col)
 
 
 func _draw_hand(c: Vector2, s: float, col: Color) -> void:

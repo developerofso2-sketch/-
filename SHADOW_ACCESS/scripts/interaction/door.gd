@@ -119,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	if is_open != _was_open:
 		_was_open = is_open
 		if is_open:
-			Sfx.play_at("door_slide", global_position + Vector3.UP * 1.2, -10.0, randf_range(0.92, 1.08), 14.0)
+			Sfx.play_at("door_slide" if glass else "door_open", global_position + Vector3.UP * 1.2, -10.0 if glass else -8.0, randf_range(0.92, 1.08), 14.0)
 
 
 func _someone_near() -> bool:

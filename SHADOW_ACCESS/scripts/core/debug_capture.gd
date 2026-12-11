@@ -3,7 +3,9 @@ extends Node
 ## moves the player/camera to each pose from the JSON list, waits for the frame to settle
 ## and saves a PNG. Used for visual QA from the command line.
 ## JSON: [{"name": "lobby", "pos": [x, y, z], "yaw": deg, "pitch": deg, "outfit": "waiter",
-##         "frames": 40, "dist": 3.4, "menu": false, "inventory": false, "settle": 1.0}]
+##         "frames": 40, "dist": 3.4, "menu": false, "inventory": false, "settle": 1.0,
+##         "draw": true (pistol out), "marker": "hit"|"kill",
+##         "freeze": true (NPCs stop reacting, for weapon shots)}]
 
 var shots: Array = []
 var out_dir := "user://shots"
@@ -76,6 +78,18 @@ func _run() -> void:
 		get_tree().paused = false
 		await get_tree().create_timer(float(sd.get("settle", 0.8))).timeout
 		await _wait(int(sd.get("frames", 10)))
+		if sd.get("freeze", false):
+			for n in g.npcs:
+				n.set_physics_process(false)
+		if sd.get("draw", false) and not g.player.weapon.drawn:
+			g.player.toggle_weapon()
+			await _wait(30)
+		elif not sd.get("draw", false) and g.player.weapon.drawn:
+			g.player.weapon.holster()
+			await _wait(5)
+		if sd.has("marker"):
+			Events.hit_marker.emit(str(sd["marker"]) == "kill")
+			await _wait(3)
 		if sd.get("inventory", false):
 			g.overlays.open_inventory()
 			await _wait(10)

@@ -41,9 +41,13 @@ func interact(player: Node) -> void:
 	announce_use()
 	Sfx.play_at("locker", global_position + Vector3.UP, -2.0)
 	var target := "civilian" if GameState.outfit == outfit_id else outfit_id
+	if player and player.get("weapon"):
+		player.weapon.holster()
 	if player and player.has_method("play_change"):
 		await player.play_change()
 	Sfx.play_ui("cloth")
 	GameState.set_outfit(target)
+	if GameData.items.has("clothes_" + outfit_id):
+		GameState.add_item("clothes_" + outfit_id)
 	Events.toast(Loc.t("msg_outfit", [Loc.t(GameData.outfit(target).get("name_key", target))]), "outfit")
 	busy = false

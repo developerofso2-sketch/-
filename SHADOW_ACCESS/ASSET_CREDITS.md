@@ -5,9 +5,9 @@
 | Движок | Godot Engine 4.8 — godotengine.org | MIT |
 | Шрифт Golos Text (Medium, Bold) | Paratype / Google Fonts | SIL Open Font License 1.1 |
 | Шрифт Montserrat ExtraBold | Julieta Ulanovsky / Google Fonts | SIL Open Font License 1.1 |
-| Звуки (27 файлов в `assets/audio`) | сгенерированы локально программой **earshot 1.0.0** (Leon Lin, MIT) | MIT (программа); модели звуков обучены на записях CC0 1.0 |
+| Звуки (большинство файлов `assets/audio`, кроме перечисленных ниже) | сгенерированы локально программой **earshot 1.0.0** (Leon Lin, MIT) | MIT (программа); модели звуков обучены на записях CC0 1.0 |
 | Геометрия, персонажи, анимация, текстуры | созданы процедурно кодом проекта | собственные |
-| Иконка `icon.svg` | создана для проекта | собственная |
+| Иконка `icon.svg` (до 0.3.0) | создана для проекта | собственная |
 | Тексты, диалоги, сюжет, имена | созданы для проекта, вымышлены | собственные |
 
 ## Записи CC0, на которых построены звуки earshot
@@ -43,3 +43,22 @@ Earshot не включает аудиозаписи: каждая модель 
 - Второе изображение из сообщения (промо-кадр HITMAN 3 с Агентом 47) — собственность IO Interactive; фон меню заменён
   собственным рендером в похожем настроении. Свой фон: замените `assets/ui/menu_background.jpg` (любое соотношение
   сторон, масштабируется без искажений).
+
+## Добавлено в 0.4.0
+| Ресурс | Источник | Лицензия |
+|---|---|---|
+| `assets/models/kenney/character-*.glb`, `anim_*.glb`, скины `*.png` — тела NPC (женское, среднее, крупное, худое), 9 лиц/скинов | Kenney, «Animated Characters Protagonists 1.2» и «Animated Characters 1/3» (kenney.nl; файлы с зеркала OpenGameArt: `kenney_animated-characters-protanogists-1.2.zip`, `kenney_animated-characters-1.zip`, `kenney_animated-characters-3.zip`) | CC0 1.0 (`LICENSE_Kenney_CC0.txt`) |
+| `assets/models/kenney/outfit_mask.png`, `assets/shaders/outfit_recolor.gdshader` | созданы для проекта (маска зон одежды для перекраски формы) | собственные |
+| `assets/models/weapons/pistol.fbx` — пистолет (глушитель и материалы добавлены в коде) | Quaternius, «FPS Pack» (OpenGameArt, `FPS Pack_0.zip`) | CC0 1.0 |
+| `weapon_shot.ogg` | «silencer.wav», автор **bart**, OpenGameArt | CC0 1.0 (громкость выровнена) |
+| `weapon_reload.ogg` | «gunreload1.wav», автор **SpringySpringo**, OpenGameArt | CC0 1.0 |
+| `step_tile_1..4.ogg` (заменили сгенерированные шаги) | «Footsteps», автор **GboxMikeFozzy**, OpenGameArt | CC0 1.0 |
+| `door_open`, `weapon_draw`, `weapon_holster`, `weapon_empty`, `bullet_impact`, `hit_kill`, `hit_tick`, `pickup` | «100 CC0 metal and wood SFX», автор **rubberduck**, OpenGameArt (`100-CC0-wood-metal-SFX.zip`) | CC0 1.0 |
+| Иконка приложения `icon_1024.png`, `icon_192.png`, `icon_fg_432.png` | создана для проекта (замочная скважина, силуэт пистолета, монограмма SA шрифтом Montserrat) | собственная (шрифт — OFL) |
+
+### Не использовано в 0.4.0
+- Изображение для иконки из сообщения — официальный ключевой арт HITMAN с Агентом 47 (IO Interactive). Персонаж и
+  арт защищены авторским правом, в APK не вставлены; сделана собственная иконка в той же нуар-стилистике.
+- Реалистичные модели людей с Sketchfab (CC BY: «Eric Rigged 001», «Claudia Rigged 002», «Carla Rigged 001»,
+  «Business Man low poly») — скачивание с Sketchfab требует API-токена аккаунта; без него не скачивались.
+- kenney.nl напрямую недоступен из среды сборки, использовано официальное зеркало на OpenGameArt.

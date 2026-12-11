@@ -199,6 +199,12 @@ func optional_counts() -> Vector2i:
 static func rank_for(stats: Dictionary, optional_done: int, time_s: float) -> String:
 	var alarms := int(stats.get("alarms", 0))
 	var spotted := int(stats.get("spotted", 0))
+	var kills := int(stats.get("kills", 0))
+	# a professional leaves no bodies: every non-essential kill costs rating
+	if kills > 3:
+		return "rank_rookie"
+	if kills > 0:
+		return "rank_agent" if alarms <= 1 else "rank_rookie"
 	if alarms == 0 and spotted <= 2 and optional_done >= 3:
 		return "rank_shadow"
 	if alarms == 0 and spotted <= 6:

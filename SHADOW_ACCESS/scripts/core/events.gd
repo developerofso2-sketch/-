@@ -18,6 +18,8 @@ signal dialogue_requested(npc: Node, dialog_id: String)
 signal document_read(title: String, body: String)
 signal player_interacted(interact_id: String, seen: bool)
 signal checkpoint_saved
+signal npc_killed(npc_id: String)
+signal hit_marker(killed: bool)
 
 
 func toast(text: String, kind: String = "info") -> void:

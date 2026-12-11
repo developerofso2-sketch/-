@@ -104,6 +104,11 @@ func build_async(progress: Callable) -> bool:
 		if i % 4 == 3:
 			progress.call(0.5 + 0.35 * float(i + 1) / defs.size(), "load_stage_npc")
 			await get_tree().process_frame
+	var dead_ids: Array = _save.get("dead_npcs", [])
+	for n in npcs:
+		if dead_ids.has((n as NPC).npc_id):
+			(n as NPC)._die()
+	GameState.stats["kills"] = int(_save.get("stats", {}).get("kills", GameState.stats.get("kills", 0)))
 	if npcs.size() != defs.size():
 		build_error = "npc"
 		return false
@@ -343,6 +348,12 @@ func _on_touch_action(n: String) -> void:
 			player.toggle_crouch()
 		"inventory":
 			overlays.open_inventory()
+		"weapon":
+			player.toggle_weapon()
+		"fire":
+			player.fire_weapon()
+		"reload":
+			player.reload_weapon()
 		"pause":
 			overlays.open_pause()
 
@@ -385,12 +396,28 @@ func speech_eta() -> float:
 	return t
 
 
+func dead_npc_ids() -> Array:
+	var out: Array = []
+	for n in npcs:
+		if (n as NPC).is_dead():
+			out.append((n as NPC).npc_id)
+	return out
+
+
+func on_body_found(body_npc: NPC, finder: NPC) -> void:
+	GameState.stats["bodies_found"] = int(GameState.stats.get("bodies_found", 0)) + 1
+	Events.toast(Loc.t("msg_body_found", [finder.display_name]), "danger")
+	if finder.is_guard:
+		GameState.raise_alarm(finder.display_name)
+		broadcast_alarm(body_npc.global_position, finder)
+
+
 func report_to_guard(p: Vector3, reporter: NPC) -> void:
 	var best: NPC = null
 	var bd := INF
 	for n in npcs:
 		var g: NPC = n
-		if not g.is_guard or g.state == NPC.S.ALERTED:
+		if not g.is_guard or g.state == NPC.S.ALERTED or g.is_dead():
 			continue
 		var d := g.global_position.distance_to(p) + absf(g.global_position.y - p.y) * 10.0
 		if d < bd:
@@ -404,7 +431,7 @@ func report_to_guard(p: Vector3, reporter: NPC) -> void:
 func broadcast_alarm(p: Vector3, source: NPC) -> void:
 	for n in npcs:
 		var g: NPC = n
-		if g == source or not g.is_guard or g.state == NPC.S.ALERTED:
+		if g == source or not g.is_guard or g.state == NPC.S.ALERTED or g.is_dead():
 			continue
 		if g.global_position.distance_to(p) < 32.0:
 			g.order_investigate(p, 1.35)

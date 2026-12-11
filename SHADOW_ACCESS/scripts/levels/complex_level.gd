@@ -25,6 +25,7 @@ var elevator_ground := Vector3(8.25, 0, 13.6)
 var elevator_upper := Vector3(8.25, UP_Y, 9.3)
 var quality := 1
 var up_y := UP_Y
+var flee_points: Array = ["plaza_s", "plaza_c", "alley_s", "dock"]
 var nav_points: Array = []     # [{pos, kind: "stairs"|"elevator"}] for the radar
 
 

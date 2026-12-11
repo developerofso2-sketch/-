@@ -39,8 +39,12 @@ var flags: Dictionary = {}
 var objectives: Dictionary = {}       # id -> state int (see Mission.State)
 var compromised: Array = []           # outfit ids recognised during an alarm
 var mission_time := 0.0
-var stats := {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0}
+var stats := {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
 var alarm_active := false
+var ammo_mag := 12
+var ammo_reserve := 36
+var weapon_drawn := false
+var bodies_found := 0
 var world: Node = null                # current Game node while playing
 var pending_load: Dictionary = {}     # save to apply when the next Game starts
 
@@ -111,8 +115,12 @@ func reset_run() -> void:
 	objectives = {}
 	compromised = []
 	mission_time = 0.0
-	stats = {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0}
+	stats = {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
 	alarm_active = false
+	items = ["pistol_usp"]
+	ammo_mag = 12
+	ammo_reserve = 36
+	weapon_drawn = false
 
 
 func has_item(id: String) -> bool:
@@ -186,6 +194,8 @@ func snapshot(player_pos: Vector3, player_yaw: float) -> Dictionary:
 		"mission_time": mission_time,
 		"stats": stats.duplicate(true),
 		"player": {"x": player_pos.x, "y": player_pos.y, "z": player_pos.z, "yaw": player_yaw},
+		"ammo": [ammo_mag, ammo_reserve],
+		"dead_npcs": world.dead_npc_ids() if world and world.has_method("dead_npc_ids") else [],
 	}
 
 
@@ -206,6 +216,10 @@ func restore(data: Dictionary) -> void:
 	for k in stats.keys():
 		stats[k] = int(st.get(k, 0))
 	alarm_active = false
+	var am: Array = data.get("ammo", [12, 36])
+	ammo_mag = int(am[0])
+	ammo_reserve = int(am[1])
+	weapon_drawn = false
 
 
 func save_checkpoint() -> bool:
@@ -226,6 +240,7 @@ func _setup_input_map() -> void:
 		"run": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL], "interact": [KEY_E, KEY_F],
 		"inventory": [KEY_I, KEY_TAB], "pause": [KEY_ESCAPE, KEY_P], "objectives": [KEY_O],
 		"debug_toggle": [KEY_F3],
+		"weapon": [KEY_Q, KEY_1], "fire": [KEY_SPACE], "reload": [KEY_R],
 	}
 	for action in keys.keys():
 		if not InputMap.has_action(action):

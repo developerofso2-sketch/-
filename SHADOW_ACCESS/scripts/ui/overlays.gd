@@ -197,71 +197,102 @@ func _end_dialogue() -> void:
 
 # --------------------------------------------------------------- inventory
 func open_inventory() -> void:
-	var s := _screen(940)
+	var s := _screen(980)
 	var v: VBoxContainer = s[1]
-	v.add_child(UiTheme.title(Loc.t("inv_title"), 32))
+	v.add_child(UiTheme.title(Loc.t("inv_title"), 30))
 	_accent_line(v)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 22)
 	v.add_child(hb)
 	var list_scroll := ScrollContainer.new()
-	list_scroll.custom_minimum_size = Vector2(380, 330)
+	list_scroll.custom_minimum_size = Vector2(400, 340)
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hb.add_child(list_scroll)
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 4)
 	list_scroll.add_child(list)
 	var detail := VBoxContainer.new()
-	detail.custom_minimum_size = Vector2(460, 330)
+	detail.custom_minimum_size = Vector2(500, 340)
+	detail.add_theme_constant_override("separation", 10)
 	hb.add_child(detail)
 	var show_item := func(id: String) -> void:
 		for c in detail.get_children():
 			c.queue_free()
 		var it := GameData.item(id)
-		detail.add_child(UiTheme.label(Loc.t(it.get("name_key", id)), 26, UiTheme.TEXT, true))
-		var d := _body(Loc.t(it.get("desc_key", "")), 19, UiTheme.MUTED)
-		d.custom_minimum_size = Vector2(440, 0)
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 14)
+		head.add_child(ItemIcon.new().setup(id, 72))
+		var tv := VBoxContainer.new()
+		tv.add_child(UiTheme.label(Loc.t("inv_cat_" + str(it.get("category", "clues"))).to_upper(), 13, UiTheme.MUTED, true))
+		tv.add_child(UiTheme.label(Loc.t(it.get("name_key", id)), 24, UiTheme.TEXT, true))
+		head.add_child(tv)
+		detail.add_child(head)
+		var d := _body(Loc.t(it.get("desc_key", "")), 17, UiTheme.MUTED)
+		d.custom_minimum_size = Vector2(480, 0)
 		detail.add_child(d)
+		if it.has("outfit"):
+			var od := GameData.outfit(str(it["outfit"]))
+			var zn: Array = []
+			for z in od.get("zones", []):
+				zn.append(Loc.t("zone_" + str(z).to_lower()))
+			detail.add_child(UiTheme.label(Loc.t("detail_access", [", ".join(zn)]), 16, UiTheme.OK))
 		var opens: Array = it.get("opens", [])
 		if not opens.is_empty():
 			var names: Array = []
 			for o in opens:
 				names.append(Loc.t("lock_" + str(o)))
-			detail.add_child(UiTheme.label(Loc.t("inv_opens", [", ".join(names)]), 18, UiTheme.OK))
+			detail.add_child(UiTheme.label(Loc.t("inv_opens", [", ".join(names)]), 16, UiTheme.OK))
 		var grants: Array = it.get("grants_zones", [])
 		if not grants.is_empty():
 			var gn: Array = []
 			for g in grants:
 				gn.append(Loc.t("zone_" + str(g).to_lower()))
-			detail.add_child(UiTheme.label(Loc.t("inv_grants", [", ".join(gn)]), 18, UiTheme.OK))
+			detail.add_child(UiTheme.label(Loc.t("inv_grants", [", ".join(gn)]), 16, UiTheme.OK))
+		var actions := HBoxContainer.new()
+		detail.add_child(actions)
+		if str(it.get("category", "")) == "weapons":
+			if world and world.player:
+				var w: Weapon = world.player.weapon
+				detail.add_child(UiTheme.label(Loc.t("inv_ammo", [w.ammo_text()]), 16, UiTheme.TEXT))
+				actions.add_child(UiTheme.button(Loc.t("inv_holster") if GameState.weapon_drawn else Loc.t("inv_equip"), func():
+					close_all()
+					world.player.toggle_weapon(), 260))
+		if it.has("outfit"):
+			var oid := str(it["outfit"])
+			if GameState.outfit != oid:
+				actions.add_child(UiTheme.button(Loc.t("inv_wear"), func():
+					close_all()
+					world.player.wear_outfit(oid), 260))
+			else:
+				actions.add_child(UiTheme.label(Loc.t("inv_worn"), 16, UiTheme.ACCENT, true))
 		if it.has("read_key"):
 			var rk := str(it["read_key"])
 			var title_t := Loc.t(it.get("name_key", id))
-			detail.add_child(UiTheme.button(Loc.t("inv_read"), func(): open_reader(title_t, Loc.t(rk)), 240))
-	# disguise card first
+			actions.add_child(UiTheme.button(Loc.t("inv_read"), func(): open_reader(title_t, Loc.t(rk)), 220))
+	# current disguise
 	var o := GameData.outfit(GameState.outfit)
-	list.add_child(UiTheme.label(Loc.t("hud_disguise", [Loc.t(o.get("name_key", ""))]), 18, UiTheme.ACCENT, true))
-	var od := _body(Loc.t(o.get("desc_key", "")), 16, UiTheme.MUTED)
-	od.custom_minimum_size = Vector2(360, 0)
-	list.add_child(od)
+	list.add_child(UiTheme.label(Loc.t("hud_disguise", [Loc.t(o.get("name_key", ""))]), 17, UiTheme.ACCENT, true))
 	var first := ""
 	if GameState.items.is_empty():
-		list.add_child(UiTheme.label(Loc.t("inv_empty"), 19, UiTheme.MUTED))
-	for cat in ["mission", "documents", "passes", "keys", "clues"]:
+		list.add_child(UiTheme.label(Loc.t("inv_empty"), 18, UiTheme.MUTED))
+	for cat in ["weapons", "clothes", "mission", "passes", "keys", "documents", "clues"]:
 		var ids: Array = []
 		for id in GameState.items:
 			if GameData.item(str(id)).get("category", "") == cat:
 				ids.append(str(id))
 		if ids.is_empty():
 			continue
-		list.add_child(UiTheme.label(Loc.t("inv_cat_" + cat).to_upper(), 15, UiTheme.MUTED, true))
+		list.add_child(UiTheme.label(Loc.t("inv_cat_" + cat).to_upper(), 13, UiTheme.MUTED, true))
 		for id in ids:
 			if first == "":
 				first = id
-			var b := UiTheme.button(Loc.t(GameData.item(id).get("name_key", id)), func(): show_item.call(id), 360)
+			var row := HBoxContainer.new()
+			row.add_child(ItemIcon.new().setup(id, 40))
+			var b := UiTheme.button(Loc.t(GameData.item(id).get("name_key", id)), func(): show_item.call(id), 330)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.custom_minimum_size = Vector2(360, 54)
-			list.add_child(b)
+			b.custom_minimum_size = Vector2(330, 46)
+			row.add_child(b)
+			list.add_child(row)
 	if first != "":
 		show_item.call(first)
 	v.add_child(UiTheme.button(Loc.t("inv_close"), pop, 260))
@@ -415,6 +446,7 @@ func open_end() -> void:
 		["end_time", "%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]],
 		["end_spotted", str(GameState.stats.get("spotted", 0))],
 		["end_alarms", str(GameState.stats.get("alarms", 0))],
+		["end_kills", str(GameState.stats.get("kills", 0))],
 		["end_outfits", str(GameState.stats.get("outfit_changes", 0))],
 		["end_optional", "%d / %d" % [oc.x, oc.y]],
 		["end_exit", Loc.t("room_" + m.exit_used) if m.exit_used != "" else "—"],

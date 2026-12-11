@@ -118,5 +118,53 @@
     "grants_zones": [],
     "opens": [],
     "read_key": "read_registry_copy"
+  },
+  "pistol_usp": {
+    "name_key": "item_pistol",
+    "desc_key": "item_pistol_desc",
+    "category": "weapons",
+    "grants_zones": [],
+    "opens": [],
+    "equip": "weapon"
+  },
+  "clothes_waiter": {
+    "name_key": "outfit_waiter",
+    "desc_key": "item_clothes_desc",
+    "category": "clothes",
+    "grants_zones": [],
+    "opens": [],
+    "outfit": "waiter"
+  },
+  "clothes_technician": {
+    "name_key": "outfit_technician",
+    "desc_key": "item_clothes_desc",
+    "category": "clothes",
+    "grants_zones": [],
+    "opens": [],
+    "outfit": "technician"
+  },
+  "clothes_security": {
+    "name_key": "outfit_security",
+    "desc_key": "item_clothes_desc",
+    "category": "clothes",
+    "grants_zones": [],
+    "opens": [],
+    "outfit": "security"
+  },
+  "clothes_administrator": {
+    "name_key": "outfit_administrator",
+    "desc_key": "item_clothes_desc",
+    "category": "clothes",
+    "grants_zones": [],
+    "opens": [],
+    "outfit": "administrator"
+  },
+  "clothes_housekeeping": {
+    "name_key": "outfit_housekeeping",
+    "desc_key": "item_clothes_desc",
+    "category": "clothes",
+    "grants_zones": [],
+    "opens": [],
+    "outfit": "housekeeping"
   }
 }

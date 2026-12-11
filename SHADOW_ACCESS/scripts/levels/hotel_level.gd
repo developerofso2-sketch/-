@@ -29,6 +29,7 @@ func build(parent: Node3D, q: int = 1) -> void:
 	_h_interactables()
 	_h_lights()
 	_h_signs()
+	flee_points = ["plaza_n", "taxi", "alley_exit", "pool_s"]
 	spawn = Vector3(-22, 0.05, 2)
 	spawn_yaw = deg_to_rad(-90)
 	elevator_ground = Vector3(6.5, 0, 1.1)

@@ -6,8 +6,8 @@ extends Node3D
 ## RETURNING_TO_ROUTE, ALERTED (guards chasing) and IN_DIALOG.
 ## Far NPCs think less often (perception and animation are throttled by distance).
 
-enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG, SITTING }
-const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG", "SITTING"]
+enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG, SITTING, PANIC, DEAD }
+const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG", "SITTING", "PANIC", "DEAD"]
 
 var def: Dictionary = {}
 var npc_id := ""
@@ -62,6 +62,18 @@ var indicator: Label3D
 var bark_label: Label3D
 var debug_label: Label3D
 var _clock := 0.0
+var health := 100.0
+var looted := false
+var _seen_bodies: Dictionary = {}
+var _panic_timer := 0.0
+
+const DISGUISE_BY_ROLE := {
+	"security": "security", "security_chief": "security", "bodyguard": "security",
+	"waiter": "waiter", "head_waiter": "waiter", "bartender": "waiter", "chef": "waiter",
+	"technician": "technician", "chief_engineer": "technician",
+	"manager": "administrator", "organizer": "administrator", "receptionist": "administrator", "concierge": "administrator",
+	"housekeeper": "housekeeping", "head_housekeeper": "housekeeping",
+}
 
 
 func setup(d: Dictionary, w: Node, g: WaypointGraph) -> void:
@@ -90,13 +102,15 @@ func setup(d: Dictionary, w: Node, g: WaypointGraph) -> void:
 
 
 func _ready() -> void:
-	var use_model := is_guard and RiggedCharacter.is_available() and str(def.get("model", "guard")) == "guard"
+	var use_model := RiggedCharacter.is_available()
 	body = RiggedCharacter.new() if use_model else Humanoid.new()
 	body.name = "Body"
 	add_child(body)
 	var look: Dictionary = def.get("look", {}).duplicate(true)
 	if is_guard:
 		look["walk"] = "formal"
+	else:
+		_assign_kenney_body(look)
 	body.build(look, float(GameState.settings["view_distance"]), hash(npc_id))
 	collider = AnimatableBody3D.new()
 	collider.sync_to_physics = false
@@ -204,6 +218,25 @@ func _arrive_at_step() -> void:
 		world.set_speech_active(true, self)
 
 
+const MALE_SKINS := ["humanMaleA", "survivorMaleB", "criminal-masculine", "skater-masculine", "adventurer"]
+const FEMALE_SKINS := ["humanFemaleA", "survivorFemaleA", "skater-feminine"]
+
+
+## Civilians and staff use the CC0 Kenney bodies (4 builds) with different faces/skins;
+## the clothing colours come from the NPC's look (role uniform or personal outfit).
+func _assign_kenney_body(look: Dictionary) -> void:
+	var female := bool(look.get("female", false))
+	var build := float(look.get("build", 1.0))
+	var body_file := "character-feminine.glb" if female else ("character-large.glb" if build > 1.12 else "character-medium.glb")
+	look["model"] = RiggedCharacter.KENNEY_DIR + body_file
+	var pool: Array = FEMALE_SKINS if female else MALE_SKINS
+	look["skin"] = pool[abs(hash(npc_id)) % pool.size()]
+	if str(look.get("style", "")) == "dress":
+		var c: Dictionary = look.get("colors", {})
+		c["pants"] = c.get("jacket", "#333333")
+		look["colors"] = c
+
+
 ## If another NPC already stands on this spot, step aside so people never stack up.
 func _spread_from_others() -> void:
 	if world == null:
@@ -304,6 +337,9 @@ func _turn_toward(yaw: float, delta: float, rate: float) -> void:
 func _physics_process(delta: float) -> void:
 	if world == null:
 		return
+	if state == S.DEAD:
+		body.animate(delta, 0.0, false, "")
+		return
 	_clock += delta
 	var pl: Node3D = world.get("player")
 	var dcam := 0.0
@@ -378,6 +414,16 @@ func _update_state(delta: float, pl: Node3D) -> void:
 					_resume_route()
 		S.ALERTED:
 			_chase(delta, pl)
+		S.PANIC:
+			if path_i < path.size():
+				_follow_path(delta, run_speed * 0.85)
+			else:
+				current_speed = 0.0
+				_panic_timer -= delta
+				if _panic_timer <= 0.0 and not GameState.alarm_active:
+					suspicion = 0.0
+					susp_state = Suspicion.State.NORMAL
+					_resume_route()
 		S.IN_DIALOG:
 			current_speed = 0.0
 			if pl:
@@ -426,6 +472,11 @@ func _perceive(dt: float, pl: Node3D, dist: float) -> void:
 			"compromised": GameState.is_compromised(), "alarm": GameState.alarm_active,
 		}
 		var g := Suspicion.gain(role, ctx)
+		if GameState.weapon_drawn and dist < vision:
+			# a drawn gun is the most suspicious thing there is
+			g = {"rate": float(g["rate"]) + 2.2 * float(role.get("sensitivity", 1.0)) + (1.0 if is_guard else 0.0), "reason": "reason_weapon"}
+			if not is_guard and dist < 9.0:
+				start_panic(pl.global_position)
 		gained = float(g["rate"]) * dt
 		if gained > 0.0:
 			reason = str(g["reason"])
@@ -445,6 +496,121 @@ func _perceive(dt: float, pl: Node3D, dist: float) -> void:
 		if suspicion < Suspicion.T_NOTICED:
 			reason = ""
 	_on_suspicion_changed()
+	_look_for_bodies(vision, fov)
+
+
+func _look_for_bodies(vision: float, fov: float) -> void:
+	if world == null or state in [S.ALERTED, S.PANIC]:
+		return
+	for b in world.npcs:
+		var other: NPC = b
+		if other == self or other.state != S.DEAD or _seen_bodies.has(other.npc_id):
+			continue
+		var d := global_position.distance_to(other.global_position)
+		if d > vision or absf(other.global_position.y - global_position.y) > 2.0:
+			continue
+		if not Suspicion.in_cone(global_position, -global_transform.basis.z, other.global_position, vision, fov):
+			continue
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 1.6, 0), other.global_position + Vector3(0, 0.4, 0), 1)
+		if not _space().intersect_ray(q).is_empty():
+			continue
+		_seen_bodies[other.npc_id] = true
+		world.on_body_found(other, self)
+		bark("bark_body")
+		if is_guard:
+			order_investigate(other.global_position, 1.2)
+		else:
+			start_panic(other.global_position)
+			if world.has_method("report_to_guard"):
+				world.report_to_guard(other.global_position, self)
+		return
+
+
+## Civilians flee from danger to a public exit, then cower until things calm down.
+func start_panic(danger: Vector3) -> void:
+	if is_guard or state in [S.DEAD, S.PANIC, S.IN_DIALOG]:
+		return
+	state = S.PANIC
+	task = "panic"
+	_panic_timer = 18.0
+	set_indicator("!", Color(1.0, 0.6, 0.2))
+	bark("bark_panic")
+	var best := ""
+	var bd := -1.0
+	for n in world.level.flee_points:
+		if graph.has(n):
+			var d := graph.pos(n).distance_to(danger)
+			if d > bd:
+				bd = d
+				best = n
+	if best != "":
+		_set_path(graph.path_from_pos(global_position, best, _space()))
+
+
+func hear_noise(pos: Vector3) -> void:
+	if state in [S.DEAD, S.ALERTED, S.IN_DIALOG]:
+		return
+	if is_guard:
+		order_investigate(pos, 1.1)
+	elif global_position.distance_to(pos) < 3.5:
+		start_panic(pos)
+	else:
+		suspicion = maxf(suspicion, Suspicion.T_SUSPICIOUS)
+		last_known = pos
+		_on_suspicion_changed()
+
+
+func is_dead() -> bool:
+	return state == S.DEAD
+
+
+## Returns true if this hit killed the NPC.
+func take_hit(damage: float, _by: Node) -> bool:
+	if state == S.DEAD:
+		return false
+	health -= damage
+	if health > 0.0:
+		if is_guard:
+			last_known = world.player.global_position
+			start_alert()
+		else:
+			start_panic(world.player.global_position)
+		return false
+	_die()
+	return true
+
+
+func _die() -> void:
+	if task == "speech" and world and world.has_method("set_speech_active"):
+		world.set_speech_active(false, self)
+	state = S.DEAD
+	task = "dead"
+	current_speed = 0.0
+	set_indicator("")
+	bark_label.visible = false
+	collider.collision_layer = 0
+	if body.has_method("die"):
+		body.die()
+	else:
+		body.rotation.x = -PI * 0.5
+		body.position.y = 0.15
+	add_to_group("interactable")
+	GameState.stats["kills"] = int(GameState.stats.get("kills", 0)) + 1
+	Events.npc_killed.emit(npc_id)
+
+
+func disguise_id() -> String:
+	return str(def.get("disguise", DISGUISE_BY_ROLE.get(role_id, "")))
+
+
+func loot_items() -> Array:
+	var out: Array = []
+	var d := disguise_id()
+	if d != "" and GameData.items.has("clothes_" + d):
+		out.append("clothes_" + d)
+	for it in def.get("carries", []):
+		out.append(str(it))
+	return out
 
 
 func _line_of_sight(pl: Node3D) -> bool:
@@ -459,7 +625,7 @@ func _line_of_sight(pl: Node3D) -> bool:
 
 
 func _on_player_interacted(_id: String, restricted_seen: bool) -> void:
-	if not restricted_seen or not sees_player or world == null:
+	if state == S.DEAD or not restricted_seen or not sees_player or world == null:
 		return
 	var zt: String = world.zones.type_at(world.player.global_position)
 	if is_guard or role.get("watch_zones", []).has(zt):
@@ -471,6 +637,8 @@ func _on_player_interacted(_id: String, restricted_seen: bool) -> void:
 
 
 func _on_suspicion_changed() -> void:
+	if state == S.DEAD:
+		return
 	var ns := Suspicion.state_for(suspicion, is_guard)
 	if state == S.ALERTED:
 		return
@@ -508,7 +676,7 @@ func _on_suspicion_changed() -> void:
 
 
 func investigate(p: Vector3) -> void:
-	if state == S.ALERTED:
+	if state == S.ALERTED or state == S.DEAD:
 		return
 	state = S.INVESTIGATING
 	task = "investigate"
@@ -521,7 +689,7 @@ func investigate(p: Vector3) -> void:
 
 ## Called by the world when a civilian reports the player or the alarm spreads.
 func order_investigate(p: Vector3, level: float = 1.05) -> void:
-	if state == S.ALERTED or state == S.IN_DIALOG:
+	if state == S.ALERTED or state == S.IN_DIALOG or state == S.DEAD:
 		return
 	suspicion = maxf(suspicion, level)
 	susp_state = Suspicion.state_for(suspicion, is_guard)
@@ -530,7 +698,7 @@ func order_investigate(p: Vector3, level: float = 1.05) -> void:
 
 
 func start_alert() -> void:
-	if state == S.ALERTED:
+	if state == S.ALERTED or state == S.DEAD:
 		return
 	state = S.ALERTED
 	task = "chase"
@@ -595,10 +763,14 @@ func focus_point() -> Vector3:
 
 
 func can_interact() -> bool:
+	if state == S.DEAD:
+		return not looted
 	return enabled and dialog_id != "" and state in [S.IDLE, S.WORKING, S.TALKING, S.OBSERVING, S.WALKING, S.RETURNING_TO_ROUTE, S.SITTING] and susp_state < Suspicion.State.SUSPICIOUS
 
 
 func get_prompt() -> String:
+	if state == S.DEAD:
+		return Loc.t("act_search_body", [display_name])
 	return Loc.t("act_talk", [display_name])
 
 
@@ -612,6 +784,17 @@ func set_focused(f: bool) -> void:
 
 func interact(_player: Node) -> void:
 	if not can_interact():
+		return
+	if state == S.DEAD:
+		looted = true
+		var got: Array = []
+		for it in loot_items():
+			if not GameState.has_item(it):
+				GameState.add_item(it)
+				got.append(Loc.t(GameData.item(it).get("name_key", it)))
+		Events.player_interacted.emit("search_body", true)
+		Sfx.play_ui("pickup")
+		Events.toast(Loc.t("msg_searched", [", ".join(got) if not got.is_empty() else Loc.t("msg_nothing")]), "item")
 		return
 	_saved_state = state
 	state = S.IN_DIALOG

@@ -19,6 +19,8 @@ var run_toggle := false
 var crouch_toggle := false
 var controls_locked := false
 var focused: Node = null
+var weapon: Weapon
+var _shoot_anim := 0.0
 var action_anim := ""
 var _step_accum := 0.0
 var _scan_timer := 0.0
@@ -46,6 +48,10 @@ func _ready() -> void:
 	add_child(body)
 	body.build(_player_look(), 0.0, 7)
 	Events.outfit_changed.connect(_on_outfit_changed)
+	weapon = Weapon.new()
+	weapon.name = "Weapon"
+	weapon.owner_player = self
+	add_child(weapon)
 
 
 func _player_look() -> Dictionary:
@@ -111,7 +117,14 @@ func _physics_process(delta: float) -> void:
 		var target_yaw := atan2(-hv.x, -hv.z)
 		body.rotation.y = lerp_angle(body.rotation.y, target_yaw, clampf(TURN_SPEED * delta, 0.0, 1.0))
 	var spd := horizontal_speed()
-	body.animate(delta, spd, crouch_toggle, action_anim)
+	var act := action_anim
+	if weapon and weapon.drawn and act == "":
+		act = "reload" if weapon.reloading else ("shoot" if _shoot_anim > 0.0 else ("draw" if weapon.busy > 0.0 else "aim"))
+		# while aiming the body faces where the camera looks
+		if cam_rig:
+			body.rotation.y = lerp_angle(body.rotation.y, cam_rig.get_yaw(), clampf(delta * 14.0, 0.0, 1.0))
+	_shoot_anim = maxf(0.0, _shoot_anim - delta)
+	body.animate(delta, spd, crouch_toggle, act)
 	_footsteps(delta, spd)
 	_scan_timer -= delta
 	if _scan_timer <= 0.0:
@@ -121,6 +134,57 @@ func _physics_process(delta: float) -> void:
 		# fell out of the world: back to a safe point
 		if GameState.world and GameState.world.has_method("respawn_player"):
 			GameState.world.respawn_player()
+
+
+func _process(_delta: float) -> void:
+	if weapon == null:
+		return
+	if cam_rig:
+		cam_rig.aiming = weapon.drawn
+	if weapon.drawn and cam_rig:
+		var hp: Vector3 = body.hand.global_position if body is RiggedCharacter and body.hand else global_position + Vector3(0.25, 1.35, 0)
+		var ray := cam_rig.aim_ray()
+		weapon.global_position = hp
+		var aim_at: Vector3 = ray[1]
+		if hp.distance_to(aim_at) > 0.5:
+			weapon.look_at(aim_at, Vector3.UP)
+
+
+func toggle_weapon() -> void:
+	if controls_locked or not GameState.has_item("pistol_usp"):
+		return
+	weapon.toggle()
+	if weapon.drawn:
+		run_toggle = false
+
+
+func fire_weapon() -> Dictionary:
+	if weapon == null or not weapon.drawn or controls_locked or cam_rig == null:
+		return {}
+	var ray := cam_rig.aim_ray(Weapon.RANGE)
+	var res := weapon.fire(ray[0], ray[1])
+	if res.is_empty():
+		return res
+	_shoot_anim = 0.25
+	if res.get("npc") != null:
+		Events.hit_marker.emit(bool(res["killed"]))
+	# anyone who sees the shot reacts at once
+	if GameState.world:
+		for n in GameState.world.npcs:
+			var npc: NPC = n
+			if npc.is_dead() or not npc.sees_player:
+				continue
+			if npc.is_guard:
+				npc.last_known = global_position
+				npc.start_alert()
+			else:
+				npc.start_panic(global_position)
+	return res
+
+
+func reload_weapon() -> void:
+	if weapon:
+		weapon.reload()
 
 
 func _footsteps(delta: float, spd: float) -> void:
@@ -184,6 +248,19 @@ func try_interact() -> void:
 	target.call("interact", self)
 
 
+## Change into clothes from the inventory (taken from a locker or a body).
+## The outfit switches only after the changing animation; the message comes after that.
+func wear_outfit(oid: String) -> void:
+	if controls_locked or GameState.outfit == oid:
+		return
+	if weapon:
+		weapon.holster()
+	Sfx.play_ui("cloth")
+	await play_change()
+	GameState.set_outfit(oid)
+	Events.toast(Loc.t("msg_outfit", [Loc.t(GameData.outfit(oid).get("name_key", oid))]), "outfit")
+
+
 ## Short changing animation used by lockers (awaited).
 func play_change() -> void:
 	controls_locked = true
@@ -208,5 +285,11 @@ func toggle_run() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		try_interact()
+	elif event.is_action_pressed("weapon"):
+		toggle_weapon()
+	elif event.is_action_pressed("fire"):
+		fire_weapon()
+	elif event.is_action_pressed("reload"):
+		reload_weapon()
 	elif event.is_action_pressed("crouch"):
 		toggle_crouch()

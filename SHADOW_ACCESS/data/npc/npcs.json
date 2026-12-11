@@ -2,6 +2,9 @@
  "npcs": [
   {
    "id": "guard_chief",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Ринат Сафин",
    "role": "security_chief",
    "dialog": "guard_chief",
@@ -56,6 +59,9 @@
   },
   {
    "id": "guard_event",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Олег Громов",
    "role": "security",
    "look": {
@@ -109,6 +115,9 @@
   },
   {
    "id": "guard_service",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Денис Ким",
    "role": "security",
    "look": {
@@ -174,6 +183,9 @@
   },
   {
    "id": "guard_office",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Артём Белов",
    "role": "security",
    "look": {
@@ -233,6 +245,9 @@
   },
   {
    "id": "guard_dock",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Павел Исаев",
    "role": "security",
    "look": {
@@ -280,6 +295,9 @@
   },
   {
    "id": "guard_gallery",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Илья Жуков",
    "role": "security",
    "look": {
@@ -327,6 +345,9 @@
   },
   {
    "id": "guard_terrace",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Марк Ерохин",
    "role": "security",
    "look": {
@@ -374,6 +395,9 @@
   },
   {
    "id": "guard_conf",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Санжар Абенов",
    "role": "security",
    "look": {
@@ -421,6 +445,9 @@
   },
   {
    "id": "receptionist",
+   "carries": [
+    "staff_keycard"
+   ],
    "name": "Алина Мусина",
    "role": "receptionist",
    "dialog": "receptionist",
@@ -686,6 +713,9 @@
   },
   {
    "id": "chief_engineer",
+   "carries": [
+    "tech_key"
+   ],
    "name": "Сергей Литвинов",
    "role": "chief_engineer",
    "look": {
@@ -793,6 +823,9 @@
   {
    "id": "manager",
    "important": true,
+   "carries": [
+    "manager_keycard"
+   ],
    "name": "Ирина Волкова",
    "role": "manager",
    "dialog": "manager",
