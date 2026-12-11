@@ -1,0 +1,212 @@
+class_name Player
+extends CharacterBody3D
+## Third-person player: walk / run / crouch with acceleration and braking, camera-relative
+## movement, stairs via ramps, interaction search, footsteps, outfit visuals.
+
+const WALK_SPEED := 2.0
+const RUN_SPEED := 4.4
+const CROUCH_SPEED := 1.25
+const ACCEL := 9.0
+const DECEL := 12.0
+const TURN_SPEED := 10.0
+const GRAVITY := 18.0
+
+var body: Humanoid
+var cam_rig: FollowCamera
+var input_dir := Vector2.ZERO     # from keyboard or touch joystick, x right, y forward
+var run_held := false
+var run_toggle := false
+var crouch_toggle := false
+var controls_locked := false
+var focused: Node = null
+var action_anim := ""
+var _step_accum := 0.0
+var _scan_timer := 0.0
+var _col_stand: CollisionShape3D
+var _shape_stand: CapsuleShape3D
+
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 1 | 4
+	floor_max_angle = deg_to_rad(48.0)
+	floor_snap_length = 0.45
+	floor_stop_on_slope = true
+	floor_constant_speed = true
+	safe_margin = 0.02
+	_col_stand = CollisionShape3D.new()
+	_shape_stand = CapsuleShape3D.new()
+	_shape_stand.radius = 0.3
+	_shape_stand.height = 1.75
+	_col_stand.shape = _shape_stand
+	_col_stand.position = Vector3(0, 0.875, 0)
+	add_child(_col_stand)
+	body = Humanoid.new()
+	body.name = "Body"
+	add_child(body)
+	body.build(_player_look(), 0.0, 7)
+	Events.outfit_changed.connect(_on_outfit_changed)
+
+
+func _player_look() -> Dictionary:
+	var o := GameData.outfit(GameState.outfit)
+	return {
+		"style": o.get("style", "suit"), "colors": o.get("colors", {}),
+		"skin": "#d8b294", "hair": "#1e1814", "hair_style": "short",
+		"height": 1.03, "build": 1.0, "female": false,
+	}
+
+
+func _on_outfit_changed(id: String) -> void:
+	body.apply_outfit(GameData.outfit(id))
+
+
+func is_running() -> bool:
+	return (run_held or run_toggle) and not crouch_toggle and input_dir.length() > 0.3
+
+
+func is_crouching() -> bool:
+	return crouch_toggle
+
+
+func horizontal_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
+
+
+func _physics_process(delta: float) -> void:
+	var dir := Vector3.ZERO
+	var kb := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
+	var stick := input_dir if input_dir.length() > kb.length() else kb
+	if Input.is_action_pressed("run"):
+		run_held = true
+	elif kb.length() > 0.0:
+		run_held = false
+	if controls_locked:
+		stick = Vector2.ZERO
+	if stick.length() > 1.0:
+		stick = stick.normalized()
+	var yaw := cam_rig.get_yaw() if cam_rig else rotation.y
+	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	dir = (right * stick.x + fwd * stick.y)
+	var target_speed := WALK_SPEED
+	if crouch_toggle:
+		target_speed = CROUCH_SPEED
+	elif is_running():
+		target_speed = RUN_SPEED
+	# analog stick: partial deflection = slower walk
+	var want := dir * target_speed * clampf(stick.length() * 1.25, 0.0, 1.0)
+	var hv := Vector3(velocity.x, 0, velocity.z)
+	var rate := ACCEL if want.length() > hv.length() else DECEL
+	hv = hv.move_toward(want, rate * delta * maxf(target_speed, 2.0))
+	velocity.x = hv.x
+	velocity.z = hv.z
+	if not is_on_floor():
+		velocity.y -= GRAVITY * delta
+	else:
+		velocity.y = -0.5
+	move_and_slide()
+	# turn body toward motion
+	if hv.length() > 0.15:
+		var target_yaw := atan2(-hv.x, -hv.z)
+		body.rotation.y = lerp_angle(body.rotation.y, target_yaw, clampf(TURN_SPEED * delta, 0.0, 1.0))
+	var spd := horizontal_speed()
+	body.animate(delta, spd, crouch_toggle, action_anim)
+	_footsteps(delta, spd)
+	_scan_timer -= delta
+	if _scan_timer <= 0.0:
+		_scan_timer = 0.1
+		_scan_interactables()
+	if global_position.y < -20.0:
+		# fell out of the world: back to a safe point
+		if GameState.world and GameState.world.has_method("respawn_player"):
+			GameState.world.respawn_player()
+
+
+func _footsteps(delta: float, spd: float) -> void:
+	if spd < 0.4 or not is_on_floor():
+		_step_accum = 0.0
+		return
+	var interval := 0.52 if spd < 3.0 else 0.33
+	if crouch_toggle:
+		interval = 0.7
+	_step_accum += delta
+	if _step_accum >= interval:
+		_step_accum = 0.0
+		var outside: bool = GameState.world != null and GameState.world.has_method("is_outdoors") and GameState.world.is_outdoors(global_position)
+		var n := ("step_concrete_%d" if outside else "step_tile_%d") % (randi() % 4 + 1)
+		var vol := -14.0 if crouch_toggle else (-6.0 if spd > 3.0 else -10.0)
+		Sfx.play_at(n, global_position, vol, randf_range(0.93, 1.07), 16.0)
+
+
+func _scan_interactables() -> void:
+	var best: Node = null
+	var best_score := INF
+	var facing := -body.global_transform.basis.z
+	var my := global_position
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var it: Node3D = n
+		if not it.is_inside_tree() or not it.visible:
+			continue
+		if not it.call("can_interact"):
+			continue
+		var fp: Vector3 = it.call("focus_point")
+		var r: float = it.get("radius")
+		var d := Vector2(fp.x - my.x, fp.z - my.z)
+		var dist := d.length()
+		if dist > r or absf(fp.y - my.y) > 1.7:
+			continue
+		var dir3 := Vector3(d.x, 0, d.y).normalized() if dist > 0.05 else facing
+		var facing_pen := (1.0 - facing.dot(dir3)) * 0.6
+		var score := dist + facing_pen
+		if score < best_score:
+			best_score = score
+			best = it
+	if best != focused:
+		if focused and is_instance_valid(focused):
+			focused.call("set_focused", false)
+		focused = best
+		if focused:
+			focused.call("set_focused", true)
+
+
+func try_interact() -> void:
+	if controls_locked or focused == null or not is_instance_valid(focused):
+		return
+	if not focused.call("can_interact"):
+		return
+	var target: Node3D = focused
+	# face the target
+	var tp: Vector3 = target.call("focus_point")
+	var d := tp - global_position
+	if Vector2(d.x, d.z).length() > 0.1:
+		body.rotation.y = atan2(-d.x, -d.z)
+	target.call("interact", self)
+
+
+## Short changing animation used by lockers (awaited).
+func play_change() -> void:
+	controls_locked = true
+	action_anim = "change"
+	await get_tree().create_timer(1.1).timeout
+	action_anim = ""
+	controls_locked = false
+
+
+func toggle_crouch() -> void:
+	crouch_toggle = not crouch_toggle
+	if crouch_toggle:
+		run_toggle = false
+
+
+func toggle_run() -> void:
+	run_toggle = not run_toggle
+	if run_toggle:
+		crouch_toggle = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		try_interact()
+	elif event.is_action_pressed("crouch"):
+		toggle_crouch()

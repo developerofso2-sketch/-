@@ -1,0 +1,64 @@
+{
+  "receptionist": {
+    "start": "a",
+    "start_if": [{"if_outfit": "waiter", "node": "staff"}, {"if_outfit": "technician", "node": "staff"}, {"if_outfit": "administrator", "node": "admin"}],
+    "nodes": {
+      "a": {"text": "dlg_rec_a", "choices": [
+        {"text": "dlg_rec_c_lost", "next": "b", "if_not_item": "guest_pass"},
+        {"text": "dlg_rec_c_speech", "next": "c"},
+        {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_rec_b", "effects": [{"flag": "hint_terrace_pass"}], "choices": [{"text": "dlg_ok", "next": ""}]},
+      "c": {"text": "dlg_rec_c", "effects": [{"flag": "hint_speech"}], "choices": [{"text": "dlg_ok", "next": ""}]},
+      "staff": {"text": "dlg_rec_staff", "choices": [{"text": "dlg_ok", "next": ""}]},
+      "admin": {"text": "dlg_rec_admin", "effects": [{"flag": "hint_elevator"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "intern": {
+    "start": "a",
+    "nodes": {
+      "a": {"text": "dlg_int_a", "choices": [
+        {"text": "dlg_int_c_ask", "next": "b"},
+        {"text": "dlg_int_c_smalltalk", "next": "c"},
+        {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_int_b", "choices": [{"text": "dlg_int_c_code", "next": "d"}, {"text": "dlg_bye", "next": ""}]},
+      "c": {"text": "dlg_int_c", "effects": [{"flag": "talked_intern"}], "choices": [{"text": "dlg_int_c_ask", "next": "b"}, {"text": "dlg_bye", "next": ""}]},
+      "d": {"text": "dlg_int_d", "effects": [{"item": "archive_code"}, {"flag": "talked_intern"}], "choices": [{"text": "dlg_thanks", "next": ""}]}
+    }
+  },
+  "head_waiter": {
+    "start": "a",
+    "start_if": [{"if_outfit": "waiter", "node": "w"}],
+    "nodes": {
+      "a": {"text": "dlg_hw_a", "choices": [{"text": "dlg_hw_c_guest", "next": "b", "if_item": "guest_pass"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_hw_b", "choices": [{"text": "dlg_ok", "next": ""}]},
+      "w": {"text": "dlg_hw_w", "effects": [{"suspicion": 0.5}], "choices": [{"text": "dlg_hw_c_kitchen", "next": "w2"}]},
+      "w2": {"text": "dlg_hw_w2", "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "guard_chief": {
+    "start": "a",
+    "start_if": [{"if_outfit": "security", "node": "sec"}],
+    "nodes": {
+      "a": {"text": "dlg_gc_a", "choices": [{"text": "dlg_gc_c_where", "next": "b"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_gc_b", "choices": [{"text": "dlg_ok", "next": ""}]},
+      "sec": {"text": "dlg_gc_sec", "effects": [{"suspicion": 0.9}], "choices": [{"text": "dlg_gc_c_shift", "next": "sec2"}]},
+      "sec2": {"text": "dlg_gc_sec2", "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "manager": {
+    "start": "a",
+    "start_if": [{"if_outfit": "administrator", "node": "adm"}],
+    "nodes": {
+      "a": {"text": "dlg_mgr_a", "choices": [{"text": "dlg_bye", "next": ""}]},
+      "adm": {"text": "dlg_mgr_adm", "effects": [{"flag": "talked_manager"}, {"flag": "hint_code_intern"}], "choices": [{"text": "dlg_mgr_c_report", "next": "adm2"}, {"text": "dlg_bye", "next": ""}]},
+      "adm2": {"text": "dlg_mgr_adm2", "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "speaker": {
+    "start": "a",
+    "nodes": {
+      "a": {"text": "dlg_spk_a", "effects": [{"flag": "talked_speaker"}], "choices": [{"text": "dlg_spk_c_deal", "next": "b"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_spk_b", "effects": [{"flag": "hint_speech"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  }
+}

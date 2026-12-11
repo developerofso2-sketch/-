@@ -1,0 +1,368 @@
+class_name Overlays
+extends Control
+## Modal screens drawn over the game: dialogue, document reader, inventory, pause,
+## settings, intro brief, caught and mission-complete screens. While one is open the
+## game tree is paused (this node keeps processing).
+
+signal closed
+
+var world: Node
+var _stack: Array[Control] = []
+var _dialog_npc: Node = null
+var _dialog_def: Dictionary = {}
+
+
+func _ready() -> void:
+	UiTheme.full_rect(self)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	theme = UiTheme.get_theme()
+	Events.dialogue_requested.connect(open_dialogue)
+	Events.document_read.connect(open_reader)
+
+
+func is_open() -> bool:
+	return not _stack.is_empty()
+
+
+func _push(c: Control) -> void:
+	_stack.append(c)
+	add_child(c)
+	get_tree().paused = true
+	Sfx.play_ui("ui_open", -10.0)
+	if world and world.touch:
+		world.touch.release_all()
+
+
+func pop() -> void:
+	if _stack.is_empty():
+		return
+	var c: Control = _stack.pop_back()
+	c.queue_free()
+	if _stack.is_empty():
+		get_tree().paused = false
+		Sfx.play_ui("ui_close", -12.0)
+		closed.emit()
+
+
+func close_all() -> void:
+	while not _stack.is_empty():
+		var c: Control = _stack.pop_back()
+		c.queue_free()
+	get_tree().paused = false
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause") and is_open():
+		if _dialog_npc == null:
+			pop()
+			get_viewport().set_input_as_handled()
+
+
+# --------------------------------------------------------------- helpers
+func _screen(width: float = 760.0, dim: float = 0.7) -> Array:
+	var root := Control.new()
+	UiTheme.full_rect(root)
+	root.add_child(UiTheme.dim_bg(dim))
+	var center := CenterContainer.new()
+	UiTheme.full_rect(center)
+	root.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(width, 0)
+	panel.add_theme_stylebox_override("panel", UiTheme.box(Color(0.045, 0.05, 0.065, 0.97), 16, UiTheme.LINE, 1, 30))
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	panel.add_child(v)
+	return [root, v]
+
+
+func _accent_line(v: Container) -> void:
+	var r := ColorRect.new()
+	r.color = UiTheme.ACCENT
+	r.custom_minimum_size = Vector2(56, 3)
+	var h := HBoxContainer.new()
+	h.add_child(r)
+	v.add_child(h)
+
+
+func _body(text: String, size: int = 21, col: Color = UiTheme.TEXT) -> Label:
+	var l := UiTheme.label(text, size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(600, 0)
+	return l
+
+
+# --------------------------------------------------------------- reader
+func open_reader(title_text: String, body_text: String) -> void:
+	var s := _screen(780)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.title(title_text, 30))
+	_accent_line(v)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(700, 260)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var l := _body(body_text, 21)
+	l.custom_minimum_size = Vector2(680, 0)
+	scroll.add_child(l)
+	v.add_child(scroll)
+	v.add_child(UiTheme.button(Loc.t("inv_close"), pop, 260))
+	_push(s[0])
+
+
+# --------------------------------------------------------------- dialogue
+func open_dialogue(npc: Node, dialog_id: String) -> void:
+	_dialog_npc = npc
+	_dialog_def = GameData.dialogues.get(dialog_id, {})
+	var start := str(_dialog_def.get("start", "a"))
+	for cond in _dialog_def.get("start_if", []):
+		if cond.has("if_outfit") and GameState.outfit == cond["if_outfit"]:
+			start = str(cond["node"])
+			break
+	var root := Control.new()
+	UiTheme.full_rect(root)
+	var dim := UiTheme.dim_bg(0.25)
+	root.add_child(dim)
+	_push(root)
+	_show_dialog_node(root, start)
+
+
+func _show_dialog_node(root: Control, node_id: String) -> void:
+	for c in root.get_children():
+		if c is PanelContainer:
+			c.queue_free()
+	if node_id == "" or not _dialog_def.get("nodes", {}).has(node_id):
+		_end_dialogue()
+		return
+	var node: Dictionary = _dialog_def["nodes"][node_id]
+	for eff in node.get("effects", []):
+		_apply_effect(eff)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.custom_minimum_size = Vector2(900, 0)
+	panel.position = Vector2(-450, -40)
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.add_theme_stylebox_override("panel", UiTheme.box(Color(0.04, 0.045, 0.06, 0.95), 16, UiTheme.LINE, 1, 26))
+	root.add_child(panel)
+	var v := VBoxContainer.new()
+	panel.add_child(v)
+	var npc_name: String = _dialog_npc.get("display_name") if _dialog_npc else ""
+	var role_key := "role_" + str(_dialog_npc.get("role_id")) if _dialog_npc else ""
+	var head := UiTheme.label("%s  ·  %s" % [npc_name, Loc.t(role_key)], 18, UiTheme.ACCENT, true)
+	v.add_child(head)
+	var text := _body(Loc.t(str(node.get("text", ""))), 23)
+	text.custom_minimum_size = Vector2(840, 0)
+	v.add_child(text)
+	var choices := HBoxContainer.new()
+	choices.alignment = BoxContainer.ALIGNMENT_END
+	choices.add_theme_constant_override("separation", 12)
+	var vchoices := VBoxContainer.new()
+	vchoices.add_theme_constant_override("separation", 8)
+	v.add_child(vchoices)
+	for ch in node.get("choices", []):
+		if ch.has("if_item") and not GameState.has_item(ch["if_item"]):
+			continue
+		if ch.has("if_not_item") and GameState.has_item(ch["if_not_item"]):
+			continue
+		var nxt := str(ch.get("next", ""))
+		var b := UiTheme.button("›  " + Loc.t(str(ch.get("text", ""))), func(): _show_dialog_node(root, nxt), 840)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(840, 58)
+		vchoices.add_child(b)
+
+
+func _apply_effect(eff: Dictionary) -> void:
+	if eff.has("flag"):
+		GameState.set_flag(str(eff["flag"]))
+	if eff.has("item") and not GameState.has_item(str(eff["item"])):
+		GameState.add_item(str(eff["item"]))
+		Sfx.play_ui("pickup")
+		Events.toast(Loc.t("msg_got_item", [Loc.t(GameData.item(str(eff["item"])).get("name_key", ""))]), "item")
+	if eff.has("suspicion") and _dialog_npc and _dialog_npc is NPC:
+		var n: NPC = _dialog_npc
+		n.suspicion = minf(n.suspicion + float(eff["suspicion"]), 2.4)
+		n.reason = Suspicion.R_ENFORCER
+		n.last_known = world.player.global_position if world else n.global_position
+
+
+func _end_dialogue() -> void:
+	var n := _dialog_npc
+	_dialog_npc = null
+	pop()
+	if n and is_instance_valid(n) and n.has_method("end_dialog"):
+		n.end_dialog()
+		if n is NPC:
+			(n as NPC)._on_suspicion_changed()
+
+
+# --------------------------------------------------------------- inventory
+func open_inventory() -> void:
+	var s := _screen(940)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.title(Loc.t("inv_title"), 32))
+	_accent_line(v)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 22)
+	v.add_child(hb)
+	var list_scroll := ScrollContainer.new()
+	list_scroll.custom_minimum_size = Vector2(380, 330)
+	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	hb.add_child(list_scroll)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	list_scroll.add_child(list)
+	var detail := VBoxContainer.new()
+	detail.custom_minimum_size = Vector2(460, 330)
+	hb.add_child(detail)
+	var show_item := func(id: String) -> void:
+		for c in detail.get_children():
+			c.queue_free()
+		var it := GameData.item(id)
+		detail.add_child(UiTheme.label(Loc.t(it.get("name_key", id)), 26, UiTheme.TEXT, true))
+		var d := _body(Loc.t(it.get("desc_key", "")), 19, UiTheme.MUTED)
+		d.custom_minimum_size = Vector2(440, 0)
+		detail.add_child(d)
+		var opens: Array = it.get("opens", [])
+		if not opens.is_empty():
+			var names: Array = []
+			for o in opens:
+				names.append(Loc.t("lock_" + str(o)))
+			detail.add_child(UiTheme.label(Loc.t("inv_opens", [", ".join(names)]), 18, UiTheme.OK))
+		var grants: Array = it.get("grants_zones", [])
+		if not grants.is_empty():
+			var gn: Array = []
+			for g in grants:
+				gn.append(Loc.t("zone_" + str(g).to_lower()))
+			detail.add_child(UiTheme.label(Loc.t("inv_grants", [", ".join(gn)]), 18, UiTheme.OK))
+		if it.has("read_key"):
+			var rk := str(it["read_key"])
+			var title_t := Loc.t(it.get("name_key", id))
+			detail.add_child(UiTheme.button(Loc.t("inv_read"), func(): open_reader(title_t, Loc.t(rk)), 240))
+	# disguise card first
+	var o := GameData.outfit(GameState.outfit)
+	list.add_child(UiTheme.label(Loc.t("hud_disguise", [Loc.t(o.get("name_key", ""))]), 18, UiTheme.ACCENT, true))
+	var od := _body(Loc.t(o.get("desc_key", "")), 16, UiTheme.MUTED)
+	od.custom_minimum_size = Vector2(360, 0)
+	list.add_child(od)
+	var first := ""
+	if GameState.items.is_empty():
+		list.add_child(UiTheme.label(Loc.t("inv_empty"), 19, UiTheme.MUTED))
+	for cat in ["mission", "documents", "passes", "keys", "clues"]:
+		var ids: Array = []
+		for id in GameState.items:
+			if GameData.item(str(id)).get("category", "") == cat:
+				ids.append(str(id))
+		if ids.is_empty():
+			continue
+		list.add_child(UiTheme.label(Loc.t("inv_cat_" + cat).to_upper(), 15, UiTheme.MUTED, true))
+		for id in ids:
+			if first == "":
+				first = id
+			var b := UiTheme.button(Loc.t(GameData.item(id).get("name_key", id)), func(): show_item.call(id), 360)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.custom_minimum_size = Vector2(360, 54)
+			list.add_child(b)
+	if first != "":
+		show_item.call(first)
+	v.add_child(UiTheme.button(Loc.t("inv_close"), pop, 260))
+	_push(s[0])
+
+
+# --------------------------------------------------------------- pause
+func open_pause() -> void:
+	var s := _screen(520)
+	var v: VBoxContainer = s[1]
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(UiTheme.title(Loc.t("pause_title"), 34))
+	_accent_line(v)
+	var m: Mission = world.mission if world else null
+	if m:
+		v.add_child(UiTheme.label(Loc.t("mission_title") + " · " + Loc.t("hud_time", ["%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]]), 18, UiTheme.MUTED))
+	v.add_child(UiTheme.button(Loc.t("pause_resume"), pop, 440))
+	v.add_child(UiTheme.button(Loc.t("pause_checkpoint"), func(): close_all(); world.load_checkpoint(), 440))
+	v.add_child(UiTheme.button(Loc.t("pause_restart"), func(): close_all(); world.restart_mission(), 440))
+	v.add_child(UiTheme.button(Loc.t("pause_settings"), open_settings, 440))
+	v.add_child(UiTheme.button(Loc.t("pause_quit"), func(): close_all(); world.quit_to_menu(), 440))
+	_push(s[0])
+
+
+# --------------------------------------------------------------- settings
+func open_settings() -> void:
+	var s := _screen(900, 0.8)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.title(Loc.t("set_title"), 32))
+	_accent_line(v)
+	v.add_child(SettingsPanel.build())
+	v.add_child(UiTheme.button(Loc.t("menu_back"), pop, 260))
+	_push(s[0])
+
+
+# --------------------------------------------------------------- intro / caught / end
+func open_intro() -> void:
+	var s := _screen(860, 0.85)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.label("SHADOW ACCESS", 16, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.title(Loc.t("intro_title"), 40))
+	_accent_line(v)
+	v.add_child(_body(Loc.t("intro_body"), 21))
+	v.add_child(_body(Loc.t("intro_controls"), 17, UiTheme.MUTED))
+	v.add_child(UiTheme.button(Loc.t("intro_start"), pop, 340))
+	_push(s[0])
+
+
+func open_caught(by_name: String) -> void:
+	close_all()
+	var s := _screen(640, 0.8)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.title(Loc.t("caught_title"), 38))
+	var line := ColorRect.new()
+	line.color = UiTheme.DANGER
+	line.custom_minimum_size = Vector2(56, 3)
+	var hl := HBoxContainer.new()
+	hl.add_child(line)
+	v.add_child(hl)
+	v.add_child(_body(Loc.t("caught_body", [by_name]), 21))
+	v.add_child(UiTheme.button(Loc.t("caught_load"), func(): close_all(); world.load_checkpoint(), 420))
+	v.add_child(UiTheme.button(Loc.t("caught_restart"), func(): close_all(); world.restart_mission(), 420))
+	v.add_child(UiTheme.button(Loc.t("pause_quit"), func(): close_all(); world.quit_to_menu(), 420))
+	_push(s[0])
+
+
+func open_end() -> void:
+	close_all()
+	var m: Mission = world.mission
+	var s := _screen(760, 0.85)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.label(Loc.t("mission_title").to_upper(), 16, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.title(Loc.t("end_title_ok"), 40))
+	_accent_line(v)
+	var oc := m.optional_counts()
+	var rank := Mission.rank_for(GameState.stats, oc.x, GameState.mission_time)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 8)
+	v.add_child(grid)
+	var rows := [
+		["end_time", "%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]],
+		["end_spotted", str(GameState.stats.get("spotted", 0))],
+		["end_alarms", str(GameState.stats.get("alarms", 0))],
+		["end_outfits", str(GameState.stats.get("outfit_changes", 0))],
+		["end_optional", "%d / %d" % [oc.x, oc.y]],
+		["end_route", Loc.t("end_route_speech") if GameState.has_flag("confirmed_by_speech") else Loc.t("end_route_terminal")],
+		["end_exit", Loc.t("end_exit_dock") if m.exit_used == "exit_dock" else Loc.t("end_exit_street")],
+	]
+	for r in rows:
+		grid.add_child(UiTheme.label(Loc.t(r[0]), 19, UiTheme.MUTED))
+		grid.add_child(UiTheme.label(r[1], 19, UiTheme.TEXT, true))
+	var rk := HBoxContainer.new()
+	rk.add_child(UiTheme.label(Loc.t("end_rank") + ":", 22, UiTheme.MUTED))
+	var rl := UiTheme.title(Loc.t(rank), 34)
+	rl.add_theme_color_override("font_color", UiTheme.ACCENT)
+	rk.add_child(rl)
+	v.add_child(rk)
+	var hb := HBoxContainer.new()
+	hb.add_child(UiTheme.button(Loc.t("end_retry"), func(): close_all(); world.restart_mission(), 320))
+	hb.add_child(UiTheme.button(Loc.t("end_menu"), func(): close_all(); world.quit_to_menu(), 320))
+	v.add_child(hb)
+	_push(s[0])
