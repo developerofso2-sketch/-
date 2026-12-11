@@ -10,11 +10,13 @@ static func build() -> Control:
 	tabs.add_child(_graphics())
 	tabs.add_child(_controls())
 	tabs.add_child(_audio())
+	tabs.add_child(_navigation())
 	tabs.add_child(_other())
 	tabs.set_tab_title(0, Loc.t("set_tab_graphics"))
 	tabs.set_tab_title(1, Loc.t("set_tab_controls"))
 	tabs.set_tab_title(2, Loc.t("set_tab_audio"))
-	tabs.set_tab_title(3, Loc.t("set_tab_other"))
+	tabs.set_tab_title(3, Loc.t("set_tab_nav"))
+	tabs.set_tab_title(4, Loc.t("set_tab_other"))
 	return tabs
 
 
@@ -119,6 +121,20 @@ static func _audio() -> Control:
 	_row(v, "set_music", _slider("vol_music", 0.0, 1.0, 0.05))
 	_row(v, "set_sfx", _slider("vol_sfx", 0.0, 1.0, 0.05))
 	_row(v, "set_ambient", _slider("vol_ambient", 0.0, 1.0, 0.05))
+	return p[0]
+
+
+static func _navigation() -> Control:
+	var p := _page()
+	var v: VBoxContainer = p[1]
+	_row(v, "set_radar_on", _check("radar_on"))
+	_row(v, "set_radar_size", _slider("radar_size", 0.7, 1.4, 0.05))
+	_row(v, "set_radar_rotate", _check("radar_rotate"))
+	_row(v, "set_radar_npcs", _check("radar_npcs"))
+	_row(v, "set_radar_extra", _check("radar_extra"))
+	_row(v, "set_npc_markers", _options("npc_markers", ["nm_off", "nm_important", "nm_all"], [0, 1, 2]))
+	_row(v, "set_obj_markers", _check("objective_markers"))
+	_row(v, "set_hints", _check("hints"))
 	return p[0]
 
 

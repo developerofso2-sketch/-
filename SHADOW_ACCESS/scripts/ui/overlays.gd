@@ -268,6 +268,56 @@ func open_inventory() -> void:
 	_push(s[0])
 
 
+# --------------------------------------------------------------- tasks
+func open_tasks() -> void:
+	if world == null or world.mission == null:
+		return
+	var m: Mission = world.mission
+	var s := _screen(900)
+	var v: VBoxContainer = s[1]
+	v.add_child(UiTheme.label(Loc.t(str(m.data.get("location_key", "loc_m1"))).to_upper(), 15, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.title(Loc.t(str(m.data.get("title_key", "mission_title"))), 32))
+	_accent_line(v)
+	var rec := m.recommended()
+	if rec != "":
+		var ro := m.objective_def(rec)
+		v.add_child(UiTheme.label(Loc.t("tasks_next", [Loc.t(ro.get("title_key", ""))]), 19, UiTheme.TEXT, true))
+		v.add_child(_body(Loc.t(ro.get("desc_key", "")), 16, UiTheme.MUTED))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(820, 250)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	v.add_child(scroll)
+	for section in [["tasks_main", true], ["tasks_optional", false]]:
+		list.add_child(UiTheme.label(Loc.t(section[0]).to_upper(), 14, UiTheme.MUTED, true))
+		for o in m.objectives:
+			if bool(o.get("main", false)) != section[1]:
+				continue
+			var st := m.state_of(o["id"])
+			var mark := "○"
+			var col := UiTheme.TEXT
+			match st:
+				Mission.State.COMPLETED:
+					mark = "✓"
+					col = UiTheme.OK
+				Mission.State.FAILED:
+					mark = "✕"
+					col = UiTheme.DANGER
+				Mission.State.LOCKED:
+					mark = "·"
+					col = UiTheme.MUTED
+			var l := UiTheme.label("%s  %s" % [mark, Loc.t(o.get("title_key", ""))], 18, col, st == Mission.State.ACTIVE)
+			list.add_child(l)
+			if st == Mission.State.ACTIVE:
+				var d := _body(Loc.t(o.get("desc_key", "")), 15, UiTheme.MUTED)
+				d.custom_minimum_size = Vector2(760, 0)
+				list.add_child(d)
+	v.add_child(UiTheme.button(Loc.t("inv_close"), pop, 260))
+	_push(s[0])
+
+
 # --------------------------------------------------------------- pause
 func open_pause() -> void:
 	var s := _screen(520)
@@ -277,8 +327,9 @@ func open_pause() -> void:
 	_accent_line(v)
 	var m: Mission = world.mission if world else null
 	if m:
-		v.add_child(UiTheme.label(Loc.t("mission_title") + " · " + Loc.t("hud_time", ["%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]]), 18, UiTheme.MUTED))
+		v.add_child(UiTheme.label(Loc.t(str(m.data.get("title_key", "mission_title"))) + " · " + Loc.t("hud_time", ["%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]]), 18, UiTheme.MUTED))
 	v.add_child(UiTheme.button(Loc.t("pause_resume"), pop, 440))
+	v.add_child(UiTheme.button(Loc.t("tasks_title"), open_tasks, 440))
 	v.add_child(UiTheme.button(Loc.t("pause_checkpoint"), func(): close_all(); world.load_checkpoint(), 440))
 	v.add_child(UiTheme.button(Loc.t("pause_restart"), func(): close_all(); world.restart_mission(), 440))
 	v.add_child(UiTheme.button(Loc.t("pause_settings"), open_settings, 440))
@@ -301,10 +352,27 @@ func open_settings() -> void:
 func open_intro() -> void:
 	var s := _screen(860, 0.85)
 	var v: VBoxContainer = s[1]
-	v.add_child(UiTheme.label("SHADOW ACCESS", 16, UiTheme.ACCENT, true))
-	v.add_child(UiTheme.title(Loc.t("intro_title"), 40))
+	var md: Dictionary = world.mission.data if world and world.mission else {}
+	var num := int(Campaign.mission_def(str(md.get("id", ""))).get("number", 1))
+	v.add_child(UiTheme.label(Loc.t("campaign_mission_n", [num]).to_upper() + " · " + Loc.t(str(md.get("location_key", "loc_m1"))), 16, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.title(Loc.t(str(md.get("intro_title_key", "intro_title"))), 40))
 	_accent_line(v)
-	v.add_child(_body(Loc.t("intro_body"), 21))
+	var body := Loc.t(str(md.get("intro_body_key", "intro_body")))
+	# consequences of earlier missions change the brief
+	for variant in md.get("intro_variants", []):
+		var ok := true
+		for k in variant.get("if_campaign", {}).keys():
+			if Campaign.flag(k, null) != variant["if_campaign"][k]:
+				ok = false
+		if ok:
+			body += "\n\n" + Loc.t(str(variant["key"]))
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(800, 230)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var bl := _body(body, 20)
+	bl.custom_minimum_size = Vector2(780, 0)
+	sc.add_child(bl)
+	v.add_child(sc)
 	v.add_child(_body(Loc.t("intro_controls"), 17, UiTheme.MUTED))
 	v.add_child(UiTheme.button(Loc.t("intro_start"), pop, 340))
 	_push(s[0])
@@ -333,7 +401,7 @@ func open_end() -> void:
 	var m: Mission = world.mission
 	var s := _screen(760, 0.85)
 	var v: VBoxContainer = s[1]
-	v.add_child(UiTheme.label(Loc.t("mission_title").to_upper(), 16, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.label(Loc.t(str(m.data.get("title_key", "mission_title"))).to_upper(), 16, UiTheme.ACCENT, true))
 	v.add_child(UiTheme.title(Loc.t("end_title_ok"), 40))
 	_accent_line(v)
 	var oc := m.optional_counts()
@@ -349,8 +417,7 @@ func open_end() -> void:
 		["end_alarms", str(GameState.stats.get("alarms", 0))],
 		["end_outfits", str(GameState.stats.get("outfit_changes", 0))],
 		["end_optional", "%d / %d" % [oc.x, oc.y]],
-		["end_route", Loc.t("end_route_speech") if GameState.has_flag("confirmed_by_speech") else Loc.t("end_route_terminal")],
-		["end_exit", Loc.t("end_exit_dock") if m.exit_used == "exit_dock" else Loc.t("end_exit_street")],
+		["end_exit", Loc.t("room_" + m.exit_used) if m.exit_used != "" else "—"],
 	]
 	for r in rows:
 		grid.add_child(UiTheme.label(Loc.t(r[0]), 19, UiTheme.MUTED))
@@ -361,8 +428,31 @@ func open_end() -> void:
 	rl.add_theme_color_override("font_color", UiTheme.ACCENT)
 	rk.add_child(rl)
 	v.add_child(rk)
+	var deb: Dictionary = m.data.get("debrief", {})
 	var hb := HBoxContainer.new()
-	hb.add_child(UiTheme.button(Loc.t("end_retry"), func(): close_all(); world.restart_mission(), 320))
-	hb.add_child(UiTheme.button(Loc.t("end_menu"), func(): close_all(); world.quit_to_menu(), 320))
+	var next_id := Campaign.next_after(str(m.data.get("id", "")))
+	var add_buttons := func() -> void:
+		hb.add_child(UiTheme.button(Loc.t("end_retry"), func(): close_all(); world.restart_mission(), 240))
+		if next_id != "" and Campaign.is_unlocked(next_id):
+			hb.add_child(UiTheme.button(Loc.t("end_next"), func(): close_all(); world.start_next(next_id), 280))
+		hb.add_child(UiTheme.button(Loc.t("end_menu"), func(): close_all(); world.quit_to_menu(), 240))
+	if not deb.is_empty():
+		v.add_child(UiTheme.label(Loc.t(str(deb.get("title_key", ""))).to_upper(), 16, UiTheme.ACCENT, true))
+		v.add_child(_body(Loc.t(str(deb.get("body_key", ""))), 17))
+	var choice: Dictionary = deb.get("choice", {})
+	if not choice.is_empty() and Campaign.flag(str(choice["flag"]), null) == null:
+		var cv := VBoxContainer.new()
+		v.add_child(cv)
+		for opt in choice.get("options", []):
+			var val: String = opt["value"]
+			var b := UiTheme.button(Loc.t(str(opt["text_key"])), func():
+				Campaign.set_flag(str(choice["flag"]), val)
+				for c in cv.get_children():
+					c.queue_free()
+				cv.add_child(_body(Loc.t(str(opt.get("desc_key", ""))), 16, UiTheme.MUTED))
+				add_buttons.call(), 700)
+			cv.add_child(b)
+	else:
+		add_buttons.call()
 	v.add_child(hb)
 	_push(s[0])

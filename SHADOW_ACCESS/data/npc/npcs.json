@@ -792,6 +792,7 @@
   },
   {
    "id": "manager",
+   "important": true,
    "name": "Ирина Волкова",
    "role": "manager",
    "dialog": "manager",
@@ -852,6 +853,7 @@
   },
   {
    "id": "intern",
+   "important": true,
    "name": "Тимур Нуртаев",
    "role": "intern",
    "dialog": "intern",
@@ -953,6 +955,7 @@
   },
   {
    "id": "speaker",
+   "important": true,
    "name": "Виктор Ланской",
    "role": "speaker",
    "dialog": "speaker",

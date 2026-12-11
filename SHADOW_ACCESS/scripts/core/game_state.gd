@@ -20,6 +20,14 @@ var settings := {
 	"vol_sfx": 0.9,
 	"vol_ambient": 0.7,
 	"debug_npc": false,
+	"radar_on": true,
+	"radar_size": 1.0,
+	"radar_rotate": true,
+	"radar_npcs": true,
+	"radar_extra": true,
+	"npc_markers": 1,          # 0 off, 1 important / talkable / informants, 2 all incl. guards
+	"objective_markers": true,
+	"hints": true,
 	"show_fps": false,
 }
 

@@ -48,7 +48,7 @@ func _run() -> void:
 # ------------------------------------------------------------------ data
 func _test_data() -> void:
 	print("-- data")
-	check(GameData.outfits.size() == 5, "5 outfits loaded")
+	check(GameData.outfits.size() >= 6, "outfits loaded (%d)" % GameData.outfits.size())
 	check(GameData.items.size() >= 8, "items loaded")
 	check(GameData.npcs.size() >= 25, "NPC cast loaded (%d)" % GameData.npcs.size())
 	check(not GameData.missions["closed_reception"].is_empty(), "mission loaded")
@@ -509,7 +509,7 @@ func _test_bot_route() -> void:
 	check(game.mission.finished, "mission completed via the loading dock")
 	check(game.mission.exit_used == "exit_dock", "exit recorded")
 	var oc := game.mission.optional_counts()
-	check(oc.y == 5, "5 optional tasks tracked")
+	check(oc.y >= 5, "optional tasks tracked (%d)" % oc.y)
 	await get_tree().create_timer(1.6).timeout
 	check(game.overlays.is_open(), "end screen shown")
 	game.overlays.close_all()

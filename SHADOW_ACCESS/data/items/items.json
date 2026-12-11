@@ -1,10 +1,122 @@
 {
-  "guest_pass": {"name_key": "item_guest_pass", "desc_key": "item_guest_pass_desc", "category": "passes", "grants_zones": ["EVENT"], "opens": []},
-  "staff_keycard": {"name_key": "item_staff_keycard", "desc_key": "item_staff_keycard_desc", "category": "passes", "grants_zones": [], "opens": ["elevator"]},
-  "tech_key": {"name_key": "item_tech_key", "desc_key": "item_tech_key_desc", "category": "keys", "grants_zones": [], "opens": ["tech"]},
-  "manager_keycard": {"name_key": "item_manager_keycard", "desc_key": "item_manager_keycard_desc", "category": "keys", "grants_zones": [], "opens": ["archive", "elevator"]},
-  "archive_code": {"name_key": "item_archive_code", "desc_key": "item_archive_code_desc", "category": "clues", "grants_zones": [], "opens": ["archive_keypad"], "read_key": "read_archive_code"},
-  "schedule": {"name_key": "item_schedule", "desc_key": "item_schedule_desc", "category": "clues", "grants_zones": [], "opens": [], "read_key": "read_schedule"},
-  "document": {"name_key": "item_document", "desc_key": "item_document_desc", "category": "mission", "grants_zones": [], "opens": [], "read_key": "read_document"},
-  "floor_plan": {"name_key": "item_floor_plan", "desc_key": "item_floor_plan_desc", "category": "documents", "grants_zones": [], "opens": [], "read_key": "read_floor_plan"}
+  "guest_pass": {
+    "name_key": "item_guest_pass",
+    "desc_key": "item_guest_pass_desc",
+    "category": "passes",
+    "grants_zones": [
+      "EVENT"
+    ],
+    "opens": []
+  },
+  "staff_keycard": {
+    "name_key": "item_staff_keycard",
+    "desc_key": "item_staff_keycard_desc",
+    "category": "passes",
+    "grants_zones": [],
+    "opens": [
+      "elevator"
+    ]
+  },
+  "tech_key": {
+    "name_key": "item_tech_key",
+    "desc_key": "item_tech_key_desc",
+    "category": "keys",
+    "grants_zones": [],
+    "opens": [
+      "tech"
+    ]
+  },
+  "manager_keycard": {
+    "name_key": "item_manager_keycard",
+    "desc_key": "item_manager_keycard_desc",
+    "category": "keys",
+    "grants_zones": [],
+    "opens": [
+      "archive",
+      "elevator"
+    ]
+  },
+  "archive_code": {
+    "name_key": "item_archive_code",
+    "desc_key": "item_archive_code_desc",
+    "category": "clues",
+    "grants_zones": [],
+    "opens": [
+      "archive_keypad"
+    ],
+    "read_key": "read_archive_code"
+  },
+  "schedule": {
+    "name_key": "item_schedule",
+    "desc_key": "item_schedule_desc",
+    "category": "clues",
+    "grants_zones": [],
+    "opens": [],
+    "read_key": "read_schedule"
+  },
+  "document": {
+    "name_key": "item_document",
+    "desc_key": "item_document_desc",
+    "category": "mission",
+    "grants_zones": [],
+    "opens": [],
+    "read_key": "read_document"
+  },
+  "floor_plan": {
+    "name_key": "item_floor_plan",
+    "desc_key": "item_floor_plan_desc",
+    "category": "documents",
+    "grants_zones": [],
+    "opens": [],
+    "read_key": "read_floor_plan"
+  },
+  "room_key_712": {
+    "name_key": "item_room_key_712",
+    "desc_key": "item_room_key_712_desc",
+    "category": "passes",
+    "grants_zones": [
+      "EVENT"
+    ],
+    "opens": [
+      "elevator"
+    ]
+  },
+  "master_key": {
+    "name_key": "item_master_key",
+    "desc_key": "item_master_key_desc",
+    "category": "keys",
+    "grants_zones": [
+      "EVENT"
+    ],
+    "opens": [
+      "suite701",
+      "elevator"
+    ]
+  },
+  "suite_key": {
+    "name_key": "item_suite_key",
+    "desc_key": "item_suite_key_desc",
+    "category": "keys",
+    "grants_zones": [],
+    "opens": [
+      "suite701",
+      "elevator"
+    ]
+  },
+  "courier_route": {
+    "name_key": "item_courier_route",
+    "desc_key": "item_courier_route_desc",
+    "category": "documents",
+    "grants_zones": [],
+    "opens": [],
+    "read_key": "read_courier_route"
+  },
+  "registry_copy": {
+    "name_key": "item_registry_copy",
+    "desc_key": "item_registry_copy_desc",
+    "category": "mission",
+    "grants_zones": [],
+    "opens": [],
+    "read_key": "read_registry_copy"
+  }
 }

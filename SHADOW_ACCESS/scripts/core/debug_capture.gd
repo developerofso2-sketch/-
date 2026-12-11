@@ -31,6 +31,8 @@ func _run() -> void:
 		await _wait(30)
 		_save("menu")
 		shots.pop_front()
+	if first.has("mission"):
+		GameState.mission_id = str(first["mission"])
 	main.start_game({})
 	await _wait(20)
 	while GameState.world == null or not GameState.world.built:

@@ -1,184 +1,272 @@
 {
-  "id": "closed_reception",
-  "title_key": "mission_title",
-  "brief_key": "mission_brief",
-  "par_time": 900,
-  "speech_listen_seconds": 12,
-  "objectives": [
+ "id": "closed_reception",
+ "title_key": "mission_title",
+ "brief_key": "mission_brief",
+ "par_time": 900,
+ "speech_listen_seconds": 12,
+ "objectives": [
+  {
+   "id": "enter_event",
+   "main": true,
+   "title_key": "obj_enter",
+   "desc_key": "obj_enter_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "zone_type": "EVENT",
+      "allowed": true
+     },
+     {
+      "zone_type": "OFFICE",
+      "allowed": true
+     }
+    ]
+   },
+   "marker": [
+    20,
+    0,
+    12.5
+   ],
+   "hint_key": "hint_m1_enter"
+  },
+  {
+   "id": "office_access",
+   "main": true,
+   "title_key": "obj_access",
+   "desc_key": "obj_access_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "zone_type": "OFFICE"
+     },
+     {
+      "zone_type": "SECURE"
+     }
+    ]
+   },
+   "marker": [
+    -8.5,
+    4.2,
+    9.5
+   ],
+   "hint_key": "hint_m1_access"
+  },
+  {
+   "id": "find_document",
+   "main": true,
+   "title_key": "obj_document",
+   "desc_key": "obj_document_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "item": "document"
+     }
+    ]
+   },
+   "marker": [
+    9.55,
+    4.2,
+    4.1
+   ],
+   "hint_key": "hint_m1_document"
+  },
+  {
+   "id": "confirm_info",
+   "main": true,
+   "title_key": "obj_confirm",
+   "desc_key": "obj_confirm_desc",
+   "requires": [
+    "find_document"
+   ],
+   "complete": {
+    "any": [
+     {
+      "flag": "info_confirmed"
+     }
+    ]
+   },
+   "marker": [
+    1.6,
+    4.2,
+    -1.7
+   ],
+   "hint_key": "hint_m1_confirm"
+  },
+  {
+   "id": "escape",
+   "main": true,
+   "title_key": "obj_escape",
+   "desc_key": "obj_escape_desc",
+   "requires": [
+    "find_document",
+    "confirm_info"
+   ],
+   "complete": {
+    "any": [
+     {
+      "zone": "exit_street"
+     },
+     {
+      "zone": "exit_dock"
+     }
+    ]
+   },
+   "marker": [
+    -10,
+    0,
+    40
+   ],
+   "hint_key": "hint_m1_escape"
+  },
+  {
+   "id": "opt_pass",
+   "main": false,
+   "title_key": "obj_opt_pass",
+   "desc_key": "obj_opt_pass_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "item": "guest_pass"
+     },
+     {
+      "item": "staff_keycard"
+     },
+     {
+      "item": "manager_keycard"
+     }
+    ]
+   },
+   "marker": [
+    13.5,
+    0.8,
+    27.5
+   ]
+  },
+  {
+   "id": "opt_talk",
+   "main": false,
+   "title_key": "obj_opt_talk",
+   "desc_key": "obj_opt_talk_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "flag": "talked_intern"
+     },
+     {
+      "flag": "talked_speaker"
+     },
+     {
+      "flag": "talked_manager"
+     }
+    ]
+   },
+   "marker": [
+    27,
+    0,
+    26.5
+   ]
+  },
+  {
+   "id": "opt_schedule",
+   "main": false,
+   "title_key": "obj_opt_schedule",
+   "desc_key": "obj_opt_schedule_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "flag": "read_schedule"
+     }
+    ]
+   },
+   "marker": [
+    -3,
+    0,
+    16.4
+   ]
+  },
+  {
+   "id": "opt_clue",
+   "main": false,
+   "title_key": "obj_opt_clue",
+   "desc_key": "obj_opt_clue_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "item": "archive_code"
+     },
+     {
+      "item": "floor_plan"
+     },
+     {
+      "flag": "saw_cctv"
+     }
+    ]
+   },
+   "marker": [
+    5,
+    0.9,
+    3.4
+   ]
+  },
+  {
+   "id": "opt_silent",
+   "main": false,
+   "title_key": "obj_opt_silent",
+   "desc_key": "obj_opt_silent_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "mission_end_without_alarm": true
+     }
+    ]
+   },
+   "fail_on_alarm": true
+  }
+ ],
+ "level": "complex",
+ "intro_title_key": "intro_title",
+ "intro_body_key": "intro_body",
+ "listen": {
+  "zone": "conference",
+  "requires_item": "document",
+  "seconds": 12,
+  "flags": [
+   "info_confirmed",
+   "confirmed_by_speech"
+  ],
+  "toast": "msg_confirm_speech",
+  "start_toast": "msg_listening"
+ },
+ "campaign_flags": {
+  "m1_no_alarm": "no_alarm",
+  "m1_talked_intern": "flag:talked_intern",
+  "m1_talked_manager": "flag:talked_manager"
+ },
+ "debrief": {
+  "title_key": "m1_debrief_title",
+  "body_key": "m1_debrief_body",
+  "choice": {
+   "flag": "m1_choice",
+   "options": [
     {
-      "id": "enter_event",
-      "main": true,
-      "title_key": "obj_enter",
-      "desc_key": "obj_enter_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "zone_type": "EVENT",
-            "allowed": true
-          },
-          {
-            "zone_type": "OFFICE",
-            "allowed": true
-          }
-        ]
-      }
+     "value": "compass",
+     "text_key": "m1_choice_compass",
+     "desc_key": "m1_choice_compass_desc"
     },
     {
-      "id": "office_access",
-      "main": true,
-      "title_key": "obj_access",
-      "desc_key": "obj_access_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "zone_type": "OFFICE"
-          },
-          {
-            "zone_type": "SECURE"
-          }
-        ]
-      }
-    },
-    {
-      "id": "find_document",
-      "main": true,
-      "title_key": "obj_document",
-      "desc_key": "obj_document_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "item": "document"
-          }
-        ]
-      }
-    },
-    {
-      "id": "confirm_info",
-      "main": true,
-      "title_key": "obj_confirm",
-      "desc_key": "obj_confirm_desc",
-      "requires": [
-        "find_document"
-      ],
-      "complete": {
-        "any": [
-          {
-            "flag": "info_confirmed"
-          }
-        ]
-      }
-    },
-    {
-      "id": "escape",
-      "main": true,
-      "title_key": "obj_escape",
-      "desc_key": "obj_escape_desc",
-      "requires": [
-        "find_document",
-        "confirm_info"
-      ],
-      "complete": {
-        "any": [
-          {
-            "zone": "exit_street"
-          },
-          {
-            "zone": "exit_dock"
-          }
-        ]
-      }
-    },
-    {
-      "id": "opt_pass",
-      "main": false,
-      "title_key": "obj_opt_pass",
-      "desc_key": "obj_opt_pass_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "item": "guest_pass"
-          },
-          {
-            "item": "staff_keycard"
-          },
-          {
-            "item": "manager_keycard"
-          }
-        ]
-      }
-    },
-    {
-      "id": "opt_talk",
-      "main": false,
-      "title_key": "obj_opt_talk",
-      "desc_key": "obj_opt_talk_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "flag": "talked_intern"
-          },
-          {
-            "flag": "talked_speaker"
-          },
-          {
-            "flag": "talked_manager"
-          }
-        ]
-      }
-    },
-    {
-      "id": "opt_schedule",
-      "main": false,
-      "title_key": "obj_opt_schedule",
-      "desc_key": "obj_opt_schedule_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "flag": "read_schedule"
-          }
-        ]
-      }
-    },
-    {
-      "id": "opt_clue",
-      "main": false,
-      "title_key": "obj_opt_clue",
-      "desc_key": "obj_opt_clue_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "item": "archive_code"
-          },
-          {
-            "item": "floor_plan"
-          },
-          {
-            "flag": "saw_cctv"
-          }
-        ]
-      }
-    },
-    {
-      "id": "opt_silent",
-      "main": false,
-      "title_key": "obj_opt_silent",
-      "desc_key": "obj_opt_silent_desc",
-      "requires": [],
-      "complete": {
-        "any": [
-          {
-            "mission_end_without_alarm": true
-          }
-        ]
-      },
-      "fail_on_alarm": true
+     "value": "journalists",
+     "text_key": "m1_choice_press",
+     "desc_key": "m1_choice_press_desc"
     }
-  ]
+   ]
+  }
+ }
 }

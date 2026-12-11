@@ -3,8 +3,16 @@
     "name_key": "outfit_civilian",
     "desc_key": "outfit_civilian_desc",
     "style": "suit",
-    "colors": {"jacket": "#2a2e36", "shirt": "#cfc9bb", "pants": "#22252b", "shoes": "#141518", "accent": "#5c1d28"},
-    "zones": ["PUBLIC"],
+    "colors": {
+      "jacket": "#2a2e36",
+      "shirt": "#cfc9bb",
+      "pants": "#22252b",
+      "shoes": "#141518",
+      "accent": "#5c1d28"
+    },
+    "zones": [
+      "PUBLIC"
+    ],
     "opens": [],
     "access_level": 0,
     "enforced_by": []
@@ -13,40 +21,124 @@
     "name_key": "outfit_waiter",
     "desc_key": "outfit_waiter_desc",
     "style": "waiter",
-    "colors": {"jacket": "#f1efe9", "shirt": "#f1efe9", "pants": "#16171b", "shoes": "#0f1012", "accent": "#16171b"},
-    "zones": ["PUBLIC", "EVENT", "SERVICE"],
+    "colors": {
+      "jacket": "#f1efe9",
+      "shirt": "#f1efe9",
+      "pants": "#16171b",
+      "shoes": "#0f1012",
+      "accent": "#16171b"
+    },
+    "zones": [
+      "PUBLIC",
+      "EVENT",
+      "SERVICE"
+    ],
     "opens": [],
     "access_level": 1,
-    "enforced_by": ["head_waiter", "chef"]
+    "enforced_by": [
+      "head_waiter",
+      "chef"
+    ]
   },
   "technician": {
     "name_key": "outfit_technician",
     "desc_key": "outfit_technician_desc",
     "style": "technician",
-    "colors": {"jacket": "#34495a", "shirt": "#5f7484", "pants": "#2b3a47", "shoes": "#1d1f22", "accent": "#e07a1f"},
-    "zones": ["PUBLIC", "SERVICE", "TECH", "OFFICE"],
-    "opens": ["tech", "elevator"],
+    "colors": {
+      "jacket": "#34495a",
+      "shirt": "#5f7484",
+      "pants": "#2b3a47",
+      "shoes": "#1d1f22",
+      "accent": "#e07a1f"
+    },
+    "zones": [
+      "PUBLIC",
+      "SERVICE",
+      "TECH",
+      "OFFICE"
+    ],
+    "opens": [
+      "tech",
+      "elevator"
+    ],
     "access_level": 2,
-    "enforced_by": ["chief_engineer"]
+    "enforced_by": [
+      "chief_engineer"
+    ]
   },
   "security": {
     "name_key": "outfit_security",
     "desc_key": "outfit_security_desc",
     "style": "security",
-    "colors": {"jacket": "#121418", "shirt": "#2a2d33", "pants": "#121418", "shoes": "#0b0c0e", "accent": "#b8a46a"},
-    "zones": ["PUBLIC", "EVENT", "SERVICE", "OFFICE", "TECH"],
-    "opens": ["elevator"],
+    "colors": {
+      "jacket": "#121418",
+      "shirt": "#2a2d33",
+      "pants": "#121418",
+      "shoes": "#0b0c0e",
+      "accent": "#b8a46a"
+    },
+    "zones": [
+      "PUBLIC",
+      "EVENT",
+      "SERVICE",
+      "OFFICE",
+      "TECH"
+    ],
+    "opens": [
+      "elevator"
+    ],
     "access_level": 3,
-    "enforced_by": ["security_chief"]
+    "enforced_by": [
+      "security_chief"
+    ]
   },
   "administrator": {
     "name_key": "outfit_administrator",
     "desc_key": "outfit_administrator_desc",
     "style": "admin",
-    "colors": {"jacket": "#1f2a44", "shirt": "#e9e6df", "pants": "#1f2a44", "shoes": "#151515", "accent": "#c9a227"},
-    "zones": ["PUBLIC", "EVENT", "SERVICE", "OFFICE"],
-    "opens": ["elevator"],
+    "colors": {
+      "jacket": "#1f2a44",
+      "shirt": "#e9e6df",
+      "pants": "#1f2a44",
+      "shoes": "#151515",
+      "accent": "#c9a227"
+    },
+    "zones": [
+      "PUBLIC",
+      "EVENT",
+      "SERVICE",
+      "OFFICE"
+    ],
+    "opens": [
+      "elevator"
+    ],
     "access_level": 3,
-    "enforced_by": ["manager"]
+    "enforced_by": [
+      "manager"
+    ]
+  },
+  "housekeeping": {
+    "name_key": "outfit_housekeeping",
+    "desc_key": "outfit_housekeeping_desc",
+    "style": "housekeeping",
+    "colors": {
+      "jacket": "#6a5a7a",
+      "shirt": "#efeae4",
+      "pants": "#3a3340",
+      "shoes": "#151515",
+      "accent": "#efeae4"
+    },
+    "zones": [
+      "PUBLIC",
+      "SERVICE",
+      "EVENT"
+    ],
+    "opens": [
+      "elevator"
+    ],
+    "access_level": 1,
+    "enforced_by": [
+      "head_housekeeper"
+    ]
   }
 }

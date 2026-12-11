@@ -1,0 +1,55 @@
+{
+  "h_concierge": {
+    "start": "a",
+    "start_if": [{"if_outfit": "technician", "node": "tech"}],
+    "nodes": {
+      "a": {"text": "dlg_hc_a", "choices": [
+        {"text": "dlg_hc_c_room", "next": "b"}, {"text": "dlg_hc_c_bar", "next": "c"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_hc_b", "effects": [{"flag": "hint_key_712"}], "choices": [{"text": "dlg_ok", "next": ""}]},
+      "c": {"text": "dlg_hc_c", "effects": [{"flag": "hint_bar_deal"}], "choices": [{"text": "dlg_ok", "next": ""}]},
+      "tech": {"text": "dlg_hc_tech", "effects": [{"flag": "hint_keycard"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "h_bartender": {
+    "start": "a",
+    "nodes": {
+      "a": {"text": "dlg_hb_a", "choices": [{"text": "dlg_hb_c_regular", "next": "b"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_hb_b", "effects": [{"flag": "talked_bartender"}, {"flag": "hint_bar_deal"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "h_maid": {
+    "start": "a",
+    "nodes": {
+      "a": {"text": "dlg_hm_a", "choices": [
+        {"text": "dlg_hm_c_warn", "next": "warn"}, {"text": "dlg_hm_c_key", "next": "key"}, {"text": "dlg_bye", "next": ""}]},
+      "warn": {"text": "dlg_hm_warn", "effects": [{"flag": "maid_saved"}, {"flag": "talked_maid"}], "choices": [{"text": "dlg_hm_c_go", "next": "go"}]},
+      "go": {"text": "dlg_hm_go", "choices": [{"text": "dlg_ok", "next": ""}]},
+      "key": {"text": "dlg_hm_key", "effects": [{"flag": "talked_maid"}, {"flag": "hint_master_key"}], "choices": [{"text": "dlg_hm_c_warn", "next": "warn"}, {"text": "dlg_bye", "next": ""}]}
+    }
+  },
+  "h_roza": {
+    "start": "a",
+    "start_if": [{"if_outfit": "waiter", "node": "w"}, {"if_outfit": "housekeeping", "node": "w"}],
+    "nodes": {
+      "a": {"text": "dlg_hr_a", "effects": [{"suspicion": 0.3}], "choices": [{"text": "dlg_bye", "next": ""}]},
+      "w": {"text": "dlg_hr_w", "choices": [{"text": "dlg_hr_c_service", "next": "w2"}]},
+      "w2": {"text": "dlg_hr_w2", "effects": [{"flag": "talked_roza"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "h_aide": {
+    "start": "a",
+    "nodes": {
+      "a": {"text": "dlg_ha_a", "choices": [{"text": "dlg_ha_c_who", "next": "b"}, {"text": "dlg_bye", "next": ""}]},
+      "b": {"text": "dlg_ha_b", "effects": [{"flag": "talked_aide"}], "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  },
+  "h_chief": {
+    "start": "a",
+    "start_if": [{"if_outfit": "security", "node": "sec"}],
+    "nodes": {
+      "a": {"text": "dlg_hch_a", "choices": [{"text": "dlg_bye", "next": ""}]},
+      "sec": {"text": "dlg_hch_sec", "effects": [{"suspicion": 0.9}], "choices": [{"text": "dlg_gc_c_shift", "next": "sec2"}]},
+      "sec2": {"text": "dlg_hch_sec2", "choices": [{"text": "dlg_ok", "next": ""}]}
+    }
+  }
+}

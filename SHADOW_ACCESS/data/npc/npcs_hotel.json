@@ -1,0 +1,1061 @@
+{
+ "npcs": [
+  {
+   "id": "h_guard_lobby",
+   "name": "Кирилл Панов",
+   "role": "security",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#e3b998",
+    "hair": "#2e2119",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "lobby_c",
+     "do": "observe",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "entrance_in",
+     "do": "observe",
+     "wait": 8,
+     "face": -90
+    },
+    {
+     "at": "lobby_e",
+     "do": "observe",
+     "wait": 6,
+     "face": 0
+    },
+    {
+     "at": "recep_front",
+     "do": "talk",
+     "wait": 5,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_guard_floor",
+   "name": "Тагир Ниязов",
+   "role": "security",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "f7_w",
+     "do": "observe",
+     "wait": 6,
+     "face": -90
+    },
+    {
+     "at": "f7_core",
+     "do": "observe",
+     "wait": 4,
+     "face": 0
+    },
+    {
+     "at": "f7_linen",
+     "do": "observe",
+     "wait": 6,
+     "face": 0
+    },
+    {
+     "at": "f7_e",
+     "do": "observe",
+     "wait": 6,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "h_guard_service",
+   "name": "Денис Рахимов",
+   "role": "security",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#a8774f",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "cor_w",
+     "do": "observe",
+     "wait": 4,
+     "face": -90
+    },
+    {
+     "at": "cor_core",
+     "do": "observe",
+     "wait": 3,
+     "face": 90
+    },
+    {
+     "at": "sec_c",
+     "do": "work",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "cor_kit",
+     "do": "observe",
+     "wait": 3,
+     "face": 90
+    },
+    {
+     "at": "cor_e",
+     "do": "observe",
+     "wait": 5,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "h_guard_pool",
+   "name": "Арсен Галиев",
+   "role": "security",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#e3b998",
+    "hair": "#4a3424",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "pool_w",
+     "do": "observe",
+     "wait": 10,
+     "face": 180
+    },
+    {
+     "at": "pool_s",
+     "do": "observe",
+     "wait": 8,
+     "face": 0
+    },
+    {
+     "at": "pool_e",
+     "do": "observe",
+     "wait": 8,
+     "face": -90
+    },
+    {
+     "at": "bar_pool_in",
+     "do": "observe",
+     "wait": 5,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_security_chief",
+   "name": "Глеб Орлов",
+   "role": "security_chief",
+   "dialog": "h_chief",
+   "campaign_mods": {
+    "m1_choice=journalists": {
+     "vision": 1.3,
+     "sensitivity": 1.25
+    }
+   },
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#8a8a8a",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "sec_desk",
+     "do": "work",
+     "wait": 20,
+     "face": -90
+    },
+    {
+     "at": "bar_c",
+     "do": "observe",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "lobby_c",
+     "do": "observe",
+     "wait": 8,
+     "face": 0
+    },
+    {
+     "at": "elev_front",
+     "do": "observe",
+     "wait": 6,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "h_bodyguard",
+   "name": "Стас Мельник",
+   "role": "bodyguard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#e3b998",
+    "hair": "#1b1512",
+    "hair_style": "bald",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "f7_suite",
+     "do": "observe",
+     "wait": 25,
+     "face": 180
+    },
+    {
+     "at": "suite_living",
+     "do": "observe",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "f7_elev",
+     "do": "observe",
+     "wait": 6,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_guard_extra_floor",
+   "name": "Олжас Тулеев",
+   "role": "security",
+   "if_campaign": {
+    "m1_no_alarm": false
+   },
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "f7_702",
+     "do": "observe",
+     "wait": 8,
+     "face": 180
+    },
+    {
+     "at": "f7_705",
+     "do": "observe",
+     "wait": 8,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_guard_extra_lobby",
+   "name": "Максим Шульц",
+   "role": "security",
+   "if_campaign": {
+    "m1_no_alarm": false
+   },
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#6b4c32",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "elev_front",
+     "do": "observe",
+     "wait": 12,
+     "face": 180
+    },
+    {
+     "at": "lobby_s",
+     "do": "observe",
+     "wait": 8,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_concierge",
+   "name": "Эмиль Ахмедов",
+   "role": "concierge",
+   "dialog": "h_concierge",
+   "look": {
+    "style": "receptionist",
+    "colors": {
+     "jacket": "#1f2a44",
+     "shirt": "#e9e6df",
+     "pants": "#1f2a44",
+     "shoes": "#151515",
+     "accent": "#c9a227"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "recep",
+     "do": "work",
+     "wait": 40,
+     "face": 180
+    },
+    {
+     "at": "recep_front",
+     "do": "talk",
+     "wait": 8,
+     "face": 0
+    },
+    {
+     "at": "bo_desk",
+     "do": "work",
+     "wait": 15,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_receptionist",
+   "name": "Лиана Ким",
+   "role": "receptionist",
+   "look": {
+    "style": "receptionist",
+    "colors": {
+     "jacket": "#1f2a44",
+     "shirt": "#e9e6df",
+     "pants": "#1f2a44",
+     "shoes": "#151515",
+     "accent": "#c9a227"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#1b1512",
+    "hair_style": "bun",
+    "height": 0.96,
+    "build": 0.92,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "recep_b",
+     "do": "work",
+     "wait": 50,
+     "face": 180
+    },
+    {
+     "at": "bo_c",
+     "do": "idle",
+     "wait": 15
+    }
+   ]
+  },
+  {
+   "id": "h_bartender",
+   "name": "Оскар Линд",
+   "role": "bartender",
+   "dialog": "h_bartender",
+   "look": {
+    "style": "waiter",
+    "colors": {
+     "jacket": "#f1efe9",
+     "shirt": "#f1efe9",
+     "pants": "#16171b",
+     "shoes": "#0f1012",
+     "accent": "#16171b"
+    },
+    "skin": "#e3b998",
+    "hair": "#6b4c32",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "bartender",
+     "do": "work",
+     "wait": 40,
+     "face": 90
+    },
+    {
+     "at": "bar_back",
+     "do": "idle",
+     "wait": 5
+    },
+    {
+     "at": "kit_c",
+     "do": "work",
+     "wait": 8,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_waiter_1",
+   "name": "Полина Ветрова",
+   "role": "waiter",
+   "look": {
+    "style": "waiter",
+    "colors": {
+     "jacket": "#f1efe9",
+     "shirt": "#f1efe9",
+     "pants": "#16171b",
+     "shoes": "#0f1012",
+     "accent": "#16171b"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#a07b52",
+    "hair_style": "bun",
+    "height": 0.95,
+    "build": 0.9,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "bar_t1",
+     "do": "work",
+     "wait": 5,
+     "face": 180
+    },
+    {
+     "at": "bar_t2",
+     "do": "work",
+     "wait": 5,
+     "face": 0
+    },
+    {
+     "at": "bar_kit",
+     "do": "work",
+     "wait": 6,
+     "face": 180
+    },
+    {
+     "at": "kit_c",
+     "do": "work",
+     "wait": 8,
+     "face": 0
+    },
+    {
+     "at": "lobby_e",
+     "do": "idle",
+     "wait": 3
+    }
+   ]
+  },
+  {
+   "id": "h_waiter_2",
+   "name": "Рустам Ибраев",
+   "role": "waiter",
+   "look": {
+    "style": "waiter",
+    "colors": {
+     "jacket": "#f1efe9",
+     "shirt": "#f1efe9",
+     "pants": "#16171b",
+     "shoes": "#0f1012",
+     "accent": "#16171b"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "pool_s",
+     "do": "work",
+     "wait": 6,
+     "face": 0
+    },
+    {
+     "at": "pool_w",
+     "do": "work",
+     "wait": 6,
+     "face": 180
+    },
+    {
+     "at": "bar_pool_in",
+     "do": "idle",
+     "wait": 3
+    },
+    {
+     "at": "bar_counter",
+     "do": "work",
+     "wait": 5,
+     "face": -90
+    }
+   ]
+  },
+  {
+   "id": "h_head_housekeeper",
+   "name": "Галина Петрова",
+   "role": "head_housekeeper",
+   "look": {
+    "style": "waiter",
+    "colors": {
+     "jacket": "#6a5a7a",
+     "shirt": "#efeae4",
+     "pants": "#3a3340",
+     "shoes": "#151515",
+     "accent": "#efeae4"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#8a8a8a",
+    "hair_style": "bun",
+    "height": 0.97,
+    "build": 1.0,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "hk_c",
+     "do": "work",
+     "wait": 30,
+     "face": -90
+    },
+    {
+     "at": "f7_702",
+     "do": "observe",
+     "wait": 5,
+     "face": 180
+    },
+    {
+     "at": "bo_c",
+     "do": "talk",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_maid",
+   "name": "Надежда Ли",
+   "role": "housekeeper",
+   "dialog": "h_maid",
+   "important": true,
+   "look": {
+    "style": "waiter",
+    "colors": {
+     "jacket": "#6a5a7a",
+     "shirt": "#efeae4",
+     "pants": "#3a3340",
+     "shoes": "#151515",
+     "accent": "#efeae4"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#1b1512",
+    "hair_style": "bun",
+    "height": 0.94,
+    "build": 0.9,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "hk_cart",
+     "do": "work",
+     "wait": 15,
+     "face": -90
+    },
+    {
+     "at": "f7_711",
+     "do": "work",
+     "wait": 10,
+     "face": 0
+    },
+    {
+     "at": "f7_e",
+     "do": "work",
+     "wait": 8,
+     "face": 90
+    },
+    {
+     "at": "linen_c",
+     "do": "work",
+     "wait": 15,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_technician",
+   "name": "Вадим Сухов",
+   "role": "technician",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#34495a",
+     "shirt": "#5f7484",
+     "pants": "#2b3a47",
+     "shoes": "#1d1f22",
+     "accent": "#e07a1f"
+    },
+    "skin": "#e3b998",
+    "hair": "#4a3424",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "linen_c",
+     "do": "work",
+     "wait": 20,
+     "face": 0
+    },
+    {
+     "at": "kit_wash",
+     "do": "work",
+     "wait": 15,
+     "face": 0
+    },
+    {
+     "at": "sec_c",
+     "do": "work",
+     "wait": 10,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "h_roza",
+   "name": "Роза Каримова",
+   "role": "courier",
+   "dialog": "h_roza",
+   "important": true,
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#101014",
+     "shirt": "#101014",
+     "pants": "#101014",
+     "shoes": "#1a1414",
+     "accent": "#c0c0c8"
+    },
+    "skin": "#e3b998",
+    "hair": "#1b1512",
+    "hair_style": "long",
+    "height": 1.0,
+    "build": 0.92,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "suite_sofa",
+     "do": "sit_talk",
+     "wait": 60,
+     "face": 0
+    },
+    {
+     "at": "bar_deal_a",
+     "do": "speech",
+     "wait": 50,
+     "face": -90
+    },
+    {
+     "at": "lobby_c",
+     "do": "talk",
+     "wait": 10,
+     "face": 180
+    },
+    {
+     "at": "suite_desk",
+     "do": "work",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "h_aide",
+   "name": "Филипп Гранин",
+   "role": "guest",
+   "dialog": "h_aide",
+   "important": true,
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#2b2f3a",
+     "shirt": "#e6e2d8",
+     "pants": "#2b2f3a",
+     "shoes": "#141414",
+     "accent": "#6b1f2b"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#a07b52",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "bar_deal_b",
+     "do": "talk",
+     "wait": 50,
+     "face": 90
+    },
+    {
+     "at": "bar_counter",
+     "do": "idle",
+     "wait": 20,
+     "face": -90
+    },
+    {
+     "at": "pool_e",
+     "do": "idle",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "h_guest_1",
+   "name": "Елизавета Мур",
+   "role": "guest",
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#5a1e2c",
+     "shirt": "#5a1e2c",
+     "pants": "#5a1e2c",
+     "shoes": "#1a1414",
+     "accent": "#d8c38a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "long",
+    "height": 0.96,
+    "build": 0.9,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "lobby_sofa_a",
+     "do": "sit_talk",
+     "wait": 40,
+     "face": 0
+    },
+    {
+     "at": "bar_seat_t1",
+     "do": "sit_talk",
+     "wait": 30,
+     "face": [
+      14,
+      13
+     ]
+    }
+   ]
+  },
+  {
+   "id": "h_guest_2",
+   "name": "Андрей Шпак",
+   "role": "guest",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#3b3f46",
+     "shirt": "#e6e2d8",
+     "pants": "#3b3f46",
+     "shoes": "#141414",
+     "accent": "#2f4f6f"
+    },
+    "skin": "#e3b998",
+    "hair": "#2e2119",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "lobby_sofa_b",
+     "do": "sit_talk",
+     "wait": 40,
+     "face": 0
+    },
+    {
+     "at": "bar_counter",
+     "do": "idle",
+     "wait": 15,
+     "face": -90
+    }
+   ]
+  },
+  {
+   "id": "h_guest_3",
+   "name": "Камила Рахим",
+   "role": "guest",
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#1d4a52",
+     "shirt": "#1d4a52",
+     "pants": "#1d4a52",
+     "shoes": "#1a1414",
+     "accent": "#d8c38a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "long",
+    "height": 0.95,
+    "build": 0.9,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "bar_seat_t2",
+     "do": "sit_talk",
+     "wait": 40,
+     "face": [
+      14,
+      6
+     ]
+    },
+    {
+     "at": "pool_e",
+     "do": "idle",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "h_guest_4",
+   "name": "Пол Вернер",
+   "role": "guest",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#d9d2c2",
+     "shirt": "#f0ece4",
+     "pants": "#3a3a3a",
+     "shoes": "#141414",
+     "accent": "#1d1d1f"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "pool_w",
+     "do": "idle",
+     "wait": 30,
+     "face": 180
+    },
+    {
+     "at": "lobby_s",
+     "do": "idle",
+     "wait": 10
+    }
+   ]
+  },
+  {
+   "id": "h_guest_5",
+   "name": "Сара Ито",
+   "role": "guest",
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#e8e2d6",
+     "shirt": "#e8e2d6",
+     "pants": "#e8e2d6",
+     "shoes": "#1a1414",
+     "accent": "#c9a227"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#1b1512",
+    "hair_style": "bun",
+    "height": 0.93,
+    "build": 0.88,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "lobby2_sofa_a",
+     "do": "sit",
+     "wait": 30,
+     "face": 0
+    },
+    {
+     "at": "pool_s",
+     "do": "idle",
+     "wait": 20,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "h_guest_6",
+   "name": "Николай Брандт",
+   "role": "guest",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#22324a",
+     "shirt": "#e6e2d8",
+     "pants": "#22324a",
+     "shoes": "#141414",
+     "accent": "#a3832b"
+    },
+    "skin": "#e3b998",
+    "hair": "#8a8a8a",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "lobby2_sofa_b",
+     "do": "sit_talk",
+     "wait": 35,
+     "face": 0
+    },
+    {
+     "at": "bar_c",
+     "do": "talk",
+     "wait": 15,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "h_passerby",
+   "name": "Таксист",
+   "role": "passerby",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#3a3a3a",
+     "shirt": "#c8c0b0",
+     "pants": "#2a2a2e",
+     "shoes": "#141414",
+     "accent": "#3a3a3a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "taxi",
+     "do": "phone",
+     "wait": 25,
+     "face": 90
+    },
+    {
+     "at": "plaza_c",
+     "do": "idle",
+     "wait": 8
+    },
+    {
+     "at": "plaza_n",
+     "do": "idle",
+     "wait": 8
+    }
+   ]
+  }
+ ]
+}

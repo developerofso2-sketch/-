@@ -72,7 +72,14 @@ func setup(d: Dictionary, w: Node, g: WaypointGraph) -> void:
 	name = npc_id
 	display_name = str(d.get("name", npc_id))
 	role_id = str(d.get("role", "guest"))
-	role = GameData.role(role_id)
+	role = GameData.role(role_id).duplicate(true)
+	# campaign consequences can sharpen an NPC ("campaign_mods": {"m1_choice=journalists": {"vision": 1.3}})
+	var mods: Dictionary = d.get("campaign_mods", {})
+	for cond in mods.keys():
+		var kv := str(cond).split("=")
+		if kv.size() == 2 and str(Campaign.flag(kv[0], "")) == kv[1]:
+			for stat in mods[cond].keys():
+				role[stat] = float(role.get(stat, 1.0)) * float(mods[cond][stat])
 	is_guard = bool(role.get("guard", false))
 	routine = d.get("routine", [])
 	dialog_id = str(d.get("dialog", ""))
@@ -622,6 +629,18 @@ func end_dialog() -> void:
 		_resume_route()
 	else:
 		state = _saved_state
+
+
+## Marker / radar category: important (mission-critical person), guard, informant
+## (someone you can talk to), civilian.
+func category() -> String:
+	if bool(def.get("important", false)):
+		return "important"
+	if is_guard:
+		return "guard"
+	if dialog_id != "":
+		return "informant"
+	return "civilian"
 
 
 func state_name() -> String:

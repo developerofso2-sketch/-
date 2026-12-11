@@ -23,6 +23,10 @@ func setup(mission_id: String) -> void:
 		if not GameState.objectives.has(id):
 			GameState.objectives[id] = State.ACTIVE if o.get("requires", []).is_empty() else State.LOCKED
 	Events.alarm_raised.connect(_on_alarm)
+	Events.outfit_changed.connect(func(_o):
+		for o in objectives:
+			if o.get("fail_on_outfit_change", false) and state_of(o["id"]) == State.ACTIVE:
+				_set_state(o["id"], State.FAILED))
 	_refresh_locks(false)
 
 
@@ -120,20 +124,49 @@ func _met(cond: Dictionary, zone: Dictionary) -> bool:
 	return false
 
 
+## Generic "listen in" objective helper from the mission file:
+## "listen": {"zone": id, "requires_item": id, "seconds": n, "flags": [..], "toast": key, "start_toast": key}
+## Progresses while the world reports speech_active (a scripted conversation) and the player is in the zone.
 func _speech_listen(dt: float, zone: Dictionary) -> void:
 	var w := GameState.world
-	if GameState.has_flag("info_confirmed") or not GameState.has_item("document"):
+	var cfg: Dictionary = data.get("listen", {})
+	if cfg.is_empty():
 		return
-	if w and bool(w.get("speech_active")) and str(zone.get("id", "")) == "conference":
+	var flags: Array = cfg.get("flags", [])
+	if flags.is_empty() or GameState.has_flag(str(flags[0])):
+		return
+	var need := str(cfg.get("requires_item", ""))
+	if need != "" and not GameState.has_item(need):
+		return
+	if w and bool(w.get("speech_active")) and str(zone.get("id", "")) == str(cfg.get("zone", "")):
 		if _listen == 0.0:
-			Events.toast(Loc.t("msg_listening"), "info")
+			Events.toast(Loc.t(str(cfg.get("start_toast", "msg_listening"))), "info")
 		_listen += dt
-		if _listen >= float(data.get("speech_listen_seconds", 12)):
-			GameState.set_flag("info_confirmed")
-			GameState.set_flag("confirmed_by_speech")
-			Events.toast(Loc.t("msg_confirm_speech"), "objective")
+		if _listen >= float(cfg.get("seconds", 12)):
+			for f in flags:
+				GameState.set_flag(str(f))
+			Events.toast(Loc.t(str(cfg.get("toast", ""))), "objective")
 	else:
 		_listen = 0.0
+
+
+## The marker position of an objective (mission file "marker": [x, y, z]), or Vector3.INF.
+func marker_for(id: String) -> Vector3:
+	var o := objective_def(id)
+	var m: Array = o.get("marker", [])
+	if m.size() == 3:
+		return Vector3(m[0], m[1], m[2])
+	return Vector3.INF
+
+
+## The objective the player should do next: first active main one with a marker, else optional.
+func recommended() -> String:
+	for want_main in [true, false]:
+		for o in objectives:
+			if bool(o.get("main", false)) == want_main and state_of(o["id"]) == State.ACTIVE and o.has("marker"):
+				if not o.has("marker_after") or state_of(str(o["marker_after"])) == State.COMPLETED:
+					return o["id"]
+	return ""
 
 
 func _finish() -> void:
@@ -141,9 +174,13 @@ func _finish() -> void:
 	for o in objectives:
 		var c: Dictionary = o.get("complete", {})
 		for cc in c.get("any", []):
+			if cc.has("mission_end_survived") and state_of(o["id"]) == State.ACTIVE:
+				_set_state(o["id"], State.COMPLETED, false)
 			if cc.has("mission_end_without_alarm") and state_of(o["id"]) == State.ACTIVE:
 				_set_state(o["id"], State.COMPLETED if int(GameState.stats.get("alarms", 0)) == 0 else State.FAILED, false)
 	Sfx.play_ui("mission_done")
+	var oc := optional_counts()
+	Campaign.record(str(data.get("id", GameState.mission_id)), data, rank_for(GameState.stats, oc.x, GameState.mission_time))
 	Events.mission_completed.emit()
 
 

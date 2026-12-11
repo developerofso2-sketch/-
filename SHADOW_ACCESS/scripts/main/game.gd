@@ -13,6 +13,8 @@ var cam: FollowCamera
 var npcs: Array = []
 var mission: Mission
 var hud: Hud
+var markers: WorldMarkers
+var hints: Hints
 var touch: TouchControls
 var overlays: Overlays
 var sun: DirectionalLight3D
@@ -59,7 +61,8 @@ func build_async(progress: Callable) -> bool:
 	_build_environment(q)
 	progress.call(0.12, "load_stage_level")
 	await get_tree().process_frame
-	level = ComplexLevel.new()
+	var mdef: Dictionary = GameData.missions.get(GameState.mission_id, {})
+	level = HotelLevel.new() if str(mdef.get("level", "complex")) == "hotel" else ComplexLevel.new()
 	level.build(self, q)
 	zones = level.zones
 	graph = level.graph
@@ -87,7 +90,10 @@ func build_async(progress: Callable) -> bool:
 	cam.set_yaw_rad(yaw)
 	cam.snap_to_target()
 	# NPCs in small batches
-	var defs: Array = GameData.npcs
+	var defs: Array = []
+	for d in GameData.npcs_for(GameState.mission_id):
+		if _npc_condition_ok(d):
+			defs.append(d)
 	for i in defs.size():
 		var n := NPC.new()
 		n.setup(defs[i], self, graph)
@@ -119,9 +125,15 @@ func build_async(progress: Callable) -> bool:
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 5
 	add_child(_ui_layer)
+	markers = WorldMarkers.new()
+	markers.world = self
+	_ui_layer.add_child(markers)
 	hud = Hud.new()
 	hud.world = self
 	_ui_layer.add_child(hud)
+	hints = Hints.new()
+	hints.world = self
+	add_child(hints)
 	touch = TouchControls.new()
 	touch.player = player
 	touch.camera = cam
@@ -147,6 +159,15 @@ func build_async(progress: Callable) -> bool:
 	await get_tree().process_frame
 	built = true
 	progress.call(1.0, "load_stage_done")
+	return true
+
+
+## NPC entries may depend on campaign consequences: "if_campaign": {"m1_no_alarm": false}.
+func _npc_condition_ok(d: Dictionary) -> bool:
+	var cond: Dictionary = d.get("if_campaign", {})
+	for k in cond.keys():
+		if Campaign.flag(k, null) != cond[k]:
+			return false
 	return true
 
 
@@ -411,7 +432,7 @@ func ride_elevator(from_floor: int) -> void:
 	await tw.finished
 	var to_upper := from_floor == 0
 	var car := level.elevator_car
-	var target_y := ComplexLevel.UP_Y if to_upper else 0.0
+	var target_y: float = level.up_y if to_upper else 0.0
 	car.position.y = target_y
 	var dest := level.elevator_upper if to_upper else level.elevator_ground
 	player.global_position = dest + Vector3(0, 0.05, 0)
@@ -449,6 +470,11 @@ func restart_mission() -> void:
 	SaveSystem.delete()
 	if main and main.has_method("start_game"):
 		main.start_game({})
+
+
+func start_next(mission_id: String) -> void:
+	if main and main.has_method("start_mission"):
+		main.start_mission(mission_id)
 
 
 func quit_to_menu() -> void:

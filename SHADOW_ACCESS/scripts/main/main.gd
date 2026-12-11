@@ -33,6 +33,9 @@ func _ready() -> void:
 		show_menu()
 		cap.call("start", shots, shots_dir, self)
 		return
+	for a in args:
+		if a.begins_with("--mission="):
+			GameState.mission_id = a.substr(10)
 	if "--autostart" in args:
 		start_game.call_deferred({})
 	else:
@@ -99,7 +102,8 @@ func _build_menu() -> void:
 	var cont := UiTheme.menu_item(Loc.t("menu_continue"), func(): start_game(SaveSystem.read()), has_save,
 		"" if has_save else "· " + Loc.t("menu_no_save"))
 	buttons.add_child(cont)
-	buttons.add_child(UiTheme.menu_item(Loc.t("menu_new"), func(): SaveSystem.delete(); start_game({})))
+	buttons.add_child(UiTheme.menu_item(Loc.t("menu_new"), func(): start_mission("closed_reception")))
+	buttons.add_child(UiTheme.menu_item(Loc.t("menu_campaign"), _open_campaign))
 	buttons.add_child(UiTheme.menu_item(Loc.t("menu_settings"), _open_settings))
 	buttons.add_child(UiTheme.menu_item(Loc.t("menu_credits"), _open_credits))
 	if not OS.has_feature("web"):
@@ -139,6 +143,40 @@ func _close_sub() -> void:
 		_sub.queue_free()
 		_sub = null
 	_build_menu()
+
+
+func _open_campaign() -> void:
+	var v := _modal(980)
+	v.add_child(UiTheme.label(Loc.t("campaign_title").to_upper(), 15, UiTheme.ACCENT, true))
+	v.add_child(UiTheme.title(Loc.t("menu_campaign"), 32))
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(900, 330)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	v.add_child(scroll)
+	for m in Campaign.missions():
+		var id: String = m["id"]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_child(UiTheme.label(Loc.t("campaign_mission_n", [m["number"]]).to_upper() + " · " + Loc.t(str(m["location_key"])), 14, UiTheme.MUTED, true))
+		info.add_child(UiTheme.label(Loc.t(str(m["title_key"])), 22, UiTheme.TEXT, true))
+		var res: Dictionary = Campaign.completed.get(id, {})
+		var status := Loc.t("campaign_done", [Loc.t(str(res.get("best_rank", res.get("rank", ""))))]) if not res.is_empty() else (Loc.t("campaign_available") if Campaign.is_unlocked(id) else Loc.t("campaign_locked"))
+		info.add_child(UiTheme.label(status, 15, UiTheme.OK if not res.is_empty() else UiTheme.MUTED))
+		row.add_child(info)
+		var b := UiTheme.button(Loc.t("campaign_play"), func(): start_mission(id), 220)
+		b.disabled = not Campaign.is_unlocked(id)
+		row.add_child(b)
+		list.add_child(row)
+	var planned := UiTheme.label(Loc.t("campaign_planned", [Campaign.data.get("planned", []).size()]), 15, UiTheme.MUTED)
+	planned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	planned.custom_minimum_size = Vector2(880, 0)
+	v.add_child(planned)
+	v.add_child(UiTheme.button(Loc.t("menu_back"), _close_sub, 260))
 
 
 func _open_settings() -> void:
@@ -247,9 +285,19 @@ func _show_load_error(reason: String) -> void:
 	push_error("Mission failed to load: " + reason)
 
 
+func start_mission(mission_id: String) -> void:
+	SaveSystem.delete()
+	GameState.mission_id = mission_id
+	start_game({})
+
+
 func start_game(save: Dictionary) -> void:
 	if _loading_busy:
 		return
+	if not save.is_empty():
+		GameState.mission_id = str(save.get("mission_id", "closed_reception"))
+	elif not GameData.missions.has(GameState.mission_id):
+		GameState.mission_id = "closed_reception"
 	_loading_busy = true
 	_load_token += 1
 	var token := _load_token

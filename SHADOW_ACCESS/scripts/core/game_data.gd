@@ -20,7 +20,26 @@ func reload() -> void:
 	var npc_doc: Dictionary = _load("res://data/npc/npcs.json")
 	npcs = npc_doc.get("npcs", [])
 	dialogues = _load("res://data/npc/dialogues.json")
-	missions["closed_reception"] = _load("res://data/missions/closed_reception.json")
+	var extra: Dictionary = _load("res://data/npc/dialogues_hotel.json") if FileAccess.file_exists("res://data/npc/dialogues_hotel.json") else {}
+	for k in extra.keys():
+		dialogues[k] = extra[k]
+	for id in ["closed_reception", "north_star"]:
+		var path := "res://data/missions/%s.json" % id
+		if FileAccess.file_exists(path):
+			missions[id] = _load(path)
+
+
+func load_json(path: String) -> Dictionary:
+	return _load(path)
+
+
+## NPC cast of a mission (mission file "npcs": path); mission 1 uses data/npc/npcs.json.
+func npcs_for(mission_id: String) -> Array:
+	var m: Dictionary = missions.get(mission_id, {})
+	var path := str(m.get("npcs", ""))
+	if path == "":
+		return npcs
+	return _load(path).get("npcs", [])
 
 
 func _load(path: String) -> Dictionary:

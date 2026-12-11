@@ -345,6 +345,12 @@ S = {
  "dlg_spk_b": ("Всё — на выступлении в конференц-зале. Цифры вас впечатлят.", "Everything in my address in the conference hall. The numbers will impress you."),
 }
 
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(__file__))
+from loc_campaign import S2
+S.update(S2)
+
+
 def main():
     base = os.path.join(os.path.dirname(__file__), "..", "data", "localization")
     os.makedirs(base, exist_ok=True)

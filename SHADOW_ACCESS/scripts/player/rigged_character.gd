@@ -263,6 +263,8 @@ func apply_outfit(outfit_look: Dictionary) -> void:
 			tint = Color(0.62, 0.78, 1.0)
 		"admin":
 			tint = Color(0.55, 0.62, 0.95)
+		"housekeeping":
+			tint = Color(0.85, 0.72, 1.05)
 		_:
 			tint = Color(0.8, 0.8, 0.8)
 	if outfit_look.has("tint"):

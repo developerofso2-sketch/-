@@ -1,18 +1,225 @@
 {
   "_comment": "Perception per role. watch_zones: zone types this role reacts to as trespass. sensitivity scales every suspicion gain.",
-  "security_chief": {"vision": 15.0, "fov": 120.0, "sensitivity": 1.5, "guard": true, "watch_zones": ["EVENT", "SERVICE", "TECH", "OFFICE", "SECURE"], "bark_key": "bark_guard"},
-  "security": {"vision": 14.0, "fov": 115.0, "sensitivity": 1.35, "guard": true, "watch_zones": ["EVENT", "SERVICE", "TECH", "OFFICE", "SECURE"], "bark_key": "bark_guard"},
-  "head_waiter": {"vision": 11.0, "fov": 110.0, "sensitivity": 1.1, "guard": false, "watch_zones": ["EVENT", "SERVICE"], "bark_key": "bark_staff"},
-  "waiter": {"vision": 9.0, "fov": 100.0, "sensitivity": 0.8, "guard": false, "watch_zones": ["SERVICE"], "bark_key": "bark_staff"},
-  "chef": {"vision": 9.0, "fov": 100.0, "sensitivity": 1.0, "guard": false, "watch_zones": ["SERVICE"], "bark_key": "bark_staff"},
-  "receptionist": {"vision": 10.0, "fov": 110.0, "sensitivity": 0.9, "guard": false, "watch_zones": ["SERVICE", "EVENT"], "bark_key": "bark_staff"},
-  "chief_engineer": {"vision": 10.0, "fov": 100.0, "sensitivity": 1.0, "guard": false, "watch_zones": ["TECH", "SERVICE"], "bark_key": "bark_staff"},
-  "technician": {"vision": 9.0, "fov": 100.0, "sensitivity": 0.8, "guard": false, "watch_zones": ["TECH"], "bark_key": "bark_staff"},
-  "manager": {"vision": 11.0, "fov": 110.0, "sensitivity": 1.1, "guard": false, "watch_zones": ["OFFICE", "SECURE", "SERVICE"], "bark_key": "bark_office"},
-  "office": {"vision": 9.0, "fov": 100.0, "sensitivity": 0.8, "guard": false, "watch_zones": ["OFFICE", "SECURE"], "bark_key": "bark_office"},
-  "organizer": {"vision": 10.0, "fov": 110.0, "sensitivity": 0.9, "guard": false, "watch_zones": ["EVENT"], "bark_key": "bark_staff"},
-  "speaker": {"vision": 9.0, "fov": 100.0, "sensitivity": 0.6, "guard": false, "watch_zones": ["SECURE"], "bark_key": "bark_guest"},
-  "intern": {"vision": 8.0, "fov": 100.0, "sensitivity": 0.4, "guard": false, "watch_zones": [], "bark_key": "bark_guest"},
-  "guest": {"vision": 8.0, "fov": 100.0, "sensitivity": 0.35, "guard": false, "watch_zones": [], "bark_key": "bark_guest"},
-  "passerby": {"vision": 7.0, "fov": 100.0, "sensitivity": 0.2, "guard": false, "watch_zones": [], "bark_key": "bark_guest"}
+  "security_chief": {
+    "vision": 15.0,
+    "fov": 120.0,
+    "sensitivity": 1.5,
+    "guard": true,
+    "watch_zones": [
+      "EVENT",
+      "SERVICE",
+      "TECH",
+      "OFFICE",
+      "SECURE"
+    ],
+    "bark_key": "bark_guard"
+  },
+  "security": {
+    "vision": 14.0,
+    "fov": 115.0,
+    "sensitivity": 1.35,
+    "guard": true,
+    "watch_zones": [
+      "EVENT",
+      "SERVICE",
+      "TECH",
+      "OFFICE",
+      "SECURE"
+    ],
+    "bark_key": "bark_guard"
+  },
+  "head_waiter": {
+    "vision": 11.0,
+    "fov": 110.0,
+    "sensitivity": 1.1,
+    "guard": false,
+    "watch_zones": [
+      "EVENT",
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "waiter": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.8,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "chef": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 1.0,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "receptionist": {
+    "vision": 10.0,
+    "fov": 110.0,
+    "sensitivity": 0.9,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE",
+      "EVENT"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "chief_engineer": {
+    "vision": 10.0,
+    "fov": 100.0,
+    "sensitivity": 1.0,
+    "guard": false,
+    "watch_zones": [
+      "TECH",
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "technician": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.8,
+    "guard": false,
+    "watch_zones": [
+      "TECH"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "manager": {
+    "vision": 11.0,
+    "fov": 110.0,
+    "sensitivity": 1.1,
+    "guard": false,
+    "watch_zones": [
+      "OFFICE",
+      "SECURE",
+      "SERVICE"
+    ],
+    "bark_key": "bark_office"
+  },
+  "office": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.8,
+    "guard": false,
+    "watch_zones": [
+      "OFFICE",
+      "SECURE"
+    ],
+    "bark_key": "bark_office"
+  },
+  "organizer": {
+    "vision": 10.0,
+    "fov": 110.0,
+    "sensitivity": 0.9,
+    "guard": false,
+    "watch_zones": [
+      "EVENT"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "speaker": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.6,
+    "guard": false,
+    "watch_zones": [
+      "SECURE"
+    ],
+    "bark_key": "bark_guest"
+  },
+  "intern": {
+    "vision": 8.0,
+    "fov": 100.0,
+    "sensitivity": 0.4,
+    "guard": false,
+    "watch_zones": [],
+    "bark_key": "bark_guest"
+  },
+  "guest": {
+    "vision": 8.0,
+    "fov": 100.0,
+    "sensitivity": 0.35,
+    "guard": false,
+    "watch_zones": [],
+    "bark_key": "bark_guest"
+  },
+  "passerby": {
+    "vision": 7.0,
+    "fov": 100.0,
+    "sensitivity": 0.2,
+    "guard": false,
+    "watch_zones": [],
+    "bark_key": "bark_guest"
+  },
+  "head_housekeeper": {
+    "vision": 10.0,
+    "fov": 110.0,
+    "sensitivity": 1.1,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE",
+      "EVENT"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "housekeeper": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.8,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "concierge": {
+    "vision": 10.0,
+    "fov": 110.0,
+    "sensitivity": 0.9,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  },
+  "courier": {
+    "vision": 11.0,
+    "fov": 110.0,
+    "sensitivity": 1.2,
+    "guard": false,
+    "watch_zones": [
+      "SECURE",
+      "EVENT"
+    ],
+    "bark_key": "bark_office"
+  },
+  "bodyguard": {
+    "vision": 14.0,
+    "fov": 120.0,
+    "sensitivity": 1.4,
+    "guard": true,
+    "watch_zones": [
+      "SECURE",
+      "EVENT",
+      "SERVICE"
+    ],
+    "bark_key": "bark_guard"
+  },
+  "bartender": {
+    "vision": 9.0,
+    "fov": 100.0,
+    "sensitivity": 0.8,
+    "guard": false,
+    "watch_zones": [
+      "SERVICE"
+    ],
+    "bark_key": "bark_staff"
+  }
 }

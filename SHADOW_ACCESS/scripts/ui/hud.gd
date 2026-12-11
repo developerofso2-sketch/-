@@ -74,6 +74,12 @@ func _build() -> void:
 	add_child(pr)
 	progress_label = UiTheme.hud_label("", 16, UiTheme.TEXT, true)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	progress_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	progress_label.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed):
+			if world and world.overlays:
+				world.overlays.open_tasks())
+	pr.mouse_filter = Control.MOUSE_FILTER_PASS
 	pr.add_child(progress_label)
 	progress_track = ColorRect.new()
 	progress_track.color = Color(1, 1, 1, 0.25)
@@ -124,7 +130,7 @@ func _build() -> void:
 	# --- notifications, right
 	toast_box = VBoxContainer.new()
 	toast_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	toast_box.position = Vector2(-500, 96)
+	toast_box.position = Vector2(-500, 128)
 	toast_box.custom_minimum_size = Vector2(470, 0)
 	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	toast_box.add_theme_constant_override("separation", 6)
@@ -208,6 +214,8 @@ func _rebuild_objectives() -> void:
 		var col := Color(0.82, 0.24, 0.16) if main else Color(0.22, 0.62, 0.62)
 		row.add_child(_marker(col, done or failed))
 		var txt := Loc.t(o.get("title_key", "")).to_upper()
+		if o["id"] == m.recommended():
+			txt = "› " + txt
 		if done:
 			txt = "✓ " + txt
 		elif failed:
@@ -227,7 +235,7 @@ func _update_progress() -> void:
 		total += 1
 		if m.state_of(o["id"]) == Mission.State.COMPLETED:
 			done += 1
-	progress_label.text = "%s   %d/%d" % [Loc.t("mission_title"), done, total]
+	progress_label.text = "%s   %d/%d  ☰" % [Loc.t(str(m.data.get("title_key", "mission_title"))), done, total]
 	progress_fill.size = Vector2(progress_track.custom_minimum_size.x * float(done) / maxf(total, 1), 2)
 
 

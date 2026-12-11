@@ -24,6 +24,8 @@ var elevator_car: Node3D
 var elevator_ground := Vector3(8.25, 0, 13.6)
 var elevator_upper := Vector3(8.25, UP_Y, 9.3)
 var quality := 1
+var up_y := UP_Y
+var nav_points: Array = []     # [{pos, kind: "stairs"|"elevator"}] for the radar
 
 
 func build(parent: Node3D, q: int = 1) -> void:
@@ -47,6 +49,11 @@ func build(parent: Node3D, q: int = 1) -> void:
 	_interactables()
 	_lights()
 	_signs()
+	nav_points = [
+		{"pos": Vector3(-8.5, 0, 18.5), "kind": "stairs"}, {"pos": Vector3(-8.5, UP_Y, 10.0), "kind": "stairs"},
+		{"pos": Vector3(13.25, 0, 2.5), "kind": "stairs"}, {"pos": Vector3(13.25, UP_Y, -4.0), "kind": "stairs"},
+		{"pos": Vector3(8.25, 0, 12.7), "kind": "elevator"}, {"pos": Vector3(8.25, UP_Y, 10.2), "kind": "elevator"},
+	]
 	b.commit()
 
 
