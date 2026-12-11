@@ -11,7 +11,7 @@ const DECEL := 12.0
 const TURN_SPEED := 10.0
 const GRAVITY := 18.0
 
-var body: Humanoid
+var body: Node3D                  # RiggedCharacter (imported model) or Humanoid fallback
 var cam_rig: FollowCamera
 var input_dir := Vector2.ZERO     # from keyboard or touch joystick, x right, y forward
 var run_held := false
@@ -41,7 +41,7 @@ func _ready() -> void:
 	_col_stand.shape = _shape_stand
 	_col_stand.position = Vector3(0, 0.875, 0)
 	add_child(_col_stand)
-	body = Humanoid.new()
+	body = RiggedCharacter.new() if RiggedCharacter.is_available() else Humanoid.new()
 	body.name = "Body"
 	add_child(body)
 	body.build(_player_look(), 0.0, 7)

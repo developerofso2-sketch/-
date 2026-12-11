@@ -372,6 +372,10 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 	# legs
 	var crouch_hip := _crouch * 1.0
 	var crouch_knee := -_crouch * 1.75
+	var sitting := action in ["sit", "sit_talk"] and speed < 0.15
+	if sitting:
+		crouch_hip = 1.5
+		crouch_knee = -1.5
 	leg_l.rotation.x = s * amp + crouch_hip
 	leg_r.rotation.x = -s * amp + crouch_hip
 	knee_l.rotation.x = -maxf(0.0, -c) * amp * 1.5 + crouch_knee - _move_blend * 0.08
@@ -379,6 +383,8 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 	# body
 	var bob := absf(c) * 0.035 * _move_blend * (1.0 + run)
 	hips.position.y = _hips_base - _crouch * 0.36 + bob - _move_blend * 0.01
+	if sitting:
+		hips.position.y = 0.5
 	spine.rotation.x = -(_crouch * 0.45 + run * 0.18 + sin(_t * 1.7) * 0.012 * (1.0 - _move_blend))
 	spine.rotation.y = s * 0.08 * _move_blend
 	head.rotation.x = _crouch * 0.3 + run * 0.1
@@ -394,7 +400,12 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 	if _move_blend < 0.5:
 		var w := 1.0 - _move_blend * 2.0
 		match action:
-			"talk":
+			"sit":
+				al = lerpf(al, 0.35, w)
+				ar = lerpf(ar, 0.35, w)
+				el = lerpf(el, 0.9, w)
+				er = lerpf(er, 0.9, w)
+			"talk", "sit_talk":
 				ar = lerpf(ar, 0.55 + sin(_t * 3.1) * 0.25, w)
 				er = lerpf(er, 1.0 + sin(_t * 2.3) * 0.3, w)
 				al = lerpf(al, 0.2 + sin(_t * 1.9 + 1.0) * 0.12, w)

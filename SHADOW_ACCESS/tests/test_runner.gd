@@ -195,6 +195,13 @@ func _test_world() -> void:
 	await frames(10)
 	game.overlays.close_all()
 	check(game.npcs.size() == GameData.npcs.size(), "all NPCs spawned")
+	check(game.player.body is RiggedCharacter, "player uses the imported character model")
+	var rig_guards := 0
+	for n in game.npcs:
+		if (n as NPC).is_guard and (n as NPC).body is RiggedCharacter:
+			rig_guards += 1
+	check(rig_guards >= 6, "guards use the imported guard model (%d)" % rig_guards)
+	check(RiggedCharacter.bake_time_ms() < 3000, "animation retarget bake %d ms" % RiggedCharacter.bake_time_ms())
 	check(game.level.b.shape_count > 200, "level has collision (%d shapes)" % game.level.b.shape_count)
 	var geo := 0
 	for c in game.get_children():
@@ -292,7 +299,10 @@ func _test_player_motion() -> void:
 	var z0 := p.global_position.z
 	await _walk(Vector2(0, 1), 90)
 	check(p.global_position.z < z0 - 2.0, "joystick forward walks toward camera forward")
-	check(p.body != null and p.body.leg_l.rotation.x != 0.0, "legs animate while walking")
+	if p.body is RiggedCharacter:
+		check((p.body as RiggedCharacter).current_clip() in ["Walk", "Walk_Formal", "Jog_Fwd"], "player model plays a walk clip (%s)" % (p.body as RiggedCharacter).current_clip())
+	else:
+		check(p.body.leg_l.rotation.x != 0.0, "legs animate while walking")
 	p.run_toggle = true
 	var z1 := p.global_position.z
 	await _walk(Vector2(0, 1), 60)
@@ -377,6 +387,21 @@ func _test_npcs() -> void:
 		states[npc.state_name()] = true
 	check(moved >= 10, "NPCs follow their routines (%d moved in 25 s)" % moved)
 	check(states.size() >= 3, "NPCs show varied states %s" % [states.keys()])
+	await frames(60 * 20)
+	var sitting := 0
+	for n in game.npcs:
+		if (n as NPC).state == NPC.S.SITTING:
+			sitting += 1
+	check(sitting >= 1, "some NPCs sit on sofas and chairs (%d)" % sitting)
+	# nobody stacks on the same spot
+	var stacked := 0
+	for a in game.npcs.size():
+		for b2 in range(a + 1, game.npcs.size()):
+			var pa: Vector3 = game.npcs[a].global_position
+			var pb: Vector3 = game.npcs[b2].global_position
+			if absf(pa.y - pb.y) < 1.0 and Vector2(pa.x - pb.x, pa.z - pb.z).length() < 0.3:
+				stacked += 1
+	check(stacked <= 1, "NPCs do not pile up on one point (%d pairs)" % stacked)
 	# nobody falls through the floor or flies
 	var bad := []
 	for n in game.npcs:

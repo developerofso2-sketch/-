@@ -6,8 +6,8 @@ extends Node3D
 ## RETURNING_TO_ROUTE, ALERTED (guards chasing) and IN_DIALOG.
 ## Far NPCs think less often (perception and animation are throttled by distance).
 
-enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG }
-const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG"]
+enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG, SITTING }
+const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG", "SITTING"]
 
 var def: Dictionary = {}
 var npc_id := ""
@@ -24,7 +24,7 @@ var path_i := 0
 var walk_speed := 1.35
 var run_speed := 4.1
 var current_speed := 0.0
-var body: Humanoid
+var body: Node3D                  # RiggedCharacter for guards (imported model), Humanoid otherwise
 var collider: AnimatableBody3D
 var dialog_id := ""
 var radius := 2.0
@@ -55,6 +55,7 @@ var _seg_start := Vector3.ZERO
 var _face_yaw := 0.0
 var _has_face := false
 var _block_wait := 0.0
+var _npc_wait := 0.0
 var _bark_timer := 0.0
 var _focused := false
 var indicator: Label3D
@@ -82,10 +83,13 @@ func setup(d: Dictionary, w: Node, g: WaypointGraph) -> void:
 
 
 func _ready() -> void:
-	body = Humanoid.new()
+	var use_model := is_guard and RiggedCharacter.is_available() and str(def.get("model", "guard")) == "guard"
+	body = RiggedCharacter.new() if use_model else Humanoid.new()
 	body.name = "Body"
 	add_child(body)
 	var look: Dictionary = def.get("look", {}).duplicate(true)
+	if is_guard:
+		look["walk"] = "formal"
 	body.build(look, float(GameState.settings["view_distance"]), hash(npc_id))
 	collider = AnimatableBody3D.new()
 	collider.sync_to_physics = false
@@ -171,10 +175,16 @@ func _arrive_at_step() -> void:
 			var fp := graph.pos(f)
 			_face_yaw = atan2(-(fp.x - global_position.x), -(fp.z - global_position.z))
 			_has_face = true
+		elif f is Array and f.size() >= 2:
+			_face_yaw = atan2(-(float(f[0]) - global_position.x), -(float(f[1]) - global_position.z))
+			_has_face = true
 		elif f is float or f is int:
 			_face_yaw = deg_to_rad(float(f))
 			_has_face = true
+	_spread_from_others()
 	match task:
+		"sit", "sit_talk":
+			state = S.SITTING
 		"work":
 			state = S.WORKING
 		"talk", "speech":
@@ -185,6 +195,21 @@ func _arrive_at_step() -> void:
 			state = S.IDLE
 	if task == "speech" and world and world.has_method("set_speech_active"):
 		world.set_speech_active(true, self)
+
+
+## If another NPC already stands on this spot, step aside so people never stack up.
+func _spread_from_others() -> void:
+	if world == null:
+		return
+	for o in world.npcs:
+		if o == self:
+			continue
+		var on: Node3D = o
+		var d := on.global_position - global_position
+		if absf(d.y) < 1.0 and Vector2(d.x, d.z).length() < 0.55:
+			var ang := float(hash(npc_id) % 628) / 100.0
+			global_position += Vector3(cos(ang), 0, sin(ang)) * 0.75
+			return
 
 
 func _leave_step() -> void:
@@ -236,6 +261,21 @@ func _follow_path(delta: float, spd: float) -> bool:
 			var side := Vector3(-dir.z, 0, dir.x) * 0.6
 			global_position += side * delta * 2.0
 			return false
+	# give way to another NPC directly ahead (the one with the higher id waits)
+	if state != S.ALERTED and world:
+		for o in world.npcs:
+			if o == self:
+				continue
+			var on: Node3D = o
+			var rel2 := on.global_position - global_position
+			if absf(rel2.y) < 1.0 and Vector2(rel2.x, rel2.z).length() < 0.7 and dir.dot(Vector3(rel2.x, 0, rel2.z).normalized()) > 0.5 and npc_id > str(o.get("npc_id")):
+				_npc_wait += delta
+				if _npc_wait < 1.2:
+					current_speed = 0.0
+					return false
+				# sidestep and carry on
+				global_position += Vector3(-dir.z, 0, dir.x) * 0.5 * delta * 2.0
+	_npc_wait = 0.0
 	_block_wait = 0.0
 	var step := minf(spd * delta, dist)
 	var seg := Vector2(target.x - _seg_start.x, target.z - _seg_start.z).length()
@@ -287,6 +327,8 @@ func _physics_process(delta: float) -> void:
 				act = "phone" if task == "phone" else ""
 			S.IN_DIALOG:
 				act = "talk"
+			S.SITTING:
+				act = task
 		body.animate(_anim_acc, current_speed, false, act)
 		_anim_acc = 0.0
 		if (susp_state >= Suspicion.State.NOTICED or state == S.IN_DIALOG) and pl:
@@ -304,7 +346,7 @@ func _update_state(delta: float, pl: Node3D) -> void:
 		S.WALKING, S.RETURNING_TO_ROUTE:
 			if _follow_path(delta, walk_speed):
 				_arrive_at_step()
-		S.IDLE, S.WORKING, S.TALKING, S.OBSERVING:
+		S.IDLE, S.WORKING, S.TALKING, S.OBSERVING, S.SITTING:
 			current_speed = 0.0
 			if _has_face:
 				_turn_toward(_face_yaw, delta, 4.0)
@@ -444,7 +486,7 @@ func _on_suspicion_changed() -> void:
 					_counted_spot = true
 					GameState.stats["spotted"] = int(GameState.stats.get("spotted", 0)) + 1
 			if state != S.INVESTIGATING and state != S.IN_DIALOG:
-				if state == S.TALKING or state == S.WORKING or state == S.IDLE or state == S.OBSERVING or state == S.WALKING or state == S.RETURNING_TO_ROUTE:
+				if state in [S.TALKING, S.WORKING, S.IDLE, S.OBSERVING, S.WALKING, S.RETURNING_TO_ROUTE, S.SITTING]:
 					state = S.SUSPICIOUS
 			if suspicion >= Suspicion.T_INVESTIGATE and not is_guard and _clock - _reported_at > 15.0:
 				_reported_at = _clock
@@ -546,7 +588,7 @@ func focus_point() -> Vector3:
 
 
 func can_interact() -> bool:
-	return enabled and dialog_id != "" and state in [S.IDLE, S.WORKING, S.TALKING, S.OBSERVING, S.WALKING, S.RETURNING_TO_ROUTE] and susp_state < Suspicion.State.SUSPICIOUS
+	return enabled and dialog_id != "" and state in [S.IDLE, S.WORKING, S.TALKING, S.OBSERVING, S.WALKING, S.RETURNING_TO_ROUTE, S.SITTING] and susp_state < Suspicion.State.SUSPICIOUS
 
 
 func get_prompt() -> String:

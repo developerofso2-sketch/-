@@ -758,6 +758,12 @@ func _waypoints() -> void:
 		"open_in": Vector3(-19.4, y, 3.1), "open_c": Vector3(-20, y, 6.0), "open_w": Vector3(-26.5, y, 6.0),
 		"open_e": Vector3(-12.0, y, 6.0), "rec_in": Vector3(-22.4, y, -2.2), "rec_c": Vector3(-21, y, -5.3), "rec_e": Vector3(-16.5, y, -7.8),
 		"meet_in": Vector3(-7.4, y, -2.2), "meet_c": Vector3(-7.5, y, -3.6), "meet_e": Vector3(-2.2, y, -3.6),
+		# seats (NPC "sit" steps)
+		"sofa_se_app": Vector3(7.3, 0, 17.95), "sofa_se_a": Vector3(6.1, 0, 18.45), "sofa_se_b": Vector3(4.9, 0, 18.45),
+		"lounge_sofa_a": Vector3(14.45, y, 7.1), "lounge_sofa_b": Vector3(14.45, y, 7.9),
+		"conf_chair_a": Vector3(-19.0, 0, 14.9), "conf_chair_b": Vector3(-19.0, 0, 16.3), "conf_chair_c": Vector3(-19.0, 0, 8.9),
+		"rest_seat_t1": Vector3(14.125, 0, 16.83), "rest_seat_t2": Vector3(19.125, 0, 17.63),
+		"rest_seat_t4": Vector3(15.875, 0, 8.37), "rest_seat_t5": Vector3(20.63, 0, 9.375),
 		"srv_in": Vector3(4.6, y, -2.2), "srv_c": Vector3(5, y, -4.2), "srv_term": Vector3(1.6, y, -2.8),
 	}
 	for n in pts.keys():
@@ -796,6 +802,10 @@ func _waypoints() -> void:
 		["mgr_in", "mgr_side"], ["mgr_side", "mgr_side2"], ["mgr_side2", "mgr_desk"], ["cor_u_45", "arch_in"],
 		["arch_in", "arch_c"], ["cor_u_45", "srv_in"], ["srv_in", "srv_c"], ["srv_in", "srv_term"],
 		["cor_u_open", "open_in"], ["open_in", "open_c"], ["open_c", "open_w"], ["open_c", "open_e"],
+		["lobby_e", "sofa_se_app"], ["sofa_se_app", "sofa_se_a"], ["sofa_se_a", "sofa_se_b"],
+		["lounge_c", "lounge_sofa_a"], ["lounge_sofa_a", "lounge_sofa_b"],
+		["conf_seats", "conf_chair_a"], ["conf_seats", "conf_chair_b"], ["conf_seats2", "conf_chair_c"],
+		["rest_t1", "rest_seat_t1"], ["rest_t2", "rest_seat_t2"], ["rest_t4", "rest_seat_t4"], ["rest_t5", "rest_seat_t5"],
 		["cor_u_rec", "rec_in"], ["rec_in", "rec_c"], ["rec_c", "rec_e"], ["cor_u_pass", "meet_in"], ["meet_in", "meet_c"], ["meet_c", "meet_e"],
 	]
 	for e in edges:
