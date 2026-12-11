@@ -11,7 +11,7 @@ const millBoth: Step = ['if', ['ev:e_mill_door', 'ev:e_shift_log'], [['note', 'c
 export const millYard: RoomDef = {
   id: 'mill_yard', floor: 'dirt', floor2: 'gravel', floor3: 'concrete', wall: 'brick', wallColor: '#3d2620', outdoor: true,
   tiles: [W(34), W(34), W(34), W(34), ','.repeat(34), ','.repeat(34), '.'.repeat(34), '.'.repeat(8) + ':'.repeat(7) + '.'.repeat(19), '.'.repeat(8) + ':'.repeat(7) + '.'.repeat(19), '.'.repeat(8) + ':'.repeat(7) + '.'.repeat(19), '.'.repeat(34), '.'.repeat(34), ','.repeat(34), W(34)],
-  dark: 0.74, tint: '#0a0d14', weather: 'fog', ambience: 'wind', music: 'tension',
+  dark: 0.7, tint: '#0a0d14', weather: 'fog', ambience: 'wind', music: 'tension',
   props: [
     { kind: 'window_broken', x: 2.6, y: 2.15, interact: { id: 'my_window', verb: 'examine' } }, { kind: 'window_broken', x: 6.4, y: 2.15 },
     { kind: 'poster', x: 9.6, y: 2.3, tint: P.red2, interact: { id: 'my_poster', verb: 'read' } },
@@ -27,12 +27,12 @@ export const millYard: RoomDef = {
     { kind: 'ch23_coal', x: 3.6, y: 9.2, interact: { id: 'my_coal', verb: 'examine', steps: [['note', 'int.my_coal'], ['effects', 'flag:ch3_coal_seen']] } },
     { kind: 'barrel', x: 28.2, y: 5 }, { kind: 'barrel', x: 29.1, y: 5.3 }, { kind: 'crate', x: 30.4, y: 5.1 },
     { kind: 'car', x: 25, y: 9.4, tint: P.blu3, interact: { id: 'my_car', verb: 'examine' } },
-    { kind: 'tree_bare', x: 32.2, y: 11.4 }, { kind: 'tree_bare', x: 11.2, y: 11.6 },
+    { kind: 'tree_bare', x: 32.2, y: 11.4 }, { kind: 'rubble', x: 29.4, y: 7.6 }, { kind: 'burnt_beam', x: 27.6, y: 11.2 }, { kind: 'crate', x: 17.6, y: 11.2 }, { kind: 'tree_bare', x: 11.2, y: 11.6 },
     { kind: 'streetlamp', x: 20.2, y: 4.6 },
     { kind: 'puddle', x: 9.5, y: 8.4 }, { kind: 'puddle', x: 23, y: 11.6 }, { kind: 'puddle', x: 2, y: 12.2 },
     ...Array.from({ length: 5 }, (_, i): PP => ({ kind: 'wire_fence', x: 25 + i * 1.8, y: 12.5 })),
   ],
-  lights: [{ x: 17, y: 7, r: 150, color: '#8aa0b8', intensity: 0.28 }, { x: 5, y: 9, r: 90, color: '#8aa0b8', intensity: 0.2 }],
+  lights: [{ x: 17, y: 7, r: 150, color: '#8aa0b8', intensity: 0.32 }, { x: 5, y: 9, r: 90, color: '#8aa0b8', intensity: 0.25 }, { x: 28, y: 8, r: 110, color: '#8aa0b8', intensity: 0.28 }],
   npcs: [{ id: 'brandt', x: 23.6, y: 10, dir: 'left', dialogue: 'd_brandt3', idle: 'still', cond: ['ch=3', '!flag:ch3_train'] }],
   exits: [
     { x: 33, y: 4, w: 1, h: 9, to: 'foundry_ln', spawn: 'mill' },
@@ -130,7 +130,7 @@ export const millFloor: RoomDef = {
     { kind: 'burnt_beam', x: 25.4, y: 7.6 }, { kind: 'rubble', x: 26.2, y: 10.2 },
     { kind: 'stairs_down', x: 21.3, y: 11.2, interact: { id: 'mf_up', verb: 'enter', steps: [['sfx', 'step'], ['go', 'mill_floor', 'stairs']] } },
   ],
-  lights: [{ x: 15, y: 4, r: 46, color: '#7f96b0', intensity: 0.35 }, { x: 4.5, y: 12.6, r: 40, color: '#7f96b0', intensity: 0.4 }],
+  lights: [{ x: 15, y: 4, r: 52, color: '#7f96b0', intensity: 0.45 }, { x: 4.5, y: 12.6, r: 44, color: '#7f96b0', intensity: 0.45 }, { x: 6, y: 6, r: 40, color: '#7f96b0', intensity: 0.3, flicker: 0.05 }, { x: 13, y: 9, r: 36, color: '#7f96b0', intensity: 0.25 }, { x: 24.5, y: 8, r: 40, color: '#7f96b0', intensity: 0.25 }],
   exits: [{ x: 3, y: 14, w: 2, h: 1, to: 'mill_yard', spawn: 'mill' }],
   triggers: [{ id: 'knew_way', x: 8, y: 3, w: 2, h: 10, cond: '!flag:ch3_knew_way', steps: [
     ['note', 'ch3.dark1'], ['effects', 'flag:ch3_knew_way'], ['move', 'hale', 9.5, 11.6, 40], ['move', 'hale', 17.4, 11.6, 40], ['face', 'hale', 'right'],
@@ -161,7 +161,7 @@ export const embankment: RoomDef = {
     { kind: 'ch23_bollard', x: 18.9, y: 9.3 }, { kind: 'ch23_bollard', x: 21.8, y: 9.3 },
     { kind: 'ch23_glasses', x: 20.2, y: 10.5, interact: { id: 'em_glasses', verb: 'take', once: true, steps: [['note', 'int.em_glasses'], ['give', 'e_pell_glasses']] } },
     { kind: 'puddle', x: 14, y: 6.6 }, { kind: 'puddle', x: 4.5, y: 5.6 },
-    { kind: 'manhole', x: 19.4, y: 6.4 },
+    { kind: 'manhole', x: 19.4, y: 6.4 }, { kind: 'tree_bare', x: 17, y: 4.6 }, { kind: 'bench', x: 28, y: 8.3, interact: { id: 'em_bench2', verb: 'examine' } }, { kind: 'trashcan', x: 5, y: 8.4 },
   ],
   lights: [{ x: 20.5, y: 11, r: 120, color: '#8aa0b8', intensity: 0.3 }, { x: 22.1, y: 2.6, r: 40, color: '#f2c27a', intensity: 0.5 }],
   npcs: [{ id: 'owen', x: 14, y: 5.2, dir: 'left', dialogue: 'd_owen3', idle: 'smoke', cond: 'ch=3' }],

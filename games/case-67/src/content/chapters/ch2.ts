@@ -81,6 +81,7 @@ export const noraApt: RoomDef = {
     { kind: 'sofa', x: 12.8, y: 7.7, tint: P.plum2, interact: { id: 'na_sofa', verb: 'examine' } },
     { kind: 'bookshelf', x: 16.8, y: 7.5, interact: { id: 'na_books', verb: 'examine' } },
     { kind: 'coatrack', x: 7.4, y: 8.7, interact: { id: 'na_coat', verb: 'examine' } },
+    { kind: 'cabinet', x: 4.4, y: 8.8 }, { kind: 'item_letter', x: 4.6, y: 8.55 }, { kind: 'plant', x: 1.3, y: 9.2 }, { kind: 'boxes', x: 16.6, y: 9.1, interact: { id: 'na_boxes', verb: 'examine' } },
   ],
   lights: [{ x: 6.6, y: 2.7, r: 44, color: '#8aa4bf', intensity: 0.45 }, { x: 12, y: 2.7, r: 44, color: '#8aa4bf', intensity: 0.4 }, { x: 9.5, y: 6, r: 56, color: '#f2c27a', intensity: 0.35 }],
   npcs: [{ id: 'nora', x: 6.4, y: 3.7, dir: 'down', dialogue: 'd_nora', idle: 'still', cond: 'ch<=6' }],

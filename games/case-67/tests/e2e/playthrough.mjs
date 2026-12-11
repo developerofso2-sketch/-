@@ -4,7 +4,15 @@
 import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
 import { makeDriver } from './driver.mjs'
-import { walkthrough, prereq } from './walkthrough.mjs'
+import { walkthrough as baseWalk, prereq as basePrereq } from './walkthrough.mjs'
+import { readdirSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { join, dirname } from 'node:path'
+// chapter walkthroughs live in walk_chNN.mjs files next to this one (or WALK=path for a single file)
+const walkthrough = { ...baseWalk }, prereq = { ...basePrereq }
+const here = dirname(new URL(import.meta.url).pathname)
+const files = process.env.WALK ? [join(process.cwd(), process.env.WALK)] : readdirSync(here).filter((f) => /^walk_ch\d+\.mjs$/.test(f)).map((f) => join(here, f))
+for (const f of files) { const m = await import(pathToFileURL(f).href); Object.assign(walkthrough, m.steps ?? {}); Object.assign(prereq, m.prereq ?? {}) }
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 const from = Number(process.argv[2] ?? 1), to = Number(process.argv[3] ?? 8)
@@ -42,6 +50,9 @@ try {
       else if (verb === 'stand') await d.stand(args[0], args[1])
       else if (verb === 'link') await d.link(args[0], args[1])
       else if (verb === 'expect') await d.expect(args[0])
+      else if (verb === 'give') await page.evaluate((id) => window.__case67.give(id), args[0])
+      else if (verb === 'flag') await page.evaluate((f) => { window.__case67.state().flags[f] = true }, args[0])
+      else throw new Error('unknown verb ' + verb)
     }
     const s = await d.state()
     console.log(`  ✓ chapter ${ch} done in ${((Date.now() - t0) / 1000).toFixed(0)}s · evidence ${Object.keys(s.evidence).length} · deductions ${s.board.deductions.length} · eggs ${s.eggs.length}`)

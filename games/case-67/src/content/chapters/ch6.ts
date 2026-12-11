@@ -39,7 +39,7 @@ export const stBrigidYard: RoomDef = {
     '..........,,,,,,,,,,,,,,', '..........,,,,,,,,,,,,,,', '.'.repeat(24), '.'.repeat(24), W(24)],
   dark: 0.84, tint: '#04070c', weather: 'rain', ambience: 'rain_street', music: 'melancholy',
   props: yardProps,
-  lights: [{ x: 11, y: 3.7, r: 44, color: '#f2c27a', intensity: 0.7, flicker: 0.03 }],
+  lights: [{ x: 11, y: 3.7, r: 44, color: '#f2c27a', intensity: 0.7, flicker: 0.03 }, { x: 4.4, y: 7.6, r: 54, color: '#7393b0', intensity: 0.4 }, { x: 14.2, y: 5.6, r: 36, color: '#f2c27a', intensity: 0.3 }],
   triggers: [{ id: 'arrive', x: 18, y: 7, w: 6, h: 5, cond: 'ch=6', steps: [['note', 'int.sy_arrive']] }],
   onEnter: [['if', 'ch=6', [router6]]],
   spawns: { bus: [21, 9, 'left'], yard: [10.5, 4, 'down'] },
