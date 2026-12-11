@@ -144,10 +144,10 @@ func _build_environment(q: int) -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.60, 0.60, 0.66)
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.5
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_exposure = 1.0
 	env.tonemap_white = 6.0
 	env.glow_enabled = q > 0
 	env.glow_intensity = 0.55

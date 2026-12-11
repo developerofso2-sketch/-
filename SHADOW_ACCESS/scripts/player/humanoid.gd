@@ -24,8 +24,11 @@ var leg_l: Node3D
 var leg_r: Node3D
 var knee_l: Node3D
 var knee_r: Node3D
-var _outfit_nodes: Array[Node] = []
-var _parts: Array[MeshInstance3D] = []
+var _parts: Array = []                 # {mesh, xf, color, pivot, outfit}
+var _bones: Array[Node3D] = []
+var skeleton: Skeleton3D
+var mesh_instance: MeshInstance3D
+static var _skin_mat: StandardMaterial3D
 var _phase := 0.0
 var _t := 0.0
 var _crouch := 0.0
@@ -59,8 +62,8 @@ static func _capsule(r: float, h: float) -> CapsuleMesh:
 		var m := CapsuleMesh.new()
 		m.radius = r
 		m.height = h
-		m.radial_segments = 10
-		m.rings = 3
+		m.radial_segments = 12 if r >= 0.06 else 8
+		m.rings = 3 if r >= 0.06 else 2
 		_mesh_cache[key] = m
 	return _mesh_cache[key]
 
@@ -71,8 +74,8 @@ static func _sphere(r: float) -> SphereMesh:
 		var m := SphereMesh.new()
 		m.radius = r
 		m.height = r * 2.0
-		m.radial_segments = 12
-		m.rings = 6
+		m.radial_segments = 16 if r >= 0.09 else (10 if r >= 0.04 else 6)
+		m.rings = m.radial_segments / 2
 		_mesh_cache[key] = m
 	return _mesh_cache[key]
 
@@ -99,19 +102,9 @@ static func _cyl(top: float, bottom: float, h: float) -> CylinderMesh:
 	return _mesh_cache[key]
 
 
-func _part(parent: Node3D, mesh: Mesh, pos: Vector3, c: Color, scl: Vector3 = Vector3.ONE, rough: float = 0.75, outfit: bool = false, metal: float = 0.0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.scale = scl
-	mi.material_override = mat_for(c, rough, metal)
-	if _vis_end > 0.0:
-		mi.visibility_range_end = _vis_end
-	parent.add_child(mi)
-	_parts.append(mi)
-	if outfit:
-		_outfit_nodes.append(mi)
-	return mi
+func _part(parent: Node3D, mesh: Mesh, pos: Vector3, c: Color, scl: Vector3 = Vector3.ONE, _rough: float = 0.75, outfit: bool = false, _metal: float = 0.0) -> void:
+	# Parts are not nodes: they are baked into one skinned mesh by _compile().
+	_parts.append({"mesh": mesh, "xf": Transform3D(Basis.from_scale(scl), pos), "color": c, "pivot": parent, "outfit": outfit})
 
 
 func _pivot(parent: Node3D, pos: Vector3, n: String) -> Node3D:
@@ -131,7 +124,9 @@ func build(l: Dictionary, vis_end: float = 0.0, seed_v: int = 0) -> void:
 	for c in get_children():
 		c.queue_free()
 	_parts.clear()
-	_outfit_nodes.clear()
+	_bones.clear()
+	skeleton = null
+	mesh_instance = null
 	hscale = float(l.get("height", 1.0))
 	var build_w := float(l.get("build", 1.0))
 	var skin := color_of(l.get("skin", SKIN_TONES[1]))
@@ -157,6 +152,11 @@ func build(l: Dictionary, vis_end: float = 0.0, seed_v: int = 0) -> void:
 	_part(head, _sphere(0.014), Vector3(-0.037, 0.085, -0.093), Color(0.06, 0.05, 0.05), Vector3.ONE, 0.3)
 	_part(head, _sphere(0.014), Vector3(0.037, 0.085, -0.093), Color(0.06, 0.05, 0.05), Vector3.ONE, 0.3)
 	_part(head, _box(Vector3(0.022, 0.035, 0.03)), Vector3(0, 0.05, -0.105), skin.darkened(0.05))
+	_part(head, _box(Vector3(0.034, 0.008, 0.01)), Vector3(-0.038, 0.11, -0.098), hair.darkened(0.2), Vector3.ONE, 0.8)
+	_part(head, _box(Vector3(0.034, 0.008, 0.01)), Vector3(0.038, 0.11, -0.098), hair.darkened(0.2), Vector3.ONE, 0.8)
+	_part(head, _box(Vector3(0.04, 0.008, 0.01)), Vector3(0, 0.012, -0.1), skin.darkened(0.25), Vector3.ONE, 0.6)
+	_part(head, _sphere(0.022), Vector3(-0.098, 0.07, 0.0), skin.darkened(0.04), Vector3(0.6, 1.1, 0.9))
+	_part(head, _sphere(0.022), Vector3(0.098, 0.07, 0.0), skin.darkened(0.04), Vector3(0.6, 1.1, 0.9))
 	var hs := str(l.get("hair_style", "short"))
 	match hs:
 		"short":
@@ -175,11 +175,11 @@ func build(l: Dictionary, vis_end: float = 0.0, seed_v: int = 0) -> void:
 
 
 func _build_outfit() -> void:
-	for n in _outfit_nodes:
-		if is_instance_valid(n):
-			_parts.erase(n)
-			n.queue_free()
-	_outfit_nodes.clear()
+	var kept: Array = []
+	for p in _parts:
+		if not p["outfit"]:
+			kept.append(p)
+	_parts = kept
 	var l := look
 	var cols: Dictionary = l.get("colors", {})
 	var jacket := color_of(cols.get("jacket", "#2a2e36"))
@@ -223,6 +223,12 @@ func _build_outfit() -> void:
 		"receptionist":
 			_part(spine, _box(Vector3(0.11, 0.16, 0.02)), Vector3(0, 0.5, -0.128), shirt, Vector3.ONE, 0.6, true)
 			_part(spine, _box(Vector3(0.2, 0.04, 0.03)), Vector3(0, 0.6, -0.11), accent, Vector3.ONE, 0.6, true)
+	# shoulder caps hide the joint between torso and arm
+	var cap_col := jacket if style != "dress" else skin
+	_part(spine, _sphere(0.072), Vector3(-0.2, 0.52, 0), cap_col, Vector3(1.0, 0.9, 0.95), rough_j, true)
+	_part(spine, _sphere(0.072), Vector3(0.2, 0.52, 0), cap_col, Vector3(1.0, 0.9, 0.95), rough_j, true)
+	if not dress:
+		_part(hips, _box(Vector3(0.335, 0.035, 0.215)), Vector3(0, 0.055, 0), Color(0.06, 0.05, 0.05), Vector3.ONE, 0.4, true)
 	# arms
 	for side in [[arm_l, elbow_l, -1.0], [arm_r, elbow_r, 1.0]]:
 		var a: Node3D = side[0]
@@ -243,6 +249,97 @@ func _build_outfit() -> void:
 		_part(kn, _box(Vector3(0.1, 0.075, 0.25)), Vector3(0, -0.44, -0.05), shoes, Vector3.ONE, 0.35, true)
 	if dress:
 		_part(hips, _cyl(0.17, 0.27, 0.56), Vector3(0, -0.27, 0), jacket, Vector3(1.0, 1.0, 0.85), 0.65, true)
+	_compile()
+
+
+## Bakes every part into one skinned ArrayMesh driven by a Skeleton3D whose bones mirror
+## the pivot nodes: one draw call per character instead of ~40.
+func _compile() -> void:
+	if _skin_mat == null:
+		_skin_mat = StandardMaterial3D.new()
+		_skin_mat.vertex_color_use_as_albedo = true
+		_skin_mat.vertex_color_is_srgb = true
+		_skin_mat.roughness = 0.72
+	var body_root: Node3D = hips.get_parent()
+	if _bones.is_empty():
+		_bones = [body_root, hips, spine, head, arm_l, elbow_l, arm_r, elbow_r, leg_l, knee_l, leg_r, knee_r]
+	if skeleton == null:
+		skeleton = Skeleton3D.new()
+		skeleton.name = "Skeleton"
+		add_child(skeleton)
+		for i in _bones.size():
+			var b: Node3D = _bones[i]
+			skeleton.add_bone(b.name)
+			var parent_i := _bones.find(b.get_parent())
+			if parent_i >= 0:
+				skeleton.set_bone_parent(i, parent_i)
+			skeleton.set_bone_rest(i, b.transform)
+		skeleton.reset_bone_poses()
+	# model-space rest transform of each pivot
+	var model: Dictionary = {}
+	for b in _bones:
+		var t: Transform3D = b.transform
+		var par: Node = b.get_parent()
+		while par != null and par != self:
+			t = (par as Node3D).transform * t
+			par = par.get_parent()
+		model[b] = t
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for p in _parts:
+		var m: Mesh = p["mesh"]
+		var arr := m.surface_get_arrays(0)
+		var pv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var pn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var pi: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var xf: Transform3D = model[p["pivot"]] * p["xf"]
+		var nb := xf.basis.inverse().transposed()
+		var bi := _bones.find(p["pivot"])
+		var base := verts.size()
+		var col: Color = p["color"]
+		for k in pv.size():
+			verts.append(xf * pv[k])
+			norms.append((nb * pn[k]).normalized())
+			cols.append(col)
+			bones.append_array([bi, 0, 0, 0])
+			weights.append_array([1.0, 0.0, 0.0, 0.0])
+		for k in pi.size():
+			idx.append(base + pi[k])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	am.surface_set_material(0, _skin_mat)
+	if mesh_instance == null:
+		mesh_instance = MeshInstance3D.new()
+		mesh_instance.name = "Mesh"
+		add_child(mesh_instance)
+		mesh_instance.skin = skeleton.create_skin_from_rest_transforms()
+		mesh_instance.skeleton = NodePath("../Skeleton")
+	mesh_instance.mesh = am
+	if _vis_end > 0.0:
+		mesh_instance.visibility_range_end = _vis_end
+	_sync_skeleton()
+
+
+func _sync_skeleton() -> void:
+	if skeleton == null:
+		return
+	for i in _bones.size():
+		var b: Node3D = _bones[i]
+		skeleton.set_bone_pose_position(i, b.position)
+		skeleton.set_bone_pose_rotation(i, b.quaternion)
+		skeleton.set_bone_pose_scale(i, b.scale)
 
 
 ## Repaint for a new outfit, keeping body, skin and hair.
@@ -254,9 +351,8 @@ func apply_outfit(outfit_look: Dictionary) -> void:
 
 func set_visibility_range(end: float) -> void:
 	_vis_end = end
-	for p in _parts:
-		if is_instance_valid(p):
-			p.visibility_range_end = end
+	if mesh_instance:
+		mesh_instance.visibility_range_end = end
 
 
 ## speed m/s; action: "", "talk", "work", "observe", "speech", "phone", "change"
@@ -341,6 +437,7 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 	arm_r.rotation = Vector3(ar, 0, ar_z)
 	elbow_l.rotation.x = el
 	elbow_r.rotation.x = er
+	_sync_skeleton()
 
 
 ## Turn the head (local yaw) toward a world point, limited.
@@ -350,3 +447,4 @@ func look_at_point(p: Vector3, weight: float = 1.0) -> void:
 	var local := to_local(p)
 	var yaw := atan2(-local.x, -local.z)
 	head.rotation.y = clampf(yaw, -1.0, 1.0) * weight
+	_sync_skeleton()

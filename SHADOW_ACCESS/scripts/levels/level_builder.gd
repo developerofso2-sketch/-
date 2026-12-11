@@ -14,7 +14,9 @@ var world_body: StaticBody3D
 var glass_body: StaticBody3D
 var mats: Dictionary = {}
 var _surf: Dictionary = {}            # key -> SurfaceTool
-var _surf_mat: Dictionary = {}        # key -> material name
+var _surf_mat: Dictionary = {}        # key -> material name (or batch key)
+var _batch: Dictionary = {}           # material name -> "vc|rough|metal" when it can share a vertex-colour material
+var _vc_mats: Dictionary = {}
 var _prim_cache: Dictionary = {}
 var shape_count := 0
 var quality := 1
@@ -79,7 +81,7 @@ func _emissive(name_: String, color: Color, energy: float) -> void:
 
 
 func _make_materials() -> void:
-	var marble := _noise_tex(0.012, Color(0.80, 0.78, 0.74), Color(0.93, 0.91, 0.87), 11)
+	var marble := _noise_tex(0.012, Color(0.66, 0.64, 0.61), Color(0.84, 0.82, 0.78), 11)
 	var wood := _noise_tex(0.03, Color(0.30, 0.19, 0.12), Color(0.46, 0.31, 0.20), 7, 0.25)
 	var wood_l := _noise_tex(0.03, Color(0.55, 0.40, 0.27), Color(0.70, 0.53, 0.36), 8, 0.25)
 	var concrete := _noise_tex(0.05, Color(0.50, 0.50, 0.49), Color(0.62, 0.61, 0.59), 3)
@@ -93,9 +95,9 @@ func _make_materials() -> void:
 	_mat("concrete", Color.WHITE, 0.9, 0.0, concrete, 0.3)
 	_mat("concrete_dark", Color(0.62, 0.62, 0.64), 0.85, 0.0, concrete, 0.3)
 	_mat("facade", Color(0.80, 0.78, 0.74), 0.7, 0.0, concrete, 0.12)
-	_mat("plaster", Color(0.90, 0.885, 0.86), 0.85)
+	_mat("plaster", Color(0.80, 0.785, 0.76), 0.85)
 	_mat("plaster_warm", Color(0.84, 0.79, 0.71), 0.85)
-	_mat("ceiling", Color(0.93, 0.93, 0.92), 0.9)
+	_mat("ceiling", Color(0.78, 0.78, 0.77), 0.9)
 	_mat("carpet_red", Color(0.36, 0.11, 0.13), 0.97, 0.0, carpet, 1.5)
 	_mat("carpet_blue", Color(0.13, 0.17, 0.25), 0.97, 0.0, carpet, 1.5)
 	_mat("carpet_gray", Color(0.33, 0.33, 0.34), 0.97, 0.0, carpet, 1.5)
@@ -142,6 +144,19 @@ func _make_materials() -> void:
 	_emissive("led_green", Color(0.2, 0.9, 0.4), 3.0)
 	_emissive("led_amber", Color(1.0, 0.6, 0.15), 3.0)
 	_emissive("sign", Color(0.95, 0.86, 0.62), 1.6)
+	# Plain opaque colours share a few vertex-colour materials (fewer draw calls).
+	for n in mats.keys():
+		var m: StandardMaterial3D = mats[n]
+		if m.albedo_texture == null and not m.emission_enabled and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+			var key := "vc|%.1f|%.1f" % [snappedf(m.roughness, 0.2), snappedf(m.metallic, 0.5)]
+			_batch[n] = key
+			if not _vc_mats.has(key):
+				var vm := StandardMaterial3D.new()
+				vm.vertex_color_use_as_albedo = true
+				vm.vertex_color_is_srgb = true
+				vm.roughness = snappedf(m.roughness, 0.2)
+				vm.metallic = snappedf(m.metallic, 0.5)
+				_vc_mats[key] = vm
 
 
 func mat(name_: String) -> Material:
@@ -152,13 +167,32 @@ func mat(name_: String) -> Material:
 func _st_for(mat_name: String, pos: Vector3) -> SurfaceTool:
 	var cx := int(floor(pos.x / CHUNK))
 	var cz := int(floor(pos.z / CHUNK))
-	var key := "%s|%d|%d" % [mat_name, cx, cz]
+	var group: String = _batch.get(mat_name, mat_name)
+	var key := "%s|%d|%d" % [group, cx, cz]
 	if not _surf.has(key):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_surf[key] = st
-		_surf_mat[key] = mat_name
-	return _surf[key]
+		_surf_mat[key] = group
+	var st2: SurfaceTool = _surf[key]
+	if _batch.has(mat_name):
+		st2.set_color((mats[mat_name] as StandardMaterial3D).albedo_color)
+	return st2
+
+
+## Appends a primitive mesh (cylinder, sphere) with an exact transform.
+func _append_prim(mat_name: String, mesh: Mesh, xf: Transform3D) -> void:
+	var st := _st_for(mat_name, xf.origin)
+	var arr := mesh.surface_get_arrays(0)
+	var pv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var pn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var pu: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var pi: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	for k in pi:
+		st.set_normal((xf.basis * pn[k]).normalized())
+		if pu.size() > k:
+			st.set_uv(pu[k])
+		st.add_vertex(xf * pv[k])
 
 
 ## Axis-aligned or transformed box. `xf` positions the box centre; size in local axes.
@@ -245,7 +279,7 @@ func _prim(kind: String, a: float, b: float) -> Mesh:
 
 
 func cylinder(center: Vector3, radius: float, height: float, mat_name: String, collide: bool = false) -> void:
-	_st_for(mat_name, center).append_from(_prim("cyl", radius, height), 0, Transform3D(Basis.IDENTITY, center))
+	_append_prim(mat_name, _prim("cyl", radius, height), Transform3D(Basis.IDENTITY, center))
 	if collide:
 		var cs := CollisionShape3D.new()
 		var sh := CylinderShape3D.new()
@@ -258,11 +292,11 @@ func cylinder(center: Vector3, radius: float, height: float, mat_name: String, c
 
 
 func cone(center: Vector3, radius: float, height: float, mat_name: String) -> void:
-	_st_for(mat_name, center).append_from(_prim("cone", radius, height), 0, Transform3D(Basis.IDENTITY, center))
+	_append_prim(mat_name, _prim("cone", radius, height), Transform3D(Basis.IDENTITY, center))
 
 
 func sphere(center: Vector3, radius: float, mat_name: String, squash: float = 1.0) -> void:
-	_st_for(mat_name, center).append_from(_prim("sphere", radius, radius * 2.0 * squash), 0, Transform3D(Basis.IDENTITY, center))
+	_append_prim(mat_name, _prim("sphere", radius, radius * 2.0 * squash), Transform3D(Basis.IDENTITY, center))
 
 
 # ------------------------------------------------------------------ walls
@@ -279,14 +313,44 @@ func _wall(along_x: bool, fixed: float, a0: float, a1: float, y0: float, h: floa
 	var sorted_gaps := gaps.duplicate()
 	sorted_gaps.sort_custom(func(p, q): return p[0] < q[0])
 	var cur := a0
+	var trim := not glass and mat_name in ["plaster", "plaster_warm", "facade"]
 	for g in sorted_gaps:
 		if g[0] > cur:
 			_wall_piece(along_x, fixed, cur, g[0], y0, y0 + h, mat_name, t, glass)
+			if trim:
+				_baseboard(along_x, fixed, cur, g[0], y0, t)
 		if door_h < h:
 			_wall_piece(along_x, fixed, g[0], g[1], y0 + door_h, y0 + h, mat_name if not glass else "metal_dark", t, false)
+		if trim:
+			_door_frame(along_x, fixed, g[0], g[1], y0, minf(door_h, h), t)
 		cur = g[1]
 	if cur < a1:
 		_wall_piece(along_x, fixed, cur, a1, y0, y0 + h, mat_name, t, glass)
+		if trim:
+			_baseboard(along_x, fixed, cur, a1, y0, t)
+
+
+func _baseboard(along_x: bool, fixed: float, a: float, b: float, y0: float, t: float) -> void:
+	if b - a < 0.05:
+		return
+	var o := t * 0.5 + 0.012
+	if along_x:
+		block(Vector3(a, y0, fixed - o), Vector3(b, y0 + 0.09, fixed + o), "black", false)
+	else:
+		block(Vector3(fixed - o, y0, a), Vector3(fixed + o, y0 + 0.09, b), "black", false)
+
+
+func _door_frame(along_x: bool, fixed: float, a: float, b: float, y0: float, dh: float, t: float) -> void:
+	var o := t * 0.5 + 0.02
+	var w := 0.07
+	if along_x:
+		block(Vector3(a - w, y0, fixed - o), Vector3(a, y0 + dh + w, fixed + o), "metal_dark", false)
+		block(Vector3(b, y0, fixed - o), Vector3(b + w, y0 + dh + w, fixed + o), "metal_dark", false)
+		block(Vector3(a, y0 + dh, fixed - o), Vector3(b, y0 + dh + w, fixed + o), "metal_dark", false)
+	else:
+		block(Vector3(fixed - o, y0, a - w), Vector3(fixed + o, y0 + dh + w, a), "metal_dark", false)
+		block(Vector3(fixed - o, y0, b), Vector3(fixed + o, y0 + dh + w, b + w), "metal_dark", false)
+		block(Vector3(fixed - o, y0 + dh, a), Vector3(fixed + o, y0 + dh + w, b), "metal_dark", false)
 
 
 func _wall_piece(along_x: bool, fixed: float, a: float, b: float, ylo: float, yhi: float, mat_name: String, t: float, glass: bool) -> void:
@@ -393,10 +457,11 @@ func commit() -> int:
 	for key in _surf.keys():
 		var st: SurfaceTool = _surf[key]
 		var mat_name: String = _surf_mat[key]
+		st.index()
 		var mesh := st.commit()
 		if mesh == null or mesh.get_surface_count() == 0:
 			continue
-		mesh.surface_set_material(0, mat(mat_name))
+		mesh.surface_set_material(0, _vc_mats[mat_name] if _vc_mats.has(mat_name) else mat(mat_name))
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.name = "Geo_" + key.replace("|", "_").replace("-", "m")

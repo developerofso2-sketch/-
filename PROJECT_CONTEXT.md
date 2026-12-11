@@ -157,3 +157,10 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
     Golos/Oswald (✓ and → are NOT in Oswald; ✓ not in Golos). Graphic zones: above head (y 130) or on the sweater (y 1060),
     captions at y 1390 with black stroke (white sweater).
   - QA sheet: `tools/b3_sheet.py jN` (frame 0.8 s after each graphic). Lists grow row by row (no empty panel).
+
+## SHADOW ACCESS (game project, 2026-12-11)
+Separate from the reels studio: `SHADOW_ACCESS/` is an original Godot 4.8 social-stealth game for Android
+(mission "Закрытый приём"). Build env: `bash SHADOW_ACCESS/tools/setup_build_env.sh`; tests:
+`tools/run_tests.sh` (128 checks); APK: `tools/build_apk.sh` → `SHADOW_ACCESS/build/android/ShadowAccess.apk`
+(not in git). Release keystore lives in `/root/keys` (not in git; lost with the container). Status and next
+steps: `SHADOW_ACCESS/TODO.md`, `TEST_REPORT.md`. Not yet run on a real phone.

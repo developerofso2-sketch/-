@@ -206,6 +206,7 @@ func _test_world() -> void:
 	await _test_doors_elevator()
 	await _test_npcs()
 	await _test_bot_route()
+	await _test_bot_route_b()
 	await _test_caught_and_checkpoint()
 
 
@@ -489,6 +490,59 @@ func _test_bot_route() -> void:
 	game.overlays.close_all()
 	for n in game.npcs:
 		(n as NPC).set_physics_process(true)
+
+
+func _test_bot_route_b() -> void:
+	print("-- bot playthrough B (pass -> elevator -> manager card -> speech -> plaza)")
+	main.start_game({})
+	var t := 0
+	await frames(5)
+	while (GameState.world == null or GameState.world == game) and t < 600:
+		await frames(1)
+		t += 1
+	game = GameState.world
+	await frames(10)
+	game.overlays.close_all()
+	_npcs_active(false)
+	# schedule board
+	var ib: InfoBoard = game.get_node("InfoBoard")
+	check(await _interact_with(ib, Vector3(-3.0, 0, 17.2)), "focus schedule board")
+	game.overlays.close_all()
+	check(GameState.has_flag("read_schedule") and GameState.has_item("schedule"), "read the schedule")
+	# staff keycard behind reception
+	var kc: Pickup = game.get_node("Pickup_staff_keycard")
+	check(await _interact_with(kc, Vector3(1.6, 0, 5.6)), "focus staff keycard")
+	check(GameState.has_item("staff_keycard"), "took the staff keycard")
+	# elevator up
+	var e0: ElevatorPanel = game.get_node("Elevator_0")
+	check(await _interact_with(e0, game.level.elevator_ground + Vector3(0.6, 0, 0)), "focus elevator panel")
+	await get_tree().create_timer(2.0).timeout
+	await frames(5)
+	check(game.player.global_position.y > 4.0, "rode the elevator as a visitor with a staff card")
+	# manager's keycard on her desk
+	var mk: Pickup = game.get_node("Pickup_manager_keycard")
+	check(await _interact_with(mk, Vector3(-1.9, ComplexLevel.UP_Y, 3.5)), "focus manager keycard")
+	check(GameState.has_item("manager_keycard"), "took the manager's keycard")
+	check(not game.level.doors["archive"].is_locked_for_player(), "manager card opens the archive")
+	var doc: Pickup = game.get_node("Pickup_document")
+	check(await _interact_with(doc, Vector3(8.4, ComplexLevel.UP_Y, 4.1)), "focus report (route B)")
+	game.overlays.close_all()
+	game.mission.evaluate()
+	# confirm by listening to the speech in the conference hall
+	_place(Vector3(-18.0, 0.1, 12.25))
+	await frames(5)
+	game.set_speech_active(true, game.speaker)
+	for i in 60:
+		game.mission.evaluate(0.25)
+	check(GameState.has_flag("confirmed_by_speech"), "confirmed by listening to the speech")
+	game.mission.evaluate()
+	_place(Vector3(-10, 0.1, 40))
+	await frames(10)
+	game.mission.evaluate()
+	check(game.mission.finished and game.mission.exit_used == "exit_street", "mission completed via the plaza")
+	await get_tree().create_timer(1.6).timeout
+	game.overlays.close_all()
+	_npcs_active(true)
 
 
 func _test_caught_and_checkpoint() -> void:

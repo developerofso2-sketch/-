@@ -7,7 +7,7 @@ var world: Node
 var obj_panel: PanelContainer
 var obj_list: VBoxContainer
 var obj_header: Button
-var obj_open := true
+var obj_mode := 0          # 0 main objectives, 1 all, 2 folded
 var disguise_label: Label
 var zone_label: Label
 var susp_root: Control
@@ -63,14 +63,18 @@ func _build() -> void:
 	obj_list.add_theme_constant_override("separation", 4)
 	v.add_child(obj_list)
 	# status (top centre)
+	var top_panel := PanelContainer.new()
+	top_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	top_panel.position = Vector2(-270, 12)
+	top_panel.custom_minimum_size = Vector2(540, 0)
+	top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_panel.add_theme_stylebox_override("panel", UiTheme.box(Color(0.02, 0.025, 0.035, 0.42), 14, Color(0, 0, 0, 0), 0, 10))
+	add_child(top_panel)
 	var top := VBoxContainer.new()
-	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.position = Vector2(-260, 16)
-	top.custom_minimum_size = Vector2(520, 0)
 	top.alignment = BoxContainer.ALIGNMENT_BEGIN
 	top.add_theme_constant_override("separation", 2)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(top)
+	top_panel.add_child(top)
 	disguise_label = UiTheme.label("", 21, UiTheme.TEXT, true)
 	disguise_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(disguise_label)
@@ -128,7 +132,7 @@ func _on_language() -> void:
 
 
 func toggle_objectives() -> void:
-	obj_open = not obj_open
+	obj_mode = (obj_mode + 1) % 3
 	Sfx.play_ui("ui_tap", -8.0)
 	_rebuild_objectives()
 
@@ -136,18 +140,24 @@ func toggle_objectives() -> void:
 func _rebuild_objectives() -> void:
 	if obj_list == null:
 		return
-	obj_header.text = ("▾ " if obj_open else "▸ ") + Loc.t("hud_objectives").to_upper()
 	for c in obj_list.get_children():
 		c.queue_free()
-	obj_list.visible = obj_open
-	if not obj_open or world == null or world.mission == null:
+	obj_list.visible = obj_mode != 2
+	var m: Mission = world.mission if world else null
+	var extra := ""
+	if m:
+		var oc := m.optional_counts()
+		extra = "  ·  %s %d/%d" % [Loc.t("obj_optional").to_lower(), oc.x, oc.y]
+	obj_header.text = ("▾ " if obj_mode != 2 else "▸ ") + Loc.t("hud_objectives").to_upper() + (extra if obj_mode != 1 else "")
+	if obj_mode == 2 or m == null:
 		return
-	var m: Mission = world.mission
 	for o in m.objectives:
 		var st := m.state_of(o["id"])
 		if st == Mission.State.LOCKED:
 			continue
 		var main: bool = o.get("main", false)
+		if not main and obj_mode == 0:
+			continue
 		var mark := "○"
 		var col := UiTheme.TEXT if main else UiTheme.MUTED
 		if st == Mission.State.COMPLETED:
@@ -159,8 +169,8 @@ func _rebuild_objectives() -> void:
 		var txt := "%s  %s" % [mark, Loc.t(o.get("title_key", ""))]
 		if not main:
 			txt = "%s  %s" % [mark, Loc.t(o.get("title_key", ""))]
-		var l := UiTheme.label(txt, 18 if main else 16, col, main)
-		l.custom_minimum_size = Vector2(330, 0)
+		var l := UiTheme.label(txt, 17 if main else 15, col, main)
+		l.custom_minimum_size = Vector2(300, 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		obj_list.add_child(l)
 
@@ -199,9 +209,9 @@ func _update_status(force: bool) -> void:
 			best = npc.suspicion
 			best_npc = npc
 	if best < Suspicion.T_NOTICED:
-		susp_root.modulate.a = move_toward(susp_root.modulate.a, 0.0, 0.25)
+		susp_root.visible = false
 	else:
-		susp_root.modulate.a = 1.0
+		susp_root.visible = true
 		var frac := clampf(best / Suspicion.T_ALERT, 0.0, 1.0)
 		susp_fill.size.x = susp_bar.size.x * frac
 		var st := Suspicion.state_for(best, best_npc.is_guard)
@@ -229,6 +239,7 @@ func _update_status(force: bool) -> void:
 		alarm_label.text = Loc.t("hud_compromised")
 	else:
 		alarm_label.text = ""
+	alarm_label.visible = alarm_label.text != ""
 
 
 func _on_toast(text: String, kind: String) -> void:

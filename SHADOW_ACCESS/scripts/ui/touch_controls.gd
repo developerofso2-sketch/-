@@ -223,9 +223,9 @@ func _draw() -> void:
 		var fs3 := int(16 * _s)
 		var w := maxf(font.get_string_size(interact_prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x, font.get_string_size(interact_detail, HORIZONTAL_ALIGNMENT_LEFT, -1, fs3).x) + 36
 		var h := 44.0 * _s + (22.0 * _s if interact_detail != "" else 0.0)
-		var px := c2.x - w * 0.5
+		var px := size.x * 0.5 - w * 0.5
 		px = clampf(px, 10, size.x - w - 10)
-		var rect := Rect2(Vector2(px, c2.y - b2["r"] - h - 14 * _s), Vector2(w, h))
+		var rect := Rect2(Vector2(px, size.y - h - maxf(size.x * 0.03, 24.0) - 18 * _s), Vector2(w, h))
 		draw_style_box(UiTheme.box(Color(0.04, 0.045, 0.06, 0.9), 12, UiTheme.ACCENT * Color(1, 1, 1, 0.7), 1), rect)
 		draw_string(font, rect.position + Vector2(18, 30 * _s), interact_prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2, UiTheme.TEXT)
 		if interact_detail != "":

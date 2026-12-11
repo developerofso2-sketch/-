@@ -87,14 +87,18 @@ func _build_menu() -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 18)
 	v.add_child(spacer)
+	var buttons := VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(buttons)
 	var has_save := SaveSystem.exists()
 	if has_save:
-		v.add_child(UiTheme.button(Loc.t("menu_continue"), func(): start_game(SaveSystem.read()), 380))
-	v.add_child(UiTheme.button(Loc.t("menu_new"), func(): SaveSystem.delete(); start_game({}), 380))
-	v.add_child(UiTheme.button(Loc.t("menu_settings"), _open_settings, 380))
-	v.add_child(UiTheme.button(Loc.t("menu_credits"), _open_credits, 380))
+		buttons.add_child(UiTheme.button(Loc.t("menu_continue"), func(): start_game(SaveSystem.read()), 380))
+	buttons.add_child(UiTheme.button(Loc.t("menu_new"), func(): SaveSystem.delete(); start_game({}), 380))
+	buttons.add_child(UiTheme.button(Loc.t("menu_settings"), _open_settings, 380))
+	buttons.add_child(UiTheme.button(Loc.t("menu_credits"), _open_credits, 380))
 	if not OS.has_feature("web"):
-		v.add_child(UiTheme.button(Loc.t("menu_quit"), func(): get_tree().quit(), 380))
+		buttons.add_child(UiTheme.button(Loc.t("menu_quit"), func(): get_tree().quit(), 380))
 	var ver := UiTheme.label(Loc.t("menu_version", [ProjectSettings.get_setting("application/config/version", "0.1")]), 15, UiTheme.MUTED)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	ver.position = Vector2(-330, -40)

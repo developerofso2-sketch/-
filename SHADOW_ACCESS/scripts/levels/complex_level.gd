@@ -40,6 +40,7 @@ func build(parent: Node3D, q: int = 1) -> void:
 	_furnish_service()
 	_furnish_upper()
 	_furnish_outside()
+	_decor()
 	_zones()
 	_waypoints()
 	_doors()
@@ -609,6 +610,59 @@ func _furnish_outside() -> void:
 	b.block(Vector3(-10, 8.4, 19.9), Vector3(10, 9.4, 20.3), "black", false)
 
 
+# =================================================================== decor
+## Framed abstract art on a wall. normal: direction the picture faces (+-X or +-Z).
+func art(c: Vector3, normal: Vector3, w: float, h: float, palette: Array) -> void:
+	var along_x := absf(normal.z) > 0.5
+	var depth := 0.04
+	var fs := Vector3(w + 0.1, h + 0.1, depth) if along_x else Vector3(depth, h + 0.1, w + 0.1)
+	b.box(c, fs, "black", false)
+	var cs := Vector3(w, h, 0.01) if along_x else Vector3(0.01, h, w)
+	b.box(c + normal * 0.022, cs, palette[0], false)
+	# two abstract blocks
+	var u := Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1)
+	var bs := Vector3(w * 0.38, h * 0.55, 0.01) if along_x else Vector3(0.01, h * 0.55, w * 0.38)
+	b.box(c + normal * 0.03 - u * w * 0.17 + Vector3(0, h * 0.08, 0), bs, palette[1], false)
+	var bs2 := Vector3(w * 0.22, h * 0.3, 0.01) if along_x else Vector3(0.01, h * 0.3, w * 0.22)
+	b.box(c + normal * 0.035 + u * w * 0.22 - Vector3(0, h * 0.18, 0), bs2, palette[2], false)
+
+
+func sconce(c: Vector3, normal: Vector3) -> void:
+	var along_x := absf(normal.z) > 0.5
+	b.box(c, Vector3(0.18, 0.28, 0.06) if along_x else Vector3(0.06, 0.28, 0.18), "gold", false)
+	b.box(c + normal * 0.035, Vector3(0.12, 0.2, 0.01) if along_x else Vector3(0.01, 0.2, 0.12), "light_warm", false)
+
+
+func _decor() -> void:
+	var y := UP_Y
+	var warm := ["plaster_warm", "car_red", "gold"]
+	var cool := ["white", "fabric_teal", "black"]
+	var earth := ["fabric_beige", "leather_tan", "carpet_blue"]
+	# lobby / restaurant / conference
+	art(Vector3(9.88, 2.1, 7.0), Vector3(-1, 0, 0), 2.6, 1.4, warm)
+	art(Vector3(14.0, 2.0, 4.12), Vector3(0, 0, 1), 2.2, 1.3, earth)
+	art(Vector3(19.5, 2.0, 4.12), Vector3(0, 0, 1), 2.2, 1.3, cool)
+	art(Vector3(-20.0, 2.1, 4.12), Vector3(0, 0, 1), 3.0, 1.5, cool)
+	art(Vector3(-14.5, 2.1, 4.12), Vector3(0, 0, 1), 1.8, 1.2, warm)
+	# upper floor
+	for xx in [-26.0, -12.5, 0.5]:
+		art(Vector3(xx, y + 1.7, -0.88), Vector3(0, 0, 1), 1.6, 1.0, earth if int(xx) % 2 == 0 else cool)
+	for xx in [-13.5, 7.5]:
+		art(Vector3(xx, y + 1.7, 1.88), Vector3(0, 0, -1), 1.6, 1.0, warm)
+	art(Vector3(-2.8, y + 1.8, 6.12), Vector3(0, 0, 1), 2.4, 1.2, cool)
+	art(Vector3(3.2, y + 1.8, 6.12), Vector3(0, 0, 1), 2.4, 1.2, warm)
+	art(Vector3(-0.12, y + 1.7, 4.0), Vector3(-1, 0, 0), 1.2, 0.9, earth)
+	for xx in [-29.0, -18.0, -10.0, 2.0]:
+		sconce(Vector3(xx, y + 2.2, -0.88), Vector3(0, 0, 1))
+		sconce(Vector3(xx + 3.0, y + 2.2, 1.88), Vector3(0, 0, -1))
+	b.block(Vector3(-29.5, y + 0.02, -0.2), Vector3(9.5, y + 0.03, 1.2), "carpet_red", false)
+	# restaurant rug zones and lobby sconces
+	for zz in [7.0, 17.0]:
+		sconce(Vector3(-9.88, 2.4, zz), Vector3(1, 0, 0))
+	for xx in [12.0, 17.0, 22.0, 27.0]:
+		sconce(Vector3(xx, 2.4, 4.12), Vector3(0, 0, 1))
+
+
 # =================================================================== zones
 func _zones() -> void:
 	var z := zones
@@ -931,13 +985,13 @@ func _lights() -> void:
 	var cool := Color(0.82, 0.9, 1.0)
 	var y := UP_Y
 	# lobby + atrium
-	_omni(Vector3(0, 3.6, 7.0), 1.6, 8.0, neutral)
-	_omni(Vector3(0, 6.0, 15.0), 2.4, 12.0, warm)
+	_omni(Vector3(0, 3.6, 7.0), 1.0, 8.0, neutral)
+	_omni(Vector3(0, 6.0, 15.0), 1.5, 12.0, warm)
 	_omni(Vector3(-6, 3.6, 16.0), 1.0, 7.0, warm)
 	_omni(Vector3(6, 3.6, 17.0), 1.0, 7.0, warm)
 	# restaurant
-	_omni(Vector3(15, 3.3, 12), 1.5, 9.0, warm)
-	_omni(Vector3(24, 3.3, 12), 1.5, 9.0, warm)
+	_omni(Vector3(15, 3.3, 12), 1.8, 10.0, warm)
+	_omni(Vector3(24, 3.3, 12), 1.8, 10.0, warm)
 	_omni(Vector3(28.5, 2.2, 10), 0.8, 5.0, Color(1.0, 0.7, 0.45))
 	# conference
 	_omni(Vector3(-18, 3.5, 12), 1.6, 11.0, neutral)
