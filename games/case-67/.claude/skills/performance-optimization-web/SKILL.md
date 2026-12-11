@@ -53,7 +53,7 @@ Generic engine advice lives in the external `performance-optimization` skill.
 
 ## 7. Tools & tech
 - Chrome DevTools / Playwright `context.tracing`, CDP `Emulation.setCPUThrottlingRate`.
-- `performance.now()`, `performance.memory` (Chromium), dev overlay in `src/engine/debug.ts`.
+- `performance.now()`, `performance.memory` (Chromium), dev overlay in `window.__case67 (src/main.ts)`.
 - Vite build output, `rollup-plugin-visualizer` if needed (dev only).
 
 ## 8. How to verify

@@ -11,7 +11,7 @@ export const eggs: EggDef[] = [
   { id: 'pigeon', chapter: 2, where: 'Ledger classifieds (e_ledger2)', how: 'read page 2', why: 'An absurd classified ad — a pigeon detective seeking a partner: the city laughs at its own fear.' },
   { id: 'coin', chapter: 3, where: 'railyard rail', how: 'put a coin on the rail before the train', why: 'A flattened coin with two faces worn into one.' },
   { id: 'duck', chapter: 4, where: 'archive_basement', how: 'examine the rubber duck', why: 'Programmers’ rubber-duck debugging: Hale explains the case to a duck and hears the gap.' },
-  { id: 'case1', chapter: 4, where: 'archive_stacks catalogue', how: 'read card No. 1', why: 'The very first case in the archive: a stolen bicycle, solved — the only clean ending in Greywood.' },
+  { id: 'case1', chapter: 4, where: 'archive_hall card catalogue', how: 'read card No. 1', why: 'The very first case in the archive: a stolen bicycle, solved — the only clean ending in Greywood.' },
   { id: 'late_reflection', chapter: 5, where: 'hospital mirror', how: 'look 3 times', why: 'The reflection moves a beat late: pays off in the mirror scene.' },
   { id: 'two_cups_ending', chapter: 8, where: 'office67 table', how: 'drink from the clean cup', why: 'The second cup was always for Hale.' },
   { id: 'konami', chapter: 0, where: 'title screen', how: '↑↑↓↓←→←→BA', why: 'A stamp “NOT THAT HALE” appears on the title.' },

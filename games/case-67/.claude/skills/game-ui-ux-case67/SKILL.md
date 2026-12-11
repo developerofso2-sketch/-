@@ -51,7 +51,7 @@ Generic HUD rules live in the external `game-ui-ux` skill; this one is project-s
 
 ## 7. Tools & tech
 - DOM + CSS (grid/flex, variables, `clamp()`), SVG for board strings, local fonts.
-- `src/ui/` components, `src/locales/`, input layer in `src/engine/input.ts`.
+- `src/ui/` components, `src/locales/`, input layer in `src/core/input.ts`.
 - Playwright with mobile viewports (e.g. 360x800 landscape/portrait handling) for screenshots.
 
 ## 8. How to verify

@@ -23,7 +23,7 @@ deductions (or wrong "theories"), expose contradictions, and file a final report
 - Final report: fields chosen from known evidence/deductions → ending rule evaluation.
 
 ## 4. Step-by-step method
-1. Define evidence in `src/content/evidence/chNN.ts`; text in locales; icon in `src/art/`.
+1. Define evidence in `src/content/chapters/chNN.ts`; text in locales; icon in `src/art/`.
 2. Design deductions as small recipes (2–3 items). Map each to a story question.
 3. Link rules: a link is a normalised unordered pair; a deduction fires when all its required
    pairs/items are connected in one connected component (or explicit pair set — choose and document).
@@ -51,8 +51,8 @@ deductions (or wrong "theories"), expose contradictions, and file a final report
 - Evidence ids referenced before they can be obtained.
 
 ## 7. Tools & tech
-- `src/game/evidence.ts`, `src/game/board.ts`, `src/game/report.ts`; UI in `src/ui/board/`
-  (DOM pins + SVG strings), `src/content/evidence/`, `src/content/deductions/`.
+- `src/investigation/investigation.ts`, `src/ui/board.ts`, `src/content/chapters/ch8.ts`; UI in `src/ui/board.ts`
+  (DOM pins + SVG strings), `src/content/chapters/`, `src/content/chapters/`.
 - `scripts/check-content.ts` checks every `requires` id exists and chapter ordering is valid.
 - vitest for link/deduction/ending logic; Playwright for board interaction.
 

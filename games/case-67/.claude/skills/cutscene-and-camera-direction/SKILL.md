@@ -23,7 +23,7 @@ clear staging, and scripts that are data, skippable and save-safe.
 
 ## 4. Step-by-step method
 1. Write the beat list first (what the player must understand in each shot).
-2. Encode it in `src/content/scripts/chNN/*.ts` as typed step arrays; dialogue text via ids only.
+2. Encode it in `src/content/chapters/chNN.ts*.ts` as typed step arrays; dialogue text via ids only.
 3. Shots: `{type:'pan', to:{x,y}, dur, ease:'inOutSine'}`, `{type:'zoom', scale:1→1.5, dur}`,
    `{type:'hold', dur}`. Zoom on a 320x180 buffer = render a smaller source rect then scale up;
    only use integer-ish zoom steps (1, 1.5, 2) to keep pixels crisp, or accept a brief blur-free nearest scale.
@@ -50,8 +50,8 @@ clear staging, and scripts that are data, skippable and save-safe.
 - Unskippable story scenes on second playthrough.
 
 ## 7. Tools & tech
-- `src/engine/camera.ts`, `src/game/scriptRunner.ts`, `src/content/scripts/`.
-- Tween/easing helpers in `src/engine/tween.ts`.
+- `src/render/camera.ts`, `src/narrative/script.ts`, `src/content/chapters/`.
+- Tween/easing helpers in `src/core/math.ts`.
 - `scripts/check-content.ts` validates script references (dialogue ids, evidence ids, rooms).
 - Playwright timestamped screenshots for shot review.
 

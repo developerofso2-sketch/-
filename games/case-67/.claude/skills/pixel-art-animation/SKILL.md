@@ -45,7 +45,7 @@ built from code-defined frames of 16x24 characters with a bottom-centre anchor.
 - Using `performance.now()` so animation keeps running during pause/cutscene freeze.
 
 ## 7. Tools & tech
-- `src/art/sprites/characters/*.ts` frame maps, `src/engine/animation.ts` (clips, events).
+- `src/art/characters.ts*.ts` frame maps, `src/world/actor.ts` (clips, events).
 - Canvas 2D sprite cache; `ctx.scale(-1,1)` mirroring only for symmetric sprites.
 - Playwright: capture a strip of frames for review; vitest for frame/box consistency.
 

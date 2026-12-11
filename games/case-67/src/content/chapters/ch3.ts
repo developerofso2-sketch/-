@@ -54,7 +54,7 @@ export const railyard: RoomDef = {
     { kind: 'signal_box', x: 24, y: 10, interact: { id: 'ry_box', verb: 'enter', steps: [['sfx', 'door'], ['go', 'signal_box', 'door']] } },
     { kind: 'ch23_coal', x: 19.6, y: 11.2, interact: { id: 'ry_coal', verb: 'examine', steps: [['note', 'int.ry_coal'], ['effects', 'flag:ch3_coal_seen']] } },
     { kind: 'ch23_sacks', x: 28.6, y: 11.6 }, { kind: 'ch23_bucket', x: 22.6, y: 12 },
-    { kind: 'crate', x: 31, y: 9 }, { kind: 'barrel', x: 32, y: 10.4 }, { kind: 'boxes', x: 6, y: 11.4, interact: { id: 'ry_boxes', verb: 'examine' } },
+    { kind: 'crate', x: 31, y: 9 }, { kind: 'barrel', x: 32.1, y: 8.3 }, { kind: 'boxes', x: 6, y: 11.4, interact: { id: 'ry_boxes', verb: 'examine' } },
     { kind: 'streetlamp', x: 8.6, y: 12.2 }, { kind: 'streetlamp', x: 21, y: 3.8 },
     { kind: 'tree_bare', x: 1.4, y: 4.2 }, { kind: 'tree_bare', x: 14.5, y: 12.3 },
     { kind: 'bench', x: 2.6, y: 11.6, interact: { id: 'ry_bench', verb: 'examine' } },

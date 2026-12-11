@@ -20,7 +20,7 @@ that set the tone of Greywood 1978 without pre-rendered video or audio files.
 - Skippable, resumable sequences that never block saves.
 
 ## 4. Step-by-step method
-1. Write the sequence as a script in `src/content/scripts/titles/*.ts` (steps: `shot`, `wait`,
+1. Write the sequence as a script in `src/cinematics/scenes.ts*.ts` (steps: `shot`, `wait`,
    `text`, `sfx`, `music`, `fade`) executed by the cutscene runner.
 2. Visual layer: world canvas renders a low-res backdrop (city skyline, rain particles, sodium lamps);
    DOM overlay renders typography (local fonts, letter-spacing, typewriter reveal).
@@ -48,7 +48,7 @@ that set the tone of Greywood 1978 without pre-rendered video or audio files.
 
 ## 7. Tools & tech
 - Cutscene runner + camera shots (`cutscene-and-camera-direction`).
-- DOM/CSS animations (`transform`, `opacity`, `clip-path`) in `src/ui/titles/`.
+- DOM/CSS animations (`transform`, `opacity`, `clip-path`) in `src/cinematics/scenes.ts`.
 - Procedural audio stings via the music bus (`atmospheric-audio-design`).
 - Playwright screenshots at fixed timestamps for review.
 

@@ -25,9 +25,9 @@ content can be added without the code rotting.
    `content (data) → game logic → engine services`; `ui` and `audio` subscribe to events;
    `platform` is injected at boot. Engine never imports from `content` or `ui`.
 2. Suggested layout:
-   - `src/engine/` loop, time, input, camera, renderer (y-sort), lighting, particles, tween.
+   - `src/core/ + src/render/ + src/world/` loop, time, input, camera, renderer (y-sort), lighting, particles, tween.
    - `src/art/` palettes, pixel maps, draw helpers, sprite cache.
-   - `src/game/` GameState, rooms, interaction, evidence, board, dialogue runner, script runner.
+   - `src/game.ts + src/narrative/` GameState, rooms, interaction, evidence, board, dialogue runner, script runner.
    - `src/content/` pure data per chapter; `src/locales/` text.
    - `src/ui/` DOM overlay; `src/audio/` synth + buses; `src/save/`; `src/platform/`.
 3. Loop: `requestAnimationFrame` → clamp dt → `update(dt)` → `render(alpha)`; systems are plain
@@ -59,7 +59,7 @@ content can be added without the code rotting.
 
 ## 8. How to verify
 - `npx tsc --noEmit` clean.
-- `grep -rn "from '../ui" src/engine src/game` returns nothing (no upward imports).
+- `grep -rn "from '../ui" src/core + src/render src/game.ts` returns nothing (no upward imports).
 - `npm test`, `npm run check:content`, `npm run e2e` all green after the refactor.
 - Spot check: each new rule function has a unit test.
 

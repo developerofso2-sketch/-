@@ -23,7 +23,7 @@ Capacitor 9 — with every platform difference isolated behind adapters in `src/
 - Muting audio when the page/app is hidden on every platform.
 
 ## 4. Step-by-step method
-1. Define the contract in `src/platform/Platform.ts`, e.g.:
+1. Define the contract in `src/platform/types.ts`, e.g.:
    `init(): Promise<void>`, `ready()`, `gameplayStart()`, `gameplayStop()`, `getLanguage(): 'ru'|'en'`,
    `storage: StorageAdapter`, `onPause(cb)`, `onResume(cb)`, `onBack(cb)`, `exitApp?()`.
 2. Select the adapter once at boot from `import.meta.env.MODE` (`yandex`, `android`, default

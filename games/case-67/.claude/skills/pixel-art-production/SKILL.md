@@ -24,7 +24,7 @@ string pixel maps and draw helpers, rendered at runtime onto a 320x180 world can
    brick, skin, paper, blood-accent). Max ~4 shades per ramp, 1 accent colour per room.
 2. Write the pixel map as an array of equal-length strings; each char is a palette key,
    `.` = transparent. Example: `'..kkkk..'`. Keep a legend object next to it.
-3. For large/repetitive art use helpers in `src/art/draw.ts` (`fillRect`, `hline`, `ditherRect`,
+3. For large/repetitive art use helpers in `src/art/pixel.ts` (`fillRect`, `hline`, `ditherRect`,
    `outline`, `shadeRamp`) with a seeded RNG for wear/cracks so output is deterministic.
 4. Silhouette first: check readability in pure black at 1x. Then 2–3 value shades, then the accent.
 5. Light from the room's key light source (lamp/window); top-left default. Shade consistently.
@@ -51,7 +51,7 @@ string pixel maps and draw helpers, rendered at runtime onto a 320x180 world can
 - Re-baking sprites every frame (GC spikes).
 
 ## 7. Tools & tech
-- `src/art/palette.ts`, `src/art/draw.ts`, `src/art/sprites/*.ts`, sprite cache.
+- `src/art/palette.ts`, `src/art/pixel.ts`, `src/art/props.ts*.ts`, sprite cache.
 - Canvas 2D, `imageSmoothingEnabled = false`, CSS `image-rendering: pixelated`.
 - Playwright screenshot script to dump sprite sheets to PNG for review.
 

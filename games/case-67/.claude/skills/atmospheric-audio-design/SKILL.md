@@ -25,9 +25,9 @@ master / music / ambience / sfx buses.
 
 ## 4. Step-by-step method
 1. Create one `AudioContext` lazily on the first user gesture; resume on gesture after any suspend.
-2. Build buses once in `src/audio/mixer.ts`; expose `setVolume(bus, 0..1)` mapped to dB
+2. Build buses once in `src/audio/engine.ts`; expose `setVolume(bus, 0..1)` mapped to dB
    (`gain = v === 0 ? 0 : 10 ** ((-40 * (1 - v)) / 20)`).
-3. Implement sounds as functions `play(name, params)` in `src/audio/sfx/*.ts` that schedule nodes
+3. Implement sounds as functions `play(name, params)` in `src/audio/sfx.ts*.ts` that schedule nodes
    on `ctx.currentTime` and disconnect on `ended`.
 4. Reverb: generate an impulse response buffer procedurally once (decaying noise) for a ConvolverNode.
 5. Music: generative sequencer scheduling notes ~100 ms ahead (lookahead scheduler), state machine
@@ -35,7 +35,7 @@ master / music / ambience / sfx buses.
 6. Ducking: on `dialogue:start` ramp music −8 dB and ambience −4 dB over 150 ms with
    `setTargetAtTime`; restore over 600 ms on end.
 7. Visibility/pause: via platform adapter, ramp master to 0 and `ctx.suspend()`; resume restores user volumes.
-8. Map game events → sounds in one place (`src/audio/cues.ts`), not across gameplay code.
+8. Map game events → sounds in one place (`src/audio/sfx.ts`), not across gameplay code.
 
 ## 5. Quality rules
 - No clicks: every gain change uses ramps (≥ 5 ms attack/release).
@@ -54,7 +54,7 @@ master / music / ambience / sfx buses.
 ## 7. Tools & tech
 - Web Audio API: OscillatorNode, AudioBufferSourceNode (noise), BiquadFilterNode, GainNode,
   ConvolverNode, DynamicsCompressorNode, StereoPannerNode.
-- `src/audio/{mixer,music,cues}.ts`, `src/audio/sfx/`.
+- `src/audio/{mixer,music,cues}.ts`, `src/audio/sfx.ts`.
 - Installed `audio-design` skill for general mixing theory.
 
 ## 8. How to verify

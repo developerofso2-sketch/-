@@ -50,7 +50,7 @@ and steam — using a dark overlay canvas with radial cut-outs, additive glows, 
 - Lights in world coords not offset by camera.
 
 ## 7. Tools & tech
-- `src/engine/lighting.ts`, `src/engine/particles.ts`, room light data in `src/content/rooms/`.
+- `src/render/lighting.ts`, `src/render/particles.ts`, room light data in `src/content/chapters/`.
 - Canvas 2D composite ops `destination-out`, `lighter`; offscreen canvases.
 - Seeded RNG for deterministic flicker (stable screenshots in tests).
 

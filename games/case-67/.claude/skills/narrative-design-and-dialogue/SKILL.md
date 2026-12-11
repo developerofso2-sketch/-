@@ -27,8 +27,8 @@ three endings chosen by the final report.
    emotional turn, hook into the next chapter.
 2. Plan the twist: Thomas Hale's own double-ring burn scar matches the killer's symbol. Seed it early
    (gloves he never removes, others glancing at his hand, burned-ring evidence) without stating it.
-3. Write nodes in `src/content/dialogues/chNN/<npc>.ts` — ids only; text in
-   `src/locales/ru/dialogue_chNN.json` and `en/...` with identical keys.
+3. Write nodes in `src/content/chapters/<npc>.ts` — ids only; text in
+   `src/locales/ru/chNN.json` and `en/...` with identical keys.
 4. Interrogations: each key NPC has 2–4 evidence topics that unlock new info or catch a lie
    (contradiction → creates `contradiction` evidence). Provide a generic in-character fallback.
 5. Branch budget: choices change tone/info, converge within 2–4 nodes; real consequences go to flags.
@@ -53,7 +53,7 @@ three endings chosen by the final report.
 - "Ask about" with no fallback → silent failure.
 
 ## 7. Tools & tech
-- `src/content/dialogues/`, `src/locales/{ru,en}/*.json`, dialogue runner in `src/game/`.
+- `src/content/chapters/`, `src/locales/{ru,en}/*.json`, dialogue runner in `src/game.ts + src/narrative/`.
 - `scripts/check-content.ts` (references, keys, reachability).
 - Installed `dialogue-systems` skill for generic runner patterns.
 

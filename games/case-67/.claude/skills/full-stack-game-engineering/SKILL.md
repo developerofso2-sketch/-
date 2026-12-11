@@ -23,7 +23,7 @@ adapters — without leaving half-wired layers behind.
 - Making features platform-safe (pause, autosave, back button).
 
 ## 4. Step-by-step method
-1. **Locate the layers.** Engine: `src/engine/` (loop, input, camera, renderer, lighting,
+1. **Locate the layers.** Engine: `src/core/ + src/render/ + src/world/` (loop, input, camera, renderer, lighting,
    particles). Art: `src/art/`. UI: `src/ui/` (DOM/CSS overlay). Audio: `src/audio/`.
    Content: `src/content/` (rooms, characters, evidence, dialogues, scripts per chapter).
    Text: `src/locales/{ru,en}/*.json`. Saves: `src/save/`. Platform: `src/platform/`.
