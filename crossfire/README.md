@@ -4,6 +4,7 @@
 Текущий этап: **STAGE 01 — играбельная тренировка** (v0.1.0). Всего этапов: 10.
 
 ![STAGE 01](docs/screenshots/stage01_contact_sheet.jpg)
+![Оружие](docs/screenshots/stage01_weapons.jpg)
 
 ## Что есть в игре сейчас
 - **Главное меню**: PLAY (выбор стороны T/CT, число целей 1–16, движущиеся цели, старт), SELECT MODE
@@ -12,10 +13,12 @@
   чувствительность обзора и прицела, инверсия Y, масштаб рендера, FPS). Настройки сохраняются в `user://settings.cfg`.
 - **TRAINING** на модели полигона пользователя (`assets/models/maps/polygon.glb`): три зоны —
   A (близко, западный зал), B (средне, дальний зал за барьером), C (длинный коридор до ~135 м).
-- **Игрок**: FPS-камера, ходьба, прыжок, присед (переключатель), прицел (переключатель, зум FOV), стрельба
-  hitscan с темпом/разбросом/магазином, перезарядка, оригинальный low-poly «тренировочный бластер».
+- **Игрок**: FPS-камера, ходьба, прыжок, присед (переключатель), прицел (переключатель, зум FOV), перезарядка.
+- **Оружие из папки пользователя** с руками `fps_arms.glb` (руки ставятся на рукоять/цевьё через TwoBoneIK3D):
+  основное по стороне — **T: AK-47, CT: M4A1** (автомат), **Glock-17** (полуавтомат, 17), **нож M9** (ближний удар 2,2 м).
+  Переключение: кнопка SWAP, клавиши 1/2/3 и Q. Все числа оружия — в `data/weapons/*.tres`.
 - **Мобильное управление** (мультитач): плавающий джойстик слева, зона обзора справа, кнопки ACTION (огонь,
-  удержание = автоогонь, свайп по кнопке тоже поворачивает камеру), AIM, JUMP, CROUCH, RELOAD. Учитываются
+  удержание = автоогонь, свайп по кнопке тоже поворачивает камеру), AIM, JUMP, CROUCH, RELOAD, SWAP. Учитываются
   вырезы экрана (safe area).
 - **Манекены** T/CT: здоровье, зоны попадания (голова ×2.5, корпус, конечности ×0.75), вспышка и отклонение
   при попадании, анимации idle / падение / подъём (созданы в Godot), полоска здоровья, часть целей движется.
@@ -36,7 +39,10 @@ scenes/player/           player.tscn
 scenes/targets/          target_dummy.tscn
 scripts/autoload/        Settings, GameManager (режимы, стороны, переходы), AudioManager (синтез звука)
 scripts/systems/         HitDetection, Hurtbox, HitInfo, Effects, AudioBuses
-scripts/player/          Player, FPSCamera, BlasterView
+scripts/player/          Player, FPSCamera
+scripts/weapons/         WeaponData, WeaponViewModel (руки + оружие, IK), HandAlign
+data/weapons/            m4a1, ak47, glock17, m9 (.tres)
+assets/models/           maps/polygon.glb, arms/fps_arms.glb, weapons/*.glb (AK-47 упрощён: 501k → 12k треуг.)
 scripts/targets/         TargetDummy, DummyVisual (заменяемая модель)
 scripts/ui/              HUD, MobileControls, HitMarker, Crosshair, SettingsPanel, UITheme
 scripts/menu/            MainMenu, MenuBackground, AgentPreview
@@ -61,6 +67,9 @@ godot --path .                   # запуск на ПК (мышь эмулир
 ## Лицензии и авторство
 - Карта: «Polygon» by frostychaos144 (Sketchfab), CC BY 4.0 — использована без изменения файла,
   исправления материалов и коллизий делаются при загрузке. Указано в SETTINGS → CREDITS.
-- Шрифты Oswald, Montserrat — SIL OFL. Остальное (агенты, бластер, укрытия, звуки, UI) — оригинальное.
+- Руки «fps arms» — DJMaesen; M4A1 — TORI106; AK-47 Kalashnikov — Jeyhun1985 (упрощён gltfpack);
+  Glock-17 — 5Nikitos5; M9 Bayonet — Kirill Filantyev. Все CC BY 4.0, указаны в SETTINGS → CREDITS.
+- Агенты T/CT из папки (модели из Counter-Strike 2) и USP-S/AWP «CS2» не используются: это графика чужой игры.
+- Шрифты Oswald, Montserrat — SIL OFL. Агенты-манекены, укрытия, звуки, UI — оригинальные.
 
 Статус и решения этапа: [docs/STAGE01_REPORT.md](docs/STAGE01_REPORT.md).

@@ -49,6 +49,8 @@ func _build_sounds() -> void:
 	_streams["jump"] = _noise_burst(0.12, 0.25, 900.0)
 	_streams["land"] = _noise_burst(0.1, 0.45, 300.0)
 	_streams["step"] = _noise_burst(0.06, 0.18, 500.0)
+	_streams["swing"] = _noise_burst(0.18, 0.35, 2200.0)
+	_streams["draw"] = _clicks([0.0, 0.12], 0.2)
 	_streams["spawn"] = _tone([[400.0, 0.0, 0.18, 0.3]], 0.2, 0.0, false, 900.0)
 
 func _to_stream(data: PackedFloat32Array) -> AudioStreamWAV:

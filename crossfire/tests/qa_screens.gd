@@ -29,6 +29,18 @@ func _ready() -> void:
 	add_child(tr)
 	for i in 30: await get_tree().process_frame
 	await shot("train_spawn")
+	for wi in tr.player.loadout.size():
+		tr.player.equip(wi, true)
+		for i in 12: await get_tree().process_frame
+		await shot("weapon_%s" % tr.player.weapon.id)
+	tr.player.equip(0, true)
+	if Settings.get_value("side") == "CT":
+		Settings.set_value("side", "T")
+		tr.player.set_loadout("T")
+		for i in 12: await get_tree().process_frame
+		await shot("weapon_%s" % tr.player.weapon.id)
+		Settings.set_value("side", "CT")
+		tr.player.set_loadout("CT")
 	# aim at a visible dummy, hit it (white marker), then finish it (red marker)
 	var d: TargetDummy = null
 	var space := tr.player.get_world_3d().direct_space_state
@@ -38,7 +50,7 @@ func _ready() -> void:
 		if not r.is_empty() and r.hurtbox and r.hurtbox.get_receiver() == x:
 			d = x
 			break
-	GameManager.config.spread_hip_deg = 0.0
+	tr.player.weapon.spread_hip_deg = 0.0
 	if d:
 		await _aim(tr.player, d.global_position + Vector3(0, 1.2, 0))
 		for i in 10: await get_tree().process_frame

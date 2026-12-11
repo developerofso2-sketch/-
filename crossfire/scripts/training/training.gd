@@ -56,7 +56,9 @@ func _ready() -> void:
 	hud.pause_toggled.connect(func(p): controls.release_all(); controls.enabled = not p)
 	get_viewport().size_changed.connect(_update_blockers.call_deferred)
 	hud.set_side(side)
-	hud.set_ammo(player.ammo, cfg.magazine_size)
+	player.weapon_changed.connect(hud.set_weapon)
+	hud.set_weapon(player.weapon)
+	hud.set_ammo(player.ammo, player.weapon.magazine_size)
 	hud.set_health(player.health, cfg.player_max_health)
 	_start()
 

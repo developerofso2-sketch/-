@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _test_restart()
 	await _test_movement_and_walls()
 	await _test_mobile_controls()
+	await _test_weapons()
 	await _test_navigation()
 	await _test_training_side("T", 16)
 	await _test_completion()
@@ -148,7 +149,9 @@ func _test_hits_and_markers() -> void:
 	check(d != null, "a dummy is visible from spawn")
 	if d == null: return
 	var hits_before := training.hits
-	cfg.spread_hip_deg = 0.0  # deterministic for the test
+	var w0: WeaponData = p.weapon
+	var spread0 := w0.spread_hip_deg
+	w0.spread_hip_deg = 0.0  # deterministic for the test
 	var got_damage := [false]
 	d.damaged.connect(func(_x, _i): got_damage[0] = true, CONNECT_ONE_SHOT)
 	await _aim_at(p, d.global_position + Vector3(0, 1.25, 0))
@@ -156,7 +159,7 @@ func _test_hits_and_markers() -> void:
 	await get_tree().process_frame
 	check(info != null and info.zone == "body", "body hit registered (zone=%s)" % (info.zone if info else "none"))
 	check(got_damage[0], "damaged signal emitted")
-	check(is_equal_approx(d.health, cfg.dummy_max_health - cfg.body_damage), "dummy lost %.0f HP -> %.0f" % [cfg.body_damage, d.health])
+	check(is_equal_approx(d.health, cfg.dummy_max_health - w0.damage), "%s: dummy lost %.0f HP -> %.0f" % [w0.display_name, w0.damage, d.health])
 	check(training.hits == hits_before + 1, "hit counter updated")
 	check(training.hud.hit_marker.is_showing(), "WHITE hitmarker shown on hit")
 	check(not training.hud.elim_marker.is_showing(), "red marker NOT shown on plain hit")
@@ -179,7 +182,7 @@ func _test_hits_and_markers() -> void:
 	await _aim_at(p, d.global_position + Vector3(0, 1.25, 0))
 	var again := p.fire_once()
 	check(again == null or again.target != d, "eliminated dummy ignores further hits")
-	cfg.spread_hip_deg = 0.9
+	w0.spread_hip_deg = spread0
 
 func _test_wall_blocks_shot() -> void:
 	print("-- world geometry blocks shots")
@@ -199,7 +202,7 @@ func _test_restart() -> void:
 	check(all_alive, "all dummies restored")
 	check(training.hits == 0 and training.shots == 0 and training.elapsed < 0.5, "stats and timer reset")
 	check(training.player.global_position.distance_to(training.map.player_spawn().global_position) < 0.6, "player back at spawn")
-	check(training.player.ammo == GameManager.config.magazine_size, "ammo refilled")
+	check(training.player.ammo == training.player.weapon.magazine_size, "ammo refilled (%d/%d %s)" % [training.player.ammo, training.player.weapon.magazine_size, training.player.weapon.id])
 
 func _test_movement_and_walls() -> void:
 	print("-- movement, jump, crouch, walls")
@@ -256,8 +259,8 @@ func _test_movement_and_walls() -> void:
 	# reload
 	p.ammo = 3
 	p.start_reload()
-	await get_tree().create_timer(GameManager.config.reload_time + 0.2).timeout
-	check(p.ammo == GameManager.config.magazine_size, "reload refills magazine")
+	await get_tree().create_timer(p.weapon.reload_time + 0.2).timeout
+	check(p.ammo == p.weapon.magazine_size, "reload refills magazine")
 	training.restart()
 	await _frames(3)
 
@@ -327,6 +330,51 @@ func _test_mobile_controls() -> void:
 	check(blk.size() == 2 and blk[0].size.x > 50, "HUD buttons registered as touch blockers")
 	training.restart()
 	await _frames(40)
+
+func _test_weapons() -> void:
+	print("-- weapons: user's models, loadout, switching, knife, semi-auto")
+	var p := training.player
+	var side := GameManager.player_side()
+	check(p.loadout.size() == 3, "loadout has 3 weapons")
+	check(p.loadout[0].id == ("ak47" if side == "T" else "m4a1"), "primary for %s is %s" % [side, p.loadout[0].display_name])
+	check(p.loadout[1].id == "glock17" and p.loadout[2].id == "m9", "secondary Glock-17, melee M9 bayonet")
+	var arms := p.view.find_children("Arms", "", true, false)
+	check(arms.size() == 1 and arms[0].scene_file_path.ends_with("fps_arms.glb"), "first-person arms are the user's fps_arms.glb")
+	check(p.view.find_children("ArmIK", "TwoBoneIK3D", true, false).size() == 1, "arms driven by TwoBoneIK3D")
+	var model: Node = p.view.find_children("Model", "", true, false)[0]
+	check(model.scene_file_path == p.weapon.model.resource_path, "held model is %s" % model.scene_file_path.get_file())
+	# switch via action
+	Input.action_press("switch_weapon"); await _frames(2); Input.action_release("switch_weapon"); await _frames(2)
+	check(p.weapon.id == "glock17", "SWAP goes to Glock-17")
+	model = p.view.find_children("Model", "", true, false)[0]
+	check(model.scene_file_path.ends_with("glock-17.glb"), "Glock model shown")
+	check(training.hud.weapon_label.text == "GLOCK-17" and training.hud.ammo_max_label.text == "/ 17", "HUD shows Glock and 17 rounds")
+	await get_tree().create_timer(GameManager.config.switch_time + 0.1).timeout
+	# semi-auto: holding fire shoots once
+	var s0 := training.shots
+	Input.action_press("fire"); await _frames(30); Input.action_release("fire"); await _frames(2)
+	check(training.shots - s0 == 1, "Glock is semi-automatic (1 shot per press, got %d)" % (training.shots - s0))
+	# knife
+	Input.action_press("weapon_3"); await _frames(2); Input.action_release("weapon_3")
+	await get_tree().create_timer(GameManager.config.switch_time + 0.1).timeout
+	check(p.weapon.melee and training.hud.ammo_label.text == "—", "knife equipped, no ammo shown")
+	var d: TargetDummy = null
+	for x in training.dummies:
+		if x.alive and not x.moving: d = x; break
+	p.global_position = d.global_position - d.global_transform.basis.z * -1.5 + Vector3(0, 0.1, 0)
+	p.velocity = Vector3.ZERO
+	await _frames(3)
+	await _aim_at(p, d.global_position + Vector3(0, 1.3, 0))
+	var info := p.fire_once()
+	check(info != null and is_equal_approx(info.damage, p.weapon.damage), "knife hits at 1.5 m for %.0f" % (info.damage if info else 0.0))
+	p.global_position = d.global_position + (p.global_position - d.global_position).normalized() * 6.0
+	await _frames(3)
+	await _aim_at(p, d.global_position + Vector3(0, 1.3, 0))
+	check(p.fire_once() == null, "knife does not reach 6 m")
+	Input.action_press("weapon_1"); await _frames(2); Input.action_release("weapon_1"); await _frames(2)
+	check(p.weapon.slot == "primary", "key 1 returns to the primary")
+	training.restart()
+	await _frames(4)
 
 func _test_navigation() -> void:
 	print("-- navigation flood fill (map passable, no leaks)")

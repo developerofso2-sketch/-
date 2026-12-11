@@ -34,6 +34,7 @@ func _ready() -> void:
 		{"id": "jump", "action": "jump", "label": "JUMP", "r": 72.0, "color": UITheme.HIGHLIGHT},
 		{"id": "crouch", "action": "crouch", "label": "CROUCH", "r": 60.0, "color": UITheme.ACCENT, "toggle": "crouching"},
 		{"id": "reload", "action": "reload", "label": "RELOAD", "r": 56.0, "color": UITheme.TEXT},
+		{"id": "swap", "action": "switch_weapon", "label": "SWAP", "r": 54.0, "color": UITheme.HIGHLIGHT},
 	]
 	for b in _buttons:
 		b["pressed"] = false
@@ -53,6 +54,7 @@ func _layout() -> void:
 		"jump": Vector2(W - 140, H - 175),
 		"crouch": Vector2(W - 310, H - 115),
 		"reload": Vector2(W - 470, H - 140),
+		"swap": Vector2(W - 120, H - 615),
 	}
 	for b in _buttons:
 		b["pos"] = pos[b.id]
@@ -226,5 +228,9 @@ func _draw() -> void:
 		if b.has("sub"):
 			var sw := _font.get_string_size(b.sub, HORIZONTAL_ALIGNMENT_CENTER, -1, 20).x
 			draw_string(_font, b.pos + Vector2(-sw * 0.5, 26), b.sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(txt_col, 0.75))
+		if b.id == "swap" and player and player.weapon:
+			var nm: String = player.weapon.display_name
+			var nw := _font.get_string_size(nm, HORIZONTAL_ALIGNMENT_CENTER, -1, 20).x
+			draw_string(_font, b.pos + Vector2(-nw * 0.5 - b.r - 14 - nw * 0.5, 8), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(UITheme.HIGHLIGHT, 0.9))
 		if b.id == "reload" and player and player.reloading:
 			draw_arc(b.pos, b.r + 8, -PI / 2, -PI / 2 + TAU * 0.999, 48, Color(UITheme.HIGHLIGHT, 0.9), 5.0, true)

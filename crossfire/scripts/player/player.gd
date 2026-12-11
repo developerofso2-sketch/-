@@ -13,6 +13,7 @@ signal shot_missed
 signal health_changed(value: float, max_value: float)
 signal aim_changed(aiming: bool)
 signal crouch_changed(crouching: bool)
+signal weapon_changed(weapon: WeaponData)
 
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.15
@@ -22,7 +23,12 @@ const EYE_CROUCH := 1.0
 var cfg: TrainingConfig
 var head: Node3D
 var camera: FPSCamera
-var view: BlasterView
+var view: WeaponViewModel
+var loadout: Array[WeaponData] = []
+var weapon: WeaponData
+var weapon_index := 0
+var _ammo_by_weapon: Dictionary = {}
+var _switch_lock := 0.0
 var col_shape: CollisionShape3D
 var capsule: CapsuleShape3D
 
@@ -62,11 +68,43 @@ func _ready() -> void:
 	camera.fov = cfg.fov_default; camera.target_fov = cfg.fov_default
 	head.add_child(camera)
 	camera.make_current()
-	view = BlasterView.new(); view.name = "Blaster"
+	view = WeaponViewModel.new(); view.name = "ViewModel"
 	camera.add_child(view)
 	health = cfg.player_max_health
-	ammo = cfg.magazine_size
+	set_loadout(GameManager.player_side())
 	spawn_transform = global_transform
+
+## Primary depends on the side: T -> AK-47, CT -> M4A1; then Glock-17 and M9 knife.
+func set_loadout(side: String) -> void:
+	loadout = [cfg.primary_t if side == "T" else cfg.primary_ct, cfg.secondary, cfg.melee]
+	_ammo_by_weapon.clear()
+	for w in loadout:
+		_ammo_by_weapon[w.id] = w.magazine_size
+	weapon = null  # fresh loadout: do not store the old magazine back
+	equip(0, true)
+
+func equip(index: int, instant := false) -> void:
+	index = clampi(index, 0, loadout.size() - 1)
+	if weapon and index == weapon_index and not instant:
+		return
+	if weapon:
+		_ammo_by_weapon[weapon.id] = ammo
+	reloading = false
+	weapon_index = index
+	weapon = loadout[index]
+	ammo = _ammo_by_weapon.get(weapon.id, weapon.magazine_size)
+	view.set_weapon(weapon)
+	if not instant:
+		view.play_draw(cfg.switch_time)
+		_switch_lock = cfg.switch_time
+		AudioManager.play("draw", -6.0)
+	if aiming and weapon.melee:
+		_set_aim(false)
+	weapon_changed.emit(weapon)
+	ammo_changed.emit(ammo, weapon.magazine_size)
+
+func next_weapon() -> void:
+	equip((weapon_index + 1) % loadout.size())
 
 func add_look(delta_px: Vector2) -> void:
 	_look_accum += delta_px
@@ -84,12 +122,11 @@ func respawn_at(t: Transform3D) -> void:
 	head.rotation.x = 0.0
 	velocity = Vector3.ZERO
 	health = cfg.player_max_health
-	ammo = cfg.magazine_size
 	reloading = false
 	shots_fired = 0
 	if aiming: _set_aim(false)
 	if crouching: _set_crouch(false)
-	ammo_changed.emit(ammo, cfg.magazine_size)
+	set_loadout(GameManager.player_side())
 	health_changed.emit(health, cfg.player_max_health)
 
 func _physics_process(delta: float) -> void:
@@ -98,6 +135,9 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("crouch"): _set_crouch(not crouching)
 		if Input.is_action_just_pressed("aim"): _set_aim(not aiming)
 		if Input.is_action_just_pressed("reload"): start_reload()
+		if Input.is_action_just_pressed("switch_weapon"): next_weapon()
+		for i in 3:
+			if Input.is_action_just_pressed("weapon_%d" % (i + 1)): equip(i)
 	_move(delta)
 	_handle_fire(delta)
 	var hspeed := Vector2(velocity.x, velocity.z).length()
@@ -127,6 +167,7 @@ func _move(delta: float) -> void:
 	var speed := cfg.walk_speed
 	if crouching: speed = cfg.crouch_speed
 	elif aiming: speed = cfg.aim_speed
+	speed *= weapon.move_speed_mult if weapon else 1.0
 	var target := dir * speed  # analog: joystick strength scales speed
 	var accel := cfg.acceleration * (1.0 if is_on_floor() else cfg.air_control)
 	var hv := Vector3(velocity.x, 0, velocity.z).move_toward(target, accel * delta)
@@ -168,66 +209,83 @@ func _can_stand() -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 func _set_aim(v: bool) -> void:
+	if v and weapon and weapon.melee:
+		return
 	aiming = v
 	camera.target_fov = cfg.fov_aim if v else cfg.fov_default
 	aim_changed.emit(v)
 
 func start_reload() -> void:
-	if reloading or ammo >= cfg.magazine_size:
+	if reloading or not weapon.uses_ammo() or ammo >= weapon.magazine_size:
 		return
 	reloading = true
-	reload_started.emit(cfg.reload_time)
-	view.play_reload(cfg.reload_time)
+	var w := weapon
+	reload_started.emit(w.reload_time)
+	view.play_reload(w.reload_time)
 	AudioManager.play("reload", -3.0)
-	await get_tree().create_timer(cfg.reload_time, false).timeout
-	if not reloading:
+	await get_tree().create_timer(w.reload_time, false).timeout
+	if not reloading or weapon != w:
 		return
-	ammo = cfg.magazine_size
+	ammo = w.magazine_size
 	reloading = false
-	ammo_changed.emit(ammo, cfg.magazine_size)
+	ammo_changed.emit(ammo, w.magazine_size)
 	reload_finished.emit()
 
 func _handle_fire(delta: float) -> void:
 	# fixed clock (never reset to "now") so the fire rate is frame-rate independent
-	_fire_clock = maxf(_fire_clock - delta, -cfg.fire_interval)
-	if not input_enabled or not Input.is_action_pressed("fire"):
+	_switch_lock = maxf(_switch_lock - delta, 0.0)
+	_fire_clock = maxf(_fire_clock - delta, -weapon.fire_interval)
+	if not input_enabled or not Input.is_action_pressed("fire") or _switch_lock > 0.0:
+		_fire_clock = maxf(_fire_clock, 0.0)
+		return
+	# semi-automatic weapons fire once per press
+	if not weapon.automatic and not Input.is_action_just_pressed("fire"):
 		_fire_clock = maxf(_fire_clock, 0.0)
 		return
 	while _fire_clock <= 0.0:
 		if reloading:
 			_fire_clock = 0.0
 			return
-		if ammo <= 0:
+		if weapon.uses_ammo() and ammo <= 0:
 			if Input.is_action_just_pressed("fire"):
 				AudioManager.play("empty")
 			start_reload()
 			_fire_clock = 0.0
 			return
 		fire_once()
-		_fire_clock += cfg.fire_interval
+		_fire_clock += weapon.fire_interval
+		if not weapon.automatic:
+			break
 
 ## One hitscan shot through the crosshair. Public so tests can drive it.
 func fire_once() -> HitInfo:
-	ammo -= 1
+	var w := weapon
+	if w.uses_ammo():
+		ammo -= 1
+		ammo_changed.emit(ammo, w.magazine_size)
 	shots_fired += 1
-	ammo_changed.emit(ammo, cfg.magazine_size)
 	var origin := camera.global_position
 	var fwd := -camera.global_transform.basis.z
 	var moving := Vector2(velocity.x, velocity.z).length() > 1.0
-	var spread := cfg.spread_aim_deg if aiming else cfg.spread_hip_deg
+	var spread := w.spread_aim_deg if aiming else w.spread_hip_deg
 	if moving: spread *= 1.8
 	if shots_fired == 1 or (aiming and not moving): spread *= 0.3
 	var dir := HitDetection.apply_spread(fwd, spread, _rng)
-	var res := HitDetection.cast(get_world_3d().direct_space_state, origin, dir, cfg.max_range, [get_rid()])
-	view.kick()
-	camera.kick(0.6 if aiming else 1.0)
-	AudioManager.play("shot", -4.0)
+	var res := HitDetection.cast(get_world_3d().direct_space_state, origin, dir, w.max_range, [get_rid()])
+	if w.melee:
+		view.play_swing()
+		AudioManager.play("swing", -3.0)
+	else:
+		view.kick(w.recoil_kick)
+		camera.kick((0.6 if aiming else 1.0) * w.recoil_kick)
+		AudioManager.play("shot", -4.0, w.shot_pitch)
 	shot_fired.emit()
-	var end := origin + dir * cfg.max_range
+	var end := origin + dir * w.max_range
 	if not res.is_empty():
 		end = res.position
-	Effects.tracer(get_tree().current_scene, view.muzzle_global(), end)
-	var info := HitDetection.resolve(res, cfg.body_damage, cfg, self)
+	if not w.melee:
+		Effects.tracer(get_tree().current_scene, view.muzzle_global(), end)
+	var info := HitDetection.resolve(res, w.damage, cfg, self)
 	if info:
 		Effects.impact(get_tree().current_scene, res.position, res.normal, Color(1, 0.35, 0.4) if info.eliminated else Color(1, 1, 1))
 		hit_registered.emit(info)

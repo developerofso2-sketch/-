@@ -283,7 +283,7 @@ func _build_settings() -> Control:
 	sc.add_child(inner)
 	var panel := PanelContainer.new(); inner.add_child(panel)
 	var sp := SettingsPanel.new(); panel.add_child(sp)
-	var cr := UITheme.label("CREDITS\nTraining map: “Polygon” by frostychaos144 (Sketchfab), CC BY 4.0 — used with material and collision fixes.\nFonts: Oswald, Montserrat (SIL Open Font License).\nAgents, blaster, props, sounds: original, made for CROSSFIRE.", 22, UITheme.MUTED, UITheme.body_font())
+	var cr := UITheme.label("CREDITS (all models CC BY 4.0, Sketchfab)\nTraining map: “Polygon” by frostychaos144 — material and collision fixes at load time.\nFPS arms: “fps arms” by DJMaesen.  M4A1 by TORI106.  AK-47 Kalashnikov by Jeyhun1985 (mesh simplified for mobile).\nGlock-17 by 5Nikitos5.  M9 Bayonet by Kirill Filantyev.\nFonts: Oswald, Montserrat (SIL Open Font License).\nTraining agents, props, sounds: original, made for CROSSFIRE.", 22, UITheme.MUTED, UITheme.body_font())
 	cr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	inner.add_child(cr)
 	return v

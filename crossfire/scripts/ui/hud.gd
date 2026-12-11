@@ -17,6 +17,7 @@ var targets_label: Label
 var acc_label: Label
 var ammo_label: Label
 var ammo_max_label: Label
+var weapon_label: Label
 var health_bar: ProgressBar
 var health_label: Label
 var side_badge: PanelContainer
@@ -170,9 +171,13 @@ func _build_bottom() -> void:
 	# ammo bottom-centre
 	var am := _chip(root)
 	am.anchor_left = 0.5; am.anchor_right = 0.5; am.anchor_top = 1.0; am.anchor_bottom = 1.0
-	am.offset_left = -130; am.offset_right = 130; am.offset_top = -120; am.offset_bottom = -30
+	am.offset_left = -170; am.offset_right = 170; am.offset_top = -150; am.offset_bottom = -30
+	var av := VBoxContainer.new(); av.add_theme_constant_override("separation", -6); am.add_child(av)
+	weapon_label = UITheme.label("", 22, UITheme.ACCENT, UITheme.body_font())
+	weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	av.add_child(weapon_label)
 	var ah := HBoxContainer.new(); ah.alignment = BoxContainer.ALIGNMENT_CENTER; ah.add_theme_constant_override("separation", 8)
-	am.add_child(ah)
+	av.add_child(ah)
 	ammo_label = UITheme.label("30", 54, UITheme.TEXT, UITheme.head_font())
 	ammo_max_label = UITheme.label("/ 30", 30, UITheme.MUTED, UITheme.head_font())
 	ammo_max_label.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -258,7 +263,15 @@ func set_stats(hits: int, shots: int, left: int, total: int) -> void:
 	targets_label.add_theme_color_override("font_color", UITheme.HIGHLIGHT if left <= 1 and total > 1 else UITheme.TEXT)
 	acc_label.text = "—" if shots == 0 else "%d%%" % roundi(100.0 * hits / shots)
 
+func set_weapon(w: WeaponData) -> void:
+	weapon_label.text = w.display_name
+
 func set_ammo(v: int, mx: int) -> void:
+	if mx <= 0:  # melee
+		ammo_label.text = "—"
+		ammo_max_label.text = ""
+		ammo_label.add_theme_color_override("font_color", UITheme.TEXT)
+		return
 	ammo_label.text = str(v)
 	ammo_max_label.text = "/ %d" % mx
 	ammo_label.add_theme_color_override("font_color", UITheme.PRIMARY if v <= mx / 5 else UITheme.TEXT)

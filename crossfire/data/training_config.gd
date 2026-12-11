@@ -11,16 +11,16 @@ extends Resource
 @export var moving_target_speed: float = 2.2   ## m/s along the rail
 @export var moving_target_travel: float = 3.0  ## half-length of the rail, metres
 
-@export_group("Arcade blaster")
-@export var body_damage: float = 34.0
+@export_group("Hit zones")
 @export var head_multiplier: float = 2.5
 @export var limb_multiplier: float = 0.75
-@export var fire_interval: float = 0.11        ## seconds between shots
-@export var magazine_size: int = 30
-@export var reload_time: float = 1.5
-@export var max_range: float = 250.0
-@export var spread_hip_deg: float = 0.9
-@export var spread_aim_deg: float = 0.15
+
+@export_group("Loadout")
+@export var primary_t: WeaponData = preload("res://data/weapons/ak47.tres")
+@export var primary_ct: WeaponData = preload("res://data/weapons/m4a1.tres")
+@export var secondary: WeaponData = preload("res://data/weapons/glock17.tres")
+@export var melee: WeaponData = preload("res://data/weapons/m9.tres")
+@export var switch_time: float = 0.35
 
 @export_group("Markers")
 @export var hitmarker_duration: float = 0.22

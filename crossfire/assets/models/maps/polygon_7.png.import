@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vqmaniaak0e2"
-path="res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.ctex"
+path.s3tc="res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.s3tc.ctex"
+path.etc2="res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fff614830348e7e74ef2473533e04cb4"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/maps/polygon_7.png"
-dest_files=["res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.ctex"]
+dest_files=["res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.s3tc.ctex", "res://.godot/imported/polygon_7.png-26ab02d36d3ec9562e5796e4375b6ffe.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
