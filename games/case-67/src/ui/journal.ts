@@ -1,5 +1,6 @@
 // Journal (case objectives, evidence, people, places) and the evidence viewers.
 import { characterDefs, chapters, evidence, rooms } from '../content/registry'
+import { eggs } from '../content/eggs'
 import { characters } from '../content/characters'
 import type { EvCategory, EvidenceDef } from '../content/types'
 import { input } from '../core/input'
@@ -284,7 +285,7 @@ function caseTab() {
   box.append(h('div', { class: 'label', style: { margin: '10px 0 8px' } }, t('ui.conclusions')))
   if (!ded.length) box.append(h('div', { class: 'empty' }, t('ui.noConclusions')))
   for (const id of ded) box.append(h('p', { style: { margin: '0 0 8px', textDecoration: state.board.refuted.includes(id) ? 'line-through' : 'none', color: state.board.refuted.includes(id) ? '#8e8879' : '#e6dfcf' }, html: `<b>${md(t(`ded.${id}.title`))}</b> — ${md(t(`ded.${id}.text`))}` }))
-  box.append(h('div', { class: 'label', style: { margin: '18px 0 8px' } }, t('ui.secrets', { n: state.eggs.length })))
+  box.append(h('div', { class: 'label', style: { margin: '18px 0 8px' } }, t('ui.secrets', { n: state.eggs.length, total: eggs.length })))
   box.append(h('div', { class: 'label', style: { margin: '4px 0 8px' } }, t('ui.playtime', { m: Math.floor(state.playtime / 60) })))
   return box
 }

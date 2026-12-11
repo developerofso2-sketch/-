@@ -53,7 +53,21 @@ export const sfx = {
   drone(seconds = 4) { audio.tone({ f: 55, d: seconds, g: 0.12, type: 'sawtooth', lp: 220, a: 1 }); audio.tone({ f: 58.3, d: seconds, g: 0.08, type: 'sawtooth', lp: 200, a: 1.2 }) },
   sting() { audio.tone({ f: 110, d: 2.2, g: 0.12, type: 'sawtooth', lp: 500, a: 0.02 }); audio.tone({ f: 116.5, d: 2.2, g: 0.1, type: 'sawtooth', lp: 500, a: 0.02 }); audio.burst({ d: 1.2, g: 0.08, f: 6000, q: 0.5, type: 'highpass' }) },
   egg() { for (const [i, f] of [659, 784, 988, 1319].entries()) audio.tone({ f, t: i * 0.09, d: 0.25, g: 0.03, type: 'square', lp: 3000 }) },
-  blip(pitch: number, wave: OscillatorType) { audio.tone({ f: pitch * rnd(0.94, 1.06), d: 0.045, g: 0.025, type: wave, lp: 1800 }) },
+  /** Retro "pixel voice" (matched to the reference clip): one 80 ms bloop per syllable, gliding up ~5%,
+   *  randomly on the base note or an octave above, soft near-sine timbre. Pitch is per character. */
+  blip(pitch: number, wave: OscillatorType) {
+    const ctx = audio.ctx
+    if (!ctx) return
+    const base = pitch * 3.6
+    const f = Math.random() < 0.3 ? base : base * 2.1
+    const t0 = ctx.currentTime
+    const o = ctx.createOscillator(); o.type = wave === 'sawtooth' ? 'square' : wave
+    o.frequency.setValueAtTime(f * 0.97, t0); o.frequency.linearRampToValueAtTime(f * 1.05, t0 + 0.075)
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = wave === 'square' || wave === 'sawtooth' ? 1600 : 2600
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.006); g.gain.setValueAtTime(0.07, t0 + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08)
+    o.connect(lp).connect(g).connect(audio.sfx); o.start(t0); o.stop(t0 + 0.09)
+  },
   car() { audio.burst({ d: 3, g: 0.12, f: 400, q: 0.6, kind: 'pink', a: 1.3, f2: 200 }) },
   drip() { audio.tone({ f: rnd(900, 1400), d: 0.12, g: 0.04, f2: 1800 }) },
   clank() { audio.tone({ f: rnd(140, 200), d: 0.6, g: 0.1, type: 'square', lp: 800 }); audio.burst({ d: 0.2, g: 0.12, f: 2200, q: 6 }) },

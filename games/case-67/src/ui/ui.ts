@@ -10,6 +10,8 @@ import { portraitURL } from '../art/portraits'
 import { sfx } from '../audio/sfx'
 import { audio } from '../audio/engine'
 import { h, md, uiRoot, wait } from './dom'
+import { eggs } from '../content/eggs'
+const eggsTotal = () => eggs.length
 
 type ChoiceView = { text: string; kind?: string; seen: boolean }
 let dlgEl: HTMLDivElement, nameEl: HTMLDivElement, lineEl: HTMLDivElement, moreEl: HTMLDivElement, portraitEl: HTMLImageElement
@@ -47,7 +49,7 @@ export const ui = {
       if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') && advance && !document.querySelector('.panel-bg, #board, #choices')) { e.preventDefault(); e.stopPropagation(); onAdvanceKey() }
     }, { capture: true })
     bus.on('toast', ({ text, kind }) => this.toast(text, kind))
-    bus.on('egg:found', () => { sfx.egg(); this.toast(t('ui.secretFound'), 'secret') })
+    bus.on('egg:found', ({ id }) => { sfx.egg(); this.toast(`${t(`egg.${id}.name`)} · ${state.eggs.length}/${eggsTotal()}`, 'secret') })
   },
   dialogueOpen(on: boolean) {
     dialogueDepth = Math.max(0, dialogueDepth + (on ? 1 : -1))
@@ -86,7 +88,7 @@ export const ui = {
       if (target > shown) {
         shown = Math.min(plain.length, target)
         el.innerHTML = md(plain.slice(0, shown)) + `<span style="opacity:0">${md(plain.slice(shown))}</span>`
-        if (voice && performance.now() - lastBlip > 70 / voice.rate && /[\p{L}]/u.test(plain[shown - 1] ?? '')) { sfx.blip(voice.pitch, voice.wave); lastBlip = performance.now() }
+        if (voice && performance.now() - lastBlip > 100 / voice.rate && /[\p{L}\d]/u.test(plain[shown - 1] ?? '')) { sfx.blip(voice.pitch, voice.wave); lastBlip = performance.now() }
       }
     }
     el.innerHTML = html
