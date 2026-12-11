@@ -27,7 +27,7 @@ const warn: string[] = []
 const err = (m: string) => errors.push(m)
 const required = new Set<string>()
 const need = (k: string) => required.add(k)
-const SCENES = new Set(['mirror', 'board', 'journal', 'train', 'intro'])
+const SCENES = new Set(['mirror', 'board', 'journal', 'train', 'intro', 'to_title'])
 const MUSIC = new Set(['none', 'title', 'investigation', 'tension', 'melancholy', 'daniel', 'mirror', 'ending', 'calm'])
 const objectiveIds = new Set(Object.values(reg.chapters).flatMap((c) => c.objectives.map((o) => o.id)))
 const flagsSet = new Set<string>()

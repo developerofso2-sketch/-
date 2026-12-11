@@ -23,3 +23,15 @@ export function register(c: ChapterContent) {
   comparisons.push(...(c.comparisons ?? []))
   if (c.chapter) chapters[c.chapter.n] = c.chapter
 }
+
+/** Later chapters add to rooms they don't own (a new door, a trigger, an NPC) without editing the owner's file. */
+export function extendRoom(id: string, add: Partial<Pick<RoomDef, 'props' | 'triggers' | 'npcs' | 'lights' | 'exits'>> & { spawns?: RoomDef['spawns'] }) {
+  const r = rooms[id]
+  if (!r) throw new Error(`extendRoom: room ${id} not registered yet (import order)`)
+  if (add.props) r.props.push(...add.props)
+  if (add.triggers) (r.triggers ??= []).push(...add.triggers)
+  if (add.npcs) (r.npcs ??= []).push(...add.npcs)
+  if (add.lights) (r.lights ??= []).push(...add.lights)
+  if (add.exits) (r.exits ??= []).push(...add.exits)
+  if (add.spawns) Object.assign(r.spawns, add.spawns)
+}

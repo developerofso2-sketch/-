@@ -17,6 +17,9 @@ The investigation turns into an investigation of Hale himself.
   illegally: among them the twins **Thomas and Daniel Hale**, 12. The fire door — cast iron with the mill emblem (two
   interlocked rings) — was locked from outside "to stop theft". One twin dragged the other out through the red-hot door; the
   survivor's left shoulder carries the emblem burned in: **two rings**.
+* **The nine dead:** adults Walter Green 48, Martha Doyle 39, Ivan Petrek 55, Samuel Oakley 61, Betty Lang 27; children from
+  St Brigid's Mary Flynn 13, Peter Ross 12, Joseph Kane 13, Daniel Hale 12 (RU: Уолтер Грин, Марта Дойл, Иван Петрек,
+  Сэмюэл Окли, Бетти Ланг, Мэри Флинн, Питер Росс, Джозеф Кейн, Дэниел Хейл). The shift list shows "Т. и Д. Хейл, 12".
 * The cover-up: an official report "accident, faulty wiring, nine adult workers" was signed by **Conrad Pell** (fire inspector),
   **Harold Vey** (night foreman, who had the key), **Dr Abel Fenn** (death certificates), **Agnes Whitlow** (Ledger editor,
   press statement) and **Simon Ashgrove** (owner's son, signed for his father).

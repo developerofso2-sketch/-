@@ -191,3 +191,4 @@ scenes.train = async () => {
   await new Promise<void>((res) => { const step = () => { const k = (performance.now() - t0) / 1000; cars.forEach((c, i) => (c.x = -90 - i * 84 + k * 260)); if (k < (r.w + 600) / 260) requestAnimationFrame(step); else res() }; step() })
   r.props = r.props.filter((p) => !cars.includes(p as never))
 }
+scenes.to_title = async () => { await new Promise((r) => setTimeout(r, 400)); location.reload() }

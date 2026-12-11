@@ -24,6 +24,7 @@ import { h, uiRoot } from './ui/dom'
 import { camera } from './render/camera'
 import { rooms } from './content/registry'
 import { check } from './narrative/state'
+import { toggleLink, give } from './investigation/investigation'
 
 bindGame(game)
 let closeTitle: (() => void) | null = null
@@ -75,7 +76,7 @@ async function boot() {
   showWorldBackdrop()
   closeTitle = showTitle({ continue: () => { const s = latestSlot(); if (s) void startFromSave(s) }, newGame: (s) => void newGame(s), load: (s) => void startFromSave(s), credits: () => void ui.credits() })
   platform.ready()
-  ;(window as unknown as { __case67: unknown }).__case67 = { game, state: () => state, runSteps, startChapter, rooms, check, writeSave, loadSave }
+  ;(window as unknown as { __case67: unknown }).__case67 = { game, state: () => state, runSteps, startChapter, rooms, check, writeSave, loadSave, toggleLink, give }
 }
 
 /** The title screen sits on top of the real engine: a rainy street, slowly panning. */
@@ -117,6 +118,7 @@ async function newGame(slot: Slot) {
   audio.unlock()
   setState(newState())
   state.vars.slot = ['auto', 's1', 's2', 's3'].indexOf(slot)
+  try { if (localStorage.getItem('case67.konami')) state.eggs.push('konami') } catch { /* ignore */ }
   closeTitle?.(); closeTitle = null
   game.active = false
   await playIntro(true)

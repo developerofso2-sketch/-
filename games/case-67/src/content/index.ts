@@ -1,3 +1,10 @@
 // Loads all content modules (side-effect registration) in chapter order.
 import './characters'
 import './chapters/ch1'
+import './chapters/ch2'
+import './chapters/ch3'
+import './chapters/ch4'
+import './chapters/ch5'
+import './chapters/ch6'
+import './chapters/ch7'
+import './chapters/ch8'

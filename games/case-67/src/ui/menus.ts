@@ -45,7 +45,21 @@ export function showTitle(actions: TitleActions): () => void {
     if (e.code === 'ArrowUp' || e.code === 'KeyW') { btns[(i - 1 + btns.length) % btns.length].focus(); sfx.hover(); e.preventDefault() }
   }
   window.addEventListener('keydown', key)
-  return () => { window.removeEventListener('keydown', key); el.style.transition = 'opacity 500ms'; el.style.opacity = '0'; setTimeout(() => el.remove(), 500) }
+  // ↑↑↓↓←→←→BA — "NOT THAT HALE" stamp (easter egg `konami`, credited to the next new game)
+  const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA']
+  let pos = 0
+  const konami = (e: KeyboardEvent) => {
+    pos = e.code === code[pos] ? pos + 1 : e.code === code[0] ? 1 : 0
+    if (pos < code.length) return
+    pos = 0
+    sfx.egg(); sfx.click()
+    try { localStorage.setItem('case67.konami', '1') } catch { /* private mode */ }
+    const stamp = h('div', { style: { position: 'absolute', left: '8vw', top: '26vh', border: '4px solid rgba(168,50,43,0.9)', color: 'rgba(168,50,43,0.95)', font: '700 28px/1 var(--f-mono)', padding: '8px 14px', transform: 'rotate(-12deg) scale(1.6)', opacity: '0', transition: 'all 260ms cubic-bezier(0.2,0.9,0.3,1.2)', letterSpacing: '0.12em', pointerEvents: 'none' } }, t('ui.konami'))
+    el.append(stamp)
+    requestAnimationFrame(() => { stamp.style.opacity = '1'; stamp.style.transform = 'rotate(-12deg) scale(1)' })
+  }
+  window.addEventListener('keydown', konami)
+  return () => { window.removeEventListener('keydown', key); window.removeEventListener('keydown', konami); el.style.transition = 'opacity 500ms'; el.style.opacity = '0'; setTimeout(() => el.remove(), 500) }
 }
 
 function slotPicker(mode: 'new' | 'load' | 'save', actions?: TitleActions) {
