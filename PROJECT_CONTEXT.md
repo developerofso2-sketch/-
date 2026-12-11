@@ -157,3 +157,8 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
     Golos/Oswald (✓ and → are NOT in Oswald; ✓ not in Golos). Graphic zones: above head (y 130) or on the sweater (y 1060),
     captions at y 1390 with black stroke (white sweater).
   - QA sheet: `tools/b3_sheet.py jN` (frame 0.8 s after each graphic). Lists grow row by row (no empty panel).
+
+## Other project in this repo: CROSSFIRE (game)
+`crossfire/` — Godot 4.7.2 Android FPS (separate from the reels studio). Stage 01 (playable TRAINING on the
+user's polygon.glb) done 2026-12-11. Restore tools: `bash crossfire/tools/setup_env.sh`; status, decisions and
+next steps: `crossfire/README.md`, `crossfire/docs/STAGE01_REPORT.md`.
