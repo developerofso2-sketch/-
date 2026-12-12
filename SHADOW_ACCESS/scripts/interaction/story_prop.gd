@@ -17,6 +17,7 @@ extends Interactable
 ##   {"trap": {"id": name, "at": [x,y,z], "radius": m, "npc": id or "", "toast": key, "sound": name}}
 ##        arm an accident: the first (listed) person who walks into it dies as an accident
 ##   {"noise": radius}                     people within radius come to look
+##   {"hide": node_name}                   remove a named level part (blinds, barrier)
 
 var def: Dictionary = {}
 var used := false
@@ -109,6 +110,11 @@ func apply_effects(effects: Array) -> void:
 				(n as NPC).lure(str(l.get("at", "")), float(l.get("wait", 30.0)), str(l.get("do", "work")))
 		if ef.has("trap") and w and w.has_method("arm_trap"):
 			w.arm_trap(ef["trap"])
+		if ef.has("hide") and w:
+			# remove a named part of the level (blinds, a barrier): visual and collision
+			var node: Node = w.level.root.find_child(str(ef["hide"]), true, false)
+			if node:
+				node.queue_free()
 		if ef.has("noise") and w:
 			for n in w.npcs:
 				var npc: NPC = n

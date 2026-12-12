@@ -473,7 +473,7 @@ func open_end() -> void:
 	v.add_child(UiTheme.title(Loc.t("end_title_ok"), 40))
 	_accent_line(v)
 	var oc := m.optional_counts()
-	var rank := Mission.rank_for(GameState.stats, oc.x, GameState.mission_time)
+	var rank := str(GameState.stats.get("rank_override", "")) if GameState.stats.has("rank_override") else Mission.rank_for(GameState.stats, oc.x, GameState.mission_time)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 40)
@@ -483,7 +483,12 @@ func open_end() -> void:
 		["end_time", "%d:%02d" % [int(GameState.mission_time) / 60, int(GameState.mission_time) % 60]],
 		["end_spotted", str(GameState.stats.get("spotted", 0))],
 		["end_alarms", str(GameState.stats.get("alarms", 0))],
-		["end_kills", str(GameState.stats.get("kills", 0))],
+		["end_targets", str(GameState.stats.get("target_kills", 0) + GameState.stats.get("accidents", 0))],
+		["end_collateral", str(maxi(0, int(GameState.stats.get("kills", 0)) - int(GameState.stats.get("target_kills", 0))))],
+		["end_accidents", str(GameState.stats.get("accidents", 0))],
+		["end_takedowns", str(GameState.stats.get("takedowns", 0))],
+		["end_shots", "%d · %d %s" % [int(GameState.stats.get("shots", 0)), int(GameState.stats.get("headshots", 0)), Loc.t("end_heads")]],
+		["end_longest", Loc.t("end_metres", [int(GameState.stats.get("longest_kill", 0))])],
 		["end_outfits", str(GameState.stats.get("outfit_changes", 0))],
 		["end_optional", "%d / %d" % [oc.x, oc.y]],
 		["end_exit", Loc.t("room_" + m.exit_used) if m.exit_used != "" else "—"],

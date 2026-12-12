@@ -319,6 +319,7 @@ func fire(from: Vector3, to: Vector3) -> Dictionary:
 		_cooldown = interval
 		return res
 	GameState.ammo_mag -= 1
+	GameState.stats["shots"] = int(GameState.stats.get("shots", 0)) + 1
 	_cooldown = interval
 	_flash_t = 0.05
 	_flash.visible = true
@@ -343,10 +344,18 @@ func fire(from: Vector3, to: Vector3) -> Dictionary:
 				side = Vector3.RIGHT
 			var up := side.cross(d).normalized()
 			d = (d + (side * cos(a) + up * sin(a)) * tan(r)).normalized()
-		var q := PhysicsRayQueryParameters3D.create(from, from + d * dist, 1 | 4 | 8)
+		# heavy rounds go through window glass (and break it); others stop at it
+		var pierce := bool(def.get("pierce_glass", false))
+		var q := PhysicsRayQueryParameters3D.create(from, from + d * dist, (1 | 8) if pierce else (1 | 4 | 8))
 		if owner_player:
 			q.exclude = [(owner_player as CollisionObject3D).get_rid()]
 		var hit := space.intersect_ray(q)
+		if pierce and i == 0:
+			var qg := PhysicsRayQueryParameters3D.create(from, (hit["position"] as Vector3) if not hit.is_empty() else from + d * dist, 4)
+			var gh := space.intersect_ray(qg)
+			if not gh.is_empty():
+				Sfx.play_at("glass_break", gh["position"], -2.0, 1.0, 30.0)
+				res["glass"] = true
 		if hit.is_empty():
 			continue
 		res["hit"] = true
@@ -364,6 +373,14 @@ func fire(from: Vector3, to: Vector3) -> Dictionary:
 			Sfx.play_at("bullet_impact", hit["position"], -6.0, randf_range(0.9, 1.1), 14.0)
 	for npc in per_npc.keys():
 		var killed: bool = (npc as NPC).take_hit(float(per_npc[npc][0]), owner_player)
+		if killed:
+			GameState.set_flag("kill_by_%s_%s" % [wid, (npc as NPC).npc_id])
+			var shot_dist := (npc as Node3D).global_position.distance_to(from)
+			if shot_dist >= 25.0:
+				GameState.set_flag("long_shot_" + (npc as NPC).npc_id)
+			GameState.stats["longest_kill"] = maxi(int(GameState.stats.get("longest_kill", 0)), int(shot_dist))
+			if bool(per_npc[npc][1]):
+				GameState.stats["headshots"] = int(GameState.stats.get("headshots", 0)) + 1
 		if res["npc"] == null or killed:
 			res["npc"] = npc
 			res["killed"] = killed or bool(res["killed"])

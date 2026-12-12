@@ -59,7 +59,8 @@
   ],
   "opens": [
    "tech",
-   "elevator"
+   "elevator",
+   "office_lift"
   ],
   "access_level": 2,
   "enforced_by": [
@@ -85,7 +86,8 @@
    "TECH"
   ],
   "opens": [
-   "elevator"
+   "elevator",
+   "office_lift"
   ],
   "access_level": 3,
   "enforced_by": [
@@ -204,7 +206,9 @@
    "PUBLIC",
    "OFFICE"
   ],
-  "opens": [],
+  "opens": [
+   "office_lift"
+  ],
   "access_level": 1,
   "enforced_by": [
    "office_manager"

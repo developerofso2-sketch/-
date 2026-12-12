@@ -12,7 +12,7 @@ const SOUNDS := [
 	"hit_kill", "hit_tick", "door_open",
 	"shot_revolver", "shot_smg", "shot_rifle", "shot_shotgun", "shot_sniper", "reload_rifle", "shotgun_pump",
 	"wire_pull", "struggle", "coin_throw", "chips", "ship_horn", "thunder",
-	"metal_drop", "crash", "zap", "glass_break", "phone_ring",
+	"metal_drop", "crash", "zap", "glass_break", "phone_ring", "explosion",
 ]
 const LOOPS := ["amb_cafe", "amb_room", "amb_city", "amb_hum", "amb_kitchen", "music_lounge", "music_menu", "music_alarm",
 	"amb_rain", "amb_rooftop", "amb_port", "amb_club"]

@@ -1,0 +1,57 @@
+{
+  "id": "monolith",
+  "level": "tower",
+  "npcs": "res://data/npc/npcs_tower.json",
+  "title_key": "mo_title",
+  "location_key": "loc_mo",
+  "intro_title_key": "mo_intro_title",
+  "intro_body_key": "mo_intro_body",
+  "intro_variants": [
+    {"if_campaign": {"rl_choice": "burn"}, "key": "mo_intro_burn"},
+    {"if_campaign": {"rl_accident": true}, "key": "mo_intro_accident"}
+  ],
+  "loadout": ["pistol_usp", "fiber_wire", "coin"],
+  "targets": ["rostov"],
+  "scoring": "marksman",
+  "listen": {"zone": "roof", "seconds": 10, "flags": ["mo_overheard"], "toast": "msg_mo_overheard", "start_toast": "msg_mo_listening", "speech_toast": "msg_mo_toast_now"},
+  "campaign_flags": {"mo_no_alarm": "no_alarm", "mo_sniper": "flag:kill_by_sniper_rostov", "mo_key": "item:transfer_key", "mo_overheard": "flag:mo_overheard"},
+  "debrief": {"title_key": "mo_debrief_title", "body_key": "mo_debrief_body",
+    "choice": {"flag": "mo_choice", "options": [
+      {"value": "freeze", "text_key": "mo_choice_freeze", "desc_key": "mo_choice_freeze_desc"},
+      {"value": "trace", "text_key": "mo_choice_trace", "desc_key": "mo_choice_trace_desc"}]}},
+  "props": [
+    {"id": "blinds", "pos": [9.0, 48.0, -16.8], "visual": "panel", "prompt_key": "act_mo_blinds", "restricted": true, "sound": "typing",
+     "effects": [{"hide": "Blinds_boardroom"}, {"flag": "mo_blinds_up"}, {"toast": "msg_mo_blinds"}]},
+    {"id": "call_board", "pos": [-12.0, 48.0, -14.2], "visual": "phone", "prompt_key": "act_mo_call", "need_key": "detail_mo_need_meeting",
+     "needs": {"flag": "mo_knows_window"}, "sound": "phone_ring",
+     "effects": [{"flag": "mo_called"}, {"toast": "msg_mo_called"}, {"lure": {"npc": "rostov", "at": "board_e", "wait": 45, "do": "phone"}}]},
+    {"id": "heater", "pos": [14.5, 56.4, 7.0], "visual": "valve", "prompt_key": "act_mo_heater", "need_key": "detail_need_wrench",
+     "needs": {"item": "wrench"}, "restricted": true, "sound": "metal_drop",
+     "effects": [{"flag": "mo_heater"}, {"toast": "msg_mo_heater"},
+                 {"trap": {"id": "heater", "at": [13.2, 56.4, 6.0], "radius": 1.5, "npc": "rostov", "toast": "msg_mo_boom", "sound": "explosion"}}]},
+    {"id": "laptop", "pos": [14.8, 52.2, 14.3], "visual": "laptop", "prompt_key": "act_mo_laptop", "restricted": true, "sound": "typing", "marker_y": 1.0,
+     "effects": [{"item": "transfer_key"}, {"read": ["read_mo_key_title", "read_mo_key_body"]}]}
+  ],
+  "objectives": [
+    {"id": "elim_rostov", "main": true, "title_key": "mo_obj_rostov", "desc_key": "mo_obj_rostov_desc", "requires": [],
+     "hint_key": "hint_mo_rostov", "complete": {"any": [{"npc_dead": "rostov"}]}},
+    {"id": "get_key", "main": true, "title_key": "mo_obj_key", "desc_key": "mo_obj_key_desc", "requires": [],
+     "marker": [14.8, 53.2, 14.3], "hint_key": "hint_mo_key", "complete": {"any": [{"item": "transfer_key"}]}},
+    {"id": "escape", "main": true, "title_key": "mo_obj_escape", "desc_key": "mo_obj_escape_desc", "requires": ["elim_rostov", "get_key"],
+     "marker": [52.0, 48.0, -12.0], "hint_key": "hint_mo_escape", "complete": {"any": [{"zone": "exit_taxi"}, {"zone": "exit_garage"}, {"zone": "exit_hoist"}]}},
+    {"id": "opt_rifle", "main": false, "title_key": "mo_opt_rifle", "desc_key": "mo_opt_rifle_desc", "requires": [],
+     "marker": [32.0, 48.6, 6.0], "complete": {"any": [{"item": "sniper"}]}},
+    {"id": "opt_blinds", "main": false, "title_key": "mo_opt_blinds", "desc_key": "mo_opt_blinds_desc", "requires": [],
+     "marker": [9.0, 49.2, -16.8], "complete": {"any": [{"flag": "mo_blinds_up"}]}},
+    {"id": "opt_sniper", "main": false, "title_key": "mo_opt_sniper", "desc_key": "mo_opt_sniper_desc", "requires": [],
+     "complete": {"any": [{"flag": "long_shot_rostov"}]}},
+    {"id": "opt_accident", "main": false, "title_key": "mo_opt_accident", "desc_key": "mo_opt_accident_desc", "requires": [],
+     "marker": [14.5, 57.4, 7.0], "complete": {"any": [{"npc_accident": "rostov"}]}},
+    {"id": "opt_overhear", "main": false, "title_key": "mo_opt_overhear", "desc_key": "mo_opt_overhear_desc", "requires": [],
+     "marker": [12.0, 56.4, 9.8], "complete": {"any": [{"flag": "mo_overheard"}]}},
+    {"id": "opt_clean", "main": false, "title_key": "obj_opt_clean", "desc_key": "obj_opt_clean_desc", "requires": [],
+     "complete": {"any": [{"mission_end_no_collateral": true}]}, "fail_on_collateral": true},
+    {"id": "opt_silent", "main": false, "title_key": "obj_opt_silent", "desc_key": "obj_opt_silent_desc", "requires": [],
+     "complete": {"any": [{"mission_end_without_alarm": true}]}, "fail_on_alarm": true}
+  ]
+}

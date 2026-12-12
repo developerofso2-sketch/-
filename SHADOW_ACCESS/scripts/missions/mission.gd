@@ -216,7 +216,11 @@ func _finish() -> void:
 				_set_state(o["id"], State.COMPLETED if int(GameState.stats.get("alarms", 0)) == 0 else State.FAILED, false)
 	Sfx.play_ui("mission_done")
 	var oc := optional_counts()
-	Campaign.record(str(data.get("id", GameState.mission_id)), data, rank_for(GameState.stats, oc.x, GameState.mission_time))
+	var rank := rank_for(GameState.stats, oc.x, GameState.mission_time)
+	if str(data.get("scoring", "")) == "marksman":
+		rank = marksman_rank(GameState.stats)
+	GameState.stats["rank_override"] = rank
+	Campaign.record(str(data.get("id", GameState.mission_id)), data, rank)
 	Events.mission_completed.emit()
 
 
@@ -247,5 +251,20 @@ static func rank_for(stats: Dictionary, optional_done: int, time_s: float) -> St
 	if alarms == 0 and spotted <= 6:
 		return "rank_pro"
 	if alarms <= 1:
+		return "rank_agent"
+	return "rank_rookie"
+
+
+## Mission 3 scoring: the clean shot. Few shots, a long distance, no alarm, no collateral.
+static func marksman_rank(stats: Dictionary) -> String:
+	var shots := int(stats.get("shots", 0))
+	var dist := int(stats.get("longest_kill", 0))
+	var alarms := int(stats.get("alarms", 0))
+	var coll := maxi(0, int(stats.get("kills", 0)) - int(stats.get("target_kills", 0)))
+	if coll == 0 and alarms == 0 and shots <= 1 and dist >= 25:
+		return "rank_shadow"
+	if coll == 0 and alarms <= 1 and shots <= 3:
+		return "rank_pro"
+	if coll <= 1 and alarms <= 2:
 		return "rank_agent"
 	return "rank_rookie"

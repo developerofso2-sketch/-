@@ -83,7 +83,8 @@
   "sound": "shot_rifle",
   "reload_sound": "reload_rifle",
   "icon": "rifle",
-  "grip": 0.2
+  "grip": 0.2,
+  "pierce_glass": false
  },
  "shotgun": {
   "model": "res://assets/models/weapons/shotgun.fbx",
@@ -128,6 +129,7 @@
   "reload_sound": "reload_rifle",
   "icon": "sniper",
   "bore": 0.13,
-  "grip": 0.3
+  "grip": 0.3,
+  "pierce_glass": true
  }
 }

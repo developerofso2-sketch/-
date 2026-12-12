@@ -1,0 +1,186 @@
+{
+ "mo_assistant": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_as_a",
+    "choices": [
+     {
+      "text": "dlg_mo_as_c_meet",
+      "next": "m"
+     },
+     {
+      "text": "dlg_mo_as_c_roof",
+      "next": "r"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "m": {
+    "text": "dlg_mo_as_m",
+    "effects": [
+     {
+      "flag": "mo_knows_window"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   },
+   "r": {
+    "text": "dlg_mo_as_r",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "mo_tech": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_te_a",
+    "choices": [
+     {
+      "text": "dlg_mo_te_c_blinds",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_mo_te_b",
+    "effects": [
+     {
+      "flag": "hint_mo_blinds"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "mo_foreman": {
+  "start": "a",
+  "start_if": [
+   {
+    "if_outfit": "dockworker",
+    "node": "own"
+   }
+  ],
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_fo_a",
+    "choices": [
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "own": {
+    "text": "dlg_mo_fo_own",
+    "effects": [
+     {
+      "flag": "hint_mo_wrench"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "mo_guard": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_gu_a",
+    "choices": [
+     {
+      "text": "dlg_mo_gu_c_up",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_mo_gu_b",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "mo_receptionist": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_re_a",
+    "choices": [
+     {
+      "text": "dlg_mo_re_c_pass",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_mo_re_b",
+    "effects": [
+     {
+      "flag": "hint_mo_pass"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "mo_rostov": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_mo_ro_a",
+    "choices": [
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   }
+  }
+ }
+}

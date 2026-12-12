@@ -47,4 +47,12 @@ static func key_hint(lock_tag: String) -> String:
 			return Loc.t("hint_need_suite")
 		"guest_room":
 			return Loc.t("hint_guest_room")
+		"office_lift":
+			return Loc.t("hint_need_office_lift")
+		"exec":
+			return Loc.t("hint_need_exec")
+		"boss_office", "cash":
+			return Loc.t("hint_need_lotus_key")
+		"staff":
+			return Loc.t("hint_need_staff")
 	return Loc.t("hint_locked")

@@ -295,5 +295,37 @@
   "grants_zones": [],
   "opens": [],
   "read_key": "read_rl_ledger_body"
+ },
+ "office_pass": {
+  "name_key": "item_office_pass",
+  "desc_key": "item_office_pass_desc",
+  "category": "passes",
+  "grants_zones": [
+   "OFFICE"
+  ],
+  "opens": [
+   "office_lift"
+  ]
+ },
+ "exec_card": {
+  "name_key": "item_exec_card",
+  "desc_key": "item_exec_card_desc",
+  "category": "passes",
+  "grants_zones": [
+   "OFFICE",
+   "SECURE"
+  ],
+  "opens": [
+   "exec",
+   "office_lift",
+   "staff"
+  ]
+ },
+ "transfer_key": {
+  "name_key": "item_transfer_key",
+  "desc_key": "item_transfer_key_desc",
+  "category": "mission",
+  "grants_zones": [],
+  "opens": []
  }
 }
