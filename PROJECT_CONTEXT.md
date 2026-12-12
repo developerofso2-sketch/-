@@ -169,3 +169,17 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   - Open words: j30 «балық емес» (ASR «қал емес»), Laura's lines partly captioned; j29 «сегізінде».
   - `finish_job.py --ceiling` (−2.5 used), `build/sfx/overrides.json` gain offsets per cue time; `tools/gaps.py`
     lists quiet speech gaps to pick cut points.
+- **Batch 5** (2026-12-12, Drive folder 1dBnkD…; the folder held 4 sources, not 5): IMG_4014/4015/4016/4019 (same trader,
+  pink blazer, blue studio, all ads for 20:00 joint trading → «Подробнее» → form → Telegram). 7 user references in
+  `refs/src/b5/r1…r7`, analysed in `jobs/b5/brief.md`. Five reels j31–j35, each in a different reference language:
+  j31 step cards (r3/r4), j32 behind-subject + lime (r6), j33 explainer cards (r4/r5), j34 moody Playfair + B&W (r2/r5),
+  j35 best-of typographic triads (r1). Deliveries `deliveries/b5_1_j31.mp4` … `b5_5_j35.mp4`.
+  - Engine `jobs/b5/lib5.py`: hand-written caption TEXT with `|` chunks, timed 1:1 to ASR words through `build/map.json`
+    (`word{n}` consumes n words, `~` hides one, `*x*` accent, `!` keyword chunk, `_` joins words). Fails loudly when
+    the text and the words drift apart. Also the page skeleton, caps animation and the shared SFX map.
+  - Render with `--video-bitrate 16M`: a plain `--quality delivery` render of mostly flat graphics came out at 8.6 Mbps.
+  - Grades `soft` (bright studio) and `moody` added to `tools/cut_multi.py`.
+  - Lesson: scaling `#cam` (punch-in) also scales behind-subject text inside it → size/position that text for the
+    punched scale (j32: 250 px at top 300 under a 1.3–1.42 punch).
+  - Lesson: white captions over full-screen white cards vanish → flip the caption layer's class to ink while a card is up.
+  - Words flagged to the user: «жіберем», «тейкке жетті», «инфоцыгандардың», «тапқыңыз келсе», «трейдингпен»; «90–95 %» confirmed by both models.

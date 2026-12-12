@@ -1,0 +1,35 @@
+{
+ "grade": "soft",
+ "pieces": [
+  [
+   "sources/b5/IMG_4019.MOV",
+   23.96,
+   30.45,
+   "A"
+  ],
+  [
+   "sources/b5/IMG_4016.MOV",
+   4.46,
+   9.45,
+   "B"
+  ],
+  [
+   "sources/b5/IMG_4015.MOV",
+   14.8,
+   22.3,
+   "C"
+  ],
+  [
+   "sources/b5/IMG_4015.MOV",
+   23.14,
+   28.43,
+   "D"
+  ],
+  [
+   "sources/b5/IMG_4014.MOV",
+   3.7,
+   12.02,
+   "E"
+  ]
+ ]
+}

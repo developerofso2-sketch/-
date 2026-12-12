@@ -14,6 +14,10 @@ GRADES = {
     "warm": "eq=contrast=1.06:saturation=1.08:gamma=0.98,colorbalance=rs=0.02:bs=-0.03:rh=0.03:bh=-0.03,vignette=angle=PI/5:mode=forward",
     # cinematic doc: cooler shadows, warm skin, softer saturation, deeper contrast, film vignette
     "film": "eq=contrast=1.09:saturation=0.94:gamma=0.97,colorbalance=rs=-0.04:gs=-0.01:bs=0.05:rm=0.02:bm=-0.02:rh=0.03:bh=-0.04,vignette=angle=PI/4.5:mode=forward",
+    # bright studio: tame pink skin + blown highlights, a touch of contrast, neutral (b5 studio sources)
+    "soft": "eq=contrast=1.06:saturation=0.93:gamma=0.96,colorbalance=rs=-0.02:gs=0.0:bs=0.01:rh=-0.03:gh=-0.01:bh=0.01,vignette=angle=PI/5:mode=forward",
+    # moody editorial: darker mids, desaturated, heavier vignette (ref r2/r5 look)
+    "moody": "eq=contrast=1.12:saturation=0.82:gamma=0.90,colorbalance=rs=-0.03:bs=0.03:rh=-0.02:bh=0.02,vignette=angle=PI/3.6:mode=forward",
     "none": "null",
 }
 grade = GRADES[spec.get("grade", "warm")]

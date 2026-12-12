@@ -1,0 +1,41 @@
+{
+ "grade": "moody",
+ "pieces": [
+  [
+   "sources/b5/IMG_4019.MOV",
+   0.95,
+   5.46,
+   "A"
+  ],
+  [
+   "sources/b5/IMG_4019.MOV",
+   5.46,
+   11.28,
+   "B"
+  ],
+  [
+   "sources/b5/IMG_4019.MOV",
+   11.28,
+   14.22,
+   "C"
+  ],
+  [
+   "sources/b5/IMG_4019.MOV",
+   16.46,
+   23.96,
+   "D"
+  ],
+  [
+   "sources/b5/IMG_4019.MOV",
+   23.96,
+   30.45,
+   "E"
+  ],
+  [
+   "sources/b5/IMG_4019.MOV",
+   30.45,
+   40.9,
+   "G"
+  ]
+ ]
+}

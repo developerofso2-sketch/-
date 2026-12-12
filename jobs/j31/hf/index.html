@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Onest KZ";src:url(assets/fonts/onest.ttf) format("truetype");font-weight:100 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:540px 820px}
+#cam video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;text-align:center;opacity:0;white-space:nowrap}
+
+.cap{top:1270px}
+.cap .in{display:inline-block;font:700 74px/1.1 "Golos KZ";color:#fff;letter-spacing:-.01em;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.cap.k .in{font:600 118px/1 "Oswald KZ";letter-spacing:.01em;text-transform:uppercase}
+.cap .a{color:#7FB2FF}
+.cap.k .a{color:#fff;background:#2F6BFF;padding:4px 22px 8px;border-radius:14px;text-shadow:none;box-shadow:0 14px 40px rgba(47,107,255,.35)}
+#cl.ink .cap .in{color:#111;text-shadow:none}
+#cl.ink .cap .a{color:#2F6BFF}
+#cl.ink .cap.k .a{color:#fff;background:#2F6BFF;box-shadow:none}
+#top{position:absolute;left:84px;top:150px;opacity:0}
+#top small{display:block;font:500 40px/1 "Golos KZ";color:#fff;letter-spacing:.02em;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+#top b{display:block;font:500 210px/1 "Oswald KZ";color:#fff;letter-spacing:-.01em;margin-top:6px;text-shadow:0 8px 40px rgba(0,0,0,.3)}
+.card{position:absolute;inset:0;background:#F4F4F1;opacity:0;overflow:hidden}
+.card .grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);
+  background-size:90px 90px}
+.pill{position:absolute;left:84px;top:200px;display:flex;align-items:center;gap:22px}
+.pill i{font:normal 700 40px/1 "Onest KZ";color:#fff;background:#2F6BFF;border-radius:40px;padding:14px 26px 16px}
+.pill span{font:500 40px/1 "Golos KZ";color:#666}
+.h{position:absolute;left:84px;top:300px;font:500 112px/1.02 "Golos KZ";color:#111;letter-spacing:-.035em}
+.h em{font-style:normal;color:#2F6BFF}
+.ui{position:absolute;left:50%;top:760px;transform:translateX(-50%)}
+#btn{width:720px;background:#111;color:#fff;border-radius:34px;padding:44px 0 48px;text-align:center;font:700 66px "Onest KZ";position:relative;overflow:hidden;
+  box-shadow:0 30px 70px rgba(0,0,0,.18)}
+#btn .rip{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;background:rgba(255,255,255,.28);opacity:0}
+#hand{position:absolute;left:470px;top:880px;width:150px;opacity:0}
+#form{width:800px;background:#fff;border-radius:40px;padding:46px 46px 50px;box-shadow:0 30px 80px rgba(0,0,0,.12)}
+#form label{display:block;font:600 34px "Golos KZ";color:#888;margin:30px 0 14px 6px}
+#form label:first-child{margin-top:0}
+#form .row{height:100px;border-radius:22px;background:#F1F2F4;display:flex;align-items:center;padding:0 30px;font:600 46px "Onest KZ";color:#111}
+#form .fill{white-space:nowrap;overflow:hidden;width:0}
+#form .car{width:4px;height:52px;background:#2F6BFF;margin-left:4px;opacity:0}
+#form .ok{margin-left:auto;width:58px;height:58px;border-radius:50%;background:#22C55E;display:flex;align-items:center;justify-content:center;opacity:0}
+#chat{width:820px}
+#chat .head{display:flex;align-items:center;gap:30px;background:#fff;border-radius:40px;padding:34px 40px;box-shadow:0 30px 80px rgba(0,0,0,.12)}
+#chat .av{width:130px;height:130px;border-radius:50%;background:#2F9BE0;display:flex;align-items:center;justify-content:center;flex:none}
+#chat .t b{display:block;font:700 54px "Onest KZ";color:#111}
+#chat .t span{font:500 38px "Golos KZ";color:#22A04B}
+#chat .msg{margin:36px 0 0 0;display:inline-block;background:#fff;border-radius:34px 34px 34px 10px;padding:28px 36px;font:600 44px "Golos KZ";color:#111;
+  box-shadow:0 20px 50px rgba(0,0,0,.1);opacity:0}
+#chat .msg u{color:#2F6BFF;text-decoration:none}
+#bub{position:absolute;left:90px;top:220px;opacity:0;display:flex;align-items:center;gap:22px;background:rgba(255,255,255,.95);border-radius:36px;
+  padding:24px 34px 26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#bub .ic{width:84px;height:84px;border-radius:50%;background:#2F9BE0;display:flex;align-items:center;justify-content:center}
+#bub b{display:block;font:700 40px "Onest KZ";color:#111}
+#bub span{font:500 34px "Golos KZ";color:#2F6BFF}
+#end{position:absolute;inset:0;background:#F4F4F1;opacity:0}
+#end .grid{position:absolute;inset:-2px;background-image:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:90px 90px}
+#end .k{position:absolute;left:84px;top:430px;font:500 44px "Golos KZ";color:#666}
+#end .big{position:absolute;left:72px;top:490px;font:500 330px/1 "Oswald KZ";color:#111;letter-spacing:-.02em}
+#end .sub{position:absolute;left:84px;top:860px;font:500 92px/1.05 "Golos KZ";color:#111;letter-spacing:-.03em}
+#end .sub em{font-style:normal;color:#2F6BFF}
+#end .go{position:absolute;left:84px;top:1180px;background:#111;color:#fff;border-radius:30px;padding:34px 70px 38px;font:700 58px "Onest KZ";overflow:hidden}
+#end .go .sh{position:absolute;top:-20%;bottom:-20%;width:120px;left:-160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+#end .steps{position:absolute;left:84px;top:1400px;font:500 40px/1.6 "Golos KZ";color:#666}
+
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="18.7" data-width="1080" data-height="1920">
+  <div id="cam">
+    <video id="src" class="clip" src="assets/edit.mp4" data-start="0" data-duration="16.8" data-track-index="0" data-has-audio="true"></video>
+
+  </div>
+
+  <div class="layer clip" id="g" data-start="0" data-duration="18.7" data-track-index="2">
+    <div id="top"><small>бүгін кешкі</small><b>20:00</b></div>
+    <div id="bub"><div class="ic"><svg viewBox="0 0 24 24" width="46" height="46"><path d="M3.5 11.4l15.6-6.3c.8-.3 1.5.4 1.3 1.2l-2.7 12.6c-.2.9-1.2 1.2-1.9.7l-4.3-3.2-2.2 2.1c-.3.3-.8.1-.8-.3v-3l7-6.4-8.7 5.4-3.6-1.2c-.8-.3-.8-1.4.3-1.6z" fill="#fff"/></svg></div><div><b>Жабық чат</b><span>сілтеме жіберілді</span></div></div>
+    <div class="card" id="k1"><div class="grid"></div>
+      <div class="pill"><i>#1</i><span>қадам</span></div><div class="h">Батырманы<br><em>басыңыз</em></div>
+      <div class="ui"><div id="btn">Подробнее<div class="rip"></div></div></div><svg id="hand" viewBox="0 0 64 80"><path d="M24 6c3 0 5 2 5 5v22l3-1c3-1 6 1 6 4l1-1c3-1 6 1 6 4l1 0c3-1 6 1 6 4v17c0 10-8 17-18 17h-4c-7 0-12-4-15-10L7 49c-1-3 0-5 3-6 2-1 4 0 6 2l3 5V11c0-3 2-5 5-5z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <div class="card" id="k2"><div class="grid"></div>
+      <div class="pill"><i>#2</i><span>қадам</span></div><div class="h">Форманы<br><em>толтырыңыз</em></div>
+      <div class="ui"><div id="form"><label>Аты-жөні</label><div class="row"><span class="fill" id="f1">Сіздің атыңыз</span><span class="car" id="car1"></span><span class="ok" id="ok1"><svg viewBox="0 0 24 24" width="36" height="36"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <label>Телефон</label><div class="row"><span class="fill" id="f2">+7 ••• ••• •• ••</span><span class="car" id="car2"></span><span class="ok" id="ok2"><svg viewBox="0 0 24 24" width="36" height="36"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></div></div>
+    <div class="card" id="k3"><div class="grid"></div>
+      <div class="pill"><i>#3</i><span>қадам</span></div><div class="h">Чатқа<br><em>өтіңіз</em></div>
+      <div class="ui"><div id="chat"><div class="head"><div class="av"><svg viewBox="0 0 24 24" width="70" height="70"><path d="M3.5 11.4l15.6-6.3c.8-.3 1.5.4 1.3 1.2l-2.7 12.6c-.2.9-1.2 1.2-1.9.7l-4.3-3.2-2.2 2.1c-.3.3-.8.1-.8-.3v-3l7-6.4-8.7 5.4-3.6-1.2c-.8-.3-.8-1.4.3-1.6z" fill="#fff"/></svg></div><div class="t"><b>Жабық чат</b><span>● онлайн</span></div></div>
+        <div class="msg" id="m1">Сағат <u>20:00</u> — бірге сауда</div></div></div></div>
+  </div>
+  <div class="layer clip" id="cl" data-start="0" data-duration="18.7" data-track-index="3">
+<div class="cap w" id="c0"><span class="in" style="font-size:74px">кешкі сағат</span></div>
+<div class="cap k" id="c1"><span class="in" style="font-size:118px"><span class="a">сегізде</span></span></div>
+<div class="cap w" id="c2"><span class="in" style="font-size:74px">бірге отырып</span></div>
+<div class="cap w" id="c3"><span class="in" style="font-size:74px">сауда жасайтын</span></div>
+<div class="cap w" id="c4"><span class="in" style="font-size:74px">боламыз</span></div>
+<div class="cap w" id="c5"><span class="in" style="font-size:74px">ол үшін</span></div>
+<div class="cap w" id="c6"><span class="in" style="font-size:74px">«подробный»</span></div>
+<div class="cap w" id="c7"><span class="in" style="font-size:74px">батырмасын</span></div>
+<div class="cap w" id="c8"><span class="in" style="font-size:74px">басып</span></div>
+<div class="cap w" id="c9"><span class="in" style="font-size:74px">сізге</span></div>
+<div class="cap w" id="c10"><span class="in" style="font-size:74px">форма шығады</span></div>
+<div class="cap w" id="c11"><span class="in" style="font-size:74px">ол формаға</span></div>
+<div class="cap w" id="c12"><span class="in" style="font-size:74px">аты-жөніңізді</span></div>
+<div class="cap w" id="c13"><span class="in" style="font-size:74px">және де</span></div>
+<div class="cap w" id="c14"><span class="in" style="font-size:74px">телефон</span></div>
+<div class="cap w" id="c15"><span class="in" style="font-size:74px">нөміріңізді</span></div>
+<div class="cap w" id="c16"><span class="in" style="font-size:74px">толтыру</span></div>
+<div class="cap w" id="c17"><span class="in" style="font-size:74px">арқылы</span></div>
+<div class="cap k" id="c18"><span class="in" style="font-size:118px"><span class="a">телеграм</span></span></div>
+<div class="cap w" id="c19"><span class="in" style="font-size:74px">чатқа өтесіз</span></div>
+<div class="cap w" id="c20"><span class="in" style="font-size:74px">сол жерде</span></div>
+<div class="cap w" id="c21"><span class="in" style="font-size:74px">мен</span></div>
+<div class="cap w" id="c22"><span class="in" style="font-size:74px">сілтемесін</span></div>
+<div class="cap w" id="c23"><span class="in" style="font-size:74px">жіберем</span></div>
+<div class="cap w" id="c24"><span class="in" style="font-size:74px">алдын ала</span></div>
+<div class="cap w" id="c25"><span class="in" style="font-size:74px">кешкі сағат</span></div>
+<div class="cap k" id="c26"><span class="in" style="font-size:118px"><span class="a">сегізде</span></span></div>
+<div class="cap w" id="c27"><span class="in" style="font-size:74px">бірге отырып</span></div>
+<div class="cap w" id="c28"><span class="in" style="font-size:74px">сауда жасайтын</span></div>
+<div class="cap w" id="c29"><span class="in" style="font-size:74px">боламыз</span></div>
+  </div>
+  <div class="layer clip" id="en" data-start="0" data-duration="18.7" data-track-index="4">
+    <div id="end"><div class="grid"></div><div class="k">бүгін кешкі</div><div class="big">20:00</div>
+      <div class="sub">бірге<br><em>сауда жасаймыз</em></div><div class="go">Подробнее ↓<div class="sh"></div></div>
+      <div class="steps">батырма → форма → чат</div></div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const T = {"c1": 2.867, "tap": 4.487, "back1": 4.827, "c2": 6.147, "f1": 6.807, "f2": 7.947, "c3": 9.767, "back3": 11.167, "link": 12.247, "fin": 13.2, "t20": 14.447, "card": 16.55}; const DUR = 18.7;
+// camera: hard punch on the sentence turns (1.0 <-> 1.12), a slow drift between them
+const PUNCH = [[0, 1.12], [T.back1, 1.0], [T.back3, 1.12], [T.fin, 1.0], [T.t20, 1.14]];
+PUNCH.forEach(([t, s], i) => {
+  const nx = i + 1 < PUNCH.length ? PUNCH[i + 1][0] : 16.8;
+  tl.set("#cam", { scale: s }, t);
+  tl.fromTo("#cam", { scale: s }, { scale: s + 0.025, duration: nx - t, ease: "none", immediateRender: false }, t);
+});
+const CAPS = [[0.0, 0.527, "w"], [0.527, 1.047, "k"], [1.047, 1.727, "w"], [1.727, 2.487, "w"], [2.487, 2.867, "w"], [2.867, 3.367, "w"], [3.367, 3.867, "w"], [3.867, 4.487, "w"], [4.487, 4.827, "w"], [4.827, 5.227, "w"], [5.227, 6.147, "w"], [6.147, 6.807, "w"], [6.807, 7.567, "w"], [7.567, 7.947, "w"], [7.947, 8.327, "w"], [8.327, 8.987, "w"], [8.987, 9.347, "w"], [9.347, 9.767, "w"], [9.767, 10.427, "k"], [10.427, 11.167, "w"], [11.167, 11.827, "w"], [11.827, 12.247, "w"], [12.247, 12.847, "w"], [12.847, 13.2, "w"], [13.2, 13.647, "w"], [13.647, 14.447, "w"], [14.447, 14.827, "k"], [14.827, 15.467, "w"], [15.467, 16.207, "w"], [16.207, 17.037, "w"]];
+CAPS.forEach(([s, e, k], i) => {
+  const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)" }] : [{ opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.16, ease: "power3.out" }])(k);
+  tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
+  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+});
+tl.set("#cl", { attr: { class: "layer clip" } }, 0);
+[[2.867, 4.827], [6.147, 11.167]].forEach(([a, b]) => { tl.set("#cl", { attr: { class: "layer clip ink" } }, a); tl.set("#cl", { attr: { class: "layer clip" } }, b); });
+// hook label
+tl.fromTo("#top", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.05);
+tl.fromTo("#top b", { letterSpacing: "0.06em" }, { letterSpacing: "-0.01em", duration: 0.8, ease: "power3.out", immediateRender: false }, 0.05);
+tl.to("#top", { opacity: 0, y: -20, duration: 0.2 }, T.c1 - 0.2);
+// cards: slide up in, cut out
+function card(id, a, b) {
+  tl.fromTo(id, { opacity: 1, yPercent: 100 }, { yPercent: 0, duration: 0.42, ease: "expo.out", immediateRender: false }, a);
+  tl.from(id + " .pill", { x: -40, opacity: 0, duration: 0.3, ease: "power3.out" }, a + 0.15);
+  tl.from(id + " .h", { y: 40, opacity: 0, duration: 0.4, ease: "power3.out" }, a + 0.2);
+  tl.from(id + " .ui", { y: 80, opacity: 0, duration: 0.45, ease: "power3.out" }, a + 0.28);
+  tl.to(id, { yPercent: -100, duration: 0.36, ease: "expo.in" }, b - 0.36);
+  tl.set(id, { opacity: 0 }, b);
+}
+tl.set(".card", { opacity: 0 }, 0);
+card("#k1", T.c1, T.back1); card("#k2", T.c2, T.c3); card("#k3", T.c3, T.back3);
+// #1 tap
+tl.fromTo("#hand", { opacity: 0, x: 120, y: 160 }, { opacity: 1, x: 0, y: 0, duration: 0.45, ease: "power3.out", immediateRender: false }, T.c1 + 0.55);
+tl.to("#hand", { scale: 0.9, duration: 0.08, yoyo: true, repeat: 1, transformOrigin: "30% 10%" }, T.tap);
+tl.fromTo("#btn", { scale: 1 }, { scale: 0.95, duration: 0.08, yoyo: true, repeat: 1, immediateRender: false }, T.tap);
+tl.fromTo("#btn .rip", { opacity: 1, scale: 0.2 }, { opacity: 0, scale: 5, duration: 0.55, ease: "power2.out", immediateRender: false }, T.tap);
+// #2 form typing
+tl.set("#car1", { opacity: 1 }, T.c2 + 0.5); tl.fromTo("#f1", { width: 0 }, { width: 380, duration: 0.7, ease: "steps(13)", immediateRender: false }, T.f1);
+tl.fromTo("#ok1", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(3)", immediateRender: false }, T.f1 + 0.75);
+tl.set("#car1", { opacity: 0 }, T.f1 + 0.75); tl.set("#car2", { opacity: 1 }, T.f1 + 0.8);
+tl.fromTo("#f2", { width: 0 }, { width: 420, duration: 0.8, ease: "steps(16)", immediateRender: false }, T.f2);
+tl.fromTo("#ok2", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(3)", immediateRender: false }, T.f2 + 0.85);
+tl.set("#car2", { opacity: 0 }, T.f2 + 0.85);
+// #3 chat message
+tl.fromTo("#m1", { opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, T.c3 + 0.8);
+// link bubble over her
+tl.fromTo("#bub", { opacity: 0, y: -30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, T.link);
+tl.to("#bub", { opacity: 0, y: -20, duration: 0.2 }, T.fin - 0.05);
+// payoff 20:00 returns
+tl.fromTo("#top", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", immediateRender: false }, T.t20 - 0.1);
+// end card
+tl.fromTo("#end", { opacity: 0, clipPath: "inset(100% 0 0 0)" }, { opacity: 1, clipPath: "inset(0% 0 0 0)", duration: 0.55, ease: "expo.inOut", immediateRender: false }, T.card);
+tl.from("#end .k", { y: 20, opacity: 0, duration: 0.3 }, T.card + 0.3);
+tl.from("#end .big", { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, T.card + 0.3);
+tl.from("#end .sub", { y: 40, opacity: 0, duration: 0.45, ease: "power3.out" }, T.card + 0.45);
+tl.from("#end .go", { y: 30, opacity: 0, duration: 0.4, ease: "power3.out" }, T.card + 0.6);
+tl.from("#end .steps", { opacity: 0, duration: 0.4 }, T.card + 0.8);
+tl.fromTo("#end .big", { scale: 1 }, { scale: 1.04, transformOrigin: "0% 50%", duration: DUR - T.card - 0.8, ease: "sine.inOut", immediateRender: false }, T.card + 0.8);
+tl.fromTo("#end .go .sh", { x: 0 }, { x: 900, duration: 0.9, ease: "power2.inOut", immediateRender: false }, T.card + 1.0);
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script></body></html>

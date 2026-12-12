@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Onest KZ";src:url(assets/fonts/onest.ttf) format("truetype");font-weight:100 900;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:540px 820px}
+#cam video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;text-align:center;opacity:0;white-space:nowrap}
+
+.cap{top:1330px}
+.cap .in{display:inline-block;font:700 66px/1.1 "Golos KZ";color:#fff;letter-spacing:-.015em;
+  text-shadow:0 2px 3px rgba(0,0,0,.55),0 6px 26px rgba(0,0,0,.55)}
+.cap.k .in{font:600 130px/1 "Oswald KZ";text-transform:uppercase;letter-spacing:-.005em}
+.cap .a{color:#D6FF3D}
+.cap.k .a{color:#111;background:#D6FF3D;padding:6px 24px 10px;border-radius:16px;text-shadow:none;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.big{position:absolute;left:0;right:0;text-align:center;opacity:0;font:600 250px/1 "Oswald KZ";color:#D6FF3D;letter-spacing:-.02em;
+  text-shadow:0 10px 50px rgba(0,0,0,.45)}
+.big small{display:block;font:700 42px/1 "Golos KZ";letter-spacing:.28em;color:#fff;margin-top:14px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+#vip{position:absolute;left:50%;top:170px;transform:translateX(-50%);opacity:0;display:flex;align-items:center;gap:20px;background:#111;
+  border-radius:60px;padding:22px 42px 24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#vip .ic{width:74px;height:74px;border-radius:50%;background:#D6FF3D;display:flex;align-items:center;justify-content:center}
+#vip b{font:600 64px/1 "Oswald KZ";color:#fff;letter-spacing:.04em}
+#mem{position:absolute;left:50%;top:170px;transform:translateX(-50%);opacity:0;background:rgba(17,17,17,.88);border-radius:60px;padding:20px 44px 24px;
+  font:700 58px/1 "Golos KZ";color:#fff;white-space:nowrap}
+#mem i{font-style:normal;color:#D6FF3D}
+#daily{position:absolute;left:0;right:0;top:150px;text-align:center;opacity:0}
+#daily b{font:600 150px/1 "Oswald KZ";color:#fff;letter-spacing:-.01em;text-shadow:0 8px 40px rgba(0,0,0,.4)}
+#daily .ul{display:block;margin:10px auto 0;width:520px;height:16px;border-radius:8px;background:#D6FF3D;transform-origin:0 50%}
+#chart{position:absolute;left:140px;top:110px;width:800px;height:330px;opacity:0}
+#chart .lbl{position:absolute;left:0;top:-6px;font:700 40px "Golos KZ";color:#fff;letter-spacing:.18em;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.behind{position:absolute;left:0;right:0;text-align:center;opacity:0;font:600 250px/1 "Oswald KZ";color:#fff;letter-spacing:-.02em}
+.behind.l{color:#D6FF3D}
+#kurs .st{position:absolute;left:50%;top:34%;width:520px;height:24px;margin:-8px 0 0 -260px;background:#D6FF3D;border-radius:17px;transform:scaleX(0) rotate(-6deg);
+  transform-origin:0 50%}
+#cta{position:absolute;left:50%;top:1520px;width:660px;margin-left:-330px;opacity:0;text-align:center}
+#cta .btn{position:relative;overflow:hidden;background:#D6FF3D;color:#111;border-radius:26px;padding:30px 0 34px;font:800 58px "Onest KZ";
+  box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#cta .rip{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px;border-radius:50%;background:rgba(0,0,0,.16);opacity:0}
+#form{position:absolute;left:50%;top:1480px;width:720px;margin-left:-360px;opacity:0;background:#111;border-radius:34px;padding:32px 36px 36px;
+  box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#form .row{height:88px;border-radius:20px;background:#222;margin-top:18px;display:flex;align-items:center;padding:0 28px;font:600 42px "Onest KZ";color:#fff}
+#form .row:first-child{margin-top:0}
+#form .fill{white-space:nowrap;overflow:hidden;width:0}
+#form .ok{margin-left:auto;width:50px;height:50px;border-radius:50%;background:#D6FF3D;display:flex;align-items:center;justify-content:center;opacity:0}
+#chatp{position:absolute;left:50%;top:1500px;transform:translateX(-50%);opacity:0;display:flex;align-items:center;gap:22px;background:#fff;border-radius:60px;
+  padding:20px 46px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.3);white-space:nowrap}
+#chatp .ic{width:86px;height:86px;border-radius:50%;background:#2F9BE0;display:flex;align-items:center;justify-content:center}
+#chatp b{font:700 50px "Onest KZ";color:#111}
+#chatp span{display:block;font:600 34px "Golos KZ";color:#2F9BE0}
+#end{position:absolute;inset:0;opacity:0;background:#0B0B0C}
+#end .pat{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 2px,transparent 2.4px);background-size:44px 44px}
+#end .k{position:absolute;left:0;right:0;top:520px;text-align:center;font:700 44px "Golos KZ";letter-spacing:.3em;color:#fff;opacity:.75}
+#end .t{position:absolute;left:0;right:0;top:590px;text-align:center;font:600 380px/1 "Oswald KZ";color:#D6FF3D;letter-spacing:-.02em}
+#end .s{position:absolute;left:0;right:0;top:1010px;text-align:center;font:700 74px/1.15 "Golos KZ";color:#fff;letter-spacing:-.02em}
+#end .go{position:absolute;left:50%;top:1260px;transform:translateX(-50%);background:#D6FF3D;color:#111;border-radius:30px;padding:32px 76px 36px;
+  font:800 58px "Onest KZ";white-space:nowrap}
+
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36.033" data-width="1080" data-height="1920">
+  <div id="cam">
+    <video id="src" class="clip" src="assets/edit.mp4" data-start="0" data-duration="34.033" data-track-index="0" data-has-audio="true"></video>
+    <div class="layer clip" id="bh" data-start="0" data-duration="34.033" data-track-index="1">
+      <div class="behind" id="kurs" style="top:300px">КУРС<span class="st"></span></div>
+      <div class="behind l" id="b20" style="top:300px">20:00</div>
+    </div>
+    <video class="clip" id="cutW" src="assets/cutW.webm" data-start="17.3333" data-duration="16.7" data-track-index="2" muted></video>
+  </div>
+
+  <div class="layer clip" id="g" data-start="0" data-duration="36.033" data-track-index="3">
+    <div class="big" id="n1" style="top:50px"><span id="n1v">0 ₸</span><small id="n1s">КУРСҚА</small></div>
+    <div class="big" id="n2" style="top:50px"><span id="n2v">50 000 ₸</span><small>КҮНІНЕ</small></div>
+    <div id="vip"><div class="ic"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#111"/></svg></div><b>VIP СИГНАЛ</b></div>
+    <div id="mem"><i>1200</i> адам отыр</div>
+    <div id="daily"><b>КҮН САЙЫН</b><span class="ul"></span></div>
+    <svg id="chart" viewBox="0 0 800 330"><text class="lbl" x="0" y="34" fill="#fff" font-family="Golos KZ" font-weight="700" font-size="40" letter-spacing="7">ЖАҢАЛЫҚ</text>
+  <path id="cl1" d="M10 290 L150 270 L240 282 L330 250 L420 262 L470 240 L560 120 L640 80 L790 40" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle id="cd" cx="470" cy="240" r="20" fill="#D6FF3D"/>
+  <path id="ca" d="M700 40 L790 40 L790 130" fill="none" stroke="#D6FF3D" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div id="cta"><div class="btn">Подробнее<div class="rip"></div></div></div>
+    <div id="form"><div class="row"><span class="fill" id="f1">Атыңыз</span><span class="ok"><svg viewBox="0 0 24 24" width="32" height="32"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      <div class="row"><span class="fill" id="f2">+7 ••• ••• •• ••</span><span class="ok"><svg viewBox="0 0 24 24" width="32" height="32"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#111" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div>
+    <div id="chatp"><div class="ic"><svg viewBox="0 0 24 24" width="50" height="50"><path d="M3.5 11.4l15.6-6.3c.8-.3 1.5.4 1.3 1.2l-2.7 12.6c-.2.9-1.2 1.2-1.9.7l-4.3-3.2-2.2 2.1c-.3.3-.8.1-.8-.3v-3l7-6.4-8.7 5.4-3.6-1.2c-.8-.3-.8-1.4.3-1.6z" fill="#fff"/></svg></div><div><b>Телеграм чат</b><span>сілтеме келеді</span></div></div>
+  </div>
+  <div class="layer clip" id="cl" data-start="0" data-duration="36.033" data-track-index="4">
+<div class="cap w" id="c0"><span class="in" style="font-size:66px">ешқандай да</span></div>
+<div class="cap w" id="c1"><span class="in" style="font-size:66px">курсқа</span></div>
+<div class="cap w" id="c2"><span class="in" style="font-size:66px">ақша</span></div>
+<div class="cap w" id="c3"><span class="in" style="font-size:66px">төлемей-ақ</span></div>
+<div class="cap k" id="c4"><span class="in" style="font-size:130px"><span class="a">1200</span> адам</span></div>
+<div class="cap w" id="c5"><span class="in" style="font-size:66px">қазір</span></div>
+<div class="cap w" id="c6"><span class="in" style="font-size:66px">менің</span></div>
+<div class="cap w" id="c7"><span class="in" style="font-size:66px">сигналдарымды</span></div>
+<div class="cap w" id="c8"><span class="in" style="font-size:66px">қолдану арқылы</span></div>
+<div class="cap w" id="c9"><span class="in" style="font-size:66px">күніне</span></div>
+<div class="cap k" id="c10"><span class="in" style="font-size:130px"><span class="a">50 мың</span></span></div>
+<div class="cap k" id="c11"><span class="in" style="font-size:130px"><span class="a">100 мың</span></span></div>
+<div class="cap w" id="c12"><span class="in" style="font-size:66px">табыс</span></div>
+<div class="cap w" id="c13"><span class="in" style="font-size:66px">тауып отыр</span></div>
+<div class="cap w" id="c14"><span class="in" style="font-size:66px">мына жерде</span></div>
+<div class="cap w" id="c15"><span class="in" style="font-size:66px">менде</span></div>
+<div class="cap k" id="c16"><span class="in" style="font-size:130px"><span class="a">VIP</span> канал</span></div>
+<div class="cap w" id="c17"><span class="in" style="font-size:66px">ойлаңыздар</span></div>
+<div class="cap w" id="c18"><span class="in" style="font-size:66px">қаншама</span></div>
+<div class="cap k" id="c19"><span class="in" style="font-size:130px"><span class="a">1200</span> адам</span></div>
+<div class="cap w" id="c20"><span class="in" style="font-size:66px">отыр</span></div>
+<div class="cap w" id="c21"><span class="in" style="font-size:66px">иә</span></div>
+<div class="cap w" id="c22"><span class="in" style="font-size:66px">бұл жерде</span></div>
+<div class="cap w" id="c23"><span class="in" style="font-size:66px">VIP каналда</span></div>
+<div class="cap w" id="c24"><span class="in" style="font-size:66px">мен</span></div>
+<div class="cap w" id="c25"><span class="in" style="font-size:66px">күнделікті</span></div>
+<div class="cap w" id="c26"><span class="in" style="font-size:66px">сигнал</span></div>
+<div class="cap w" id="c27"><span class="in" style="font-size:66px">беріп отырмын</span></div>
+<div class="cap w" id="c28"><span class="in" style="font-size:66px">мынау</span></div>
+<div class="cap w" id="c29"><span class="in" style="font-size:66px">жаңалықтан</span></div>
+<div class="cap w" id="c30"><span class="in" style="font-size:66px">өте күшті</span></div>
+<div class="cap w" id="c31"><span class="in" style="font-size:66px">біз</span></div>
+<div class="cap w" id="c32"><span class="in" style="font-size:66px">қозғалыс</span></div>
+<div class="cap w" id="c33"><span class="in" style="font-size:66px">ұстадық</span></div>
+<div class="cap w" id="c34"><span class="in" style="font-size:66px">ешқандай да</span></div>
+<div class="cap k" id="c35"><span class="in" style="font-size:130px"><span class="a">курс</span></span></div>
+<div class="cap w" id="c36"><span class="in" style="font-size:66px">оқытпаймын</span></div>
+<div class="cap w" id="c37"><span class="in" style="font-size:66px">оны</span></div>
+<div class="cap w" id="c38"><span class="in" style="font-size:66px">сенбесең</span></div>
+<div class="cap w" id="c39"><span class="in" style="font-size:66px">давай</span></div>
+<div class="cap w" id="c40"><span class="in" style="font-size:66px">бір</span></div>
+<div class="cap w" id="c41"><span class="in" style="font-size:66px">кешкі сағат</span></div>
+<div class="cap k" id="c42"><span class="in" style="font-size:130px"><span class="a">сегізде</span></span></div>
+<div class="cap w" id="c43"><span class="in" style="font-size:66px">бірге отырып</span></div>
+<div class="cap w" id="c44"><span class="in" style="font-size:66px">сауда</span></div>
+<div class="cap w" id="c45"><span class="in" style="font-size:66px">жасайық</span></div>
+<div class="cap w" id="c46"><span class="in" style="font-size:66px">бүгін</span></div>
+<div class="cap w" id="c47"><span class="in" style="font-size:66px">кешкі сағат</span></div>
+<div class="cap k" id="c48"><span class="in" style="font-size:130px"><span class="a">сегізде</span></span></div>
+<div class="cap w" id="c49"><span class="in" style="font-size:66px">қатысу үшін</span></div>
+<div class="cap w" id="c50"><span class="in" style="font-size:66px">«подробный»</span></div>
+<div class="cap w" id="c51"><span class="in" style="font-size:66px">батырмасын</span></div>
+<div class="cap w" id="c52"><span class="in" style="font-size:66px">басып</span></div>
+<div class="cap w" id="c53"><span class="in" style="font-size:66px">форма</span></div>
+<div class="cap w" id="c54"><span class="in" style="font-size:66px">сол формаға</span></div>
+<div class="cap w" id="c55"><span class="in" style="font-size:66px">атыңды</span></div>
+<div class="cap w" id="c56"><span class="in" style="font-size:66px">телефон</span></div>
+<div class="cap w" id="c57"><span class="in" style="font-size:66px">номеріңді</span></div>
+<div class="cap w" id="c58"><span class="in" style="font-size:66px">жазып</span></div>
+<div class="cap k" id="c59"><span class="in" style="font-size:130px"><span class="a">телеграм</span></span></div>
+<div class="cap w" id="c60"><span class="in" style="font-size:66px">чатқа өт</span></div>
+<div class="cap w" id="c61"><span class="in" style="font-size:66px">сол жерге</span></div>
+<div class="cap w" id="c62"><span class="in" style="font-size:66px">сілтемесін</span></div>
+<div class="cap w" id="c63"><span class="in" style="font-size:66px">жіберетін</span></div>
+<div class="cap w" id="c64"><span class="in" style="font-size:66px">боламын</span></div>
+  </div>
+  <div class="layer clip" id="en" data-start="0" data-duration="36.033" data-track-index="5">
+    <div id="end"><div class="pat"></div><div class="k">БҮГІН КЕШКІ</div><div class="t">20:00</div>
+      <div class="s">бірге сауда жасаймыз<br>VIP-каналда</div><div class="go">Подробнее ↓</div></div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const T = {"zero": 0.05, "n1200": 2.06, "d50": 5.7, "d100": 6.3, "topout": 7.45, "vip": 8.66, "members": 10.3, "daily": 13.14, "move": 15.06, "caught": 16.98, "wide": 17.3333, "kurs": 17.795, "strike": 18.264999999999997, "kursout": 19.715, "t20": 20.915, "t20b": 23.975, "btn": 25.515, "tap": 26.595, "form": 26.995, "f1": 28.655, "f2": 29.335, "chat": 30.715, "link": 32.555, "card": 33.783}; const DUR = 36.033; const EDIT = 34.033;
+// camera: handheld close-ups stay 1.0 (they move already); the wide shot is punched in on her, alternating on sentence turns
+const PUNCH = [[T.wide, 1.3], [T.t20 - 0.25, 1.42], [T.btn - 0.4, 1.3], [T.chat - 0.2, 1.4]];
+tl.set("#cam", { scale: 1, transformOrigin: "540px 700px" }, 0);
+PUNCH.forEach(([t, s], i) => {
+  const nx = i + 1 < PUNCH.length ? PUNCH[i + 1][0] : EDIT;
+  tl.set("#cam", { scale: s }, t);
+  tl.fromTo("#cam", { scale: s }, { scale: s + 0.03, duration: nx - t, ease: "none", immediateRender: false }, t);
+});
+const CAPS = [[0.08, 0.84, "w"], [0.84, 1.32, "w"], [1.32, 1.52, "w"], [1.52, 2.06, "w"], [2.06, 3.16, "k"], [3.16, 3.5, "w"], [3.5, 3.9, "w"], [3.9, 4.56, "w"], [4.56, 5.36, "w"], [5.36, 5.7, "w"], [5.7, 6.3, "k"], [6.3, 6.68, "k"], [6.68, 6.96, "w"], [6.96, 7.5, "w"], [7.5, 8.32, "w"], [8.32, 8.66, "w"], [8.66, 9.2, "k"], [9.2, 9.8, "w"], [9.8, 10.3, "w"], [10.3, 11.1, "k"], [11.1, 11.4, "w"], [11.4, 11.54, "w"], [11.54, 12.26, "w"], [12.26, 12.96, "w"], [12.96, 13.14, "w"], [13.14, 14.02, "w"], [14.02, 14.34, "w"], [14.34, 14.88, "w"], [14.88, 15.06, "w"], [15.06, 15.6, "w"], [15.6, 16.32, "w"], [16.32, 16.48, "w"], [16.48, 16.98, "w"], [16.98, 17.355, "w"], [17.355, 17.795, "w"], [17.795, 18.115, "k"], [18.115, 18.795, "w"], [18.795, 19.275, "w"], [19.275, 19.815, "w"], [19.815, 20.015, "w"], [20.015, 20.315, "w"], [20.315, 20.915, "w"], [20.915, 21.295, "k"], [21.295, 21.935, "w"], [21.935, 22.175, "w"], [22.175, 22.615, "w"], [22.615, 23.255, "w"], [23.255, 23.975, "w"], [23.975, 24.6, "k"], [24.6, 25.515, "w"], [25.515, 25.995, "w"], [25.995, 26.595, "w"], [26.595, 26.995, "w"], [26.995, 27.875, "w"], [27.875, 28.655, "w"], [28.655, 29.335, "w"], [29.335, 29.755, "w"], [29.755, 30.375, "w"], [30.375, 30.715, "w"], [30.715, 31.175, "k"], [31.175, 31.815, "w"], [31.815, 32.555, "w"], [32.555, 33.135, "w"], [33.135, 33.535, "w"], [33.535, 34.305, "w"]];
+CAPS.forEach(([s, e, k], i) => {
+  const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 40, scaleY: 0.6 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.22, ease: "back.out(1.8)" }] : [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.14, ease: "power3.out" }])(k);
+  tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
+  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+});
+// hook numbers: 0 ₸ for the course -> 1200 people -> 50 000 / 100 000 a day
+tl.fromTo("#n1", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, T.zero);
+const c1 = { v: 0 };
+tl.set("#n1s", { textContent: "АДАМ" }, T.n1200);
+tl.fromTo(c1, { v: 0 }, { v: 1200, duration: 0.8, ease: "power3.out", immediateRender: false,
+  onUpdate: () => { document.getElementById("n1v").textContent = Math.round(c1.v); } }, T.n1200);
+tl.set("#n1v", { textContent: "0 ₸" }, 0);
+tl.to("#n1", { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.22, ease: "power2.in" }, T.d50 - 0.24);
+tl.fromTo("#n2", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, T.d50);
+tl.set("#n2v", { textContent: "50 000 ₸" }, 0);
+tl.set("#n2v", { textContent: "100 000 ₸" }, T.d100);
+tl.fromTo("#n2", { scale: 1 }, { scale: 1.07, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, T.d100);
+tl.to("#n2", { opacity: 0, y: -30, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, T.topout);
+// VIP channel pill, then 1200 members chip
+tl.fromTo("#vip", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, T.vip);
+tl.to("#vip", { opacity: 0, y: -20, duration: 0.2 }, T.members - 0.22);
+tl.fromTo("#mem", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.8)", immediateRender: false }, T.members);
+tl.to("#mem", { opacity: 0, y: -20, duration: 0.2 }, T.daily - 0.22);
+tl.fromTo("#daily", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T.daily);
+tl.fromTo("#daily .ul", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut", immediateRender: false }, T.daily + 0.25);
+tl.to("#daily", { opacity: 0, y: -20, duration: 0.2 }, T.move - 0.22);
+// the news move: line draws, the breakout dot pulses, arrow lands on «ұстадық»
+const L = 1300; tl.set("#cl1", { strokeDasharray: L, strokeDashoffset: L }, 0);
+tl.set("#ca", { strokeDasharray: 200, strokeDashoffset: 200 }, 0); tl.set("#cd", { scale: 0, transformOrigin: "470px 240px" }, 0);
+tl.fromTo("#chart", { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, T.move);
+tl.to("#cl1", { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut" }, T.move);
+tl.to("#cd", { scale: 1, duration: 0.25, ease: "back.out(3)" }, T.move + 0.75);
+tl.to("#ca", { strokeDashoffset: 0, duration: 0.3, ease: "power3.out" }, T.caught);
+tl.to("#chart", { opacity: 0, duration: 0.2 }, T.wide - 0.2);
+// behind her: КУРС (struck) -> 20:00
+tl.fromTo("#kurs", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, T.kurs);
+tl.to("#kurs .st", { scaleX: 1, rotate: -6, duration: 0.3, ease: "power3.inOut" }, T.strike);
+tl.to("#kurs", { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" }, T.kursout);
+tl.fromTo("#b20", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, T.t20);
+tl.fromTo("#b20", { scale: 1 }, { scale: 1.06, duration: 0.14, yoyo: true, repeat: 1, immediateRender: false }, T.t20b);
+tl.to("#b20", { opacity: 0, y: -60, duration: 0.3, ease: "power2.in" }, T.btn - 0.3);
+// CTA: lime button + tap, dark form, chat pill
+tl.fromTo("#cta", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T.btn);
+tl.fromTo("#cta .btn", { scale: 1 }, { scale: 0.94, duration: 0.09, yoyo: true, repeat: 1, immediateRender: false }, T.tap);
+tl.fromTo("#cta .rip", { opacity: 1, scale: 0.2 }, { opacity: 0, scale: 4.5, duration: 0.5, ease: "power2.out", immediateRender: false }, T.tap);
+tl.to("#cta", { opacity: 0, y: 30, duration: 0.2 }, T.form - 0.1);
+tl.fromTo("#form", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, T.form);
+tl.fromTo("#f1", { width: 0 }, { width: 260, duration: 0.45, ease: "steps(7)", immediateRender: false }, T.f1);
+tl.fromTo("#form .row:nth-child(1) .ok", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(3)", immediateRender: false }, T.f1 + 0.5);
+tl.fromTo("#f2", { width: 0 }, { width: 420, duration: 0.6, ease: "steps(16)", immediateRender: false }, T.f2);
+tl.fromTo("#form .row:nth-child(2) .ok", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(3)", immediateRender: false }, T.f2 + 0.65);
+tl.to("#form", { opacity: 0, y: 30, duration: 0.2 }, T.chat - 0.1);
+tl.fromTo("#chatp", { opacity: 0, y: 50, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, T.chat);
+tl.to("#chatp span", { color: "#22A04B", duration: 0.2 }, T.link);
+tl.fromTo("#chatp", { scale: 1 }, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, immediateRender: false }, T.link);
+// end
+tl.fromTo("#end", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out", immediateRender: false }, T.card);
+tl.from("#end .k", { y: 20, opacity: 0, duration: 0.3 }, T.card + 0.2);
+tl.from("#end .t", { y: 80, opacity: 0, duration: 0.5, ease: "power3.out" }, T.card + 0.2);
+tl.from("#end .s", { y: 40, opacity: 0, duration: 0.4, ease: "power3.out" }, T.card + 0.4);
+tl.from("#end .go", { y: 30, opacity: 0, duration: 0.4, ease: "power3.out" }, T.card + 0.55);
+tl.fromTo("#end .pat", { y: 0 }, { y: -44, duration: DUR - T.card, ease: "none", immediateRender: false }, T.card);
+tl.fromTo("#end .t", { scale: 1 }, { scale: 1.04, duration: DUR - T.card - 0.7, ease: "sine.inOut", immediateRender: false }, T.card + 0.7);
+
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script></body></html>

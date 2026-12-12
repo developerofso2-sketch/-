@@ -1,0 +1,23 @@
+{
+ "grade": "soft",
+ "pieces": [
+  [
+   "sources/b5/IMG_4014.MOV",
+   0.84,
+   3.7,
+   "H"
+  ],
+  [
+   "sources/b5/IMG_4014.MOV",
+   3.7,
+   14.02,
+   "B"
+  ],
+  [
+   "sources/b5/IMG_4014.MOV",
+   14.02,
+   17.62,
+   "C"
+  ]
+ ]
+}
