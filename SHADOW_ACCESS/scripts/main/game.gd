@@ -63,8 +63,9 @@ func build_async(progress: Callable) -> bool:
 	progress.call(0.12, "load_stage_level")
 	await get_tree().process_frame
 	var mdef: Dictionary = GameData.missions.get(GameState.mission_id, {})
-	level = HotelLevel.new() if str(mdef.get("level", "complex")) == "hotel" else ComplexLevel.new()
+	level = make_level(str(mdef.get("level", "complex")))
 	level.build(self, q)
+	_apply_atmosphere(level.atmosphere(), q)
 	zones = level.zones
 	graph = level.graph
 	if level.b.shape_count < 50 or graph.ids.is_empty():
@@ -115,6 +116,7 @@ func build_async(progress: Callable) -> bool:
 		return false
 	progress.call(0.88, "load_stage_mission")
 	await get_tree().process_frame
+	_spawn_props(mdef.get("props", []))
 	for it in level.interactables:
 		if it is Pickup:
 			(it as Pickup).sync_from_state()
@@ -166,6 +168,121 @@ func build_async(progress: Callable) -> bool:
 	built = true
 	progress.call(1.0, "load_stage_done")
 	return true
+
+
+## Level registry: the mission file's "level" picks the map class.
+const LEVELS := {
+	"complex": "res://scripts/levels/complex_level.gd", "hotel": "res://scripts/levels/hotel_level.gd",
+	"club": "res://scripts/levels/club_level.gd", "tower": "res://scripts/levels/tower_level.gd",
+	"port": "res://scripts/levels/port_level.gd",
+}
+
+
+static func make_level(key: String) -> ComplexLevel:
+	var path: String = LEVELS.get(key, LEVELS["complex"])
+	if not ResourceLoader.exists(path):
+		path = LEVELS["complex"]
+	return (load(path) as GDScript).new()
+
+
+## Story props from the mission file ("props"), see StoryProp.
+func _spawn_props(list: Array) -> void:
+	for d in list:
+		var pd: Dictionary = d
+		var pr := StoryProp.new()
+		pr.name = "Prop_" + str(pd.get("id", ""))
+		var pa: Array = pd.get("pos", [0, 0, 0])
+		pr.position = Vector3(pa[0], pa[1], pa[2])
+		pr.rotation.y = deg_to_rad(float(pd.get("yaw", 0.0)))
+		pr.setup(pd, level.prop_visual(str(pd.get("visual", "box"))))
+		level.root.add_child(pr)
+		level.interactables.append(pr)
+		if GameState.has_flag("prop_used_" + str(pd.get("id", ""))):
+			pr.used = true
+
+
+# ------------------------------------------------------------------ accidents
+var traps: Array = []          # armed accident traps
+
+
+## Arms an accident (from a StoryProp): {"id", "at": [x,y,z], "radius", "npc": id or "",
+## "toast": key, "sound": name}. The first matching person to enter the radius dies.
+func arm_trap(t: Dictionary) -> void:
+	var a: Array = t.get("at", [0, 0, 0])
+	var tr := t.duplicate()
+	tr["pos"] = Vector3(a[0], a[1], a[2])
+	traps.append(tr)
+	GameState.set_flag("trap_" + str(t.get("id", "")))
+
+
+func _check_traps() -> void:
+	for tr in traps.duplicate():
+		var p: Vector3 = tr["pos"]
+		var r := float(tr.get("radius", 1.5))
+		var who := str(tr.get("npc", ""))
+		for n in npcs:
+			var npc: NPC = n
+			if npc.is_dead() or (who != "" and npc.npc_id != who):
+				continue
+			var d := npc.global_position - p
+			if absf(d.y) < 1.5 and Vector2(d.x, d.z).length() < r:
+				traps.erase(tr)
+				Sfx.play_at(str(tr.get("sound", "metal_drop")), p + Vector3.UP, 0.0, 1.0, 30.0)
+				npc.die_accident()
+				GameState.set_flag("trap_fired_" + str(tr.get("id", "")))
+				if tr.has("toast"):
+					Events.toast(Loc.t(str(tr["toast"])), "objective")
+				break
+
+
+# ------------------------------------------------------------------ atmosphere
+var weather: Node3D = null
+var _atmo: Dictionary = {}
+var _thunder_t := 0.0
+
+
+## Per-map look: sky, sun, ambient, fog, exposure, weather, outdoor sound, music.
+func _apply_atmosphere(a: Dictionary, q: int) -> void:
+	_atmo = a
+	if a.is_empty():
+		return
+	var env := world_env.environment
+	var sm: ProceduralSkyMaterial = env.sky.sky_material
+	sm.sky_top_color = a.get("sky_top", sm.sky_top_color)
+	sm.sky_horizon_color = a.get("sky_horizon", sm.sky_horizon_color)
+	sm.ground_horizon_color = a.get("ground", sm.ground_horizon_color)
+	sm.ground_bottom_color = (a.get("ground", sm.ground_bottom_color) as Color).darkened(0.5)
+	sm.sun_angle_max = float(a.get("sun_disc", 8.0))
+	env.ambient_light_color = a.get("ambient", env.ambient_light_color)
+	env.ambient_light_energy = float(a.get("ambient_energy", env.ambient_light_energy))
+	env.fog_light_color = a.get("fog", env.fog_light_color)
+	env.fog_density = float(a.get("fog_density", env.fog_density))
+	env.tonemap_exposure = float(a.get("exposure", 1.0))
+	env.glow_intensity = float(a.get("glow", env.glow_intensity))
+	sun.rotation_degrees = a.get("sun_rot", sun.rotation_degrees)
+	sun.light_color = a.get("sun_color", sun.light_color)
+	sun.light_energy = float(a.get("sun_energy", sun.light_energy))
+	if bool(a.get("rain", false)):
+		weather = Rain.new()
+		weather.name = "Rain"
+		(weather as Rain).density = 1.0 if q > 0 else 0.5
+		add_child(weather)
+
+
+func _process_weather(delta: float) -> void:
+	if weather and cam and cam.cam:
+		weather.global_position = cam.cam.global_position
+		# no rain under a roof: only shown while the camera is outdoors
+		weather.visible = level.is_outdoors(cam.cam.global_position) or level.is_outdoors(player.global_position)
+	if bool(_atmo.get("storm", false)):
+		_thunder_t -= delta
+		if _thunder_t <= 0.0:
+			_thunder_t = randf_range(22.0, 45.0)
+			Sfx.play_ui("thunder", -10.0)
+			var e0 := sun.light_energy
+			var tw := create_tween()
+			tw.tween_property(sun, "light_energy", e0 + 2.5, 0.06)
+			tw.tween_property(sun, "light_energy", e0, 0.35)
 
 
 ## NPC entries may depend on campaign consequences: "if_campaign": {"m1_no_alarm": false}.
@@ -281,11 +398,14 @@ func _process(delta: float) -> void:
 	else:
 		touch.interact_prompt = ""
 		touch.interact_detail = ""
+	_process_weather(delta)
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.5
 		_update_audio_zone()
 		_update_alarm(0.5)
+		if not traps.is_empty():
+			_check_traps()
 	_autosave += delta
 	if _autosave > 90.0 and not overlays.is_open() and not GameState.alarm_active:
 		_autosave = 0.0
@@ -295,6 +415,9 @@ func _process(delta: float) -> void:
 func _update_audio_zone() -> void:
 	var z := zones.zone_at(player.global_position)
 	var amb := str(z.get("amb", "amb_room"))
+	# each map has its own outdoor bed (rain, wind on the roof, the sea)
+	if amb == "amb_city" and _atmo.has("outdoor_amb"):
+		amb = str(_atmo["outdoor_amb"])
 	var vol := -8.0
 	if amb == "amb_cafe":
 		vol = -6.0 if str(z["id"]) == "restaurant" else -12.0
@@ -306,7 +429,10 @@ func _update_audio_zone() -> void:
 			mv = -11.0
 		elif id in ["lobby", "gallery", "terrace", "lounge"]:
 			mv = -17.0
-		Sfx.set_music("music_lounge", mv)
+		var mz: Dictionary = _atmo.get("music_zones", {})
+		if mz.has(id):
+			mv = float(mz[id])
+		Sfx.set_music(str(_atmo.get("music", "music_lounge")), mv)
 
 
 func _update_alarm(dt: float) -> void:
@@ -372,7 +498,8 @@ func _on_touch_action(n: String) -> void:
 func set_speech_active(on: bool, npc: NPC) -> void:
 	speech_active = on
 	if on:
-		Events.toast(Loc.t("board_speech_now"), "info")
+		var key := str(mission.data.get("listen", {}).get("speech_toast", "board_speech_now")) if mission else "board_speech_now"
+		Events.toast(Loc.t(key), "info")
 
 
 ## Seconds until the chairman's speech starts (0 while it runs). Rough but live.

@@ -39,7 +39,7 @@ var flags: Dictionary = {}
 var objectives: Dictionary = {}       # id -> state int (see Mission.State)
 var compromised: Array = []           # outfit ids recognised during an alarm
 var mission_time := 0.0
-var stats := {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
+var stats := {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0, "accidents": 0, "target_kills": 0, "takedowns": 0}
 var alarm_active := false
 ## Ammo per weapon id: [magazine, reserve]. ammo_mag / ammo_reserve read and write the
 ## equipped weapon's pair, so older code and tests keep working.
@@ -141,7 +141,7 @@ func reset_run() -> void:
 	objectives = {}
 	compromised = []
 	mission_time = 0.0
-	stats = {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
+	stats = {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0, "accidents": 0, "target_kills": 0, "takedowns": 0}
 	alarm_active = false
 	var mdef: Dictionary = GameData.missions.get(mission_id, {})
 	items = Array(mdef.get("loadout", ["pistol_usp", "fiber_wire", "coin"])).duplicate()

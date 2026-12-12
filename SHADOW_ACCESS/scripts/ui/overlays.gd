@@ -292,7 +292,7 @@ func open_inventory() -> void:
 						if world and world.player and world.player.weapon:
 							world.player.weapon.holster()
 						close_all(), 260))
-			else:
+			elif id == "fiber_wire":
 				detail.add_child(UiTheme.label(Loc.t("inv_wire_how"), 15, UiTheme.OK))
 		if it.has("outfit"):
 			var oid := str(it["outfit"])

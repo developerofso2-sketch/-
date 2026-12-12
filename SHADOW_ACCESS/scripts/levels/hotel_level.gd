@@ -41,6 +41,16 @@ func build(parent: Node3D, q: int = 1) -> void:
 	b.commit()
 
 
+## Mission 4 "closed party": a warm blue-hour evening over the bay.
+func atmosphere() -> Dictionary:
+	return {
+		"sky_top": Color(0.05, 0.08, 0.2), "sky_horizon": Color(0.45, 0.32, 0.5), "ground": Color(0.12, 0.1, 0.14),
+		"sun_rot": Vector3(-8, 120, 0), "sun_color": Color(0.75, 0.55, 0.85), "sun_energy": 0.55,
+		"ambient": Color(0.42, 0.42, 0.6), "ambient_energy": 0.55, "fog": Color(0.25, 0.22, 0.35), "fog_density": 0.004,
+		"exposure": 1.1, "glow": 0.8, "music": "music_lounge", "music_zones": {"h_bar": -10.0, "h_lobby": -16.0},
+	}
+
+
 # ------------------------------------------------------------------ geometry
 func _h_ground() -> void:
 	b.block(Vector3(-40, -0.6, -20), Vector3(40, 0.0, 36), "asphalt", true)

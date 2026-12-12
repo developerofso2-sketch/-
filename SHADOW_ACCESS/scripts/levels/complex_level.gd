@@ -892,6 +892,58 @@ func _pick_visual(kind: String) -> Node3D:
 	return n
 
 
+## Per-map atmosphere (see Game._apply_atmosphere). ALTAIR CENTER keeps the default sunset.
+func atmosphere() -> Dictionary:
+	return {"music": "music_lounge"}
+
+
+## Visuals for mission story props (StoryProp): built from boxes and cylinders.
+func prop_visual(kind: String) -> Node3D:
+	var n := Node3D.new()
+	var add := func(size: Vector3, pos: Vector3, mat: String, cyl: bool = false) -> void:
+		var mi := MeshInstance3D.new()
+		if cyl:
+			var cm := CylinderMesh.new()
+			cm.top_radius = size.x
+			cm.bottom_radius = size.x
+			cm.height = size.y
+			cm.radial_segments = 10
+			mi.mesh = cm
+		else:
+			var bm := BoxMesh.new()
+			bm.size = size
+			mi.mesh = bm
+		mi.material_override = b.mat(mat)
+		mi.position = pos
+		n.add_child(mi)
+	match kind:
+		"panel":
+			add.call(Vector3(0.6, 0.9, 0.18), Vector3(0, 1.35, 0), "metal")
+			add.call(Vector3(0.5, 0.08, 0.02), Vector3(0, 1.62, 0.1), "hazard")
+			add.call(Vector3(0.08, 0.12, 0.04), Vector3(0.15, 1.3, 0.11), "car_red")
+		"valve":
+			add.call(Vector3(0.06, 1.4, 0.0), Vector3(0, 0.7, 0), "metal_dark", true)
+			add.call(Vector3(0.16, 0.03, 0.0), Vector3(0, 1.1, 0.12), "car_red", true)
+		"crate":
+			add.call(Vector3(1.2, 1.0, 1.0), Vector3(0, 0.5, 0), "wood_light")
+		"phone":
+			add.call(Vector3(0.2, 0.08, 0.16), Vector3(0, 0.8, 0), "black")
+		"bottle":
+			add.call(Vector3(0.04, 0.3, 0.0), Vector3(0, 0.95, 0), "glass", true)
+		"laptop":
+			add.call(Vector3(0.34, 0.02, 0.24), Vector3(0, 0.77, 0), "black")
+			add.call(Vector3(0.34, 0.22, 0.02), Vector3(0, 0.88, -0.12), "screen")
+		"lever":
+			add.call(Vector3(0.3, 0.5, 0.15), Vector3(0, 1.1, 0), "metal_dark")
+			add.call(Vector3(0.04, 0.4, 0.04), Vector3(0, 1.4, 0.1), "hazard")
+		"radio":
+			add.call(Vector3(0.3, 0.2, 0.15), Vector3(0, 0.85, 0), "metal_dark")
+			add.call(Vector3(0.01, 0.3, 0.01), Vector3(0.1, 1.05, 0), "black")
+		_:
+			add.call(Vector3(0.4, 0.3, 0.3), Vector3(0, 0.8, 0), "metal")
+	return n
+
+
 func _pickup(item_id: String, pos: Vector3, kind: String, restricted: bool, snd: String = "pickup") -> Pickup:
 	var p := Pickup.new()
 	p.name = "Pickup_" + item_id

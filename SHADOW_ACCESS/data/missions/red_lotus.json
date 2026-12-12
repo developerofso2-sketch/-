@@ -1,0 +1,433 @@
+{
+ "id": "red_lotus",
+ "level": "club",
+ "npcs": "res://data/npc/npcs_club.json",
+ "title_key": "rl_title",
+ "location_key": "loc_rl",
+ "intro_title_key": "rl_intro_title",
+ "intro_body_key": "rl_intro_body",
+ "intro_variants": [
+  {
+   "if_campaign": {
+    "m1_choice": "journalists"
+   },
+   "key": "rl_intro_press"
+  },
+  {
+   "if_campaign": {
+    "m1_no_alarm": false
+   },
+   "key": "rl_intro_alarm"
+  }
+ ],
+ "loadout": [
+  "pistol_usp",
+  "fiber_wire",
+  "coin"
+ ],
+ "targets": [
+  "marat"
+ ],
+ "listen": {
+  "zone": "vip",
+  "seconds": 10,
+  "flags": [
+   "rl_overheard"
+  ],
+  "toast": "msg_rl_overheard",
+  "start_toast": "msg_rl_listening",
+  "speech_toast": "msg_rl_deal_now"
+ },
+ "campaign_flags": {
+  "rl_no_alarm": "no_alarm",
+  "rl_accident": "flag:accident_marat",
+  "rl_ledger": "item:syndicate_ledger",
+  "rl_overheard": "flag:rl_overheard"
+ },
+ "debrief": {
+  "title_key": "rl_debrief_title",
+  "body_key": "rl_debrief_body",
+  "choice": {
+   "flag": "rl_choice",
+   "options": [
+    {
+     "value": "keep",
+     "text_key": "rl_choice_keep",
+     "desc_key": "rl_choice_keep_desc"
+    },
+    {
+     "value": "burn",
+     "text_key": "rl_choice_burn",
+     "desc_key": "rl_choice_burn_desc"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "id": "balcony_rail",
+   "pos": [
+    -15.4,
+    4.2,
+    -18.6
+   ],
+   "visual": "lever",
+   "prompt_key": "act_rl_rail",
+   "need_key": "detail_need_wrench",
+   "needs": {
+    "item": "wrench"
+   },
+   "restricted": true,
+   "sound": "metal_drop",
+   "effects": [
+    {
+     "flag": "rl_rail_loose"
+    },
+    {
+     "toast": "msg_rl_rail"
+    },
+    {
+     "trap": {
+      "id": "rail",
+      "at": [
+       -16.5,
+       4.2,
+       -20.6
+      ],
+      "radius": 1.1,
+      "npc": "marat",
+      "toast": "msg_rl_fall",
+      "sound": "crash"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cloak_phone",
+   "pos": [
+    -9.0,
+    0,
+    -17.6
+   ],
+   "visual": "phone",
+   "marker_y": 1.0,
+   "prompt_key": "act_rl_call",
+   "need_key": "detail_rl_need_overhear",
+   "needs": {
+    "flag": "rl_overheard"
+   },
+   "sound": "phone_ring",
+   "effects": [
+    {
+     "flag": "rl_called"
+    },
+    {
+     "toast": "msg_rl_called"
+    },
+    {
+     "lure": {
+      "npc": "marat",
+      "at": "off_desk",
+      "wait": 50,
+      "do": "phone"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dj_fuse",
+   "pos": [
+    21.4,
+    0,
+    -5.5
+   ],
+   "visual": "panel",
+   "prompt_key": "act_rl_fuse",
+   "restricted": true,
+   "sound": "zap",
+   "effects": [
+    {
+     "flag": "rl_fuse"
+    },
+    {
+     "toast": "msg_rl_fuse"
+    },
+    {
+     "lure": {
+      "npc": "m_bodyguard",
+      "at": "store_c",
+      "wait": 45,
+      "do": "work"
+     }
+    },
+    {
+     "lure": {
+      "npc": "mob_vip",
+      "at": "gal_store",
+      "wait": 40,
+      "do": "work"
+     }
+    }
+   ]
+  },
+  {
+   "id": "safe",
+   "pos": [
+    -22.0,
+    4.2,
+    -8.0
+   ],
+   "visual": "box",
+   "prompt_key": "act_rl_safe",
+   "need_key": "detail_need_safe_code",
+   "needs": {
+    "item": "safe_code"
+   },
+   "restricted": true,
+   "sound": "keypad",
+   "marker_y": 1.4,
+   "effects": [
+    {
+     "item": "syndicate_ledger"
+    },
+    {
+     "read": [
+      "read_rl_ledger_title",
+      "read_rl_ledger_body"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cash_bags",
+   "pos": [
+    -17.0,
+    0,
+    -13.9
+   ],
+   "visual": "box",
+   "prompt_key": "act_rl_mark",
+   "restricted": true,
+   "sound": "paper",
+   "effects": [
+    {
+     "flag": "rl_marked_cash"
+    },
+    {
+     "toast": "msg_rl_marked"
+    }
+   ]
+  }
+ ],
+ "objectives": [
+  {
+   "id": "elim_marat",
+   "main": true,
+   "title_key": "rl_obj_marat",
+   "desc_key": "rl_obj_marat_desc",
+   "requires": [],
+   "hint_key": "hint_rl_marat",
+   "complete": {
+    "any": [
+     {
+      "npc_dead": "marat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "get_ledger",
+   "main": true,
+   "title_key": "rl_obj_ledger",
+   "desc_key": "rl_obj_ledger_desc",
+   "requires": [],
+   "marker": [
+    -22.0,
+    5.4,
+    -8.0
+   ],
+   "hint_key": "hint_rl_ledger",
+   "complete": {
+    "any": [
+     {
+      "item": "syndicate_ledger"
+     }
+    ]
+   }
+  },
+  {
+   "id": "escape",
+   "main": true,
+   "title_key": "rl_obj_escape",
+   "desc_key": "rl_obj_escape_desc",
+   "requires": [
+    "elim_marat",
+    "get_ledger"
+   ],
+   "marker": [
+    -29,
+    0,
+    -31
+   ],
+   "hint_key": "hint_rl_escape",
+   "complete": {
+    "any": [
+     {
+      "zone": "exit_street"
+     },
+     {
+      "zone": "exit_boat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_overhear",
+   "main": false,
+   "title_key": "rl_opt_overhear",
+   "desc_key": "rl_opt_overhear_desc",
+   "requires": [],
+   "marker": [
+    -19.5,
+    4.2,
+    6.6
+   ],
+   "complete": {
+    "any": [
+     {
+      "flag": "rl_overheard"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_accident",
+   "main": false,
+   "title_key": "rl_opt_accident",
+   "desc_key": "rl_opt_accident_desc",
+   "requires": [],
+   "marker": [
+    -15.4,
+    4.2,
+    -18.6
+   ],
+   "complete": {
+    "any": [
+     {
+      "npc_accident": "marat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_call",
+   "main": false,
+   "title_key": "rl_opt_call",
+   "desc_key": "rl_opt_call_desc",
+   "requires": [
+    "opt_overhear"
+   ],
+   "marker": [
+    -9.0,
+    0,
+    -17.6
+   ],
+   "complete": {
+    "any": [
+     {
+      "flag": "rl_called"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_code",
+   "main": false,
+   "title_key": "rl_opt_code",
+   "desc_key": "rl_opt_code_desc",
+   "requires": [],
+   "marker": [
+    -9.2,
+    5.0,
+    -7.3
+   ],
+   "complete": {
+    "any": [
+     {
+      "item": "safe_code"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_cash",
+   "main": false,
+   "title_key": "rl_opt_cash",
+   "desc_key": "rl_opt_cash_desc",
+   "requires": [],
+   "marker": [
+    -17.0,
+    0,
+    -13.9
+   ],
+   "complete": {
+    "any": [
+     {
+      "flag": "rl_marked_cash"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_boat",
+   "main": false,
+   "title_key": "rl_opt_boat",
+   "desc_key": "rl_opt_boat_desc",
+   "requires": [
+    "elim_marat"
+   ],
+   "marker": [
+    16,
+    0,
+    24.5
+   ],
+   "complete": {
+    "any": [
+     {
+      "zone": "exit_boat"
+     }
+    ]
+   }
+  },
+  {
+   "id": "opt_clean",
+   "main": false,
+   "title_key": "obj_opt_clean",
+   "desc_key": "obj_opt_clean_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "mission_end_no_collateral": true
+     }
+    ]
+   },
+   "fail_on_collateral": true
+  },
+  {
+   "id": "opt_silent",
+   "main": false,
+   "title_key": "obj_opt_silent",
+   "desc_key": "obj_opt_silent_desc",
+   "requires": [],
+   "complete": {
+    "any": [
+     {
+      "mission_end_without_alarm": true
+     }
+    ]
+   },
+   "fail_on_alarm": true
+  }
+ ]
+}

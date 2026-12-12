@@ -15,10 +15,10 @@ const KENNEY_DIR := "res://assets/models/kenney/"
 const CLIPS := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
 	"Idle_Talking", "Interact", "PickUp_Table", "Sitting_Idle", "Sitting_Talking", "Death01",
 	"Pistol_Idle", "Pistol_Aim_Neutral", "Pistol_Shoot", "Pistol_Reload", "Hit_Chest",
-	"Push", "Punch_Enter", "Spell_Simple_Idle", "Spell_Simple_Shoot"]
+	"Push", "Punch_Enter", "Spell_Simple_Idle", "Spell_Simple_Shoot", "Dance"]
 const LOOPING := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
 	"Idle_Talking", "Sitting_Idle", "Sitting_Talking", "Interact", "Pistol_Idle", "Pistol_Aim_Neutral",
-	"Push", "Spell_Simple_Idle"]
+	"Push", "Spell_Simple_Idle", "Dance"]
 ## Staged actions that play whatever the speed (takedown scene, throwing).
 const STAGED := {
 	"garrote_grab": ["Punch_Enter", 0.08, 1.2], "garrote_pull": ["Push", 0.2, 0.55],
@@ -405,6 +405,8 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 				_play("Sitting_Idle", 0.4)
 			"sit_talk":
 				_play("Sitting_Talking", 0.4)
+			"dance":
+				_play("Dance", 0.4, 0.9 + fmod(float(get_instance_id() % 7) * 0.05, 0.3))
 			_:
 				_play("Idle", 0.35)
 	hips.position.y = 0.6 if crouch else 0.95

@@ -223,5 +223,77 @@
   "opens": [],
   "equip": "tool",
   "stack": 5
+ },
+ "clothes_dealer": {
+  "name_key": "outfit_dealer",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "dealer"
+ },
+ "clothes_mobster": {
+  "name_key": "outfit_mobster",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "mobster"
+ },
+ "clothes_office_worker": {
+  "name_key": "outfit_office",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "office_worker"
+ },
+ "clothes_dockworker": {
+  "name_key": "outfit_dock",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "dockworker"
+ },
+ "clothes_crew": {
+  "name_key": "outfit_crew",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "crew"
+ },
+ "safe_code": {
+  "name_key": "item_safe_code",
+  "desc_key": "item_safe_code_desc",
+  "category": "clues",
+  "grants_zones": [],
+  "opens": []
+ },
+ "wrench": {
+  "name_key": "item_wrench",
+  "desc_key": "item_wrench_desc",
+  "category": "tools",
+  "grants_zones": [],
+  "opens": []
+ },
+ "lotus_key": {
+  "name_key": "item_lotus_key",
+  "desc_key": "item_lotus_key_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "boss_office",
+   "cash"
+  ]
+ },
+ "syndicate_ledger": {
+  "name_key": "item_ledger",
+  "desc_key": "item_ledger_desc",
+  "category": "mission",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_rl_ledger_body"
  }
 }

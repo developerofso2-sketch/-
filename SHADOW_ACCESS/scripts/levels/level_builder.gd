@@ -70,6 +70,68 @@ func _mat(name_: String, color: Color, rough: float, metal: float = 0.0, tex: Te
 	return m
 
 
+const PBR_DIR := "res://assets/textures/pbr/"
+static var _pbr_cache: Dictionary = {}
+
+
+## A material from an ambientCG CC0 set (512 px colour + normal + roughness), mapped
+## triplanar in world space so merged level geometry needs no UVs. On the lowest quality
+## setting the plain colour version is kept.
+func _pbr(name_: String, set_name: String, tint: Color, uv_scale: float, metal: float = 0.0, rough_mul: float = 1.0) -> void:
+	if quality <= 0 or not ResourceLoader.exists(PBR_DIR + set_name + "_albedo.jpg"):
+		if not mats.has(name_):
+			_mat(name_, tint, 0.8 * rough_mul, metal)
+		return
+	var m := StandardMaterial3D.new()
+	for k: String in ["albedo", "normal", "rough"]:
+		var key := set_name + "_" + k
+		if not _pbr_cache.has(key):
+			_pbr_cache[key] = load(PBR_DIR + key + ".jpg")
+	m.albedo_texture = _pbr_cache[set_name + "_albedo"]
+	m.albedo_color = tint
+	m.normal_enabled = true
+	m.normal_texture = _pbr_cache[set_name + "_normal"]
+	m.normal_scale = 0.8
+	m.roughness_texture = _pbr_cache[set_name + "_rough"]
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.roughness = rough_mul
+	m.metallic = metal
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_triplanar_sharpness = 4.0
+	m.uv1_scale = Vector3.ONE * uv_scale
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mats[name_] = m
+
+
+func _pbr_materials() -> void:
+	# replacements for the procedural noise materials
+	_pbr("marble", "marble", Color(1, 1, 1), 0.35, 0.0, 0.6)
+	_pbr("concrete", "concrete", Color(0.95, 0.95, 0.95), 0.3)
+	_pbr("concrete_dark", "concrete", Color(0.55, 0.55, 0.58), 0.3)
+	_pbr("asphalt", "asphalt", Color(0.85, 0.85, 0.88), 0.18)
+	_pbr("paving", "paving", Color(0.9, 0.88, 0.85), 0.3)
+	_pbr("deck", "planks", Color(0.95, 0.9, 0.85), 0.4)
+	_pbr("carpet_red", "carpet", Color(0.75, 0.25, 0.28), 0.8)
+	_pbr("carpet_blue", "carpet", Color(0.3, 0.38, 0.55), 0.8)
+	_pbr("carpet_gray", "carpet", Color(0.6, 0.6, 0.62), 0.8)
+	# new surfaces for the 0.5 maps
+	_pbr("woodfloor", "woodfloor", Color(1, 1, 1), 0.4)
+	_pbr("woodfloor_dark", "woodfloor", Color(0.5, 0.4, 0.35), 0.4)
+	_pbr("bricks", "bricks", Color(1, 1, 1), 0.35)
+	_pbr("bricks_dark", "bricks", Color(0.45, 0.4, 0.4), 0.35)
+	_pbr("tiles", "tiles", Color(1, 1, 1), 0.5)
+	_pbr("tiles_dark", "tiles", Color(0.35, 0.36, 0.4), 0.5)
+	_pbr("metalplates", "metalplates", Color(0.9, 0.9, 0.92), 0.35, 0.6)
+	_pbr("diamond", "diamondplate", Color(0.85, 0.85, 0.88), 0.6, 0.8)
+	_pbr("container_red", "paintedmetal", Color(0.75, 0.22, 0.16), 0.25, 0.3)
+	_pbr("container_blue", "paintedmetal", Color(0.2, 0.35, 0.6), 0.25, 0.3)
+	_pbr("container_green", "paintedmetal", Color(0.25, 0.45, 0.3), 0.25, 0.3)
+	_pbr("container_orange", "paintedmetal", Color(0.85, 0.48, 0.15), 0.25, 0.3)
+	_pbr("painted_metal", "paintedmetal", Color(0.8, 0.8, 0.82), 0.3, 0.3)
+	_pbr("concrete_wet", "concrete", Color(0.42, 0.43, 0.46), 0.3, 0.0, 0.35)
+
+
 func _emissive(name_: String, color: Color, energy: float) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
@@ -126,6 +188,7 @@ func _make_materials() -> void:
 	_mat("car_red", Color(0.45, 0.06, 0.08), 0.25, 0.6)
 	_mat("car_white", Color(0.85, 0.86, 0.87), 0.25, 0.5)
 	_mat("hazard", Color(0.85, 0.62, 0.10), 0.6)
+	_pbr_materials()
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.62, 0.78, 0.82, 0.20)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -146,6 +209,14 @@ func _make_materials() -> void:
 	_emissive("sign", Color(0.95, 0.86, 0.62), 1.6)
 	_emissive("neon_red", Color(1.0, 0.08, 0.06), 4.0)
 	_emissive("screen_green", Color(0.35, 1.0, 0.25), 1.6)
+	_emissive("neon_pink", Color(1.0, 0.2, 0.65), 4.0)
+	_emissive("neon_blue", Color(0.2, 0.6, 1.0), 4.0)
+	_emissive("light_cold", Color(0.8, 0.9, 1.0), 2.4)
+	_emissive("warning_red", Color(1.0, 0.15, 0.1), 3.0)
+	_mat("felt", Color(0.07, 0.3, 0.18), 0.95)
+	_mat("velvet", Color(0.35, 0.05, 0.08), 0.9)
+	_mat("chrome", Color(0.85, 0.86, 0.88), 0.08, 1.0)
+	_mat("rope", Color(0.55, 0.45, 0.3), 1.0)
 	# Plain opaque colours share a few vertex-colour materials (fewer draw calls).
 	for n in mats.keys():
 		var m: StandardMaterial3D = mats[n]
@@ -467,7 +538,7 @@ func commit() -> int:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.name = "Geo_" + key.replace("|", "_").replace("-", "m")
-		if mat_name in ["glass", "glass_frosted", "light_panel", "light_warm", "led_green", "led_amber", "screen", "screen_dark", "screen_red", "sign", "neon_red", "screen_green"]:
+		if mat_name in ["glass", "glass_frosted", "light_panel", "light_warm", "led_green", "led_amber", "screen", "screen_dark", "screen_red", "sign", "neon_red", "screen_green", "neon_pink", "neon_blue", "light_cold", "warning_red"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 		count += 1

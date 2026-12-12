@@ -3,7 +3,10 @@
   "title_key": "campaign_title",
   "missions": [
     {"id": "closed_reception", "number": 1, "title_key": "mission_title", "location_key": "loc_m1", "playable": true},
-    {"id": "north_star", "number": 2, "title_key": "m2_title", "location_key": "loc_m2", "playable": true, "requires": ["closed_reception"]}
+    {"id": "red_lotus", "number": 2, "title_key": "rl_title", "location_key": "loc_rl", "playable": true, "requires": ["closed_reception"]},
+    {"id": "monolith", "number": 3, "title_key": "mo_title", "location_key": "loc_mo", "playable": true, "requires": ["red_lotus"]},
+    {"id": "north_star", "number": 4, "title_key": "m2_title", "location_key": "loc_m2", "playable": true, "requires": ["monolith"]},
+    {"id": "last_contract", "number": 5, "title_key": "lc_title", "location_key": "loc_lc", "playable": true, "requires": ["north_star"]}
   ],
-  "planned": ["m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11"]
+  "planned": []
 }

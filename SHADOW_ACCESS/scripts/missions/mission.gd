@@ -23,6 +23,7 @@ func setup(mission_id: String) -> void:
 		if not GameState.objectives.has(id):
 			GameState.objectives[id] = State.ACTIVE if o.get("requires", []).is_empty() else State.LOCKED
 	Events.alarm_raised.connect(_on_alarm)
+	Events.npc_killed.connect(_on_npc_killed)
 	Events.outfit_changed.connect(func(_o):
 		for o in objectives:
 			if o.get("fail_on_outfit_change", false) and state_of(o["id"]) == State.ACTIVE:
@@ -74,6 +75,27 @@ func _refresh_locks(announce: bool = true) -> void:
 			_set_state(id, State.ACTIVE, announce)
 
 
+## Mission targets ("targets": [npc ids]) are the job; anyone else is collateral.
+func _on_npc_killed(id: String) -> void:
+	GameState.set_flag("down_" + id)
+	var w0 := GameState.world
+	var victim: Node = w0.get_node_or_null(id) if w0 else null
+	var collateral: bool = not (data.get("targets", []) as Array).has(id) and not (victim is NPC and (victim as NPC).accident)
+	if collateral:
+		for o in objectives:
+			if o.get("fail_on_collateral", false) and state_of(o["id"]) == State.ACTIVE:
+				_set_state(o["id"], State.FAILED)
+	if (data.get("targets", []) as Array).has(id):
+		var w := GameState.world
+		var n: Node = w.get_node_or_null(id) if w else null
+		if n is NPC and (n as NPC).accident:
+			GameState.set_flag("accident_" + id)
+		else:
+			# a target killed by the player's hand is the job, not collateral
+			GameState.stats["target_kills"] = int(GameState.stats.get("target_kills", 0)) + 1
+		Events.toast(Loc.t("msg_target_down", [str((n as NPC).display_name) if n is NPC else id]), "objective")
+
+
 func _on_alarm(_src: String) -> void:
 	for o in objectives:
 		if o.get("fail_on_alarm", false) and state_of(o["id"]) == State.ACTIVE:
@@ -121,6 +143,17 @@ func _met(cond: Dictionary, zone: Dictionary) -> bool:
 			return true
 		if c.has("flag") and GameState.has_flag(c["flag"]):
 			return true
+		if c.has("npc_dead") and GameState.has_flag("down_" + str(c["npc_dead"])):
+			return true
+		if c.has("npc_accident") and GameState.has_flag("accident_" + str(c["npc_accident"])):
+			return true
+		if c.has("all_flags"):
+			var all := true
+			for f in c["all_flags"]:
+				if not GameState.has_flag(str(f)):
+					all = false
+			if all:
+				return true
 	return false
 
 
@@ -176,6 +209,9 @@ func _finish() -> void:
 		for cc in c.get("any", []):
 			if cc.has("mission_end_survived") and state_of(o["id"]) == State.ACTIVE:
 				_set_state(o["id"], State.COMPLETED, false)
+			if cc.has("mission_end_no_collateral") and state_of(o["id"]) == State.ACTIVE:
+				var coll := int(GameState.stats.get("kills", 0)) - int(GameState.stats.get("target_kills", 0))
+				_set_state(o["id"], State.COMPLETED if coll <= 0 else State.FAILED, false)
 			if cc.has("mission_end_without_alarm") and state_of(o["id"]) == State.ACTIVE:
 				_set_state(o["id"], State.COMPLETED if int(GameState.stats.get("alarms", 0)) == 0 else State.FAILED, false)
 	Sfx.play_ui("mission_done")
@@ -199,7 +235,8 @@ func optional_counts() -> Vector2i:
 static func rank_for(stats: Dictionary, optional_done: int, time_s: float) -> String:
 	var alarms := int(stats.get("alarms", 0))
 	var spotted := int(stats.get("spotted", 0))
-	var kills := int(stats.get("kills", 0))
+	# only collateral counts against the rating; mission targets and accidents are the job
+	var kills := maxi(0, int(stats.get("kills", 0)) - int(stats.get("target_kills", 0)))
 	# a professional leaves no bodies: every non-essential kill costs rating
 	if kills > 3:
 		return "rank_rookie"

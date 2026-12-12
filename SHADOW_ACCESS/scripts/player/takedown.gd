@@ -222,6 +222,7 @@ func _end(success: bool) -> void:
 	if _prev_cam and is_instance_valid(_prev_cam):
 		_prev_cam.current = true
 	if success:
+		GameState.stats["takedowns"] = int(GameState.stats.get("takedowns", 0)) + 1
 		Events.toast(Loc.t("msg_takedown_done"), "info")
 	else:
 		Events.toast(Loc.t("msg_takedown_broken"), "warn")

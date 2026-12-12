@@ -1,0 +1,296 @@
+{
+ "rl_lilya": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_li_a",
+    "choices": [
+     {
+      "text": "dlg_rl_li_c_bai",
+      "next": "bai"
+     },
+     {
+      "text": "dlg_rl_li_c_safe",
+      "next": "safe"
+     },
+     {
+      "text": "dlg_rl_li_c_lunin",
+      "next": "lunin"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "bai": {
+    "text": "dlg_rl_li_bai",
+    "effects": [
+     {
+      "flag": "hint_rl_balcony"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_rl_li_c_more",
+      "next": "a"
+     },
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   },
+   "safe": {
+    "text": "dlg_rl_li_safe",
+    "effects": [
+     {
+      "flag": "hint_rl_code"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_rl_li_c_more",
+      "next": "a"
+     },
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   },
+   "lunin": {
+    "text": "dlg_rl_li_lunin",
+    "effects": [
+     {
+      "flag": "hint_rl_call"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_rl_li_c_more",
+      "next": "a"
+     },
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_bouncer": {
+  "start": "a",
+  "start_if": [
+   {
+    "if_outfit": "mobster",
+    "node": "mob"
+   }
+  ],
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_bo_a",
+    "choices": [
+     {
+      "text": "dlg_rl_bo_c_who",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_rl_bo_b",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   },
+   "mob": {
+    "text": "dlg_rl_bo_mob",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_pitboss": {
+  "start": "a",
+  "start_if": [
+   {
+    "if_outfit": "dealer",
+    "node": "dealer"
+   }
+  ],
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_pb_a",
+    "choices": [
+     {
+      "text": "dlg_rl_pb_c_vip",
+      "next": "vip"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "vip": {
+    "text": "dlg_rl_pb_vip",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   },
+   "dealer": {
+    "text": "dlg_rl_pb_dealer",
+    "effects": [
+     {
+      "flag": "hint_rl_vip_drinks"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_bartender": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_bt_a",
+    "choices": [
+     {
+      "text": "dlg_rl_bt_c_wrench",
+      "next": "w"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "w": {
+    "text": "dlg_rl_bt_w",
+    "effects": [
+     {
+      "flag": "hint_rl_wrench"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_dj": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_dj_a",
+    "choices": [
+     {
+      "text": "dlg_rl_dj_c_light",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_rl_dj_b",
+    "effects": [
+     {
+      "flag": "hint_rl_fuse"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_enforcer": {
+  "start": "a",
+  "start_if": [
+   {
+    "if_outfit": "mobster",
+    "node": "mob"
+   }
+  ],
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_en_a",
+    "choices": [
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "mob": {
+    "text": "dlg_rl_en_mob",
+    "effects": [
+     {
+      "flag": "hint_rl_balcony"
+     }
+    ],
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ },
+ "rl_marat": {
+  "start": "a",
+  "nodes": {
+   "a": {
+    "text": "dlg_rl_ma_a",
+    "choices": [
+     {
+      "text": "dlg_rl_ma_c_job",
+      "next": "b"
+     },
+     {
+      "text": "dlg_bye",
+      "next": ""
+     }
+    ]
+   },
+   "b": {
+    "text": "dlg_rl_ma_b",
+    "choices": [
+     {
+      "text": "dlg_ok",
+      "next": ""
+     }
+    ]
+   }
+  }
+ }
+}

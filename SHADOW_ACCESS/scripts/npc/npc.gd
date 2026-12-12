@@ -18,6 +18,7 @@ var routine: Array = []
 var step_i := 0
 var state := S.IDLE
 var takedown_act := ""          # staged clip while held in a takedown
+var accident := false           # died in an accident (trap)
 var task := ""
 var wait_timer := 0.0
 var path := PackedVector3Array()
@@ -74,6 +75,9 @@ const DISGUISE_BY_ROLE := {
 	"technician": "technician", "chief_engineer": "technician",
 	"manager": "administrator", "organizer": "administrator", "receptionist": "administrator", "concierge": "administrator",
 	"housekeeper": "housekeeping", "head_housekeeper": "housekeeping",
+	"dealer": "dealer", "pit_boss": "dealer", "mobster": "mobster", "enforcer_chief": "mobster", "bouncer": "security",
+	"office": "office_worker", "office_manager": "office_worker", "tower_guard": "security", "maintenance": "technician",
+	"dockworker": "dockworker", "foreman": "dockworker", "crew": "crew", "captain": "crew", "port_guard": "security",
 }
 
 
@@ -257,8 +261,48 @@ func _leave_step() -> void:
 	if task == "speech" and world and world.has_method("set_speech_active"):
 		world.set_speech_active(false, self)
 		Sfx.play_at("applause", global_position + Vector3.UP, -4.0)
+	if bool(current_step().get("lure", false)):
+		# a one-off detour ends: drop it and go on with the normal routine
+		routine.remove_at(step_i % routine.size())
+		step_i = step_i % maxi(1, routine.size())
+		_go_to_step()
+		return
 	step_i = (step_i + 1) % maxi(1, routine.size())
 	_go_to_step()
+
+
+## Sends this person somewhere once (a phone call, a broken machine, a message), then back
+## to the routine. Returns false if they are busy reacting to something.
+func lure(at: String, wait: float, do_task: String = "work") -> bool:
+	if state in [S.DEAD, S.TAKEDOWN, S.ALERTED, S.PANIC, S.IN_DIALOG, S.INVESTIGATING] or not graph.has(at):
+		return false
+	if routine.is_empty():
+		routine = [{"at": at, "do": do_task, "wait": wait, "lure": true}]
+		step_i = 0
+		_go_to_step()
+		return true
+	# replace any earlier detour, then make this the next step
+	for i in range(routine.size() - 1, -1, -1):
+		if bool(routine[i].get("lure", false)) and i != step_i % routine.size():
+			routine.remove_at(i)
+			if i < step_i:
+				step_i -= 1
+	var at_i := (step_i % routine.size()) + 1
+	routine.insert(at_i, {"at": at, "do": do_task, "wait": wait, "lure": true})
+	if bool(current_step().get("lure", false)):
+		routine.remove_at(step_i % routine.size())
+		at_i -= 1
+	step_i = at_i
+	_go_to_step()
+	return true
+
+
+## Dies in a staged accident (trap): not a weapon kill, counted separately.
+func die_accident() -> void:
+	if state == S.DEAD:
+		return
+	accident = true
+	_die()
 
 
 func _set_path(p: PackedVector3Array) -> void:
@@ -373,7 +417,7 @@ func _physics_process(delta: float) -> void:
 			S.OBSERVING:
 				act = "observe"
 			S.IDLE:
-				act = "phone" if task == "phone" else ""
+				act = task if task in ["phone", "dance"] else ""
 			S.IN_DIALOG:
 				act = "talk"
 			S.SITTING:
@@ -659,7 +703,10 @@ func _die() -> void:
 		body.rotation.x = -PI * 0.5
 		body.position.y = 0.15
 	add_to_group("interactable")
-	GameState.stats["kills"] = int(GameState.stats.get("kills", 0)) + 1
+	if accident:
+		GameState.stats["accidents"] = int(GameState.stats.get("accidents", 0)) + 1
+	else:
+		GameState.stats["kills"] = int(GameState.stats.get("kills", 0)) + 1
 	Events.npc_killed.emit(npc_id)
 
 
