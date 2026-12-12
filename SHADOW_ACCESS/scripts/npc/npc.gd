@@ -462,7 +462,10 @@ func _perceive(dt: float, pl: Node3D, dist: float) -> void:
 	var seen := false
 	if dist <= vision + 0.5 and state != S.IN_DIALOG:
 		var fwd := -global_transform.basis.z
-		if Suspicion.in_cone(global_position, fwd, pl.global_position, vision, fov):
+		# someone walking quietly or sneaking up from behind is only felt when touching;
+		# running footsteps are noticed from any side
+		var close_any := 1.2 if (pl.call("is_running") or state == S.ALERTED) else 0.55
+		if Suspicion.in_cone(global_position, fwd, pl.global_position, vision, fov, close_any):
 			seen = _line_of_sight(pl)
 	sees_player = seen
 	if seen and world.get("takedown_active") and state != S.TAKEDOWN:

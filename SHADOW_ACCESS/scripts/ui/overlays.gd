@@ -250,13 +250,50 @@ func open_inventory() -> void:
 			detail.add_child(UiTheme.label(Loc.t("inv_grants", [", ".join(gn)]), 16, UiTheme.OK))
 		var actions := HBoxContainer.new()
 		detail.add_child(actions)
-		if str(it.get("category", "")) == "weapons":
+		if str(it.get("category", "")) == "weapons" and GameData.weapons.has(id):
+			var wd: Dictionary = GameData.weapon(id)
+			var pair: Array = GameState._ammo_pair(id)
+			detail.add_child(UiTheme.label(Loc.t("inv_ammo", ["%d / %d" % [pair[0], pair[1]]]), 16, UiTheme.TEXT))
+			var rpm := int(round(60.0 / maxf(float(wd.get("interval", 0.3)), 0.01)))
+			detail.add_child(UiTheme.label(Loc.t("inv_stats", [int(wd.get("damage", 0)) * int(wd.get("pellets", 1)), rpm, int(wd.get("range", 0)), int(wd.get("noise", 0))]), 15, UiTheme.MUTED))
+			var tags: Array = []
+			if bool(wd.get("suppressor", false)):
+				tags.append(Loc.t("inv_tag_silenced"))
+			if bool(wd.get("auto", false)):
+				tags.append(Loc.t("inv_tag_auto"))
+			if bool(wd.get("scope", false)):
+				tags.append(Loc.t("inv_tag_scope"))
+			if int(wd.get("pellets", 1)) > 1:
+				tags.append(Loc.t("inv_tag_spread"))
+			if not tags.is_empty():
+				detail.add_child(UiTheme.label(" · ".join(tags), 15, UiTheme.ACCENT, true))
 			if world and world.player:
-				var w: Weapon = world.player.weapon
-				detail.add_child(UiTheme.label(Loc.t("inv_ammo", [w.ammo_text()]), 16, UiTheme.TEXT))
-				actions.add_child(UiTheme.button(Loc.t("inv_holster") if GameState.weapon_drawn else Loc.t("inv_equip"), func():
-					close_all()
-					world.player.toggle_weapon(), 260))
+				var is_current: bool = world.player.weapon.wid == id
+				if is_current and GameState.weapon_drawn:
+					actions.add_child(UiTheme.button(Loc.t("inv_holster"), func():
+						close_all()
+						world.player.toggle_weapon(), 260))
+				else:
+					actions.add_child(UiTheme.button(Loc.t("inv_equip"), func():
+						close_all()
+						world.player.select_weapon(id)
+						if not GameState.weapon_drawn:
+							world.player.toggle_weapon(), 260))
+				if is_current:
+					actions.add_child(UiTheme.label("  " + Loc.t("inv_active"), 16, UiTheme.ACCENT, true))
+		if str(it.get("category", "")) == "tools":
+			if id == "coin":
+				detail.add_child(UiTheme.label(Loc.t("inv_count", [GameState.coins]), 16, UiTheme.TEXT))
+				if GameState.active_tool == "coin":
+					actions.add_child(UiTheme.label(Loc.t("inv_active"), 16, UiTheme.ACCENT, true))
+				else:
+					actions.add_child(UiTheme.button(Loc.t("inv_select_tool"), func():
+						GameState.active_tool = "coin"
+						if world and world.player and world.player.weapon:
+							world.player.weapon.holster()
+						close_all(), 260))
+			else:
+				detail.add_child(UiTheme.label(Loc.t("inv_wire_how"), 15, UiTheme.OK))
 		if it.has("outfit"):
 			var oid := str(it["outfit"])
 			if GameState.outfit != oid:
@@ -275,7 +312,7 @@ func open_inventory() -> void:
 	var first := ""
 	if GameState.items.is_empty():
 		list.add_child(UiTheme.label(Loc.t("inv_empty"), 18, UiTheme.MUTED))
-	for cat in ["weapons", "clothes", "mission", "passes", "keys", "documents", "clues"]:
+	for cat in ["weapons", "tools", "clothes", "mission", "passes", "keys", "documents", "clues"]:
 		var ids: Array = []
 		for id in GameState.items:
 			if GameData.item(str(id)).get("category", "") == cat:

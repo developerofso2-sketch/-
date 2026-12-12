@@ -349,6 +349,8 @@ import sys as _sys
 _sys.path.insert(0, os.path.dirname(__file__))
 from loc_campaign import S2
 S.update(S2)
+from loc_v05 import S3
+S.update(S3)
 
 
 def main():

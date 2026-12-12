@@ -73,13 +73,13 @@ static func state_for(value: float, guard: bool) -> int:
 
 
 ## Is `p` inside the NPC's view cone (flat angle) and range?
-static func in_cone(npc_pos: Vector3, npc_forward: Vector3, p: Vector3, vision: float, fov_deg: float) -> bool:
+static func in_cone(npc_pos: Vector3, npc_forward: Vector3, p: Vector3, vision: float, fov_deg: float, close_any: float = 1.2) -> bool:
 	var d := p - npc_pos
 	d.y = 0.0
 	var dist := d.length()
 	if dist > vision:
 		return false
-	if dist < 1.2:
+	if dist < close_any:
 		return true   # very close: noticed from any side
 	var f := Vector3(npc_forward.x, 0, npc_forward.z).normalized()
 	return f.dot(d / dist) >= cos(deg_to_rad(fov_deg * 0.5))

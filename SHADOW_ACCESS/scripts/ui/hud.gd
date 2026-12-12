@@ -259,9 +259,12 @@ func _process(delta: float) -> void:
 	_update_status(false)
 	if equip_label and world and world.player and world.player.weapon:
 		var w: Weapon = world.player.weapon
+		var wname := Loc.t(str(GameData.item(w.wid).get("name_key", "item_pistol"))).to_upper()
 		if GameState.weapon_drawn:
-			equip_label.text = "%s   %s%s" % [Loc.t("item_pistol").to_upper(), w.ammo_text(), ("  · " + Loc.t("hud_reloading")) if w.reloading else ""]
-		elif GameState.has_item("pistol_usp"):
+			equip_label.text = "%s   %s%s" % [wname, w.ammo_text(), ("  · " + Loc.t("hud_reloading")) if w.reloading else ("  · " + Loc.t("hud_switching") if w.switching else "")]
+		elif GameState.active_tool == "coin" and GameState.coins > 0:
+			equip_label.text = "%s × %d" % [Loc.t("item_coin").to_upper(), GameState.coins]
+		elif not GameState.carried_weapons().is_empty():
 			equip_label.text = Loc.t("hud_hands").to_upper()
 		else:
 			equip_label.text = ""

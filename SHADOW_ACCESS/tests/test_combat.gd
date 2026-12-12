@@ -77,6 +77,15 @@ func _run() -> void:
 	await _test_weapon()
 	await _test_disguise()
 	await _test_reactions()
+	await _test_arsenal()
+	await _test_garrote()
+	await _test_coin()
+	if OS.get_environment("COMBAT_QUICK") != "":
+		print("== Combat: %d passed, %d failed ==" % [passed, failed])
+		for f in failures:
+			print("   failed: ", f)
+		get_tree().quit(1 if failed > 0 else 0)
+		return
 	await _test_camera("closed_reception", [Vector3(-9.6, 0.1, 0), Vector3(0, 4.3, 0.5), Vector3(11, 0.1, -5), Vector3(-29, 0.1, 12), Vector3(5, 4.3, -3)])
 	await _start("north_star")
 	await _test_camera("north_star", [Vector3(-10, 4.3, 1.5), Vector3(24, 4.3, 1.5), Vector3(-10, 0.1, -10), Vector3(1.8, 0.1, -7.6), Vector3(14, 4.3, 5.6)])
@@ -162,7 +171,7 @@ func _test_weapon() -> void:
 	# reload
 	GameState.ammo_mag = 5
 	p.reload_weapon()
-	await get_tree().create_timer(Weapon.RELOAD_TIME + 0.2).timeout
+	await get_tree().create_timer(float(p.weapon.def.get("reload", 1.6)) + 0.2).timeout
 	check(GameState.ammo_mag == 12 and GameState.ammo_reserve == 29, "reload refills the magazine from reserve")
 	p.toggle_weapon()
 	await frames(20)
@@ -249,6 +258,229 @@ func _test_reactions() -> void:
 	check(gc.state == NPC.S.ALERTED or gc.suspicion >= Suspicion.T_INVESTIGATE, "guard reacts to a visible weapon / shot (%s)" % gc.state_name())
 	game.player.weapon.holster()
 	_npcs_active(false)
+
+
+## Undo whatever an earlier section left: caught screen, pause, alarm, alerted NPCs.
+func _reset_world() -> void:
+	game.overlays.close_all()
+	get_tree().paused = false
+	GameState.clear_alarm()
+	game._caught = false
+	game.player.controls_locked = false
+	game.player.action_anim = ""
+	game.player.trigger_held = false
+	if game.player.weapon.drawn:
+		game.player.weapon.holster()
+	for n in game.npcs:
+		var c: NPC = n
+		if not c.is_dead():
+			_calm(c)
+			c.set_physics_process(false)
+	await frames(2)
+
+
+func _calm(n: NPC) -> void:
+	n.state = NPC.S.OBSERVING
+	n.wait_timer = 60.0
+	n._has_face = false
+	n.suspicion = 0.0
+	n.susp_state = Suspicion.State.NORMAL
+	n.sees_player = false
+	n.path = PackedVector3Array()
+	n.current_speed = 0.0
+
+
+func _fresh_civilian(skip: Array = []) -> NPC:
+	for n in game.npcs:
+		var c: NPC = n
+		if not c.is_guard and not c.is_dead() and not skip.has(c) and not bool(c.def.get("important", false)) and c.npc_id != "speaker":
+			return c
+	return null
+
+
+func _test_arsenal() -> void:
+	await _reset_world()
+	print("-- arsenal")
+	GameState.clear_alarm()
+	var p: Player = game.player
+	var ids := ["pistol_usp", "revolver", "smg_p90", "rifle_ar", "shotgun", "sniper"]
+	check(GameData.weapons.size() >= 6, "6 weapons in data (%d)" % GameData.weapons.size())
+	var meshes := {}
+	for id in ids:
+		GameState.add_item(id)
+		p.weapon.set_weapon(id)
+		var v: Node3D = p.weapon.visual.get_node("Model")
+		var mi: Array = v.find_children("*", "MeshInstance3D", true, false)
+		var m: Mesh = (mi[0] as MeshInstance3D).mesh if not mi.is_empty() else null
+		meshes[id] = m
+		var aabb := AABB()
+		for x in mi:
+			aabb = aabb.merge((x as MeshInstance3D).transform * (x as MeshInstance3D).get_aabb()) if aabb.size != Vector3.ZERO else (x as MeshInstance3D).transform * (x as MeshInstance3D).get_aabb()
+		var want := float(GameData.weapon(id).get("length", 0.2))
+		check(m != null and absf(aabb.size.z - want) < want * 0.2 + 0.01 and aabb.size.z > aabb.size.y, "%s: own model, barrel along -Z, %.2f m" % [id, aabb.size.z])
+	var distinct := {}
+	for id in meshes.keys():
+		distinct[meshes[id]] = true
+	check(distinct.size() == ids.size(), "every weapon has a different 3D model (%d)" % distinct.size())
+	# switching while drawn: holster half, swap, draw half
+	p.weapon.set_weapon("pistol_usp")
+	GameState.equipped = "pistol_usp"
+	_place(Vector3(0, 0.1, 13.5), 180)
+	await frames(5)
+	p.toggle_weapon()
+	await frames(30)
+	p.select_weapon("shotgun")
+	await frames(5)
+	check(p.weapon.switching, "switch animation runs")
+	await get_tree().create_timer(0.6).timeout
+	check(p.weapon.wid == "shotgun" and not p.weapon.switching and GameState.equipped == "shotgun", "shotgun in hands after the switch")
+	check(p.weapon.global_position.distance_to((p.body as RiggedCharacter).hand.global_position) < 0.4, "two-handed weapon held at the hand (grip)")
+	# shotgun pellets and its own ammo
+	var tgt := _fresh_civilian()
+	_calm(tgt)
+	tgt.health = 100.0
+	tgt.global_position = Vector3(-5, 0, 10.5)
+	_place(Vector3(-5, 0.1, 13.5), 180)
+	await frames(3)
+	var before := GameState.ammo_mag
+	var r: Dictionary = p.weapon.fire(tgt.global_position + Vector3(0, 1.1, 3), tgt.global_position + Vector3(0, 1.1, 0))
+	check(GameState.ammo_mag == before - 1 and before == 6, "shotgun uses its own 6-shell magazine")
+	if r.get("npc") != tgt:
+		print("     dbg shotgun: ", r, " tgt=", tgt.npc_id, " dead=", tgt.is_dead(), " layer=", tgt.collider.collision_layer, " pos=", tgt.global_position)
+	check(r.get("npc") == tgt, "shotgun pellets hit at close range")
+	# automatic fire
+	p.select_weapon("smg_p90")
+	await get_tree().create_timer(0.6).timeout
+	var m0 := GameState.ammo_mag
+	p.trigger_held = true
+	await get_tree().create_timer(0.5).timeout
+	p.trigger_held = false
+	check(m0 - GameState.ammo_mag >= 3, "SMG keeps firing while held (%d shots in 0.5 s)" % (m0 - GameState.ammo_mag))
+	# sniper: zoom + scope overlay
+	p.select_weapon("sniper")
+	await get_tree().create_timer(0.8).timeout
+	check(game.cam.cam.fov < 20.0, "sniper scope zooms (fov %.0f)" % game.cam.cam.fov)
+	game.hud.aim.queue_redraw()
+	await frames(2)
+	check(game.hud.aim.scoped, "scope overlay drawn")
+	check(int(GameData.weapon("sniper").get("range", 0)) >= 200, "sniper range")
+	p.toggle_weapon()
+	await frames(20)
+	p.weapon.set_weapon("pistol_usp")
+	GameState.equipped = "pistol_usp"
+	check(not GameState.weapon_drawn, "holstered after the arsenal checks")
+
+
+func _test_garrote() -> void:
+	await _reset_world()
+	print("-- fiber wire")
+	GameState.clear_alarm()
+	var p: Player = game.player
+	check(GameState.has_item("fiber_wire"), "fiber wire in the starting inventory")
+	var t := _fresh_civilian()
+	t.health = 100.0
+	t.global_position = Vector3(2, 0, 9)
+	t.rotation.y = PI            # faces +Z
+	_calm(t)
+	t.set_physics_process(true)
+	# in front of the target: no button
+	_place(Vector3(2, 0.1, 10.0), 180)
+	p.body.rotation.y = PI
+	await frames(12)
+	check(p.garrote_target == null, "no wire button when the target can see you")
+	check(not game.touch.button_visible("garrote"), "wire button hidden in front")
+	# behind the target, looking at it
+	_place(Vector3(2, 0.1, 8.0), 0)
+	p.body.rotation.y = PI       # faces +Z too: back of the target
+	_calm(t)
+	await frames(12)
+	if p.garrote_target != t:
+		var nf := -t.global_transform.basis.z
+		print("     dbg wire: t=", t.npc_id, " st=", t.state_name(), " can=", t.can_be_taken_down(), " tpos=", t.global_position, " ppos=", p.global_position, " nf=", nf, " pf=", -p.body.global_transform.basis.z, " locked=", p.controls_locked, " alarm=", GameState.alarm_active, " sees=", t.sees_player, " susp=", t.susp_state)
+	check(p.garrote_target == t, "wire button appears behind an unaware target")
+	check(game.touch.button_visible("garrote"), "touch button visible")
+	# gun drawn: not allowed (no accidental start from the fire button)
+	t.set_physics_process(false)     # (a visible gun would make the target panic and run)
+	p.toggle_weapon()
+	await frames(25)
+	p._scan_timer = 0.0
+	await frames(3)
+	check(p.garrote_target == null, "no takedown with a gun drawn")
+	p.toggle_weapon()
+	await frames(25)
+	_calm(t)
+	t.global_position = Vector3(2, 0, 9)
+	t.rotation.y = PI
+	t.set_physics_process(true)
+	p.body.rotation.y = PI       # holstering left the body facing the camera
+	p._scan_timer = 0.0
+	await frames(3)
+	var ok := p.start_garrote()
+	if not ok:
+		print("     dbg start: target=", p.garrote_target, " can=", t.can_be_taken_down(), " st=", t.state_name(), " sees=", t.sees_player)
+	check(ok and p.controls_locked and t.state == NPC.S.TAKEDOWN, "takedown starts, controls locked, target held")
+	check(game.get_viewport().get_camera_3d().name == "TakedownCamera", "cinematic camera")
+	await get_tree().create_timer(1.5).timeout
+	check((t.body as RiggedCharacter).current_clip() == "Spell_Simple_Idle" and (p.body as RiggedCharacter).current_clip() == "Push", "synchronised clips: player pulls, target struggles")
+	await get_tree().create_timer(2.6).timeout
+	check(t.is_dead(), "target goes down after the scene")
+	check(not p.controls_locked and game.get_viewport().get_camera_3d() == game.cam.cam, "controls and camera restored")
+	check(not game.takedown_active, "takedown flag cleared")
+	# interruption: a guard sees it -> broken, target escapes, controls back
+	var t2 := _fresh_civilian([t])
+	t2.health = 100.0
+	t2.global_position = Vector3(-2, 0, 9)
+	t2.rotation.y = PI
+	_calm(t2)
+	t2.set_physics_process(true)
+	_place(Vector3(-2, 0.1, 8.0), 0)
+	p.body.rotation.y = PI
+	await frames(12)
+	var g: NPC = game.get_node("guard_chief")
+	g.global_position = Vector3(-2, 0, 13)
+	g.rotation.y = 0.0           # faces -Z, toward the scene
+	_calm(g)
+	g.set_physics_process(true)
+	if p.garrote_target != t2:
+		p._scan_timer = 0.0
+		await frames(3)
+	var ok2 := p.start_garrote()
+	var locked_after_break := true
+	for i in 90:
+		await frames(1)
+		if t2.state != NPC.S.TAKEDOWN:
+			locked_after_break = p.controls_locked and not game._caught
+			break
+	check(ok2 and not t2.is_dead() and t2.state != NPC.S.TAKEDOWN, "a guard who sees it breaks the takedown (%s)" % t2.state_name())
+	check(not locked_after_break, "controls restored after the interruption")
+	check(game.get_viewport().get_camera_3d() == game.cam.cam, "camera restored after the interruption")
+	g.set_physics_process(false)
+	t2.set_physics_process(false)
+	GameState.clear_alarm()
+
+
+func _test_coin() -> void:
+	await _reset_world()
+	print("-- coin")
+	var p: Player = game.player
+	GameState.clear_alarm()
+	check(GameState.has_item("coin") and GameState.coins == 5, "5 coins at the start")
+	var n := _fresh_civilian()
+	_calm(n)
+	n.global_position = Vector3(6, 0, 5)
+	n.set_physics_process(true)
+	_place(Vector3(6, 0.1, 12), 0)
+	game.cam.pitch = -20.0
+	await frames(5)
+	GameState.active_tool = "coin"
+	check(game.touch.button_visible("tool"), "throw button when the coin is active")
+	var ok: bool = await p.use_tool()
+	await frames(5)
+	check(ok and GameState.coins == 4, "a coin is thrown")
+	if n.state != NPC.S.INVESTIGATING:
+		print("     dbg coin: ", n.npc_id, " st=", n.state_name(), " sees=", n.sees_player, " reason=", n.reason, " alarm=", GameState.alarm_active)
+	check(n.state == NPC.S.INVESTIGATING or n.task == "investigate", "someone near the landing spot goes to look (%s)" % n.state_name())
+	n.set_physics_process(false)
 
 
 func _test_camera(mission: String, spots: Array) -> void:
