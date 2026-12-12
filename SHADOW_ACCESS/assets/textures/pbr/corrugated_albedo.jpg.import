@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccco68beu8lap"
-path="res://.godot/imported/paintedmetal_albedo.jpg-d10c281097f1a82cfa9a1774ae442970.ctex"
+uid="uid://do6ys8wv81nvf"
+path="res://.godot/imported/corrugated_albedo.jpg-e68be0c520cf642b97a29e699d905e10.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/pbr/paintedmetal_albedo.jpg"
-dest_files=["res://.godot/imported/paintedmetal_albedo.jpg-d10c281097f1a82cfa9a1774ae442970.ctex"]
+source_file="res://assets/textures/pbr/corrugated_albedo.jpg"
+dest_files=["res://.godot/imported/corrugated_albedo.jpg-e68be0c520cf642b97a29e699d905e10.ctex"]
 
 [params]
 

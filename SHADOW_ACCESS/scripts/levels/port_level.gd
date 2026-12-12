@@ -53,7 +53,7 @@ func atmosphere() -> Dictionary:
 
 # ------------------------------------------------------------------ geometry
 func _p_ground() -> void:
-	b.block(Vector3(-70, -0.6, -60), Vector3(70, 0.0, 30), "concrete_wet", true)
+	b.block(Vector3(-70, -0.6, -60), Vector3(70, 0.0, 30), "concrete", true)
 	b.block(Vector3(-70, 0.0, -60), Vector3(70, 0.02, -38), "asphalt", false)
 	b.block(Vector3(-60, 0.0, 22), Vector3(60, 0.03, 30), "concrete", false)
 	for x in range(-58, 60, 4):

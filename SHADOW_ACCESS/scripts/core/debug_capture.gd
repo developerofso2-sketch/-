@@ -87,6 +87,23 @@ func _run() -> void:
 		elif not sd.get("draw", false) and g.player.weapon.drawn:
 			g.player.weapon.holster()
 			await _wait(5)
+		if sd.has("garrote_on"):
+			# stage the fiber-wire scene on a named NPC: stand behind them and start it
+			var t: NPC = g.get_node_or_null(str(sd["garrote_on"]))
+			if t:
+				t.set_physics_process(true)
+				t.state = NPC.S.OBSERVING
+				t.wait_timer = 60.0
+				t.suspicion = 0.0
+				t.sees_player = false
+				var fwd := -t.global_transform.basis.z
+				g.player.global_position = t.global_position - fwd * 0.9 + Vector3(0, 0.05, 0)
+				g.player.body.rotation.y = t.rotation.y
+				await _wait(6)
+				g.player._scan_timer = 0.0
+				await _wait(3)
+				g.player.start_garrote()
+				await get_tree().create_timer(float(sd.get("into", 1.5))).timeout
 		if sd.has("marker"):
 			Events.hit_marker.emit(str(sd["marker"]) == "kill")
 			await _wait(3)

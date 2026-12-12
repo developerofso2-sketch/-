@@ -1,4 +1,4 @@
 PBR textures from ambientCG (https://ambientcg.com), CC0 1.0 Universal.
 Downscaled to 512x512 JPG (colour, OpenGL normal, roughness) for phones.
 concrete=Concrete034 asphalt=Asphalt025C woodfloor=WoodFloor051 metalplates=MetalPlates006 tiles=Tiles074 marble=Marble012
-bricks=Bricks076C planks=Planks023A carpet=Carpet016 paintedmetal=PaintedMetal009 paving=PavingStones130 diamondplate=DiamondPlate008C
+bricks=Bricks076C planks=Planks023A carpet=Carpet016 corrugated=CorrugatedSteel005 paving=PavingStones130 diamondplate=DiamondPlate008C

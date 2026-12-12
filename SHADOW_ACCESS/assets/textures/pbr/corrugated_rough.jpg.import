@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cesubxo24ihsb"
-path="res://.godot/imported/paintedmetal_normal.jpg-5cff732a154ce8249acf88bd2cd4ba17.ctex"
+uid="uid://ceqpb3jcxais8"
+path="res://.godot/imported/corrugated_rough.jpg-d7441a7381e52082c244f92383d3a960.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/pbr/paintedmetal_normal.jpg"
-dest_files=["res://.godot/imported/paintedmetal_normal.jpg-5cff732a154ce8249acf88bd2cd4ba17.ctex"]
+source_file="res://assets/textures/pbr/corrugated_rough.jpg"
+dest_files=["res://.godot/imported/corrugated_rough.jpg-d7441a7381e52082c244f92383d3a960.ctex"]
 
 [params]
 

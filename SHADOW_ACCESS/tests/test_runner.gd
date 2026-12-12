@@ -408,7 +408,9 @@ func _test_npcs() -> void:
 		for b2 in range(a + 1, game.npcs.size()):
 			var pa: Vector3 = game.npcs[a].global_position
 			var pb: Vector3 = game.npcs[b2].global_position
-			if absf(pa.y - pb.y) < 1.0 and Vector2(pa.x - pb.x, pa.z - pb.z).length() < 0.3:
+			# two people passing each other are fine; two standing on one spot are not
+			var still: bool = (game.npcs[a] as NPC).current_speed < 0.1 and (game.npcs[b2] as NPC).current_speed < 0.1
+			if still and absf(pa.y - pb.y) < 1.0 and Vector2(pa.x - pb.x, pa.z - pb.z).length() < 0.3:
 				stacked += 1
 	check(stacked <= 1, "NPCs do not pile up on one point (%d pairs)" % stacked)
 	# nobody falls through the floor or flies

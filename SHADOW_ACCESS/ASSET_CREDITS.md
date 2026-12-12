@@ -62,3 +62,13 @@ Earshot не включает аудиозаписи: каждая модель 
 - Реалистичные модели людей с Sketchfab (CC BY: «Eric Rigged 001», «Claudia Rigged 002», «Carla Rigged 001»,
   «Business Man low poly») — скачивание с Sketchfab требует API-токена аккаунта; без него не скачивались.
 - kenney.nl напрямую недоступен из среды сборки, использовано официальное зеркало на OpenGameArt.
+
+## Добавлено в 0.5.0
+| Ресурс | Источник | Лицензия |
+|---|---|---|
+| `assets/models/weapons/revolver.fbx`, `p90.fbx`, `rifle.fbx`, `shotgun.fbx`, `sniperrifle.fbx` (вместе с `pistol.fbx` — шесть разных моделей оружия; цвета, глушители и хват заданы в коде) | Quaternius, «FPS Pack» (OpenGameArt, `FPS Pack_0.zip`), `LICENSE_Quaternius_FPS_Pack_CC0.txt` | CC0 1.0 |
+| `assets/textures/pbr/*` — бетон, асфальт, паркет, металлические плиты, плитка, мрамор, кирпич, доски, ковёр, гофрированная сталь, брусчатка, рифлёный лист (цвет, нормали, шероховатость, уменьшены до 512 px) | ambientCG (ambientcg.com): Concrete034, Asphalt025C, WoodFloor051, MetalPlates006, Tiles074, Marble012, Bricks076C, Planks023A, Carpet016, CorrugatedSteel005, PavingStones130, DiamondPlate008C; `LICENSE_ambientCG_CC0.txt` | CC0 1.0 |
+| Звуки оружия и событий: `shot_revolver`, `shot_smg`, `shot_rifle`, `shot_shotgun`, `shot_sniper`, `reload_rifle`, `wire_pull`, `struggle`, `coin_throw`, `chips`, `ship_horn`, `thunder`, `metal_drop`, `crash`, `zap`, `glass_break`, `phone_ring`, `explosion` | сгенерированы локально earshot 1.0.0 (MIT; модели звуков по записям CC0) | MIT / CC0 |
+| Атмосфера: `amb_rain`, `amb_rooftop`, `amb_port`, `amb_club` | earshot 1.0.0 (MIT; записи CC0) | MIT / CC0 |
+| `shotgun_pump.ogg` | `weapon_reload.ogg` (SpringySpringo, CC0) с понижением высоты | CC0 1.0 |
+| Карты «Красный лотос», «Монолит», «Последний контракт», сюжет, персонажи, диалоги | созданы для проекта | собственные |

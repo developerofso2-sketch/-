@@ -516,7 +516,8 @@ func _perceive(dt: float, pl: Node3D, dist: float) -> void:
 		last_known = pl.global_position
 		if is_guard:
 			start_alert()
-		else:
+		elif state != S.PANIC:
+			# report once, when the panic starts
 			start_panic(pl.global_position)
 			report_to_guard_if_possible()
 		return
