@@ -45,8 +45,22 @@ if [ ! -f ~/.claude/skills/real-sfx/config.json ]; then
   (cd ~/.claude/skills/real-sfx && python3 scripts/setup.py init --uisfx >/dev/null && python3 scripts/listen.py install --yes >/dev/null) || true
 fi
 RSX=~/.claude/skills/real-sfx/scripts
+# the user's own SFX collection (Google Drive, ~200 files) is the MAIN library since 2026-12-12; ours + Mixkit are extra
+if [ ! -f "$R/sfx_user/catalog.json" ]; then
+  command -v gdown >/dev/null || pip install -q gdown >/dev/null 2>&1 || true
+  [ -d "$R/sfx_drive" ] && [ "$(ls "$R/sfx_drive" | wc -l)" -gt 150 ] || gdown https://drive.google.com/drive/folders/1VBARoQFH9cbmTuvJLPF2h2HKE0iU-YFC -O "$R/sfx_drive" >/dev/null 2>&1 || true
+  python3 "$R/tools/sfx_user_build.py" "$R/sfx_drive" "$R/sfx_user" >/dev/null 2>&1 || true
+fi
+grep -q user_drive ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library user_drive "$R/sfx_user" --tier main >/dev/null
 grep -q ghost_mixkit ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library ghost_mixkit ~/.claude/skills/ghost-editor/library/sfx --tier extra >/dev/null
-grep -q kz_library ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library kz_library "$R/sfx_library" --tier main >/dev/null
+grep -q kz_library ~/.claude/skills/real-sfx/config.json || python3 $RSX/setup.py add-library kz_library "$R/sfx_library" --tier extra >/dev/null
+python3 - <<'PY'
+import json, os
+p = os.path.expanduser("~/.claude/skills/real-sfx/config.json"); c = json.load(open(p))
+for L in c["libraries"]: L["tier"] = "main" if L["name"] == "user_drive" else "extra"
+if "99_music_tracks" not in c.setdefault("skip_dir_names", []): c["skip_dir_names"].append("99_music_tracks")
+json.dump(c, open(p, "w"), indent=2)
+PY
 python3 $RSX/build_index.py >/dev/null 2>&1 || true
 
 log "7/8 earshot (CLI + MCP + skills; listening models ~1.1 GB)"

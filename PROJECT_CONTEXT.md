@@ -183,3 +183,15 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
     punched scale (j32: 250 px at top 300 under a 1.3–1.42 punch).
   - Lesson: white captions over full-screen white cards vanish → flip the caption layer's class to ink while a card is up.
   - Words flagged to the user: «жіберем», «тейкке жетті», «инфоцыгандардың», «тапқыңыз келсе», «трейдингпен»; «90–95 %» confirmed by both models.
+- **SFX collection (2026-12-12):** the user sent their own SFX folder
+  (https://drive.google.com/drive/folders/1VBARoQFH9cbmTuvJLPF2h2HKE0iU-YFC, 206 files) and said the sounds used so far
+  are bad, so from now on everything comes from it. `tools/sfx_user_build.py` sorts the folder into
+  `sfx_user/<NN_category>/*.wav` (48 kHz/24-bit, leading silence trimmed), 201 sounds:
+  - whoosh 35, click 29, riser 12, subdrop 11, hit 14, digital 11, money 9, mechanical 9, fire 10, ambience 9, meme 12, …
+  - `99_music_tracks` (2 songs) is excluded from the index;
+  - 4 exact duplicates were skipped; «Paper Sounds Video.wav» is not audio (a 174-byte Apple plist).
+  The real-sfx library `user_drive` is tier **main**; `kz_library` and `ghost_mixkit` are now **extra**. The default
+  kind→sound map is `tools/sfx_user_map.json` (lib5 loads it). Default whoosh = the user's favourites «11 вуш классический
+  (я его в 99% случаев использую)» and «вуш с затвором камеры». Large audio stays out of git (`sfx_drive/`, `sfx_user/`):
+  `bootstrap.sh` re-downloads and rebuilds it. Test-mixed j31 with it: all 16 cues resolved from user_drive, QA passed.
+  Collection names by type: Long/Normal/Short = whooshes by length, Other = deep cinematic whooshes, Marker = marker on paper.

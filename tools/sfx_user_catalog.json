@@ -1,0 +1,1623 @@
+{
+ "source": "https://drive.google.com/drive/folders/1VBARoQFH9cbmTuvJLPF2h2HKE0iU-YFC",
+ "count": 201,
+ "skipped_duplicates": [
+  "ES_Short, Stove, Dry 01 - Epidemic Sound.mp3",
+  "Уведомление 15 (сообщение) (1).mp3",
+  "Уведомление 18 (сообщение) (1).mp3",
+  "ошибка (1).mp3"
+ ],
+ "not_audio": [
+  "Paper Sounds Video.wav"
+ ],
+ "sounds": [
+  {
+   "category": "06_riser",
+   "file": "06_riser/01hwcvnc8mjd68ea040emqdadp.wav",
+   "source": "01HWCVNC8MJD68EA040EMQDADP.mp3",
+   "dur": 24.953,
+   "lufs": -15.4,
+   "peak_db": -2.1
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/1-tap-nmntzh.wav",
+   "source": "1 тап @nmntzh.mp3",
+   "dur": 0.076,
+   "lufs": -70.0,
+   "peak_db": -0.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/11-vush-klassicheskii-ya-ego-v-99-sluchaev-ispolzuyu.wav",
+   "source": "11_вуш_классический_я_его_в_99;_случаев_использую.wav",
+   "dur": 0.694,
+   "lufs": -20.4,
+   "peak_db": -5.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/11-vush-s-zatvorom-kamery-2-tolko-ego-ispolzuyu.wav",
+   "source": "11_вуш_с_затвором_камеры_2_только_его_использую.wav",
+   "dur": 0.694,
+   "lufs": -20.3,
+   "peak_db": -5.2
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/208272-mouth-finger-02-cut-0000-0000.wav",
+   "source": "208272_Mouth, Finger 02_cut(0000-0000).mp3",
+   "dur": 0.195,
+   "lufs": -70.0,
+   "peak_db": -0.5
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/221057-short-cinematic-gritty-cut-0000-0002.wav",
+   "source": "221057_Short, Cinematic, Gritty_cut(0000-0002).mp3",
+   "dur": 4.024,
+   "lufs": -21.7,
+   "peak_db": -6.1
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/231188-mechanics-electronics-micro-glitch-x3-09-cut-0003-000.wav",
+   "source": "231188_Mechanics, Electronics, Micro, Glitch x3 09_cut(0003-0004) 12.29.10.mp3",
+   "dur": 6.123,
+   "lufs": -22.1,
+   "peak_db": -7.4
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/alex-cummings-evil-horror-skin-crackling-on-a-fire.wav",
+   "source": "Alex Cummings - Evil Horror - Skin crackling on a fire.aac",
+   "dur": 12.652,
+   "lufs": -32.1,
+   "peak_db": -2.1
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-1-12-21-55.wav",
+   "source": "App Click 1 12.21.55.wav",
+   "dur": 0.495,
+   "lufs": -11.9,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-11.wav",
+   "source": "App Click 11.wav",
+   "dur": 0.582,
+   "lufs": -14.9,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-12.wav",
+   "source": "App Click 12.wav",
+   "dur": 0.222,
+   "lufs": -70.0,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-13.wav",
+   "source": "App Click 13.wav",
+   "dur": 0.489,
+   "lufs": -12.7,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-15.wav",
+   "source": "App Click 15.wav",
+   "dur": 0.1,
+   "lufs": -70.0,
+   "peak_db": -0.1
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-2.wav",
+   "source": "App Click 2.wav",
+   "dur": 0.416,
+   "lufs": -12.5,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-3.wav",
+   "source": "App Click 3.wav",
+   "dur": 0.575,
+   "lufs": -9.5,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-5.wav",
+   "source": "App Click 5.wav",
+   "dur": 0.599,
+   "lufs": -9.8,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-7.wav",
+   "source": "App Click 7.wav",
+   "dur": 0.578,
+   "lufs": -11.4,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/app-click-8.wav",
+   "source": "App Click 8.wav",
+   "dur": 0.408,
+   "lufs": -12.3,
+   "peak_db": 0.0
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/apple-notification.wav",
+   "source": "Apple Notification.mp3",
+   "dur": 0.775,
+   "lufs": -20.5,
+   "peak_db": -11.4
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/artlist-productions-street-party-scene-rave-party.wav",
+   "source": "Artlist Productions - Street Party Scene - Rave Party.wav",
+   "dur": 206.7,
+   "lufs": -19.1,
+   "peak_db": -4.9
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/boom-library-fire-flame-ray-large-burst.wav",
+   "source": "BOOM Library - FIRE Flame ray large burst.aac",
+   "dur": 8.914,
+   "lufs": -15.3,
+   "peak_db": -1.5
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/boom-library-fire-flame-ray-medium.wav",
+   "source": "BOOM Library - FIRE Flame ray medium.aac",
+   "dur": 6.662,
+   "lufs": -20.4,
+   "peak_db": -4.6
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/build-up.wav",
+   "source": "BUILD-UP.mp3",
+   "dur": 1.672,
+   "lufs": -27.1,
+   "peak_db": -17.2
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/bass-sharp-detail-riser.wav",
+   "source": "Bass, Sharp Detail Riser.mp3",
+   "dur": 0.848,
+   "lufs": -24.5,
+   "peak_db": -5.1
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/button-click.wav",
+   "source": "Button Click Sound Effect.wav",
+   "dur": 0.15,
+   "lufs": -70.0,
+   "peak_db": -5.8
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/carlos-santa-rita-trolley-car-electric-passengers-movement.wav",
+   "source": "Carlos Santa Rita - Trolley car electric passengers movement.aac",
+   "dur": 112.09,
+   "lufs": -17.7,
+   "peak_db": -2.1
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/click1.wav",
+   "source": "Click1.mp3",
+   "dur": 0.087,
+   "lufs": -70.0,
+   "peak_db": -13.4
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/click2.wav",
+   "source": "Click2.mp3",
+   "dur": 0.324,
+   "lufs": -70.0,
+   "peak_db": -3.6
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/click3.wav",
+   "source": "Click3.mp3",
+   "dur": 19.554,
+   "lufs": -36.2,
+   "peak_db": -9.8
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/click4.wav",
+   "source": "Click4.mp3",
+   "dur": 0.166,
+   "lufs": -70.0,
+   "peak_db": -11.8
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/cristian-lucchetta-practical-magic-sudden-fire-flame.wav",
+   "source": "Cristian Lucchetta - Practical Magic - Sudden Fire Flame.aac",
+   "dur": 1.137,
+   "lufs": -13.2,
+   "peak_db": -2.2
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/da-data-2.wav",
+   "source": "DA - Data - 2 Audio Extracted.wav",
+   "dur": 4.489,
+   "lufs": -15.9,
+   "peak_db": -5.1
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/da-data-4.wav",
+   "source": "DA - Data - 4 Audio Extracted.wav",
+   "dur": 2.269,
+   "lufs": -14.2,
+   "peak_db": -5.1
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/digital-counting.wav",
+   "source": "Digital counting.mp3",
+   "dur": 5.18,
+   "lufs": -15.9,
+   "peak_db": -8.6
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/digital-counting-2.wav",
+   "source": "Digital counting 2.mp3",
+   "dur": 5.18,
+   "lufs": -15.9,
+   "peak_db": -8.6
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/display-digits-3.wav",
+   "source": "Display Digits 3.mp3",
+   "dur": 2.014,
+   "lufs": -10.5,
+   "peak_db": -4.3
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/es-classic-airy.wav",
+   "source": "ES_Classic, Airy - Epidemic Sound.mp3",
+   "dur": 2.61,
+   "lufs": -16.7,
+   "peak_db": -1.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/es-classic-hollow-low-long.wav",
+   "source": "ES_Classic, Hollow, Low, Long - Epidemic Sound.mp3",
+   "dur": 14.657,
+   "lufs": -19.6,
+   "peak_db": -4.5
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/es-crawling-riser.wav",
+   "source": "ES_Crawling Riser - Epidemic Sound.mp3",
+   "dur": 1.554,
+   "lufs": -22.6,
+   "peak_db": -5.8
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/es-designed-anime-ui-04.wav",
+   "source": "ES_Designed, Anime, UI 04 - Epidemic Sound.mp3",
+   "dur": 6.698,
+   "lufs": -22.9,
+   "peak_db": -13.1
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/es-glitch-transition-05.wav",
+   "source": "ES_Glitch Transition 05 - Epidemic Sound.mp3",
+   "dur": 1.789,
+   "lufs": -24.0,
+   "peak_db": -9.8
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/es-mechanics-electronics-micro-glitch-x3-09.wav",
+   "source": "ES_Mechanics, Electronics, Micro, Glitch x3 09 - Epidemic Sound.mp3",
+   "dur": 6.123,
+   "lufs": -22.1,
+   "peak_db": -7.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/es-medium-video-transition-motion-07.wav",
+   "source": "ES_Medium, Video Transition, Motion 07 - Epidemic Sound.mp3",
+   "dur": 8.842,
+   "lufs": -28.3,
+   "peak_db": -9.8
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/es-modulated-scifi-whoosh-revered-voice.wav",
+   "source": "ES_Modulated, Scifi, Whoosh Revered Voice - Epidemic Sound.mp3",
+   "dur": 2.258,
+   "lufs": -16.2,
+   "peak_db": -0.5
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/es-organic-wind-soft-long-01.wav",
+   "source": "ES_Organic, Wind, Soft, Long 01 - Epidemic Sound.mp3",
+   "dur": 17.819,
+   "lufs": -21.4,
+   "peak_db": -5.9
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/es-pops-wobble-bloop-pops.wav",
+   "source": "ES_Pops, Wobble, Bloop, Pops - Epidemic Sound.mp3",
+   "dur": 0.111,
+   "lufs": -70.0,
+   "peak_db": -16.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/es-sci-fi-games-ui-menu-very-short-open-10.wav",
+   "source": "ES_Sci Fi Games, UI Menu, Very Short, Open 10 - Epidemic Sound.mp3",
+   "dur": 0.53,
+   "lufs": -21.8,
+   "peak_db": -7.2
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/es-short-computer-menu-interactions-transitions-09.wav",
+   "source": "ES_Short, Computer, Menu, Interactions, Transitions 09 - Epidemic Sound.mp3",
+   "dur": 6.707,
+   "lufs": -28.3,
+   "peak_db": -8.0
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/es-short-deep-dry.wav",
+   "source": "ES_Short, Deep, Dry - Epidemic Sound.mp3",
+   "dur": 2.854,
+   "lufs": -19.9,
+   "peak_db": -4.0
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/es-short-stove-dry-01.wav",
+   "source": "ES_Short, Stove, Dry 01 - Epidemic Sound.wav",
+   "dur": 2.403,
+   "lufs": -18.1,
+   "peak_db": -2.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/es-tonal-whoosh-harsh-texture-movement.wav",
+   "source": "ES_Tonal Whoosh Harsh Texture Movement - Epidemic Sound.mp3",
+   "dur": 46.402,
+   "lufs": -25.2,
+   "peak_db": -12.6
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/epic-stock-media-trailer-force-vintage-clock-ticking-loop-4-.wav",
+   "source": "Epic Stock Media - Trailer Force - Vintage Clock Ticking Loop 4 Bars 120 BPM.aac",
+   "dur": 8.018,
+   "lufs": -30.1,
+   "peak_db": -6.8
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/fire1.wav",
+   "source": "Fire1.mp3",
+   "dur": 1.306,
+   "lufs": -13.0,
+   "peak_db": -0.6
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/fire2.wav",
+   "source": "Fire2.mp3",
+   "dur": 3.339,
+   "lufs": -17.5,
+   "peak_db": -2.7
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/fire3.wav",
+   "source": "Fire3.mp3",
+   "dur": 0.676,
+   "lufs": -16.0,
+   "peak_db": -1.1
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/fire4.wav",
+   "source": "Fire4.mp3",
+   "dur": 5.746,
+   "lufs": -21.0,
+   "peak_db": -4.4
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/fire5.wav",
+   "source": "Fire5.mp3",
+   "dur": 1.517,
+   "lufs": -27.2,
+   "peak_db": -2.4
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/fusehive-heavy-truck-driving-slowly-loud-engine-squeaking.wav",
+   "source": "Fusehive - Heavy Truck Driving Slowly Loud Engine Squeaking .aac",
+   "dur": 4.447,
+   "lufs": -11.5,
+   "peak_db": -0.5
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/fusehive-loading-boat-to-dock-above-splashing-water-metal-ch.wav",
+   "source": "Fusehive - Loading Boat To Dock Above Splashing Water Metal Chain Clanking .aac",
+   "dur": 9.77,
+   "lufs": -22.5,
+   "peak_db": -3.7
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears1.wav",
+   "source": "Gears1.mp3",
+   "dur": 1.591,
+   "lufs": -16.3,
+   "peak_db": -4.3
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears2.wav",
+   "source": "Gears2.mp3",
+   "dur": 1.69,
+   "lufs": -19.2,
+   "peak_db": -2.1
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears3.wav",
+   "source": "Gears3.mp3",
+   "dur": 0.801,
+   "lufs": -19.6,
+   "peak_db": -1.4
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears4.wav",
+   "source": "Gears4.mp3",
+   "dur": 1.784,
+   "lufs": -20.9,
+   "peak_db": -4.0
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears5.wav",
+   "source": "Gears5.mp3",
+   "dur": 2.528,
+   "lufs": -12.8,
+   "peak_db": -0.4
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/gears6.wav",
+   "source": "Gears6.mp3",
+   "dur": 13.66,
+   "lufs": -24.2,
+   "peak_db": -2.8
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit1.wav",
+   "source": "Hit1.mp3",
+   "dur": 1.888,
+   "lufs": -15.0,
+   "peak_db": -0.5
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit2.wav",
+   "source": "Hit2.mp3",
+   "dur": 2.226,
+   "lufs": -12.4,
+   "peak_db": -0.4
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit3.wav",
+   "source": "Hit3.mp3",
+   "dur": 1.477,
+   "lufs": -10.9,
+   "peak_db": -0.9
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit4.wav",
+   "source": "Hit4.mp3",
+   "dur": 2.925,
+   "lufs": -14.6,
+   "peak_db": -0.5
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit5.wav",
+   "source": "Hit5.mp3",
+   "dur": 2.591,
+   "lufs": -14.0,
+   "peak_db": -0.5
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit6.wav",
+   "source": "Hit6.mp3",
+   "dur": 9.597,
+   "lufs": -14.8,
+   "peak_db": -1.7
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit7.wav",
+   "source": "Hit7.mp3",
+   "dur": 2.721,
+   "lufs": -11.8,
+   "peak_db": 0.0
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit8.wav",
+   "source": "Hit8.mp3",
+   "dur": 4.322,
+   "lufs": -10.7,
+   "peak_db": -0.1
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/hit9.wav",
+   "source": "Hit9.mp3",
+   "dur": 3.483,
+   "lufs": -14.7,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/hitech-gui.wav",
+   "source": "Hitech GUI Sound Effect.mp3",
+   "dur": 8.474,
+   "lufs": -27.9,
+   "peak_db": -15.7
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/impact-sub-drop-reverberant.wav",
+   "source": "Impact Sub Drop Reverberant.wav",
+   "dur": 5.897,
+   "lufs": -18.5,
+   "peak_db": -2.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/interface-app-4.wav",
+   "source": "Interface App 4.wav",
+   "dur": 0.317,
+   "lufs": -70.0,
+   "peak_db": 0.0
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/interface-app-6.wav",
+   "source": "Interface App 6.wav",
+   "dur": 0.176,
+   "lufs": -70.0,
+   "peak_db": 0.0
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/kedr-audio-distorted-radio-transmission-shortwave-receiver-w.wav",
+   "source": "KEDR Audio - Distorted Radio Transmission Shortwave Receiver Whine Noise Static Voices.aac",
+   "dur": 31.038,
+   "lufs": -17.2,
+   "peak_db": -2.1
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard1.wav",
+   "source": "Keyboard1.mp3",
+   "dur": 32.925,
+   "lufs": -32.8,
+   "peak_db": -9.5
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard2.wav",
+   "source": "Keyboard2.mp3",
+   "dur": 31.089,
+   "lufs": -34.3,
+   "peak_db": -2.2
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard3.wav",
+   "source": "Keyboard3.mp3",
+   "dur": 1.957,
+   "lufs": -36.3,
+   "peak_db": -14.4
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard4.wav",
+   "source": "Keyboard4.mp3",
+   "dur": 62.094,
+   "lufs": -29.3,
+   "peak_db": -2.0
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard5.wav",
+   "source": "Keyboard5.mp3",
+   "dur": 61.684,
+   "lufs": -27.0,
+   "peak_db": -2.1
+  },
+  {
+   "category": "11_keyboard",
+   "file": "11_keyboard/keyboard6.wav",
+   "source": "Keyboard6.mp3",
+   "dur": 4.85,
+   "lufs": -31.1,
+   "peak_db": -2.7
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/long-build-up-screech-eerie-suspense.wav",
+   "source": "Long, Build Up, Screech, Eerie, Suspense.mp3",
+   "dur": 6.121,
+   "lufs": -23.7,
+   "peak_db": -11.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/long1.wav",
+   "source": "Long1.mp3",
+   "dur": 1.597,
+   "lufs": -19.1,
+   "peak_db": -2.6
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/long2.wav",
+   "source": "Long2.mp3",
+   "dur": 3.058,
+   "lufs": -18.9,
+   "peak_db": -3.1
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/long3.wav",
+   "source": "Long3.mp3",
+   "dur": 1.994,
+   "lufs": -13.8,
+   "peak_db": -0.3
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/long4.wav",
+   "source": "Long4.mp3",
+   "dur": 1.902,
+   "lufs": -20.1,
+   "peak_db": -5.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/long5.wav",
+   "source": "Long5.mp3",
+   "dur": 1.012,
+   "lufs": -19.2,
+   "peak_db": -4.7
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/lukas-tvrdon-wooden-gear-mechanical-rotation-multiple-wheels.wav",
+   "source": "Lukas Tvrdon - Wooden Gear - Mechanical Rotation Multiple Wheels and sizes.aac",
+   "dur": 184.754,
+   "lufs": -18.8,
+   "peak_db": -1.9
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/marker6.wav",
+   "source": "Marker6.mp3",
+   "dur": 7.664,
+   "lufs": -29.9,
+   "peak_db": -14.2
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/marker7.wav",
+   "source": "Marker7.mp3",
+   "dur": 4.889,
+   "lufs": -22.0,
+   "peak_db": -7.6
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/marker8.wav",
+   "source": "Marker8.mp3",
+   "dur": 5.412,
+   "lufs": -24.2,
+   "peak_db": -7.3
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/microsoft-windows-xp-error.wav",
+   "source": "Microsoft Windows XP Error - Sound Effect (HD)-0lhhrUuw2N8-128k-1655433026313.mp3",
+   "dur": 0.869,
+   "lufs": -15.4,
+   "peak_db": -4.0
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money1.wav",
+   "source": "Money1.mp3",
+   "dur": 3.162,
+   "lufs": -18.5,
+   "peak_db": -1.1
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money10.wav",
+   "source": "Money10.mp3",
+   "dur": 1.092,
+   "lufs": -28.4,
+   "peak_db": -0.5
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money2.wav",
+   "source": "Money2.mp3",
+   "dur": 1.262,
+   "lufs": -22.4,
+   "peak_db": -4.7
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money3.wav",
+   "source": "Money3.mp3",
+   "dur": 4.019,
+   "lufs": -22.8,
+   "peak_db": -2.7
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money4.wav",
+   "source": "Money4.mp3",
+   "dur": 84.541,
+   "lufs": -18.7,
+   "peak_db": 0.0
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money5.wav",
+   "source": "Money5.mp3",
+   "dur": 6.362,
+   "lufs": -17.6,
+   "peak_db": -11.7
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money8.wav",
+   "source": "Money8.mp3",
+   "dur": 3.346,
+   "lufs": -18.9,
+   "peak_db": -1.4
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/money9.wav",
+   "source": "Money9.mp3",
+   "dur": 1.205,
+   "lufs": -30.4,
+   "peak_db": -0.7
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/mononeshot-small-mechs-calculating-machine-vk1-clicking-rese.wav",
+   "source": "Mononeshot - Small Mechs - Calculating Machine VK1 Clicking Reset Button.aac",
+   "dur": 14.54,
+   "lufs": -32.4,
+   "peak_db": -4.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/musical-blood.wav",
+   "source": "Musical, Blood.mp3",
+   "dur": 4.087,
+   "lufs": -22.1,
+   "peak_db": -7.6
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/ni-sound-scitech-game-pop-up-menu-click.wav",
+   "source": "Ni Sound - SciTech Game - Pop Up Menu Click.aac",
+   "dur": 0.407,
+   "lufs": -19.8,
+   "peak_db": -4.6
+  },
+  {
+   "category": "99_music_tracks",
+   "file": "99_music_tracks/no-quarter-star-monster-flip-feat-jid-x-21-savage-star-monst.wav",
+   "source": "No Quarter (Star Monster Flip feat. JID X 21 Savage) - Star Monster.mp3",
+   "dur": 184.919,
+   "lufs": -7.2,
+   "peak_db": 0.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/normal1.wav",
+   "source": "Normal1.mp3",
+   "dur": 0.659,
+   "lufs": -18.8,
+   "peak_db": -7.3
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/normal2.wav",
+   "source": "Normal2.mp3",
+   "dur": 0.834,
+   "lufs": -17.0,
+   "peak_db": -4.9
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/normal3.wav",
+   "source": "Normal3.mp3",
+   "dur": 0.437,
+   "lufs": -27.6,
+   "peak_db": -14.3
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/normal4.wav",
+   "source": "Normal4.mp3",
+   "dur": 0.608,
+   "lufs": -24.5,
+   "peak_db": -10.9
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/normal5.wav",
+   "source": "Normal5.mp3",
+   "dur": 0.708,
+   "lufs": -25.3,
+   "peak_db": -13.3
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/organic-wind-soft-normal-cinematic-01.wav",
+   "source": "Organic, Wind, Soft, Normal, Cinematic 01.mp3",
+   "dur": 6.226,
+   "lufs": -18.3,
+   "peak_db": -6.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/other1.wav",
+   "source": "Other1.mp3",
+   "dur": 5.316,
+   "lufs": -16.2,
+   "peak_db": -2.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/other2.wav",
+   "source": "Other2.mp3",
+   "dur": 3.156,
+   "lufs": -20.6,
+   "peak_db": -4.4
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/other3.wav",
+   "source": "Other3.mp3",
+   "dur": 2.584,
+   "lufs": -8.6,
+   "peak_db": -0.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/other4.wav",
+   "source": "Other4.mp3",
+   "dur": 1.735,
+   "lufs": -6.8,
+   "peak_db": 0.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/other5.wav",
+   "source": "Other5.mp3",
+   "dur": 2.378,
+   "lufs": -5.8,
+   "peak_db": 0.0
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/paper-flip-1.wav",
+   "source": "Paper Flip 1.wav",
+   "dur": 0.379,
+   "lufs": -70.0,
+   "peak_db": -6.1
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/paper1.wav",
+   "source": "Paper1.mp3",
+   "dur": 2.472,
+   "lufs": -21.5,
+   "peak_db": -0.0
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/paper2.wav",
+   "source": "Paper2.mp3",
+   "dur": 0.706,
+   "lufs": -30.2,
+   "peak_db": -6.6
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/paper3.wav",
+   "source": "Paper3.mp3",
+   "dur": 1.98,
+   "lufs": -34.9,
+   "peak_db": -9.8
+  },
+  {
+   "category": "13_paper",
+   "file": "13_paper/paper4.wav",
+   "source": "Paper4.mp3",
+   "dur": 2.289,
+   "lufs": -28.6,
+   "peak_db": -4.3
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops1.wav",
+   "source": "Pops1.mp3",
+   "dur": 0.172,
+   "lufs": -70.0,
+   "peak_db": -1.9
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops2.wav",
+   "source": "Pops2.mp3",
+   "dur": 0.223,
+   "lufs": -70.0,
+   "peak_db": -2.5
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops3.wav",
+   "source": "Pops3.mp3",
+   "dur": 1.203,
+   "lufs": -15.8,
+   "peak_db": -2.9
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops4.wav",
+   "source": "Pops4.mp3",
+   "dur": 0.168,
+   "lufs": -70.0,
+   "peak_db": -1.6
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops5.wav",
+   "source": "Pops5.mp3",
+   "dur": 0.789,
+   "lufs": -12.4,
+   "peak_db": -1.9
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops6.wav",
+   "source": "Pops6.mp3",
+   "dur": 0.365,
+   "lufs": -70.0,
+   "peak_db": -0.3
+  },
+  {
+   "category": "03_pop",
+   "file": "03_pop/pops7.wav",
+   "source": "Pops7.mp3",
+   "dur": 0.152,
+   "lufs": -70.0,
+   "peak_db": -0.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/reverse-riser-whoosh.wav",
+   "source": "Reverse Riser Whoosh.aac",
+   "dur": 8.537,
+   "lufs": -17.3,
+   "peak_db": -0.6
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/riser-7.wav",
+   "source": "Riser 7.mp3",
+   "dur": 1.707,
+   "lufs": -19.5,
+   "peak_db": -0.7
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/riser5.wav",
+   "source": "Riser5.mp3",
+   "dur": 7.6,
+   "lufs": -12.8,
+   "peak_db": -0.1
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/riser6.wav",
+   "source": "Riser6.mp3",
+   "dur": 4.657,
+   "lufs": -11.2,
+   "peak_db": 0.0
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/riser7.wav",
+   "source": "Riser7.mp3",
+   "dur": 2.766,
+   "lufs": -18.7,
+   "peak_db": -0.0
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/sami-laitinen-getting-dressed-taking-off-clothes-falling-on-.wav",
+   "source": "Sami Laitinen - Getting Dressed - Taking Off Clothes Falling on the Floor.aac",
+   "dur": 1.514,
+   "lufs": -25.4,
+   "peak_db": -3.3
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/sampletraxx-bleed-stuttering-riser.wav",
+   "source": "Sampletraxx - Bleed - Stuttering Riser.aac",
+   "dur": 6.992,
+   "lufs": -14.7,
+   "peak_db": -2.5
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short-airy-whoosh.wav",
+   "source": "Short Airy Whoosh.aac",
+   "dur": 2.467,
+   "lufs": -19.7,
+   "peak_db": -3.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short1.wav",
+   "source": "Short1.mp3",
+   "dur": 0.238,
+   "lufs": -70.0,
+   "peak_db": -5.7
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short2.wav",
+   "source": "Short2.mp3",
+   "dur": 0.296,
+   "lufs": -70.0,
+   "peak_db": -0.7
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short3.wav",
+   "source": "Short3.mp3",
+   "dur": 0.244,
+   "lufs": -70.0,
+   "peak_db": -1.7
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short4.wav",
+   "source": "Short4.mp3",
+   "dur": 0.312,
+   "lufs": -70.0,
+   "peak_db": -0.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/short5.wav",
+   "source": "Short5.mp3",
+   "dur": 0.174,
+   "lufs": -70.0,
+   "peak_db": -5.9
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/slava-pogorelsky-riser-medium-dirty-and-screaming-synth.wav",
+   "source": "Slava Pogorelsky - Riser medium dirty and screaming synth.aac",
+   "dur": 2.523,
+   "lufs": -16.7,
+   "peak_db": -4.0
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/soundbits-cinematic-hits-vol-1-crunchy-spacy-impact.wav",
+   "source": "SoundBits - Cinematic Hits Vol 1 - Crunchy Spacy Impact .aac",
+   "dur": 4.662,
+   "lufs": -21.2,
+   "peak_db": -3.4
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop1.wav",
+   "source": "Subdrop1.mp3",
+   "dur": 0.698,
+   "lufs": -12.4,
+   "peak_db": -3.1
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop2.wav",
+   "source": "Subdrop2.mp3",
+   "dur": 1.8,
+   "lufs": -16.2,
+   "peak_db": -3.4
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop3.wav",
+   "source": "Subdrop3.mp3",
+   "dur": 4.0,
+   "lufs": -12.7,
+   "peak_db": -1.7
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop4.wav",
+   "source": "Subdrop4.mp3",
+   "dur": 4.023,
+   "lufs": -12.7,
+   "peak_db": -1.6
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop5.wav",
+   "source": "Subdrop5.mp3",
+   "dur": 4.715,
+   "lufs": -19.0,
+   "peak_db": -1.8
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop6.wav",
+   "source": "Subdrop6.mp3",
+   "dur": 7.892,
+   "lufs": -15.8,
+   "peak_db": -0.6
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop7.wav",
+   "source": "Subdrop7.mp3",
+   "dur": 3.506,
+   "lufs": -11.9,
+   "peak_db": -0.8
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/subdrop8.wav",
+   "source": "Subdrop8.mp3",
+   "dur": 3.469,
+   "lufs": -12.5,
+   "peak_db": -0.2
+  },
+  {
+   "category": "99_music_tracks",
+   "file": "99_music_tracks/taheda-who-is-your-god.wav",
+   "source": "Taheda - Who Is Your God.mp3",
+   "dur": 194.849,
+   "lufs": -8.9,
+   "peak_db": -0.5
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/tomas-herudek-cinematic-elements-cymbal-whoosh-riser-audio-i.wav",
+   "source": "Tomas Herudek - Cinematic Elements - Cymbal Whoosh Riser Аудио Извлечено.wav",
+   "dur": 3.463,
+   "lufs": -25.5,
+   "peak_db": -14.0
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/ui-data-loading.wav",
+   "source": "UI Data Loading Sound Effect.mp3",
+   "dur": 12.012,
+   "lufs": -21.5,
+   "peak_db": -10.4
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/ui-data-loading-2.wav",
+   "source": "UI Data Loading Sound Effect 2.mp3",
+   "dur": 12.012,
+   "lufs": -21.5,
+   "peak_db": -10.4
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/ui-s.wav",
+   "source": "UI Sound Effects - Epidemic Sound.mp3",
+   "dur": 7.258,
+   "lufs": -27.3,
+   "peak_db": -16.5
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/ui-s-12-27-30.wav",
+   "source": "UI Sound Effects - Epidemic Sound 12.27.30.mp3",
+   "dur": 7.258,
+   "lufs": -27.3,
+   "peak_db": -16.5
+  },
+  {
+   "category": "15_fire",
+   "file": "15_fire/vadi-sound-seeds-and-sticks-fire-burning-flames-sizzle.wav",
+   "source": "Vadi Sound - Seeds and Sticks - Fire Burning Flames Sizzle.aac",
+   "dur": 32.319,
+   "lufs": -25.6,
+   "peak_db": -5.8
+  },
+  {
+   "category": "16_ambience",
+   "file": "16_ambience/wind-gusts.wav",
+   "source": "Wind Gusts.mp3",
+   "dur": 9.008,
+   "lufs": -22.0,
+   "peak_db": -5.2
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/wrong-answer.wav",
+   "source": "Wrong Answer.mp3",
+   "dur": 0.951,
+   "lufs": -17.7,
+   "peak_db": -8.8
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/bell-1.wav",
+   "source": "bell 1.mp3",
+   "dur": 2.021,
+   "lufs": -11.8,
+   "peak_db": -1.6
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/bruh.wav",
+   "source": "bruh.mp3",
+   "dur": 0.577,
+   "lufs": -13.5,
+   "peak_db": -7.5
+  },
+  {
+   "category": "12_camera",
+   "file": "12_camera/camera-flash.wav",
+   "source": "camera flash.mp3",
+   "dur": 0.513,
+   "lufs": -19.0,
+   "peak_db": -2.6
+  },
+  {
+   "category": "10_digital",
+   "file": "10_digital/car.wav",
+   "source": "car.mp3",
+   "dur": 0.416,
+   "lufs": -7.4,
+   "peak_db": -2.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/ceeday-huh.wav",
+   "source": "ceeday huh.mp3",
+   "dur": 0.407,
+   "lufs": -15.2,
+   "peak_db": -8.4
+  },
+  {
+   "category": "07_money",
+   "file": "07_money/cha-ching-money.wav",
+   "source": "cha-ching money.mp3",
+   "dur": 1.011,
+   "lufs": -16.9,
+   "peak_db": -1.5
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/clickbutton.wav",
+   "source": "clickbutton.mp3",
+   "dur": 38.175,
+   "lufs": -35.3,
+   "peak_db": -6.2
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/core.wav",
+   "source": "core.mp3",
+   "dur": 0.696,
+   "lufs": -10.3,
+   "peak_db": -3.5
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/correct-sfx.wav",
+   "source": "correct sfx.mp3",
+   "dur": 1.381,
+   "lufs": -13.6,
+   "peak_db": -4.0
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/ding.wav",
+   "source": "ding.mp3",
+   "dur": 0.943,
+   "lufs": -18.6,
+   "peak_db": -10.1
+  },
+  {
+   "category": "14_mechanical",
+   "file": "14_mechanical/engine-reverb.wav",
+   "source": "engine reverb.wav",
+   "dur": 2.75,
+   "lufs": -22.0,
+   "peak_db": -7.9
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/good-idea.wav",
+   "source": "good-idea.mp3",
+   "dur": 2.004,
+   "lufs": -15.9,
+   "peak_db": -7.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/huh.wav",
+   "source": "huh.mp3",
+   "dur": 0.465,
+   "lufs": -14.8,
+   "peak_db": -7.8
+  },
+  {
+   "category": "02_click",
+   "file": "02_click/mixkit-alien-technology-button-3118.wav",
+   "source": "mixkit-alien-technology-button-3118.wav",
+   "dur": 0.402,
+   "lufs": -17.7,
+   "peak_db": -2.6
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/mixkit-fast-tape-rewind-cinematic-transition-1092.wav",
+   "source": "mixkit-fast-tape-rewind-cinematic-transition-1092.mp3",
+   "dur": 1.786,
+   "lufs": -11.6,
+   "peak_db": 0.0
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/mixkit-metal-hit-woosh-1485.wav",
+   "source": "mixkit-metal-hit-woosh-1485.mp3",
+   "dur": 0.462,
+   "lufs": -10.8,
+   "peak_db": -1.7
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/mixkit-space-impact-774.wav",
+   "source": "mixkit-space-impact-774.mp3",
+   "dur": 3.864,
+   "lufs": -18.7,
+   "peak_db": -0.1
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/notification3.wav",
+   "source": "notification3.mp3",
+   "dur": 0.117,
+   "lufs": -70.0,
+   "peak_db": -6.4
+  },
+  {
+   "category": "04_hit",
+   "file": "04_hit/punch.wav",
+   "source": "punch.mp3",
+   "dur": 0.541,
+   "lufs": -8.9,
+   "peak_db": -0.4
+  },
+  {
+   "category": "06_riser",
+   "file": "06_riser/riser-engine-reverb.wav",
+   "source": "riser engine reverb.wav",
+   "dur": 1.914,
+   "lufs": -21.5,
+   "peak_db": -7.9
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/riz.wav",
+   "source": "riz.mp3",
+   "dur": 1.386,
+   "lufs": -16.0,
+   "peak_db": -5.1
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/shocking.wav",
+   "source": "shocking.mp3",
+   "dur": 1.657,
+   "lufs": -12.7,
+   "peak_db": -2.5
+  },
+  {
+   "category": "12_camera",
+   "file": "12_camera/shutter-228.wav",
+   "source": "shutter 228.wav",
+   "dur": 0.312,
+   "lufs": -70.0,
+   "peak_db": -16.9
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/small-whoosh-chimes-1.wav",
+   "source": "small_whoosh_chimes_1.wav",
+   "dur": 0.923,
+   "lufs": -14.3,
+   "peak_db": -1.4
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/vine-boom.wav",
+   "source": "vine boom.mp3",
+   "dur": 1.201,
+   "lufs": -12.4,
+   "peak_db": -3.2
+  },
+  {
+   "category": "01_whoosh",
+   "file": "01_whoosh/whoosh.wav",
+   "source": "whoosh sound effect Audio Extracted.wav",
+   "dur": 0.21,
+   "lufs": -70.0,
+   "peak_db": -9.7
+  },
+  {
+   "category": "05_subdrop",
+   "file": "05_subdrop/tb-808.wav",
+   "source": "¦-¦-TБ 808.mp3",
+   "dur": 1.945,
+   "lufs": -18.9,
+   "peak_db": -0.5
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/oshibka-1.wav",
+   "source": "Ошибка 1.mp3",
+   "dur": 0.502,
+   "lufs": -8.4,
+   "peak_db": 0.0
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/oshibka-5.wav",
+   "source": "Ошибка 5.mp3",
+   "dur": 1.841,
+   "lufs": -18.0,
+   "peak_db": -5.8
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/uvedomlenie-15-soobschenie.wav",
+   "source": "Уведомление 15 (сообщение).mp3",
+   "dur": 0.792,
+   "lufs": -17.4,
+   "peak_db": -8.5
+  },
+  {
+   "category": "08_notify",
+   "file": "08_notify/uvedomlenie-18-soobschenie.wav",
+   "source": "Уведомление 18 (сообщение).mp3",
+   "dur": 0.49,
+   "lufs": -16.7,
+   "peak_db": -9.3
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/faa.wav",
+   "source": "Фаа.mp3",
+   "dur": 1.669,
+   "lufs": -9.5,
+   "peak_db": -1.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/among-as.wav",
+   "source": "амонг ас.mp3",
+   "dur": 2.866,
+   "lufs": -14.3,
+   "peak_db": -1.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/bam-bam-baam.wav",
+   "source": "бам-бам-баам.mp3",
+   "dur": 4.114,
+   "lufs": -7.7,
+   "peak_db": -1.2
+  },
+  {
+   "category": "09_error",
+   "file": "09_error/oshibka.wav",
+   "source": "ошибка.mp3",
+   "dur": 0.789,
+   "lufs": -9.4,
+   "peak_db": -1.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/podozrenie.wav",
+   "source": "подозрение.mp3",
+   "dur": 7.73,
+   "lufs": -10.6,
+   "peak_db": -1.2
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/potracheno.wav",
+   "source": "потрачено.wav",
+   "dur": 3.3,
+   "lufs": -20.7,
+   "peak_db": -5.4
+  },
+  {
+   "category": "17_meme",
+   "file": "17_meme/shok.wav",
+   "source": "шок.mp3",
+   "dur": 1.201,
+   "lufs": -8.1,
+   "peak_db": -1.2
+  }
+ ]
+}

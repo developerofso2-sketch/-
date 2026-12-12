@@ -136,18 +136,8 @@ CAPS.forEach(([s, e, k], i) => {{
 }});"""
 
 
-SFX_MAP = {"pop": {"names": ["pop-2__ov7b1f829e"], "role": "pop"}, "pop2": {"names": ["bubble-pop__ov54410e5a"], "role": "pop"},
-           "pop3": {"names": ["single-water-drop"], "role": "pop"}, "pop4": {"names": ["bubble-pop__es_1"], "role": "pop"},
-           "glass": {"names": ["glass-tap__ov"], "role": "click"}, "t1": {"names": ["check-tick__es_1"], "role": "click"},
-           "t2": {"names": ["check-tick__es_2"], "role": "click"}, "t3": {"names": ["check-tick__es_3"], "role": "click"},
-           "t4": {"names": ["check-tick__es_4"], "role": "click"}, "stamp": {"names": ["wood-hit"], "role": "hit"},
-           "k1": {"names": ["metal-tick-1"], "role": "click"}, "k3": {"names": ["soft-ui-button-click"], "role": "click"},
-           "k4": {"names": ["videogame-menu-button-clicking-sound-18"], "role": "click"}, "cash": {"names": ["cash-register-chching"], "role": "coin"},
-           "coin": {"names": ["coin-get__ov"], "role": "coin"}, "notif": {"names": ["notification-sound__ov63ef9260"], "role": "ui"},
-           "tap": {"names": ["phone-button-press"], "role": "click"}, "slap": {"names": ["card-slap__es_1"], "role": "foley"},
-           "sw": {"names": ["switch-click-5"], "role": "click"}, "drop2": {"names": ["chime-notification"], "role": "pop"},
-           "whoosh": {"names": ["whoosh-cine", "whoosh-1", "send-swoosh", "whoosh-2"], "role": "whoosh"},
-           "blip": {"names": ["reverse-blip"], "role": "pop"}, "ring": {"names": ["call-pair"], "role": "ui"}, "conn": {"names": ["call-connect"], "role": "ui"}}
+# default kind -> sound map: the user's own Drive collection (sfx_user/, see tools/sfx_user_build.py), since 2026-12-12
+SFX_MAP = json.load(open(os.path.join(ROOT, "tools", "sfx_user_map.json")))
 
 
 def write_sfx(B, events):

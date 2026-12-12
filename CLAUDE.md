@@ -67,7 +67,8 @@ beat give a reason to keep watching? Fix and re-check before saying "done". Send
 | Guide-subtitle transcript | `tools/ocr_subs.py` |
 | Font checks | `tools/kk_font_check.py`, `tools/ass_font_guard.py` |
 | Sound design (event map → real SFX → MP4 + SFX stem) | `tools/sfx_auto.sh draft|mix` (Real SFX skill) — rules in `docs/SOUND_DESIGN.md` |
-| Find licensed SFX | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
+| **SFX source (main)** | the user's own collection `sfx_user/` (Drive folder, built by `tools/sfx_user_build.py`, default kind map `tools/sfx_user_map.json`). The user calls the old Openverse/Mixkit sounds bad: use them only if the collection has nothing for a cue |
+| Find licensed SFX (fallback only) | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
 | Credit lines for a finished mix | `tools/sfx_credits.py RESOLVED_CUES.json` — give CC BY lines to the user with the video |
 | Make / hear missing sounds | `earshot` CLI, skill and MCP (`earshot make`, `build`, `timeline`, `describe`) |
 

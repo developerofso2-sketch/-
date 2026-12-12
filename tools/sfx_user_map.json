@@ -1,0 +1,202 @@
+{
+ "whoosh": {
+  "names": [
+   "sfx_user/01_whoosh/11-vush-klassicheskii-ya-ego-v-99-sluchaev-ispolzuyu.wav",
+   "sfx_user/01_whoosh/11-vush-s-zatvorom-kamery-2-tolko-ego-ispolzuyu.wav",
+   "sfx_user/01_whoosh/normal1.wav",
+   "sfx_user/01_whoosh/normal4.wav"
+  ],
+  "role": "whoosh"
+ },
+ "whoosh_deep": {
+  "names": [
+   "sfx_user/01_whoosh/other1.wav",
+   "sfx_user/01_whoosh/other4.wav"
+  ],
+  "role": "whoosh"
+ },
+ "whoosh_short": {
+  "names": [
+   "sfx_user/01_whoosh/short2.wav",
+   "sfx_user/01_whoosh/short4.wav"
+  ],
+  "role": "whoosh"
+ },
+ "riser": {
+  "names": [
+   "sfx_user/06_riser/build-up.wav",
+   "sfx_user/06_riser/riser7.wav",
+   "sfx_user/06_riser/es-crawling-riser.wav"
+  ],
+  "role": "riser"
+ },
+ "subdrop": {
+  "names": [
+   "sfx_user/05_subdrop/subdrop1.wav",
+   "sfx_user/05_subdrop/subdrop3.wav"
+  ],
+  "role": "sub_drop"
+ },
+ "pop": {
+  "names": [
+   "sfx_user/03_pop/pops1.wav"
+  ],
+  "role": "pop"
+ },
+ "pop2": {
+  "names": [
+   "sfx_user/03_pop/pops3.wav"
+  ],
+  "role": "pop"
+ },
+ "pop3": {
+  "names": [
+   "sfx_user/03_pop/pops5.wav"
+  ],
+  "role": "pop"
+ },
+ "pop4": {
+  "names": [
+   "sfx_user/03_pop/pops6.wav"
+  ],
+  "role": "pop"
+ },
+ "tap": {
+  "names": [
+   "sfx_user/02_click/1-tap-nmntzh.wav"
+  ],
+  "role": "click"
+ },
+ "k1": {
+  "names": [
+   "sfx_user/02_click/app-click-2.wav"
+  ],
+  "role": "click"
+ },
+ "k3": {
+  "names": [
+   "sfx_user/02_click/app-click-5.wav"
+  ],
+  "role": "click"
+ },
+ "k4": {
+  "names": [
+   "sfx_user/02_click/click1.wav"
+  ],
+  "role": "click"
+ },
+ "sw": {
+  "names": [
+   "sfx_user/02_click/click2.wav"
+  ],
+  "role": "click"
+ },
+ "t1": {
+  "names": [
+   "sfx_user/02_click/app-click-11.wav"
+  ],
+  "role": "click"
+ },
+ "t2": {
+  "names": [
+   "sfx_user/02_click/app-click-12.wav"
+  ],
+  "role": "click"
+ },
+ "t3": {
+  "names": [
+   "sfx_user/02_click/app-click-13.wav"
+  ],
+  "role": "click"
+ },
+ "t4": {
+  "names": [
+   "sfx_user/02_click/app-click-15.wav"
+  ],
+  "role": "click"
+ },
+ "stamp": {
+  "names": [
+   "sfx_user/04_hit/hit3.wav"
+  ],
+  "role": "hit"
+ },
+ "slap": {
+  "names": [
+   "sfx_user/04_hit/hit1.wav"
+  ],
+  "role": "hit"
+ },
+ "cash": {
+  "names": [
+   "sfx_user/07_money/cha-ching-money.wav"
+  ],
+  "role": "coin"
+ },
+ "coin": {
+  "names": [
+   "sfx_user/07_money/money1.wav"
+  ],
+  "role": "coin"
+ },
+ "notif": {
+  "names": [
+   "sfx_user/08_notify/apple-notification.wav"
+  ],
+  "role": "ui"
+ },
+ "drop2": {
+  "names": [
+   "sfx_user/08_notify/notification3.wav"
+  ],
+  "role": "pop"
+ },
+ "glass": {
+  "names": [
+   "sfx_user/08_notify/bell-1.wav"
+  ],
+  "role": "click"
+ },
+ "blip": {
+  "names": [
+   "sfx_user/02_click/es-sci-fi-games-ui-menu-very-short-open-10.wav"
+  ],
+  "role": "pop"
+ },
+ "error": {
+  "names": [
+   "sfx_user/09_error/oshibka-1.wav"
+  ],
+  "role": "ui"
+ },
+ "typing": {
+  "names": [
+   "sfx_user/11_keyboard/keyboard3.wav"
+  ],
+  "role": "click"
+ },
+ "camera": {
+  "names": [
+   "sfx_user/12_camera/shutter-228.wav"
+  ],
+  "role": "click"
+ },
+ "digits": {
+  "names": [
+   "sfx_user/10_digital/digital-counting.wav"
+  ],
+  "role": "ui"
+ },
+ "ring": {
+  "names": [
+   "call-pair"
+  ],
+  "role": "ui"
+ },
+ "conn": {
+  "names": [
+   "call-connect"
+  ],
+  "role": "ui"
+ }
+}
