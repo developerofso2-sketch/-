@@ -239,6 +239,7 @@ func _check_traps() -> void:
 var weather: Node3D = null
 var _atmo: Dictionary = {}
 var _thunder_t := 0.0
+var _horn_t := 15.0
 
 
 ## Per-map look: sky, sun, ambient, fog, exposure, weather, outdoor sound, music.
@@ -274,6 +275,11 @@ func _process_weather(delta: float) -> void:
 		weather.global_position = cam.cam.global_position
 		# no rain under a roof: only shown while the camera is outdoors
 		weather.visible = level.is_outdoors(cam.cam.global_position) or level.is_outdoors(player.global_position)
+	if _atmo.has("horn_interval"):
+		_horn_t -= delta
+		if _horn_t <= 0.0:
+			_horn_t = float(_atmo["horn_interval"]) * randf_range(0.8, 1.3)
+			Sfx.play_at("ship_horn", Vector3(0, 8, 60), 2.0, 1.0, 400.0)
 	if bool(_atmo.get("storm", false)):
 		_thunder_t -= delta
 		if _thunder_t <= 0.0:

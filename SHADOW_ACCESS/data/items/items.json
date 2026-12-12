@@ -327,5 +327,38 @@
   "category": "mission",
   "grants_zones": [],
   "opens": []
+ },
+ "crane_key": {
+  "name_key": "item_crane_key",
+  "desc_key": "item_crane_key_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "crane"
+  ]
+ },
+ "harbour_key": {
+  "name_key": "item_harbour_key",
+  "desc_key": "item_harbour_key_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "harbour"
+  ]
+ },
+ "horn_phone": {
+  "name_key": "item_horn_phone",
+  "desc_key": "item_horn_phone_desc",
+  "category": "documents",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_lc_phone_body"
+ },
+ "fuel_can": {
+  "name_key": "item_fuel",
+  "desc_key": "item_fuel_desc",
+  "category": "tools",
+  "grants_zones": [],
+  "opens": []
  }
 }

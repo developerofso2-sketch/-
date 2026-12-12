@@ -1,0 +1,1146 @@
+{
+ "npcs": [
+  {
+   "id": "welz",
+   "name": "Эдгар Вельц",
+   "role": "boss",
+   "important": true,
+   "target": true,
+   "dialog": "lc_welz",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#14161c",
+     "shirt": "#d8d4cc",
+     "pants": "#14161c",
+     "shoes": "#141414",
+     "accent": "#1a1a1a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#d0d0d0",
+    "hair_style": "short",
+    "height": 1.02,
+    "build": 0.95,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "archive_spot",
+     "do": "observe",
+     "wait": 40,
+     "face": 90
+    },
+    {
+     "at": "bridge_c",
+     "do": "talk",
+     "wait": 50,
+     "face": 90
+    },
+    {
+     "at": "master_c",
+     "do": "talk",
+     "wait": 45,
+     "face": 0
+    },
+    {
+     "at": "deck_c",
+     "do": "observe",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "welz_guard_1",
+   "carries": [
+    "rifle_ar"
+   ],
+   "name": "Ларс Хольм",
+   "role": "bodyguard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "short",
+    "height": 1.06,
+    "build": 1.2,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "quay_c",
+     "do": "observe",
+     "wait": 40,
+     "face": 90
+    },
+    {
+     "at": "bridge_landing",
+     "do": "observe",
+     "wait": 50,
+     "face": 180
+    },
+    {
+     "at": "master_door",
+     "do": "observe",
+     "wait": 45,
+     "face": 0
+    },
+    {
+     "at": "gangway_top",
+     "do": "observe",
+     "wait": 20,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "welz_guard_2",
+   "carries": [
+    "shotgun"
+   ],
+   "name": "Отто Краус",
+   "role": "bodyguard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#e3b998",
+    "hair": "#1b1512",
+    "hair_style": "bald",
+    "height": 1.05,
+    "build": 1.18,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "archive_n",
+     "do": "observe",
+     "wait": 40,
+     "face": 180
+    },
+    {
+     "at": "bdeck_n",
+     "do": "observe",
+     "wait": 50,
+     "face": 90
+    },
+    {
+     "at": "office_c",
+     "do": "observe",
+     "wait": 45,
+     "face": 180
+    },
+    {
+     "at": "deck_e",
+     "do": "observe",
+     "wait": 20,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "horn",
+   "name": "Артём Хорн",
+   "role": "guest",
+   "important": true,
+   "dialog": "lc_horn",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#3a3f48",
+     "shirt": "#cfd6de",
+     "pants": "#22252b",
+     "shoes": "#141414",
+     "accent": "#2f4f6f"
+    },
+    "skin": "#e3b998",
+    "hair": "#4a3424",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 0.95,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "master_c",
+     "do": "talk",
+     "wait": 45,
+     "face": 180
+    },
+    {
+     "at": "office_screens",
+     "do": "work",
+     "wait": 30,
+     "face": 0
+    },
+    {
+     "at": "quay_c",
+     "do": "phone",
+     "wait": 25,
+     "face": 180
+    },
+    {
+     "at": "gate_in",
+     "do": "idle",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "captain",
+   "name": "Капитан Брандт",
+   "role": "captain",
+   "dialog": "lc_captain",
+   "look": {
+    "style": "admin",
+    "colors": {
+     "jacket": "#1d2a3e",
+     "shirt": "#ecebe6",
+     "pants": "#1d2a3e",
+     "shoes": "#121212",
+     "accent": "#c9a227"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#9a9a9a",
+    "hair_style": "short",
+    "height": 1.03,
+    "build": 1.1,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "helm",
+     "do": "work",
+     "wait": 50,
+     "face": 90
+    },
+    {
+     "at": "bridge_c",
+     "do": "talk",
+     "wait": 50,
+     "face": -90
+    },
+    {
+     "at": "deck_c",
+     "do": "observe",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "harbour_master",
+   "name": "Нина Ларсен",
+   "role": "office_manager",
+   "dialog": "lc_master",
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#2a2f3a",
+     "shirt": "#2a2f3a",
+     "pants": "#2a2f3a",
+     "shoes": "#1a1414",
+     "accent": "#c0c0c8"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#8a8a8a",
+    "hair_style": "bun",
+    "height": 0.97,
+    "build": 1.0,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "master_desk",
+     "do": "work",
+     "wait": 50,
+     "face": 180
+    },
+    {
+     "at": "office_c",
+     "do": "talk",
+     "wait": 15,
+     "face": 0
+    },
+    {
+     "at": "master_shelf",
+     "do": "work",
+     "wait": 15,
+     "face": -90
+    }
+   ]
+  },
+  {
+   "id": "clerk_1",
+   "name": "Пол Ингер",
+   "role": "office",
+   "look": {
+    "style": "suit",
+    "colors": {
+     "jacket": "#5a5f68",
+     "shirt": "#dfe6ee",
+     "pants": "#3c4048",
+     "shoes": "#141414",
+     "accent": "#2f4f7f"
+    },
+    "skin": "#e3b998",
+    "hair": "#2e2119",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "office_desk_1",
+     "do": "work",
+     "wait": 60,
+     "face": 180
+    },
+    {
+     "at": "office_lockers",
+     "do": "idle",
+     "wait": 10,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "clerk_2",
+   "name": "Ева Даль",
+   "role": "office",
+   "look": {
+    "style": "dress",
+    "colors": {
+     "jacket": "#4a3a5a",
+     "shirt": "#4a3a5a",
+     "pants": "#4a3a5a",
+     "shoes": "#1a1414",
+     "accent": "#d8c38a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "bun",
+    "height": 0.95,
+    "build": 0.9,
+    "female": true
+   },
+   "routine": [
+    {
+     "at": "office_desk_3",
+     "do": "work",
+     "wait": 60,
+     "face": 0
+    },
+    {
+     "at": "office_screens",
+     "do": "work",
+     "wait": 20,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "gate_guard",
+   "carries": [
+    "staff_keycard"
+   ],
+   "name": "Йонас Берг",
+   "role": "port_guard",
+   "dialog": "lc_gate",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#6b4c32",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "booth",
+     "do": "observe",
+     "wait": 60,
+     "face": 180
+    },
+    {
+     "at": "gate_out",
+     "do": "observe",
+     "wait": 20,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "pg_yard",
+   "carries": [
+    "revolver"
+   ],
+   "name": "Тим Стоун",
+   "role": "port_guard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#e3b998",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "yard_n",
+     "do": "observe",
+     "wait": 12,
+     "face": 180
+    },
+    {
+     "at": "yard_w",
+     "do": "observe",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "yard_c",
+     "do": "observe",
+     "wait": 10,
+     "face": 90
+    },
+    {
+     "at": "aisle_c",
+     "do": "observe",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "pg_quay",
+   "carries": [
+    "rifle_ar"
+   ],
+   "name": "Эрик Ньюман",
+   "role": "port_guard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "quay_w",
+     "do": "observe",
+     "wait": 14,
+     "face": 90
+    },
+    {
+     "at": "quay_s",
+     "do": "observe",
+     "wait": 10,
+     "face": 0
+    },
+    {
+     "at": "quay_e",
+     "do": "observe",
+     "wait": 12,
+     "face": -90
+    },
+    {
+     "at": "quay_far_e",
+     "do": "observe",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "pg_wh",
+   "name": "Свен Ульф",
+   "role": "port_guard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#a07b52",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "wh_c",
+     "do": "observe",
+     "wait": 20,
+     "face": 180
+    },
+    {
+     "at": "wh_rack_2",
+     "do": "observe",
+     "wait": 8,
+     "face": 0
+    },
+    {
+     "at": "wh_s_door",
+     "do": "observe",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "pg_east",
+   "name": "Карл Ример",
+   "role": "port_guard",
+   "look": {
+    "style": "security",
+    "colors": {
+     "jacket": "#121418",
+     "shirt": "#2a2d33",
+     "pants": "#121418",
+     "shoes": "#0b0c0e",
+     "accent": "#b8a46a"
+    },
+    "skin": "#a8774f",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "yard_e_n",
+     "do": "observe",
+     "wait": 12,
+     "face": 90
+    },
+    {
+     "at": "yard_far_e",
+     "do": "observe",
+     "wait": 12,
+     "face": 0
+    },
+    {
+     "at": "pier_n",
+     "do": "observe",
+     "wait": 15,
+     "face": 180
+    },
+    {
+     "at": "yard_e",
+     "do": "observe",
+     "wait": 10,
+     "face": -90
+    }
+   ]
+  },
+  {
+   "id": "foreman",
+   "carries": [
+    "harbour_key"
+   ],
+   "name": "Бьорн Ли",
+   "role": "foreman",
+   "dialog": "lc_foreman",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#e3b998",
+    "hair": "#8a8a8a",
+    "hair_style": "short",
+    "height": 1.04,
+    "build": 1.15,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "foreman_desk",
+     "do": "work",
+     "wait": 40,
+     "face": 180
+    },
+    {
+     "at": "wh_c",
+     "do": "observe",
+     "wait": 15,
+     "face": 0
+    },
+    {
+     "at": "quay_c",
+     "do": "observe",
+     "wait": 20,
+     "face": 180
+    },
+    {
+     "at": "yard_c",
+     "do": "talk",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "crane_op",
+   "carries": [
+    "crane_key"
+   ],
+   "name": "Ганс Рюдер",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "booth_in",
+     "do": "work",
+     "wait": 70,
+     "face": -90
+    },
+    {
+     "at": "quay_e",
+     "do": "idle",
+     "wait": 10,
+     "face": 0
+    },
+    {
+     "at": "wh_fork",
+     "do": "talk",
+     "wait": 10,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "forklift",
+   "name": "Петер Ву",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "wh_fork",
+     "do": "work",
+     "wait": 40,
+     "face": 90
+    },
+    {
+     "at": "wh_rack_1",
+     "do": "work",
+     "wait": 20,
+     "face": 0
+    },
+    {
+     "at": "wh_rack_3",
+     "do": "work",
+     "wait": 20,
+     "face": 0
+    }
+   ]
+  },
+  {
+   "id": "docker_0",
+   "name": "Ник Тамм",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#e3b998",
+    "hair": "#4a3424",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "archive_n",
+     "do": "work",
+     "wait": 35,
+     "face": 90
+    },
+    {
+     "at": "aisle_c_s",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "docker_1",
+   "name": "Али Ферхат",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#a8774f",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.08,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "stacker",
+     "do": "work",
+     "wait": 39,
+     "face": 90
+    },
+    {
+     "at": "yard_far_e",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "docker_2",
+   "name": "Юсси Ко",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.16,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "yard_s",
+     "do": "work",
+     "wait": 43,
+     "face": 90
+    },
+    {
+     "at": "quay_w",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "docker_3",
+   "name": "Март Пыльд",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#e3b998",
+    "hair": "#2e2119",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "wh_rack_2",
+     "do": "work",
+     "wait": 47,
+     "face": 90
+    },
+    {
+     "at": "wh_aisle",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "docker_4",
+   "name": "Лукас Энг",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#6b4c32",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.08,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "quay_s",
+     "do": "work",
+     "wait": 51,
+     "face": 90
+    },
+    {
+     "at": "quay_c",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "docker_5",
+   "name": "Олег Рус",
+   "role": "dockworker",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#e0761c",
+     "shirt": "#3b4652",
+     "pants": "#2b3440",
+     "shoes": "#2a1f16",
+     "accent": "#e8e23a"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.16,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "yard_e_s",
+     "do": "work",
+     "wait": 55,
+     "face": 90
+    },
+    {
+     "at": "quay_far_e",
+     "do": "work",
+     "wait": 25,
+     "face": 0
+    },
+    {
+     "at": "office_door_out",
+     "do": "idle",
+     "wait": 8,
+     "face": 90
+    }
+   ]
+  },
+  {
+   "id": "crew_0",
+   "name": "Мика Сало",
+   "role": "crew",
+   "look": {
+    "style": "admin",
+    "colors": {
+     "jacket": "#1d2a3e",
+     "shirt": "#ecebe6",
+     "pants": "#1d2a3e",
+     "shoes": "#121212",
+     "accent": "#c9a227"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#c9b089",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "deck_w",
+     "do": "work",
+     "wait": 40,
+     "face": 0
+    },
+    {
+     "at": "hatch_view",
+     "do": "observe",
+     "wait": 25,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "crew_1",
+   "name": "Тео Ланг",
+   "role": "crew",
+   "look": {
+    "style": "admin",
+    "colors": {
+     "jacket": "#1d2a3e",
+     "shirt": "#ecebe6",
+     "pants": "#1d2a3e",
+     "shoes": "#121212",
+     "accent": "#c9a227"
+    },
+    "skin": "#e3b998",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.1,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "bow",
+     "do": "work",
+     "wait": 45,
+     "face": 0
+    },
+    {
+     "at": "deck_ne",
+     "do": "observe",
+     "wait": 25,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "crew_2",
+   "name": "Рико Барт",
+   "role": "crew",
+   "look": {
+    "style": "admin",
+    "colors": {
+     "jacket": "#1d2a3e",
+     "shirt": "#ecebe6",
+     "pants": "#1d2a3e",
+     "shoes": "#121212",
+     "accent": "#c9a227"
+    },
+    "skin": "#c99a73",
+    "hair": "#1b1512",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "deck_aft_w",
+     "do": "work",
+     "wait": 50,
+     "face": 0
+    },
+    {
+     "at": "deck_s",
+     "do": "observe",
+     "wait": 25,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "crew_3",
+   "name": "Ян Ворт",
+   "role": "crew",
+   "look": {
+    "style": "admin",
+    "colors": {
+     "jacket": "#1d2a3e",
+     "shirt": "#ecebe6",
+     "pants": "#1d2a3e",
+     "shoes": "#121212",
+     "accent": "#c9a227"
+    },
+    "skin": "#f1d3bd",
+    "hair": "#4a3424",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.1,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "gangway_top",
+     "do": "work",
+     "wait": 55,
+     "face": 0
+    },
+    {
+     "at": "deck_cont",
+     "do": "observe",
+     "wait": 25,
+     "face": 180
+    }
+   ]
+  },
+  {
+   "id": "trucker",
+   "name": "Влад Сёмин",
+   "role": "passerby",
+   "look": {
+    "style": "technician",
+    "colors": {
+     "jacket": "#34495a",
+     "shirt": "#5f7484",
+     "pants": "#2b3a47",
+     "shoes": "#1d1f22",
+     "accent": "#e07a1f"
+    },
+    "skin": "#e3b998",
+    "hair": "#2e2119",
+    "hair_style": "short",
+    "height": 1.0,
+    "build": 1.0,
+    "female": false
+   },
+   "routine": [
+    {
+     "at": "road_c",
+     "do": "phone",
+     "wait": 30,
+     "face": 0
+    },
+    {
+     "at": "gate_out",
+     "do": "talk",
+     "wait": 15,
+     "face": 90
+    },
+    {
+     "at": "road_e",
+     "do": "idle",
+     "wait": 20
+    }
+   ]
+  }
+ ]
+}

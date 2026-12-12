@@ -164,6 +164,8 @@ func _show_dialog_node(root: Control, node_id: String) -> void:
 			continue
 		if ch.has("if_not_item") and GameState.has_item(ch["if_not_item"]):
 			continue
+		if ch.has("if_flag") and not GameState.has_flag(str(ch["if_flag"])):
+			continue
 		var nxt := str(ch.get("next", ""))
 		var b := UiTheme.button("›  " + Loc.t(str(ch.get("text", ""))), func(): _show_dialog_node(root, nxt), 840)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -178,6 +180,11 @@ func _apply_effect(eff: Dictionary) -> void:
 		GameState.add_item(str(eff["item"]))
 		Sfx.play_ui("pickup")
 		Events.toast(Loc.t("msg_got_item", [Loc.t(GameData.item(str(eff["item"])).get("name_key", ""))]), "item")
+	if eff.has("walk_away") and _dialog_npc and _dialog_npc is NPC:
+		# the person leaves through the given waypoint and stays there
+		(_dialog_npc as NPC).routine = [{"at": str(eff["walk_away"]), "do": "idle", "wait": 9999.0}]
+		(_dialog_npc as NPC).step_i = 0
+		(_dialog_npc as NPC).call_deferred("_go_to_step")
 	if eff.has("suspicion") and _dialog_npc and _dialog_npc is NPC:
 		var n: NPC = _dialog_npc
 		n.suspicion = minf(n.suspicion + float(eff["suspicion"]), 2.4)

@@ -1,0 +1,58 @@
+{
+  "id": "last_contract",
+  "level": "port",
+  "npcs": "res://data/npc/npcs_port.json",
+  "title_key": "lc_title",
+  "location_key": "loc_lc",
+  "intro_title_key": "lc_intro_title",
+  "intro_body_key": "lc_intro_body",
+  "intro_variants": [
+    {"if_campaign": {"mo_choice": "trace"}, "key": "lc_intro_trace"},
+    {"if_campaign": {"mo_choice": "freeze"}, "key": "lc_intro_freeze"},
+    {"if_campaign": {"m2_maid_saved": true}, "key": "lc_intro_maid"}
+  ],
+  "loadout": ["pistol_usp", "fiber_wire", "coin"],
+  "targets": ["welz"],
+  "campaign_flags": {"lc_no_alarm": "no_alarm", "lc_horn_spared": "flag:horn_spared", "lc_accident": "flag:accident_welz"},
+  "debrief": {"title_key": "lc_debrief_title", "body_key": "lc_debrief_body",
+    "choice": {"flag": "lc_choice", "options": [
+      {"value": "publish", "text_key": "lc_choice_publish", "desc_key": "lc_choice_publish_desc"},
+      {"value": "commission", "text_key": "lc_choice_commission", "desc_key": "lc_choice_commission_desc"},
+      {"value": "destroy", "text_key": "lc_choice_destroy", "desc_key": "lc_choice_destroy_desc"}]}},
+  "props": [
+    {"id": "crane", "pos": [13.0, 0, 24.6], "yaw": 90, "visual": "lever", "prompt_key": "act_lc_crane", "need_key": "detail_lc_need_crane",
+     "needs": {"item": "crane_key"}, "restricted": true, "sound": "metal_drop",
+     "effects": [{"flag": "lc_crane_armed"}, {"toast": "msg_lc_crane"},
+                 {"trap": {"id": "crane", "at": [-3.8, 0, 25.0], "radius": 1.6, "npc": "welz", "toast": "msg_lc_crane_drop", "sound": "crash"}}]},
+    {"id": "radio", "pos": [-32.0, 0, -12.6], "visual": "radio", "prompt_key": "act_lc_radio", "need_key": "detail_lc_need_radio",
+     "needs": {"outfit": ["dockworker", "crew", "security"]}, "sound": "ui_notify",
+     "effects": [{"flag": "lc_radio"}, {"toast": "msg_lc_radio"}, {"lure": {"npc": "welz", "at": "archive_spot", "wait": 45, "do": "observe"}}]},
+    {"id": "burn", "pos": [3.4, 0, 25.0], "visual": "box", "prompt_key": "act_lc_burn", "need_key": "detail_lc_need_fuel",
+     "needs": {"item": "fuel_can"}, "restricted": true, "sound": "zap",
+     "effects": [{"flag": "archive_burned"}, {"toast": "msg_lc_burned"}]},
+    {"id": "tag", "pos": [-3.4, 0, 23.4], "visual": "box", "prompt_key": "act_lc_tag", "restricted": true, "sound": "keypad", "hide_if_flag": "archive_burned",
+     "effects": [{"flag": "archive_tagged"}, {"toast": "msg_lc_tagged"}]}
+  ],
+  "objectives": [
+    {"id": "elim_welz", "main": true, "title_key": "lc_obj_welz", "desc_key": "lc_obj_welz_desc", "requires": [],
+     "hint_key": "hint_lc_welz", "complete": {"any": [{"npc_dead": "welz"}]}},
+    {"id": "archive", "main": true, "title_key": "lc_obj_archive", "desc_key": "lc_obj_archive_desc", "requires": [],
+     "marker": [0, 2.8, 25.0], "hint_key": "hint_lc_archive", "complete": {"any": [{"flag": "archive_burned"}, {"flag": "archive_tagged"}, {"flag": "trap_fired_crane"}]}},
+    {"id": "traitor", "main": true, "title_key": "lc_obj_horn", "desc_key": "lc_obj_horn_desc", "requires": [],
+     "hint_key": "hint_lc_horn", "complete": {"any": [{"npc_dead": "horn"}, {"flag": "horn_spared"}]}},
+    {"id": "escape", "main": true, "title_key": "lc_obj_escape", "desc_key": "lc_obj_escape_desc", "requires": ["elim_welz", "archive", "traitor"],
+     "marker": [51.5, 0, 40], "hint_key": "hint_lc_escape", "complete": {"any": [{"zone": "exit_boat"}, {"zone": "exit_gate"}]}},
+    {"id": "opt_proof", "main": false, "title_key": "lc_opt_proof", "desc_key": "lc_opt_proof_desc", "requires": [],
+     "marker": [-34.4, 0.8, -1.2], "complete": {"any": [{"item": "horn_phone"}]}},
+    {"id": "opt_accident", "main": false, "title_key": "lc_opt_accident", "desc_key": "lc_opt_accident_desc", "requires": [],
+     "marker": [13.0, 0, 24.6], "complete": {"any": [{"npc_accident": "welz"}]}},
+    {"id": "opt_radio", "main": false, "title_key": "lc_opt_radio", "desc_key": "lc_opt_radio_desc", "requires": [],
+     "marker": [-32.0, 0, -12.6], "complete": {"any": [{"flag": "lc_radio"}]}},
+    {"id": "opt_spare", "main": false, "title_key": "lc_opt_spare", "desc_key": "lc_opt_spare_desc", "requires": ["opt_proof"],
+     "complete": {"any": [{"flag": "horn_spared"}]}},
+    {"id": "opt_clean", "main": false, "title_key": "obj_opt_clean", "desc_key": "obj_opt_clean_desc", "requires": [],
+     "complete": {"any": [{"mission_end_no_collateral": true}]}, "fail_on_collateral": true},
+    {"id": "opt_silent", "main": false, "title_key": "obj_opt_silent", "desc_key": "obj_opt_silent_desc", "requires": [],
+     "complete": {"any": [{"mission_end_without_alarm": true}]}, "fail_on_alarm": true}
+  ]
+}
