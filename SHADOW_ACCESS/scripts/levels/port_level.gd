@@ -100,7 +100,7 @@ func _p_fence_gate() -> void:
 
 func _p_office() -> void:
 	var H := 3.6
-	b.block(Vector3(-46, 0, -14), Vector3(-30, 0.03, 2), "tiles", false)
+	b.block(Vector3(-46, 0, -14), Vector3(-30, 0.03, 2), "vinyl", false)
 	b.wall_x(-14.0, -46, -30, 0, H, "bricks", [], 2.5, 0.3)
 	b.wall_x(2.0, -46, -30, 0, H, "bricks", [[-36.0, -34.8]], 2.5, 0.3)
 	b.wall_z(-46.0, -14, 2, 0, H, "bricks", [], 2.5, 0.3)

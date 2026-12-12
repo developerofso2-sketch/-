@@ -124,12 +124,12 @@ func _pbr_materials() -> void:
 	_pbr("tiles_dark", "tiles", Color(0.35, 0.36, 0.4), 0.5)
 	_pbr("metalplates", "metalplates", Color(0.9, 0.9, 0.92), 0.35, 0.6)
 	_pbr("diamond", "diamondplate", Color(0.85, 0.85, 0.88), 0.6, 0.8)
-	_pbr("container_red", "paintedmetal", Color(0.75, 0.22, 0.16), 0.25, 0.3)
-	_pbr("container_blue", "paintedmetal", Color(0.2, 0.35, 0.6), 0.25, 0.3)
-	_pbr("container_green", "paintedmetal", Color(0.25, 0.45, 0.3), 0.25, 0.3)
-	_pbr("container_orange", "paintedmetal", Color(0.85, 0.48, 0.15), 0.25, 0.3)
-	_pbr("painted_metal", "paintedmetal", Color(0.8, 0.8, 0.82), 0.3, 0.3)
-	_pbr("concrete_wet", "concrete", Color(0.42, 0.43, 0.46), 0.3, 0.0, 0.35)
+	_pbr("container_red", "paintedmetal", Color(0.75, 0.22, 0.16), 0.9, 0.3)
+	_pbr("container_blue", "paintedmetal", Color(0.2, 0.35, 0.6), 0.9, 0.3)
+	_pbr("container_green", "paintedmetal", Color(0.25, 0.45, 0.3), 0.9, 0.3)
+	_pbr("container_orange", "paintedmetal", Color(0.85, 0.48, 0.15), 0.9, 0.3)
+	_pbr("painted_metal", "paintedmetal", Color(0.8, 0.8, 0.82), 0.9, 0.3)
+	_pbr("concrete_wet", "concrete", Color(0.62, 0.62, 0.64), 0.3, 0.0, 0.75)
 
 
 func _emissive(name_: String, color: Color, energy: float) -> void:

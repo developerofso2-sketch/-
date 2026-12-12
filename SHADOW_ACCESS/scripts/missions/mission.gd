@@ -261,7 +261,7 @@ static func marksman_rank(stats: Dictionary) -> String:
 	var dist := int(stats.get("longest_kill", 0))
 	var alarms := int(stats.get("alarms", 0))
 	var coll := maxi(0, int(stats.get("kills", 0)) - int(stats.get("target_kills", 0)))
-	if coll == 0 and alarms == 0 and shots <= 1 and dist >= 25:
+	if coll == 0 and alarms == 0 and shots <= 1 and dist >= 20:
 		return "rank_shadow"
 	if coll == 0 and alarms <= 1 and shots <= 3:
 		return "rank_pro"

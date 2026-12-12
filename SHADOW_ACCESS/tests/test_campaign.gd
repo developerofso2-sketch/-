@@ -145,7 +145,7 @@ func _test_mission1_to_campaign() -> void:
 	check(mm.objective_markers().is_empty(), "no markers left after the mission ends")
 	check(Campaign.completed.has("closed_reception"), "campaign records mission 1")
 	check(Campaign.flag("m1_no_alarm") == true and Campaign.flag("m1_talked_intern") == true, "consequence flags stored")
-	check(Campaign.is_unlocked("north_star"), "mission 2 unlocked")
+	check(Campaign.is_unlocked(Campaign.next_after("closed_reception")), "mission 2 unlocked")
 	await get_tree().create_timer(1.6).timeout
 	# debrief choice on the end screen
 	var chose := false

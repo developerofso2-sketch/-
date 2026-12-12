@@ -191,7 +191,7 @@ S3.update({
  "mo_opt_blinds": ("Поднять жалюзи", "Raise the blinds"),
  "mo_opt_blinds_desc": ("Пульт здания в техническом ядре 14-го этажа.", "The building panel in the floor-14 service core."),
  "mo_opt_sniper": ("Чистый выстрел", "A clean shot"),
- "mo_opt_sniper_desc": ("Устрани Ростова с дистанции не меньше 25 м.", "Take Rostov down from 25 m or more."),
+ "mo_opt_sniper_desc": ("Устрани Ростова с дистанции не меньше 20 м.", "Take Rostov down from 20 m or more."),
  "mo_opt_accident": ("Газовый обогреватель", "The gas heater"),
  "mo_opt_accident_desc": ("Перед тостом Ростов греет руки у обогревателя на крыше.", "Before the toast Rostov warms his hands at a roof heater."),
  "mo_opt_overhear": ("Тост Ростова", "Rostov's toast"),

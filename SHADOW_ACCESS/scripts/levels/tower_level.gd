@@ -277,43 +277,43 @@ func _t_roof() -> void:
 func _t_construction() -> void:
 	var y := F14
 	# skybridge (glass tube)
-	b.block(Vector3(18, y - 0.3, -1.6), Vector3(30, y, 1.6), "metalplates", true)
-	b.glass_wall(true, -1.6, 18, 30, y, 3.0, [], 2.6, 2.0)
-	b.glass_wall(true, 1.6, 18, 30, y, 3.0, [], 2.6, 2.0)
-	b.block(Vector3(18, y + 3.0, -1.7), Vector3(30, y + 3.2, 1.7), "metal_dark", true)
+	b.block(Vector3(18, y - 0.3, -1.6), Vector3(40, y, 1.6), "metalplates", true)
+	b.glass_wall(true, -1.6, 18, 40, y, 3.0, [], 2.6, 2.0)
+	b.glass_wall(true, 1.6, 18, 40, y, 3.0, [], 2.6, 2.0)
+	b.block(Vector3(18, y + 3.0, -1.7), Vector3(40, y + 3.2, 1.7), "metal_dark", true)
 	# the slab, columns and a few unfinished walls
-	b.block(Vector3(30, y - 0.4, -14), Vector3(54, y, 10), "concrete", true)
-	for x in [30.4, 38.0, 46.0, 53.6]:
+	b.block(Vector3(40, y - 0.4, -14), Vector3(64, y, 10), "concrete", true)
+	for x in [40.4, 48.0, 56.0, 63.6]:
 		for z in [-13.6, -6.0, 2.0, 9.6]:
 			b.block(Vector3(x - 0.3, y, z - 0.3), Vector3(x + 0.3, y + 4.0, z + 0.3), "concrete_dark", true)
-	b.block(Vector3(30, y + 4.0, -14), Vector3(54, y + 4.3, 10), "concrete", true)
-	b.block(Vector3(44, y, -13.8), Vector3(54, y + 2.4, -13.4), "bricks", true)
+	b.block(Vector3(40, y + 4.0, -14), Vector3(64, y + 4.3, 10), "concrete", true)
+	b.block(Vector3(54, y, -13.8), Vector3(64, y + 2.4, -13.4), "bricks", true)
 	# edge protection (scaffold rails) all round except the bridge
-	b.railing(true, 9.8, 30, 54, y)
-	b.railing(true, -13.8, 30, 54, y)
-	b.railing(false, 53.8, -14, 10, y)
-	b.railing(false, 30.2, -14, -1.6, y)
-	b.railing(false, 30.2, 1.6, 10, y)
+	b.railing(true, 9.8, 40, 64, y)
+	b.railing(true, -13.8, 40, 64, y)
+	b.railing(false, 63.8, -14, 10, y)
+	b.railing(false, 40.2, -14, -1.6, y)
+	b.railing(false, 40.2, 1.6, 10, y)
 	# pallets, cement bags, a sniper's nest behind plastic sheets
-	for p in [Vector3(40, y, 6), Vector3(48, y, -4), Vector3(36, y, -10)]:
+	for p in [Vector3(50, y, 6), Vector3(58, y, -4), Vector3(46, y, -10)]:
 		b.box(p + Vector3(0, 0.5, 0), Vector3(1.2, 1.0, 1.0), "wood_light", true)
-	b.block(Vector3(31.0, y, 5.0), Vector3(33.0, y + 0.5, 7.0), "wood_light", true)
-	b.block(Vector3(31.0, y, 9.0), Vector3(35.0, y + 3.0, 9.1), "glass_frosted", false)
+	b.block(Vector3(41, y, 5.0), Vector3(43, y + 0.5, 7.0), "wood_light", true)
+	b.block(Vector3(41, y, 9.0), Vector3(45, y + 3.0, 9.1), "glass_frosted", false)
 	# hoist cage (the exit) at the north-east corner
-	b.block(Vector3(50.5, y, -13.6), Vector3(53.5, y + 0.1, -10.4), "diamond", true)
-	b.block(Vector3(50.4, y, -13.7), Vector3(50.5, y + 2.6, -10.3), "hazard", false)
-	b.block(Vector3(53.5, y, -13.7), Vector3(53.6, y + 2.6, -10.3), "hazard", false)
-	b.block(Vector3(50.5, y + 2.6, -13.7), Vector3(53.5, y + 2.7, -10.3), "hazard", false)
+	b.block(Vector3(60.5, y, -13.6), Vector3(63.5, y + 0.1, -10.4), "diamond", true)
+	b.block(Vector3(60.4, y, -13.7), Vector3(60.5, y + 2.6, -10.3), "hazard", false)
+	b.block(Vector3(63.5, y, -13.7), Vector3(63.6, y + 2.6, -10.3), "hazard", false)
+	b.block(Vector3(60.5, y + 2.6, -13.7), Vector3(63.5, y + 2.7, -10.3), "hazard", false)
 	# the building below the slab (seen from the street): concrete frame with open floors
-	b.block(Vector3(30, 0, -14), Vector3(54, 6, 10), "concrete_dark", true)
+	b.block(Vector3(40, 0, -14), Vector3(64, 6, 10), "concrete_dark", true)
 	for k in 10:
 		var yy := 6.0 + k * 4.2
-		b.block(Vector3(30, yy, -14), Vector3(54, yy + 0.35, 10), "concrete", false)
-		for x in [30.4, 46.0, 53.6]:
+		b.block(Vector3(40, yy, -14), Vector3(64, yy + 0.35, 10), "concrete", false)
+		for x in [40.4, 56.0, 63.6]:
 			b.block(Vector3(x - 0.3, yy + 0.35, -13.9), Vector3(x + 0.3, yy + 4.2, -13.3), "concrete_dark", false)
 	# crane mast and jib
-	b.block(Vector3(56, 0, 12), Vector3(57.4, 70, 13.4), "hazard", true)
-	b.block(Vector3(20, 69, 12.2), Vector3(80, 70, 13.2), "hazard", false)
+	b.block(Vector3(66, 0, 12), Vector3(67.4, 70, 13.4), "hazard", true)
+	b.block(Vector3(20, 69, 12.2), Vector3(90, 70, 13.2), "hazard", false)
 
 
 func _t_exterior() -> void:
@@ -355,8 +355,8 @@ func _t_zones() -> void:
 	z.add("meeting14", "OFFICE", Vector3(-18, a, -18), Vector3(-4, b2, -6), "amb_room")
 	z.add("core14", "SERVICE", Vector3(4, a, -18), Vector3(10, b2, -6), "amb_hum")
 	z.add("break14", "OFFICE", Vector3(10, a, 6), Vector3(18, b2, 18), "amb_kitchen")
-	z.add("skybridge", "TECH", Vector3(18, a, -1.6), Vector3(30, b2, 1.6), "amb_rooftop", true)
-	z.add("construction", "TECH", Vector3(30, a, -14), Vector3(56, b2 + 1.0, 10), "amb_rooftop", true)
+	z.add("skybridge", "TECH", Vector3(18, a, -1.6), Vector3(40, b2, 1.6), "amb_rooftop", true)
+	z.add("construction", "TECH", Vector3(40, a, -14), Vector3(66, b2 + 1.0, 10), "amb_rooftop", true)
 	var c := F15 - 1.0
 	var d := F15 + 4.0
 	z.add("exec_lounge", "EVENT", Vector3(-18, c, -6), Vector3(6, d, 18), "amb_cafe")
@@ -367,7 +367,7 @@ func _t_zones() -> void:
 	z.add("helipad", "SECURE", Vector3(-2, ROOF - 1.0, -14), Vector3(10, ROOF + 6.0, -2), "amb_rooftop", true)
 	z.add("exit_taxi", "PUBLIC", Vector3(-36, -1, 42), Vector3(-18, 6, 50), "amb_city", true)
 	z.add("exit_garage", "PUBLIC", Vector3(32, -1, -30), Vector3(40, 6, -20), "amb_city", true)
-	z.add("exit_hoist", "TECH", Vector3(50.5, a, -13.6), Vector3(53.5, b2, -10.4), "amb_rooftop", true)
+	z.add("exit_hoist", "TECH", Vector3(60.5, a, -13.6), Vector3(63.5, b2, -10.4), "amb_rooftop", true)
 
 
 # ------------------------------------------------------------------ waypoints
@@ -399,10 +399,10 @@ func _t_waypoints() -> void:
 		"core_door": Vector3(4.6, y, -8.0), "core_c": Vector3(7, y, -7.4), "stairs14_bot": Vector3(7, y, -8.6),
 		"aisle_w": Vector3(-11.5, y, 3), "aisle_e": Vector3(3.5, y, 3),
 		"stairs14_top": Vector3(7, u, -15.4), "break_door": Vector3(11.6, y, 4.8), "break_c": Vector3(13, y, 10), "break_counter": Vector3(16.2, y, 11),
-		"bridge_w": Vector3(16.5, y, 0), "bridge_c": Vector3(24, y, 0), "bridge_e": Vector3(31.4, y, 0),
+		"bridge_w": Vector3(16.5, y, 0), "bridge_c": Vector3(29, y, 0), "bridge_e": Vector3(41.4, y, 0),
 		# construction
-		"site_c": Vector3(40, y, -2), "site_nest": Vector3(32, y, 3.4), "site_n": Vector3(42, y, -10), "site_s": Vector3(42, y, 6.5),
-		"site_e": Vector3(50, y, 0), "site_pallet": Vector3(48, y, -2.6), "hoist": Vector3(52, y, -12),
+		"site_c": Vector3(50, y, -2), "site_nest": Vector3(42, y, 3.4), "site_n": Vector3(52, y, -10), "site_s": Vector3(52, y, 6.5),
+		"site_e": Vector3(60, y, 0), "site_pallet": Vector3(58, y, -2.6), "hoist": Vector3(62, y, -12),
 		# floor 15
 		"f15_stairs": Vector3(9.4, u, -15.4), "f15_core": Vector3(9.4, u, -8), "f15_gate": Vector3(8, u, -5.0),
 		"f15_lounge": Vector3(-2, u, 0), "f15_c": Vector3(0, u, -4.4), "lounge_1": Vector3(-12, u, 5.4), "lounge_2": Vector3(-12, u, 13.4),
@@ -475,8 +475,8 @@ func _t_interactables() -> void:
 	var y := F14
 	var u := F15
 	_pickup("exec_card", Vector3(17.1, 0.77, -14.5), "card_gold", true)
-	_pickup("sniper", Vector3(32.0, y + 0.52, 6.0), "folder", true)
-	_pickup("wrench", Vector3(48.0, y + 1.02, -4.0), "key", false)
+	_pickup("sniper", Vector3(42.0, y + 0.52, 6.0), "folder", true)
+	_pickup("wrench", Vector3(58.0, y + 1.02, -4.0), "key", false)
 	_pickup("office_pass", Vector3(-4.0, 1.17, 8.8), "card", true)
 	for l in [["office_worker", Vector3(-15.5, y, -15.0)], ["security", Vector3(10.0, 0, -16.8)],
 			["technician", Vector3(-10.5, 0, 1.0)]]:
@@ -536,5 +536,5 @@ func _t_signs() -> void:
 	add.call("MONOLITH", Vector3(0, ROOF + 3.0, 18.3), 0.0, 400, Color(0.9, 0.92, 0.98))
 	add.call("14", Vector3(0, F14 + 3.2, -7.9), 0.0, 120, Color(0.95, 0.85, 0.6))
 	add.call("15", Vector3(0, F15 + 3.2, -7.9), 0.0, 120, Color(0.95, 0.85, 0.6))
-	add.call(Loc.t("sign_mo_site"), Vector3(30.4, F14 + 3.0, -1.0), -PI * 0.5, 46, Color(1.0, 0.8, 0.2))
+	add.call(Loc.t("sign_mo_site"), Vector3(40.4, F14 + 3.0, -1.0), -PI * 0.5, 46, Color(1.0, 0.8, 0.2))
 	add.call("H", Vector3(5.25, ROOF + 0.11, -8), 0.0, 10, Color(1, 1, 1, 0))

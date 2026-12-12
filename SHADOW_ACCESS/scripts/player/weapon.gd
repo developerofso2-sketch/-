@@ -376,7 +376,7 @@ func fire(from: Vector3, to: Vector3) -> Dictionary:
 		if killed:
 			GameState.set_flag("kill_by_%s_%s" % [wid, (npc as NPC).npc_id])
 			var shot_dist := (npc as Node3D).global_position.distance_to(from)
-			if shot_dist >= 25.0:
+			if shot_dist >= 20.0:
 				GameState.set_flag("long_shot_" + (npc as NPC).npc_id)
 			GameState.stats["longest_kill"] = maxi(int(GameState.stats.get("longest_kill", 0)), int(shot_dist))
 			if bool(per_npc[npc][1]):

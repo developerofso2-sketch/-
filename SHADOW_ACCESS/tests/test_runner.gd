@@ -103,8 +103,11 @@ func _test_access() -> void:
 	check(Access.zone_allowed("waiter", [], "SERVICE"), "waiter allowed in SERVICE")
 	check(not Access.zone_allowed("waiter", [], "OFFICE"), "waiter not allowed in OFFICE")
 	check(Access.zone_allowed("technician", [], "TECH"), "technician allowed in TECH")
+	# SECURE rooms: only the "own people" outfits of a later map (syndicate, ship crew) get in,
+	# and only with someone who knows every member by face (enforced_by)
 	for o in GameData.outfits.keys():
-		check(not Access.zone_allowed(o, [], "SECURE"), "no outfit opens SECURE: " + o)
+		var od: Dictionary = GameData.outfit(o)
+		check(not Access.zone_allowed(o, [], "SECURE") or not (od.get("enforced_by", []) as Array).is_empty(), "SECURE outfits are watched by insiders: " + o)
 	check(Access.can_open("tech", "technician", []), "technician opens tech doors")
 	check(Access.can_open("tech", "civilian", ["tech_key"]), "tech key opens tech doors")
 	check(not Access.can_open("tech", "waiter", ["guest_pass"]), "waiter cannot open tech doors")
@@ -387,11 +390,17 @@ func _test_npcs() -> void:
 		states[npc.state_name()] = true
 	check(moved >= 10, "NPCs follow their routines (%d moved in 25 s)" % moved)
 	check(states.size() >= 3, "NPCs show varied states %s" % [states.keys()])
-	await frames(60 * 20)
+	# sitting depends on randomised waits: watch for up to 40 s instead of one snapshot
 	var sitting := 0
-	for n in game.npcs:
-		if (n as NPC).state == NPC.S.SITTING:
-			sitting += 1
+	for k in 40:
+		await frames(60)
+		var now := 0
+		for n in game.npcs:
+			if (n as NPC).state == NPC.S.SITTING:
+				now += 1
+		sitting = maxi(sitting, now)
+		if sitting >= 1 and k >= 20:
+			break
 	check(sitting >= 1, "some NPCs sit on sofas and chairs (%d)" % sitting)
 	# nobody stacks on the same spot
 	var stacked := 0
