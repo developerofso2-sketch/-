@@ -14,9 +14,17 @@ const BAKE_FPS := 30.0
 const KENNEY_DIR := "res://assets/models/kenney/"
 const CLIPS := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
 	"Idle_Talking", "Interact", "PickUp_Table", "Sitting_Idle", "Sitting_Talking", "Death01",
-	"Pistol_Idle", "Pistol_Aim_Neutral", "Pistol_Shoot", "Pistol_Reload", "Hit_Chest"]
+	"Pistol_Idle", "Pistol_Aim_Neutral", "Pistol_Shoot", "Pistol_Reload", "Hit_Chest",
+	"Push", "Punch_Enter", "Spell_Simple_Idle", "Spell_Simple_Shoot"]
 const LOOPING := ["Idle", "Walk", "Walk_Formal", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd",
-	"Idle_Talking", "Sitting_Idle", "Sitting_Talking", "Interact", "Pistol_Idle", "Pistol_Aim_Neutral"]
+	"Idle_Talking", "Sitting_Idle", "Sitting_Talking", "Interact", "Pistol_Idle", "Pistol_Aim_Neutral",
+	"Push", "Spell_Simple_Idle"]
+## Staged actions that play whatever the speed (takedown scene, throwing).
+const STAGED := {
+	"garrote_grab": ["Punch_Enter", 0.08, 1.2], "garrote_pull": ["Push", 0.2, 0.55],
+	"garrote_lower": ["Crouch_Idle", 0.35, 1.0], "seized": ["Hit_Chest", 0.06, 0.8],
+	"struggle": ["Spell_Simple_Idle", 0.15, 1.9], "throw": ["Spell_Simple_Shoot", 0.1, 1.3],
+}
 # UAL bone -> Mixamo bone (without the "mixamorig" prefix)
 const MAP := {
 	"DEF-hips": "Hips", "DEF-spine.001": "Spine", "DEF-spine.002": "Spine1|Chest", "DEF-spine.003": "Spine2|UpperChest",
@@ -357,6 +365,12 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 	if dead:
 		player.advance(delta)
 		return
+	if STAGED.has(action):
+		var st: Array = STAGED[action]
+		_play(st[0], st[1], st[2])
+		hips.position.y = 0.6 if action == "garrote_lower" else 0.95
+		player.advance(delta)
+		return
 	if action in ["aim", "shoot", "reload", "draw"] and speed < 0.2:
 		match action:
 			"shoot":
@@ -401,6 +415,16 @@ func animate(delta: float, speed: float, crouch: bool, action: String = "") -> v
 		var q := skeleton.get_bone_pose_rotation(_head_bone)
 		skeleton.set_bone_pose_rotation(_head_bone, Quaternion(Vector3.UP, _head_yaw * 0.6) * q)
 	_head_yaw = move_toward(_head_yaw, 0.0, delta * 2.0)
+
+
+## World position of a bone by its plain name (LeftHand, RightHand, Neck, Head), or the
+## character's chest height when the rig has no such bone.
+func bone_world(bone: String) -> Vector3:
+	if skeleton:
+		for i in skeleton.get_bone_count():
+			if _norm(skeleton.get_bone_name(i)) == bone:
+				return skeleton.global_transform * skeleton.get_bone_global_pose(i).origin
+	return global_position + Vector3(0, 1.45, 0)
 
 
 func die() -> void:

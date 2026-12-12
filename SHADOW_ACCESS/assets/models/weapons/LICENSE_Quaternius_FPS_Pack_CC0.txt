@@ -1,0 +1,4 @@
+FPS Pack by Quaternius (quaternius.com), distributed on OpenGameArt.org
+https://opengameart.org/content/fps-pack (file "FPS Pack_0.zip")
+License: CC0 1.0 Universal (public domain). Models: Pistol, Revolver, P90, Rifle, Shotgun, SniperRifle.
+Colours, suppressor and scope details are applied in code (scripts/player/weapon.gd).

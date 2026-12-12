@@ -20,6 +20,7 @@ var overlays: Overlays
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment
 var speech_active := false
+var takedown_active := false
 var speaker: NPC = null
 var _fade: ColorRect
 var _riding := false
@@ -351,7 +352,16 @@ func _on_touch_action(n: String) -> void:
 		"weapon":
 			player.toggle_weapon()
 		"fire":
+			player.trigger_held = true
 			player.fire_weapon()
+		"fire_up":
+			player.trigger_held = false
+		"swap":
+			player.cycle_weapon()
+		"garrote":
+			player.start_garrote()
+		"tool":
+			player.use_tool()
 		"reload":
 			player.reload_weapon()
 		"pause":

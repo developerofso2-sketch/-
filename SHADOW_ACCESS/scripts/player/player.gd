@@ -21,6 +21,11 @@ var controls_locked := false
 var focused: Node = null
 var weapon: Weapon
 var _shoot_anim := 0.0
+var trigger_held := false        # fire button / key held (automatic weapons)
+var garrote_target: NPC = null   # someone who can be taken down from behind right now
+var takedown: TakedownScene = null
+const GARROTE_RANGE := 1.35
+const GARROTE_BACK_DOT := 0.45   # player must be in the target's rear cone
 var action_anim := ""
 var _step_accum := 0.0
 var _scan_timer := 0.0
@@ -130,6 +135,7 @@ func _physics_process(delta: float) -> void:
 	if _scan_timer <= 0.0:
 		_scan_timer = 0.1
 		_scan_interactables()
+		garrote_target = _find_garrote_target()
 	if global_position.y < -20.0:
 		# fell out of the world: back to a safe point
 		if GameState.world and GameState.world.has_method("respawn_player"):
@@ -141,6 +147,7 @@ func _process(_delta: float) -> void:
 		return
 	if cam_rig:
 		cam_rig.aiming = weapon.drawn
+		cam_rig.aim_fov = weapon.aim_fov()
 	if weapon.drawn and cam_rig:
 		var hp: Vector3 = body.hand.global_position if body is RiggedCharacter and body.hand else global_position + Vector3(0.25, 1.35, 0)
 		var ray := cam_rig.aim_ray()
@@ -148,11 +155,19 @@ func _process(_delta: float) -> void:
 		var aim_at: Vector3 = ray[1]
 		if hp.distance_to(aim_at) > 0.5:
 			weapon.look_at(aim_at, Vector3.UP)
+		# the hand holds the grip, which sits behind the centre of the gun
+		weapon.global_position = hp - weapon.global_transform.basis.z * float(weapon.def.get("grip", 0.04))
+	# automatic weapons keep firing while the trigger is held
+	if trigger_held and weapon.drawn and weapon.is_auto():
+		fire_weapon()
 
 
 func toggle_weapon() -> void:
-	if controls_locked or not GameState.has_item("pistol_usp"):
+	if controls_locked or GameState.carried_weapons().is_empty():
 		return
+	if not GameState.has_item(weapon.wid):
+		weapon.set_weapon(GameState.carried_weapons()[0])
+		GameState.equipped = weapon.wid
 	weapon.toggle()
 	if weapon.drawn:
 		run_toggle = false
@@ -161,7 +176,7 @@ func toggle_weapon() -> void:
 func fire_weapon() -> Dictionary:
 	if weapon == null or not weapon.drawn or controls_locked or cam_rig == null:
 		return {}
-	var ray := cam_rig.aim_ray(Weapon.RANGE)
+	var ray := cam_rig.aim_ray(weapon.fire_range())
 	var res := weapon.fire(ray[0], ray[1])
 	if res.is_empty():
 		return res
@@ -180,6 +195,101 @@ func fire_weapon() -> Dictionary:
 			else:
 				npc.start_panic(global_position)
 	return res
+
+
+## Someone standing within reach with their back to the player, unaware, same floor.
+## Returns null when the takedown is not possible (no wire, busy, gun drawn, seen...).
+func _find_garrote_target() -> NPC:
+	if controls_locked or not GameState.has_item("fiber_wire") or GameState.world == null:
+		return null
+	if (weapon and weapon.drawn) or GameState.alarm_active and GameState.is_compromised():
+		return null
+	var best: NPC = null
+	var bd := GARROTE_RANGE
+	for n in GameState.world.npcs:
+		var npc: NPC = n
+		if npc.is_dead() or not npc.can_be_taken_down():
+			continue
+		var d := npc.global_position - global_position
+		if absf(d.y) > 0.5:
+			continue
+		d.y = 0.0
+		var dist := d.length()
+		if dist > bd or dist < 0.15:
+			continue
+		var nf := -npc.global_transform.basis.z
+		nf.y = 0.0
+		# the target faces away from the player: its forward points along player->target
+		if nf.normalized().dot(d / dist) < GARROTE_BACK_DOT:
+			continue
+		# the player looks roughly at the target too (no takedown by walking past)
+		var pf := -body.global_transform.basis.z
+		pf.y = 0.0
+		if pf.normalized().dot(d / dist) < 0.2:
+			continue
+		bd = dist
+		best = npc
+	return best
+
+
+## Starts the fiber-wire takedown on garrote_target (dedicated button only).
+func start_garrote() -> bool:
+	if takedown != null and is_instance_valid(takedown):
+		return false
+	var tgt := _find_garrote_target()
+	if tgt == null or GameState.world == null:
+		return false
+	var sc := TakedownScene.new()
+	sc.name = "Takedown"
+	GameState.world.add_child(sc)
+	if not sc.start(self, tgt, GameState.world):
+		sc.queue_free()
+		return false
+	takedown = sc
+	garrote_target = null
+	return true
+
+
+## Uses the active tool: a coin is thrown to where the camera looks (max 14 m) and the
+## people near the landing spot walk over to check the noise.
+func use_tool() -> bool:
+	if controls_locked or GameState.active_tool != "coin" or GameState.coins <= 0 or cam_rig == null:
+		return false
+	var ray := cam_rig.aim_ray(14.0)
+	var land: Vector3 = ray[1]
+	GameState.coins -= 1
+	if GameState.coins <= 0:
+		GameState.remove_item("coin")
+		GameState.active_tool = ""
+	action_anim = "throw"
+	var d := land - global_position
+	body.rotation.y = atan2(-d.x, -d.z)
+	await get_tree().create_timer(0.45).timeout
+	action_anim = ""
+	await get_tree().create_timer(0.25).timeout
+	Sfx.play_at("coin_throw", land, -2.0, randf_range(0.95, 1.05), 14.0)
+	if GameState.world:
+		for n in GameState.world.npcs:
+			var npc: NPC = n
+			if not npc.is_dead() and npc.global_position.distance_to(land) < 7.5:
+				npc.hear_distraction(land)
+	return true
+
+
+## Next carried weapon (HUD tap, key 2). Animated swap when drawn.
+func cycle_weapon(step: int = 1) -> void:
+	var list := GameState.carried_weapons()
+	if controls_locked or list.size() < 2 or weapon == null:
+		return
+	var i := list.find(weapon.wid)
+	select_weapon(list[(i + step + list.size()) % list.size()])
+
+
+func select_weapon(id: String) -> void:
+	if weapon == null or not GameState.has_item(id) or not GameData.weapons.has(id):
+		return
+	weapon.switch_to(id)
+	Events.toast(Loc.t(str(GameData.item(id).get("name_key", id))), "info")
 
 
 func reload_weapon() -> void:
@@ -288,7 +398,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("weapon"):
 		toggle_weapon()
 	elif event.is_action_pressed("fire"):
+		trigger_held = true
 		fire_weapon()
+	elif event.is_action_released("fire"):
+		trigger_held = false
+	elif event.is_action_pressed("next_weapon"):
+		cycle_weapon()
+	elif event.is_action_pressed("garrote"):
+		start_garrote()
+	elif event.is_action_pressed("use_tool"):
+		use_tool()
 	elif event.is_action_pressed("reload"):
 		reload_weapon()
 	elif event.is_action_pressed("crouch"):

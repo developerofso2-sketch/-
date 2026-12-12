@@ -10,8 +10,11 @@ const SOUNDS := [
 	"keypad", "locker", "drawer", "applause", "ui_switch", "ui_confirm", "ui_notify",
 	"weapon_shot", "weapon_reload", "weapon_draw", "weapon_holster", "weapon_empty", "bullet_impact",
 	"hit_kill", "hit_tick", "door_open",
+	"shot_revolver", "shot_smg", "shot_rifle", "shot_shotgun", "shot_sniper", "reload_rifle", "shotgun_pump",
+	"wire_pull", "struggle", "coin_throw", "chips", "ship_horn",
 ]
-const LOOPS := ["amb_cafe", "amb_room", "amb_city", "amb_hum", "amb_kitchen", "music_lounge", "music_menu", "music_alarm"]
+const LOOPS := ["amb_cafe", "amb_room", "amb_city", "amb_hum", "amb_kitchen", "music_lounge", "music_menu", "music_alarm",
+	"amb_rain", "amb_rooftop", "amb_port", "amb_club", "thunder"]
 const MIN_REPEAT_MS := 70          # the same one-shot is not restarted faster than this
 
 var _last_played: Dictionary = {}

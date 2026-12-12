@@ -1,170 +1,227 @@
 {
-  "guest_pass": {
-    "name_key": "item_guest_pass",
-    "desc_key": "item_guest_pass_desc",
-    "category": "passes",
-    "grants_zones": [
-      "EVENT"
-    ],
-    "opens": []
-  },
-  "staff_keycard": {
-    "name_key": "item_staff_keycard",
-    "desc_key": "item_staff_keycard_desc",
-    "category": "passes",
-    "grants_zones": [],
-    "opens": [
-      "elevator"
-    ]
-  },
-  "tech_key": {
-    "name_key": "item_tech_key",
-    "desc_key": "item_tech_key_desc",
-    "category": "keys",
-    "grants_zones": [],
-    "opens": [
-      "tech"
-    ]
-  },
-  "manager_keycard": {
-    "name_key": "item_manager_keycard",
-    "desc_key": "item_manager_keycard_desc",
-    "category": "keys",
-    "grants_zones": [],
-    "opens": [
-      "archive",
-      "elevator"
-    ]
-  },
-  "archive_code": {
-    "name_key": "item_archive_code",
-    "desc_key": "item_archive_code_desc",
-    "category": "clues",
-    "grants_zones": [],
-    "opens": [
-      "archive_keypad"
-    ],
-    "read_key": "read_archive_code"
-  },
-  "schedule": {
-    "name_key": "item_schedule",
-    "desc_key": "item_schedule_desc",
-    "category": "clues",
-    "grants_zones": [],
-    "opens": [],
-    "read_key": "read_schedule"
-  },
-  "document": {
-    "name_key": "item_document",
-    "desc_key": "item_document_desc",
-    "category": "mission",
-    "grants_zones": [],
-    "opens": [],
-    "read_key": "read_document"
-  },
-  "floor_plan": {
-    "name_key": "item_floor_plan",
-    "desc_key": "item_floor_plan_desc",
-    "category": "documents",
-    "grants_zones": [],
-    "opens": [],
-    "read_key": "read_floor_plan"
-  },
-  "room_key_712": {
-    "name_key": "item_room_key_712",
-    "desc_key": "item_room_key_712_desc",
-    "category": "passes",
-    "grants_zones": [
-      "EVENT"
-    ],
-    "opens": [
-      "elevator"
-    ]
-  },
-  "master_key": {
-    "name_key": "item_master_key",
-    "desc_key": "item_master_key_desc",
-    "category": "keys",
-    "grants_zones": [
-      "EVENT"
-    ],
-    "opens": [
-      "suite701",
-      "elevator"
-    ]
-  },
-  "suite_key": {
-    "name_key": "item_suite_key",
-    "desc_key": "item_suite_key_desc",
-    "category": "keys",
-    "grants_zones": [],
-    "opens": [
-      "suite701",
-      "elevator"
-    ]
-  },
-  "courier_route": {
-    "name_key": "item_courier_route",
-    "desc_key": "item_courier_route_desc",
-    "category": "documents",
-    "grants_zones": [],
-    "opens": [],
-    "read_key": "read_courier_route"
-  },
-  "registry_copy": {
-    "name_key": "item_registry_copy",
-    "desc_key": "item_registry_copy_desc",
-    "category": "mission",
-    "grants_zones": [],
-    "opens": [],
-    "read_key": "read_registry_copy"
-  },
-  "pistol_usp": {
-    "name_key": "item_pistol",
-    "desc_key": "item_pistol_desc",
-    "category": "weapons",
-    "grants_zones": [],
-    "opens": [],
-    "equip": "weapon"
-  },
-  "clothes_waiter": {
-    "name_key": "outfit_waiter",
-    "desc_key": "item_clothes_desc",
-    "category": "clothes",
-    "grants_zones": [],
-    "opens": [],
-    "outfit": "waiter"
-  },
-  "clothes_technician": {
-    "name_key": "outfit_technician",
-    "desc_key": "item_clothes_desc",
-    "category": "clothes",
-    "grants_zones": [],
-    "opens": [],
-    "outfit": "technician"
-  },
-  "clothes_security": {
-    "name_key": "outfit_security",
-    "desc_key": "item_clothes_desc",
-    "category": "clothes",
-    "grants_zones": [],
-    "opens": [],
-    "outfit": "security"
-  },
-  "clothes_administrator": {
-    "name_key": "outfit_administrator",
-    "desc_key": "item_clothes_desc",
-    "category": "clothes",
-    "grants_zones": [],
-    "opens": [],
-    "outfit": "administrator"
-  },
-  "clothes_housekeeping": {
-    "name_key": "outfit_housekeeping",
-    "desc_key": "item_clothes_desc",
-    "category": "clothes",
-    "grants_zones": [],
-    "opens": [],
-    "outfit": "housekeeping"
-  }
+ "guest_pass": {
+  "name_key": "item_guest_pass",
+  "desc_key": "item_guest_pass_desc",
+  "category": "passes",
+  "grants_zones": [
+   "EVENT"
+  ],
+  "opens": []
+ },
+ "staff_keycard": {
+  "name_key": "item_staff_keycard",
+  "desc_key": "item_staff_keycard_desc",
+  "category": "passes",
+  "grants_zones": [],
+  "opens": [
+   "elevator"
+  ]
+ },
+ "tech_key": {
+  "name_key": "item_tech_key",
+  "desc_key": "item_tech_key_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "tech"
+  ]
+ },
+ "manager_keycard": {
+  "name_key": "item_manager_keycard",
+  "desc_key": "item_manager_keycard_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "archive",
+   "elevator"
+  ]
+ },
+ "archive_code": {
+  "name_key": "item_archive_code",
+  "desc_key": "item_archive_code_desc",
+  "category": "clues",
+  "grants_zones": [],
+  "opens": [
+   "archive_keypad"
+  ],
+  "read_key": "read_archive_code"
+ },
+ "schedule": {
+  "name_key": "item_schedule",
+  "desc_key": "item_schedule_desc",
+  "category": "clues",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_schedule"
+ },
+ "document": {
+  "name_key": "item_document",
+  "desc_key": "item_document_desc",
+  "category": "mission",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_document"
+ },
+ "floor_plan": {
+  "name_key": "item_floor_plan",
+  "desc_key": "item_floor_plan_desc",
+  "category": "documents",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_floor_plan"
+ },
+ "room_key_712": {
+  "name_key": "item_room_key_712",
+  "desc_key": "item_room_key_712_desc",
+  "category": "passes",
+  "grants_zones": [
+   "EVENT"
+  ],
+  "opens": [
+   "elevator"
+  ]
+ },
+ "master_key": {
+  "name_key": "item_master_key",
+  "desc_key": "item_master_key_desc",
+  "category": "keys",
+  "grants_zones": [
+   "EVENT"
+  ],
+  "opens": [
+   "suite701",
+   "elevator"
+  ]
+ },
+ "suite_key": {
+  "name_key": "item_suite_key",
+  "desc_key": "item_suite_key_desc",
+  "category": "keys",
+  "grants_zones": [],
+  "opens": [
+   "suite701",
+   "elevator"
+  ]
+ },
+ "courier_route": {
+  "name_key": "item_courier_route",
+  "desc_key": "item_courier_route_desc",
+  "category": "documents",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_courier_route"
+ },
+ "registry_copy": {
+  "name_key": "item_registry_copy",
+  "desc_key": "item_registry_copy_desc",
+  "category": "mission",
+  "grants_zones": [],
+  "opens": [],
+  "read_key": "read_registry_copy"
+ },
+ "pistol_usp": {
+  "name_key": "item_pistol",
+  "desc_key": "item_pistol_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "clothes_waiter": {
+  "name_key": "outfit_waiter",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "waiter"
+ },
+ "clothes_technician": {
+  "name_key": "outfit_technician",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "technician"
+ },
+ "clothes_security": {
+  "name_key": "outfit_security",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "security"
+ },
+ "clothes_administrator": {
+  "name_key": "outfit_administrator",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "administrator"
+ },
+ "clothes_housekeeping": {
+  "name_key": "outfit_housekeeping",
+  "desc_key": "item_clothes_desc",
+  "category": "clothes",
+  "grants_zones": [],
+  "opens": [],
+  "outfit": "housekeeping"
+ },
+ "revolver": {
+  "name_key": "item_revolver",
+  "desc_key": "item_revolver_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "smg_p90": {
+  "name_key": "item_smg",
+  "desc_key": "item_smg_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "rifle_ar": {
+  "name_key": "item_rifle",
+  "desc_key": "item_rifle_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "shotgun": {
+  "name_key": "item_shotgun",
+  "desc_key": "item_shotgun_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "sniper": {
+  "name_key": "item_sniper",
+  "desc_key": "item_sniper_desc",
+  "category": "weapons",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "weapon"
+ },
+ "fiber_wire": {
+  "name_key": "item_wire",
+  "desc_key": "item_wire_desc",
+  "category": "tools",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "tool"
+ },
+ "coin": {
+  "name_key": "item_coin",
+  "desc_key": "item_coin_desc",
+  "category": "tools",
+  "grants_zones": [],
+  "opens": [],
+  "equip": "tool",
+  "stack": 5
+ }
 }

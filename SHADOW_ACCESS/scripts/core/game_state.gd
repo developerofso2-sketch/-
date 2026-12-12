@@ -41,9 +41,35 @@ var compromised: Array = []           # outfit ids recognised during an alarm
 var mission_time := 0.0
 var stats := {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
 var alarm_active := false
-var ammo_mag := 12
-var ammo_reserve := 36
+## Ammo per weapon id: [magazine, reserve]. ammo_mag / ammo_reserve read and write the
+## equipped weapon's pair, so older code and tests keep working.
+var ammo: Dictionary = {}
+var equipped := "pistol_usp"          # active weapon
+var active_tool := ""                 # active non-weapon item (fiber_wire, coin) or ""
+var coins := 0
+var ammo_mag: int:
+	get: return int(_ammo_pair(equipped)[0])
+	set(v): _ammo_pair(equipped)[0] = v
+var ammo_reserve: int:
+	get: return int(_ammo_pair(equipped)[1])
+	set(v): _ammo_pair(equipped)[1] = v
 var weapon_drawn := false
+
+
+func _ammo_pair(wid: String) -> Array:
+	if not ammo.has(wid):
+		var d: Dictionary = GameData.weapon(wid)
+		ammo[wid] = [int(d.get("mag", 0)), int(d.get("reserve", 0))]
+	return ammo[wid]
+
+
+## Weapons the player carries, in inventory order.
+func carried_weapons() -> Array:
+	var out: Array = []
+	for id in items:
+		if GameData.weapons.has(id):
+			out.append(id)
+	return out
 var bodies_found := 0
 var world: Node = null                # current Game node while playing
 var pending_load: Dictionary = {}     # save to apply when the next Game starts
@@ -117,9 +143,15 @@ func reset_run() -> void:
 	mission_time = 0.0
 	stats = {"spotted": 0, "alarms": 0, "outfit_changes": 0, "caught": 0, "items": 0, "kills": 0, "bodies_found": 0}
 	alarm_active = false
-	items = ["pistol_usp"]
-	ammo_mag = 12
-	ammo_reserve = 36
+	var mdef: Dictionary = GameData.missions.get(mission_id, {})
+	items = Array(mdef.get("loadout", ["pistol_usp", "fiber_wire", "coin"])).duplicate()
+	ammo = {}
+	equipped = "pistol_usp" if items.has("pistol_usp") else ""
+	for id in items:
+		if equipped == "" and GameData.weapons.has(id):
+			equipped = id
+	active_tool = ""
+	coins = 5 if items.has("coin") else 0
 	weapon_drawn = false
 
 
@@ -128,9 +160,15 @@ func has_item(id: String) -> bool:
 
 
 func add_item(id: String) -> void:
+	if id == "coin" and items.has(id):
+		coins += 1
+		Events.item_added.emit(id)
+		return
 	if items.has(id):
 		return
 	items.append(id)
+	if id == "coin":
+		coins = maxi(coins, 1)
 	stats["items"] = int(stats.get("items", 0)) + 1
 	Events.item_added.emit(id)
 
@@ -195,6 +233,9 @@ func snapshot(player_pos: Vector3, player_yaw: float) -> Dictionary:
 		"stats": stats.duplicate(true),
 		"player": {"x": player_pos.x, "y": player_pos.y, "z": player_pos.z, "yaw": player_yaw},
 		"ammo": [ammo_mag, ammo_reserve],
+		"ammo_all": ammo.duplicate(true),
+		"equipped": equipped,
+		"coins": coins,
 		"dead_npcs": world.dead_npc_ids() if world and world.has_method("dead_npc_ids") else [],
 	}
 
@@ -216,9 +257,17 @@ func restore(data: Dictionary) -> void:
 	for k in stats.keys():
 		stats[k] = int(st.get(k, 0))
 	alarm_active = false
-	var am: Array = data.get("ammo", [12, 36])
-	ammo_mag = int(am[0])
-	ammo_reserve = int(am[1])
+	ammo = {}
+	var all: Dictionary = data.get("ammo_all", {})
+	for k in all.keys():
+		ammo[k] = [int(all[k][0]), int(all[k][1])]
+	equipped = str(data.get("equipped", "pistol_usp"))
+	coins = int(data.get("coins", 0))
+	active_tool = ""
+	if all.is_empty():
+		var am: Array = data.get("ammo", [12, 36])
+		ammo_mag = int(am[0])
+		ammo_reserve = int(am[1])
 	weapon_drawn = false
 
 
@@ -240,7 +289,8 @@ func _setup_input_map() -> void:
 		"run": [KEY_SHIFT], "crouch": [KEY_C, KEY_CTRL], "interact": [KEY_E, KEY_F],
 		"inventory": [KEY_I, KEY_TAB], "pause": [KEY_ESCAPE, KEY_P], "objectives": [KEY_O],
 		"debug_toggle": [KEY_F3],
-		"weapon": [KEY_Q, KEY_1], "fire": [KEY_SPACE], "reload": [KEY_R],
+		"weapon": [KEY_Q, KEY_1], "fire": [KEY_SPACE], "reload": [KEY_R], "next_weapon": [KEY_2],
+		"garrote": [KEY_G], "use_tool": [KEY_T],
 	}
 	for action in keys.keys():
 		if not InputMap.has_action(action):

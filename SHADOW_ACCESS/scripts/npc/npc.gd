@@ -6,8 +6,8 @@ extends Node3D
 ## RETURNING_TO_ROUTE, ALERTED (guards chasing) and IN_DIALOG.
 ## Far NPCs think less often (perception and animation are throttled by distance).
 
-enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG, SITTING, PANIC, DEAD }
-const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG", "SITTING", "PANIC", "DEAD"]
+enum S { IDLE, WALKING, WORKING, TALKING, OBSERVING, SUSPICIOUS, INVESTIGATING, RETURNING_TO_ROUTE, ALERTED, IN_DIALOG, SITTING, PANIC, DEAD, TAKEDOWN }
+const STATE_NAMES := ["IDLE", "WALKING", "WORKING", "TALKING", "OBSERVING", "SUSPICIOUS", "INVESTIGATING", "RETURNING_TO_ROUTE", "ALERTED", "IN_DIALOG", "SITTING", "PANIC", "DEAD", "TAKEDOWN"]
 
 var def: Dictionary = {}
 var npc_id := ""
@@ -17,6 +17,7 @@ var role: Dictionary = {}
 var routine: Array = []
 var step_i := 0
 var state := S.IDLE
+var takedown_act := ""          # staged clip while held in a takedown
 var task := ""
 var wait_timer := 0.0
 var path := PackedVector3Array()
@@ -340,6 +341,11 @@ func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
 		body.animate(delta, 0.0, false, "")
 		return
+	if state == S.TAKEDOWN:
+		# driven by TakedownScene: no movement, no perception, staged animation only
+		current_speed = 0.0
+		body.animate(delta, 0.0, false, takedown_act)
+		return
 	_clock += delta
 	var pl: Node3D = world.get("player")
 	var dcam := 0.0
@@ -459,6 +465,14 @@ func _perceive(dt: float, pl: Node3D, dist: float) -> void:
 		if Suspicion.in_cone(global_position, fwd, pl.global_position, vision, fov):
 			seen = _line_of_sight(pl)
 	sees_player = seen
+	if seen and world.get("takedown_active") and state != S.TAKEDOWN:
+		last_known = pl.global_position
+		if is_guard:
+			start_alert()
+		else:
+			start_panic(pl.global_position)
+			report_to_guard_if_possible()
+		return
 	var gained := 0.0
 	if seen:
 		var p_crouch: bool = pl.call("is_crouching")
@@ -558,6 +572,53 @@ func hear_noise(pos: Vector3) -> void:
 		suspicion = maxf(suspicion, Suspicion.T_SUSPICIOUS)
 		last_known = pos
 		_on_suspicion_changed()
+
+
+func report_to_guard_if_possible() -> void:
+	if world and world.has_method("report_to_guard"):
+		world.report_to_guard(world.player.global_position, self)
+
+
+## A takedown can start only on someone standing, unaware and not busy with the player.
+func can_be_taken_down() -> bool:
+	if state in [S.DEAD, S.TAKEDOWN, S.ALERTED, S.PANIC, S.IN_DIALOG, S.SITTING, S.SUSPICIOUS, S.INVESTIGATING]:
+		return false
+	if sees_player or susp_state >= Suspicion.State.SUSPICIOUS:
+		return false
+	return true
+
+
+func begin_takedown() -> void:
+	state = S.TAKEDOWN
+	task = "takedown"
+	path = PackedVector3Array()
+	path_i = 0
+	current_speed = 0.0
+	set_indicator("")
+	bark_label.visible = false
+
+
+## The takedown was broken off before the end: the target fights free and raises the alarm.
+func escape_takedown(from: Vector3) -> void:
+	if state != S.TAKEDOWN:
+		return
+	takedown_act = ""
+	state = S.IDLE
+	last_known = from
+	if is_guard:
+		start_alert()
+	else:
+		start_panic(from)
+		report_to_guard_if_possible()
+
+
+## The takedown finished: the target goes limp (counts as an elimination, leaves a body).
+func finish_takedown() -> void:
+	if state != S.TAKEDOWN:
+		return
+	takedown_act = ""
+	state = S.IDLE
+	_die()
 
 
 func is_dead() -> bool:
@@ -685,6 +746,17 @@ func investigate(p: Vector3) -> void:
 	_set_path(graph.path_between_positions(global_position, p, _space()))
 	if susp_state < Suspicion.State.SUSPICIOUS:
 		set_indicator("?", Color(1.0, 0.55, 0.2))
+
+
+## A thrown coin or a dropped object: walk over and look (not suspicious of the player).
+func hear_distraction(p: Vector3) -> void:
+	if state in [S.DEAD, S.ALERTED, S.IN_DIALOG, S.PANIC, S.TAKEDOWN, S.SITTING]:
+		return
+	reason = "reason_noise"
+	investigate(p)
+	set_indicator("?", Color(0.9, 0.85, 0.5))
+	if randf() < 0.6:
+		bark("bark_noise")
 
 
 ## Called by the world when a civilian reports the player or the alarm spreads.

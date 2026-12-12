@@ -20,6 +20,7 @@ var distance := 3.4
 var height := 1.55
 var shoulder := 0.42
 var aiming := false
+var aim_fov := 50.0
 var _yaw_smooth := 0.0
 var _pitch_smooth := -14.0
 var _mouse_look := false
@@ -57,7 +58,7 @@ func set_yaw_rad(r: float) -> void:
 
 
 func rotate_by(delta_px: Vector2) -> void:
-	var sens := 0.22 * float(GameState.settings["sensitivity"]) * (0.55 if aiming else 1.0)
+	var sens := 0.22 * float(GameState.settings["sensitivity"]) * ((0.55 * clampf(aim_fov / 50.0, 0.2, 1.0)) if aiming else 1.0)
 	yaw -= delta_px.x * sens
 	var inv := -1.0 if bool(GameState.settings["invert_y"]) else 1.0
 	pitch = clampf(pitch - delta_px.y * sens * inv, PITCH_MIN, PITCH_MAX)
@@ -95,7 +96,7 @@ func _process(delta: float) -> void:
 	_pitch_smooth = lerpf(_pitch_smooth, pitch, t)
 	var want_dist := 1.6 if aiming else distance
 	var want_sh := 0.62 if aiming else shoulder
-	cam.fov = lerpf(cam.fov, 50.0 if aiming else 68.0, clampf(delta * 10.0, 0.0, 1.0))
+	cam.fov = lerpf(cam.fov, aim_fov if aiming else 68.0, clampf(delta * 10.0, 0.0, 1.0))
 	var pivot := target.global_position + Vector3(0, height - crouch, 0)
 	global_position = global_position.lerp(pivot, clampf(delta * 14.0, 0.0, 1.0))
 	rotation_degrees = Vector3(_pitch_smooth, _yaw_smooth, 0)

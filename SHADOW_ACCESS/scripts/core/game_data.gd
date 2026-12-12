@@ -7,6 +7,8 @@ var roles: Dictionary = {}
 var npcs: Array = []
 var dialogues: Dictionary = {}
 var missions: Dictionary = {}
+var weapons: Dictionary = {}
+var campaign_doc: Dictionary = {}
 
 
 func _ready() -> void:
@@ -16,14 +18,27 @@ func _ready() -> void:
 func reload() -> void:
 	outfits = _load("res://data/outfits/outfits.json")
 	items = _load("res://data/items/items.json")
+	weapons = _load("res://data/items/weapons.json")
+	weapons.erase("_comment")
 	roles = _load("res://data/npc/roles.json")
 	var npc_doc: Dictionary = _load("res://data/npc/npcs.json")
 	npcs = npc_doc.get("npcs", [])
 	dialogues = _load("res://data/npc/dialogues.json")
-	var extra: Dictionary = _load("res://data/npc/dialogues_hotel.json") if FileAccess.file_exists("res://data/npc/dialogues_hotel.json") else {}
-	for k in extra.keys():
-		dialogues[k] = extra[k]
+	# every dialogues_<map>.json next to the base file belongs to one map
+	for f in DirAccess.get_files_at("res://data/npc"):
+		var fn := f.trim_suffix(".remap")
+		if fn.begins_with("dialogues_") and fn.ends_with(".json"):
+			var extra: Dictionary = _load("res://data/npc/" + fn)
+			for k in extra.keys():
+				dialogues[k] = extra[k]
+	campaign_doc = _load("res://data/campaign/campaign.json")
+	var ids: Array = []
+	for m in campaign_doc.get("missions", []):
+		ids.append(str(m.get("id", "")))
 	for id in ["closed_reception", "north_star"]:
+		if not ids.has(id):
+			ids.append(id)
+	for id in ids:
 		var path := "res://data/missions/%s.json" % id
 		if FileAccess.file_exists(path):
 			missions[id] = _load(path)
@@ -70,3 +85,7 @@ func npc_def(id: String) -> Dictionary:
 		if n.get("id", "") == id:
 			return n
 	return {}
+
+
+func weapon(id: String) -> Dictionary:
+	return weapons.get(id, {})
