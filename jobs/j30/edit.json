@@ -1,0 +1,20 @@
+{"grade": "film", "pieces": [
+ ["sources/b4/IMG_3970.MOV", 136.62, 138.60, "HOOK"],
+ ["sources/b4/IMG_3970.MOV", 0.08, 0.94, "P2a"],
+ ["sources/b4/IMG_3970.MOV", 1.90, 4.88, "P2b"],
+ ["sources/b4/IMG_3970.MOV", 24.20, 29.10, "P3"],
+ ["sources/b4/IMG_3970.MOV", 58.15, 61.48, "P4"],
+ ["sources/b4/IMG_3970.MOV", 77.70, 78.62, "P5"],
+ ["sources/b4/IMG_3970.MOV", 99.55, 101.62, "P6"],
+ ["sources/b4/IMG_3970.MOV", 105.90, 119.40, "P7"],
+ ["sources/b4/IMG_3970.MOV", 121.54, 124.41, "P8"],
+ ["sources/b4/IMG_3970.MOV", 136.62, 141.85, "P9"],
+ ["sources/b4/IMG_3970.MOV", 164.55, 166.74, "P10"],
+ ["sources/b4/IMG_3970.MOV", 190.99, 194.82, "P11"],
+ ["sources/b4/IMG_3970.MOV", 216.72, 220.30, "P12"],
+ ["sources/b4/IMG_3970.MOV", 222.44, 224.45, "P12b"],
+ ["sources/b4/IMG_3970.MOV", 305.40, 308.57, "P13"],
+ ["sources/b4/IMG_3970.MOV", 325.74, 329.19, "P14"],
+ ["sources/b4/IMG_3970.MOV", 9.87, 12.70, "P15a"],
+ ["sources/b4/IMG_3970.MOV", 13.46, 15.70, "P15b"]
+]}

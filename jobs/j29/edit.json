@@ -1,0 +1,14 @@
+{"grade": "warm", "pieces": [
+ ["sources/b4/IMG_3968.MOV", 1.45, 3.88, "A1"],
+ ["sources/b4/IMG_3968.MOV", 5.08, 8.55, "A2"],
+ ["sources/b4/IMG_3968.MOV", 10.55, 13.75, "A4"],
+ ["sources/b4/IMG_3968.MOV", 19.15, 23.5, "A5"],
+ ["sources/b4/IMG_3968.MOV", 23.58, 26.05, "A6"],
+ ["sources/b4/IMG_3967.MOV", 1.37, 3.98, "B1a"],
+ ["sources/b4/IMG_3967.MOV", 4.98, 10.0, "B1b"],
+ ["sources/b4/IMG_3968.MOV", 34.10, 40.78, "A7"],
+ ["sources/b4/IMG_3968.MOV", 40.85, 43.30, "A8"],
+ ["sources/b4/IMG_3967.MOV", 11.60, 14.30, "B2"],
+ ["sources/b4/IMG_3967.MOV", 15.05, 19.92, "B3"],
+ ["sources/b4/IMG_3967.MOV", 24.60, 25.76, "B4"]
+]}

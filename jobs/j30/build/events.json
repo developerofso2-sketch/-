@@ -1,0 +1,132 @@
+[
+ {
+  "t": 1.97,
+  "type": "whoosh",
+  "g": 0.35,
+  "note": "title",
+  "len": 0.35
+ },
+ {
+  "t": 2.45,
+  "type": "glass",
+  "g": 0.4,
+  "note": "title rule"
+ },
+ {
+  "t": 5.8,
+  "type": "blip",
+  "g": 0.35,
+  "note": "ЭФИР tag"
+ },
+ {
+  "t": 17.92,
+  "type": "k1",
+  "g": 0.5,
+  "note": "count 1"
+ },
+ {
+  "t": 18.6,
+  "type": "k3",
+  "g": 0.5,
+  "note": "count 2"
+ },
+ {
+  "t": 19.7,
+  "type": "k1",
+  "g": 0.5,
+  "note": "count 3"
+ },
+ {
+  "t": 20.84,
+  "type": "k3",
+  "g": 0.5,
+  "note": "count 4"
+ },
+ {
+  "t": 21.96,
+  "type": "k1",
+  "g": 0.5,
+  "note": "count 5"
+ },
+ {
+  "t": 23.1,
+  "type": "k3",
+  "g": 0.5,
+  "note": "count 6"
+ },
+ {
+  "t": 24.6,
+  "type": "k1",
+  "g": 0.5,
+  "note": "count 7"
+ },
+ {
+  "t": 26.0,
+  "type": "k3",
+  "g": 0.5,
+  "note": "count 8"
+ },
+ {
+  "t": 27.4,
+  "type": "k1",
+  "g": 0.5,
+  "note": "count 9"
+ },
+ {
+  "t": 28.9,
+  "type": "riser",
+  "g": 0.4,
+  "note": "into 10",
+  "len": 0.9
+ },
+ {
+  "t": 29.9,
+  "type": "stamp",
+  "g": 0.6,
+  "note": "10 + flash"
+ },
+ {
+  "t": 32.05,
+  "type": "whoosh",
+  "g": 0.4,
+  "note": "winner lower third",
+  "len": 0.35
+ },
+ {
+  "t": 33.45,
+  "type": "drop2",
+  "g": 0.5,
+  "note": "prize"
+ },
+ {
+  "t": 38.95,
+  "type": "ring",
+  "g": 0.55,
+  "note": "calling"
+ },
+ {
+  "t": 40.87,
+  "type": "conn",
+  "g": 0.55,
+  "note": "connected"
+ },
+ {
+  "t": 56.93,
+  "type": "whoosh",
+  "g": 0.3,
+  "note": "closing",
+  "len": 0.35
+ },
+ {
+  "t": 60.7,
+  "type": "glass",
+  "g": 0.45,
+  "note": "қармақ"
+ },
+ {
+  "t": 62.05,
+  "type": "drop2",
+  "g": 0.4,
+  "note": "fade out"
+ }
+]

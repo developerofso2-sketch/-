@@ -157,3 +157,15 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
     Golos/Oswald (✓ and → are NOT in Oswald; ✓ not in Golos). Graphic zones: above head (y 130) or on the sweater (y 1060),
     captions at y 1390 with black stroke (white sweater).
   - QA sheet: `tools/b3_sheet.py jN` (frame 0.8 s after each graphic). Lists grow row by row (no empty panel).
+- **Batch 4** (2026-12-11/12, Drive folder 1Ja93S…): 4 sources (IMG_3967 CTA, IMG_3968 profit proof, IMG_3969 unused,
+  IMG_3970 359 s live giveaway) in `sources/b4/`, reference `refs/src/ref9_ad.mp4` (warm grade, lowercase captions,
+  yellow keyword caps, big numbers behind subject, white end card).
+  - **j29** ad reel 43.0 s from 3967+3968 (`tools/cut_multi.py` multi-source cuts with HLG→SDR + grade warm|film;
+    `jobs/j29/build_comp.py` bespoke comp: counters, ДЕМО strike, VIP/+$50/20:00 behind subject via remove-background
+    cutouts, Подробнее button + form card, ЖАБЫҚ ЧАТ end card with breathing hold). Music brainiac −20 dB.
+  - **j30** premium «ЭФИРДЕГІ ҰТЫС» 63.8 s from 3970 (film grade, sentence captions on gradient band, countdown 1–10
+    numerals synced to speech, winner lower third, call timer, closing «Балық емес — қармақ.»). Music drawing-the-sky −24 dB.
+    Call SFX `sfx_library/16_notify_ding/call-pair|call-connect.wav` (earshot `make --sound notify/pair|lift`).
+  - Open words: j30 «балық емес» (ASR «қал емес»), Laura's lines partly captioned; j29 «сегізінде».
+  - `finish_job.py --ceiling` (−2.5 used), `build/sfx/overrides.json` gain offsets per cue time; `tools/gaps.py`
+    lists quiet speech gaps to pick cut points.

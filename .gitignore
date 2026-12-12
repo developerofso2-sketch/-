@@ -18,3 +18,5 @@ jobs/*/hf/assets/*.jpg
 jobs/*/hf/CLAUDE.md
 jobs/*/hf/AGENTS.md
 sources/
+jobs/*/hf/assets/*.webm
+jobs/*/hf/*.mp4
