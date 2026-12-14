@@ -1,0 +1,53 @@
+{
+ "grade": "warm",
+ "pieces": [
+  [
+   "sources/b6/ftt1.mov",
+   0.0,
+   1.415,
+   "A"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   2.735,
+   4.21,
+   "B"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   4.195,
+   9.055,
+   "C"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   9.065,
+   9.495,
+   "D"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   11.51,
+   13.09,
+   "E"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   13.07,
+   21.855,
+   "F"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   21.835,
+   34.5,
+   "G"
+  ],
+  [
+   "sources/b6/ftt1.mov",
+   34.395,
+   43.61,
+   "H"
+  ]
+ ]
+}

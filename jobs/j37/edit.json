@@ -1,0 +1,41 @@
+{
+ "grade": "warm",
+ "pieces": [
+  [
+   "sources/b6/ftt2.mov",
+   1.035,
+   4.21,
+   "A"
+  ],
+  [
+   "sources/b6/ftt2.mov",
+   4.195,
+   5.215,
+   "B"
+  ],
+  [
+   "sources/b6/ftt2.mov",
+   6.295,
+   12.16,
+   "C"
+  ],
+  [
+   "sources/b6/ftt2.mov",
+   12.16,
+   14.945,
+   "D"
+  ],
+  [
+   "sources/b6/ftt2.mov",
+   15.775,
+   22.03,
+   "E"
+  ],
+  [
+   "sources/b6/ftt2.mov",
+   28.65,
+   42.89,
+   "F"
+  ]
+ ]
+}

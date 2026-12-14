@@ -1,0 +1,29 @@
+{
+ "grade": "warm",
+ "pieces": [
+  [
+   "sources/b6/ftt5.mov",
+   1.915,
+   7.77,
+   "A"
+  ],
+  [
+   "sources/b6/ftt5.mov",
+   8.825,
+   21.355,
+   "B"
+  ],
+  [
+   "sources/b6/ftt5.mov",
+   21.335,
+   25.14,
+   "C"
+  ],
+  [
+   "sources/b6/ftt5.mov",
+   25.12,
+   44.535,
+   "D"
+  ]
+ ]
+}

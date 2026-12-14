@@ -1,0 +1,27 @@
+{
+ "src": "sources/b6/ftt4.mov",
+ "asr": "jobs/b6asr/ftt4.json",
+ "grade": "warm",
+ "keeps": [
+  [
+   "A",
+   39,
+   45
+  ],
+  [
+   "B",
+   21,
+   26
+  ],
+  [
+   "C",
+   46,
+   71
+  ],
+  [
+   "D",
+   72,
+   93
+  ]
+ ]
+}
