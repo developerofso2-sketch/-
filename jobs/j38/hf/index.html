@@ -131,6 +131,11 @@ tl.set("#cam", { scale: 1.08 }, 2.5666); tl.to("#cam", { scale: 1.115, duration:
 tl.set("#cam", { scale: 1.0 }, 21.7666); tl.to("#cam", { scale: 1.035, duration: 9.37, ease: "sine.inOut" }, 21.7666);
 tl.fromTo("#cam", { scale: 1.16 }, { scale: 1.035, duration: 0.5, ease: "expo.out", immediateRender: false }, 0);
 tl.to("#cam", { filter: "blur(14px)", duration: 0.18, ease: "power2.in" }, 21.587); tl.to("#cam", { filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 21.767);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 8.240);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 4.440);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 11.660);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 18.545);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 24.365);
 const CAPS = [[0.0, 1.593, "w"], [1.593, 2.567, "w"], [2.567, 3.68, "w"], [3.68, 4.44, "w"], [4.44, 5.5, "w"], [5.5, 6.28, "w"], [6.28, 7.1, "w"], [7.1, 8.24, "w"], [8.24, 8.54, "w"], [8.54, 9.3, "w"], [9.3, 10.2, "w"], [10.2, 11.66, "w"], [11.66, 12.9, "w"], [12.9, 13.62, "w"], [13.62, 14.58, "w"], [14.58, 15.425, "w"], [15.425, 16.505, "w"], [16.505, 17.625, "w"], [17.625, 18.545, "w"], [18.545, 19.485, "w"], [19.485, 20.265, "w"], [20.265, 21.005, "w"], [21.005, 21.767, "w"], [21.767, 22.185, "w"], [22.185, 23.025, "w"], [23.025, 24.365, "w"], [24.365, 25.165, "w"], [25.165, 25.525, "w"], [25.525, 25.885, "w"], [25.885, 26.785, "w"], [26.785, 27.485, "w"], [27.485, 27.885, "w"], [27.885, 28.685, "w"], [28.685, 29.585, "w"], [29.585, 29.905, "w"], [29.905, 30.765, "w"], [30.765, 31.133, "w"], [31.133, 31.571, "w"], [31.571, 32.532, "w"], [32.532, 32.911, "w"], [32.911, 33.771, "w"], [33.771, 34.432, "w"], [34.432, 35.012, "w"], [35.012, 35.971, "w"], [35.971, 36.792, "w"], [36.792, 37.232, "w"], [37.232, 38.111, "w"], [38.111, 39.841, "w"]];
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => [{ opacity: 0, y: 10, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power2.out" }])(k);

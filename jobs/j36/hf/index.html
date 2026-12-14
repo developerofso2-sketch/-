@@ -92,8 +92,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 <div class="cap w" id="c20"><span class="in" style="font-size:70px"><span class="a">трейдингтің</span></span></div>
 <div class="cap w" id="c21"><span class="in" style="font-size:70px">арқасында</span></div>
 <div class="cap w" id="c22"><span class="in" style="font-size:70px">трейдингпен</span></div>
-<div class="cap w" id="c23"><span class="in" style="font-size:70px">айналысқаныма бес</span></div>
-<div class="cap w" id="c24"><span class="in" style="font-size:70px">жыл болды</span></div>
+<div class="cap w" id="c23"><span class="in" style="font-size:70px">айналысқаныма</span></div>
+<div class="cap w" id="c24"><span class="in" style="font-size:70px">бес жыл болды</span></div>
 <div class="cap w" id="c25"><span class="in" style="font-size:70px">қазір өзімнің</span></div>
 <div class="cap w" id="c26"><span class="in" style="font-size:70px">жабық тобында</span></div>
 <div class="cap w" id="c27"><span class="in" style="font-size:70px"><span class="a">тегін</span> каналымда</span></div>
@@ -136,7 +136,9 @@ tl.set("#cam", { scale: 1.08 }, 31.2334); tl.to("#cam", { scale: 1.115, duration
 tl.fromTo("#cam", { scale: 1.16 }, { scale: 1.035, duration: 0.5, ease: "expo.out", immediateRender: false }, 0);
 tl.to("#cam", { filter: "blur(14px)", duration: 0.18, ease: "power2.in" }, 9.587); tl.to("#cam", { filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 9.767);
 tl.to("#cam", { filter: "blur(14px)", duration: 0.18, ease: "power2.in" }, 18.387); tl.to("#cam", { filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 18.567);
-const CAPS = [[0.0, 1.4, "w"], [1.4, 2.207, "w"], [2.207, 2.867, "w"], [2.867, 4.207, "w"], [4.207, 5.047, "w"], [5.047, 6.067, "w"], [6.067, 6.927, "w"], [6.927, 7.787, "w"], [7.787, 8.207, "w"], [8.207, 9.067, "w"], [9.067, 9.767, "w"], [9.767, 10.96, "w"], [10.96, 11.22, "w"], [11.22, 12.16, "w"], [12.16, 13.16, "w"], [13.16, 13.84, "w"], [13.84, 14.5, "w"], [14.5, 15.78, "w"], [15.78, 16.3, "w"], [16.3, 17.26, "w"], [17.26, 17.86, "w"], [17.86, 18.567, "w"], [18.567, 19.478, "w"], [19.478, 20.218, "w"], [20.218, 20.658, "w"], [20.658, 21.318, "w"], [21.318, 22.138, "w"], [22.138, 23.858, "w"], [23.858, 24.658, "w"], [24.658, 25.238, "w"], [25.238, 25.658, "w"], [25.658, 26.438, "w"], [26.438, 27.038, "w"], [27.038, 27.978, "w"], [27.978, 28.718, "w"], [28.718, 29.518, "w"], [29.518, 31.278, "w"], [31.278, 32.178, "w"], [32.178, 32.598, "w"], [32.598, 33.678, "w"], [33.678, 34.478, "w"], [34.478, 35.378, "w"], [35.378, 35.958, "w"], [35.958, 36.898, "w"], [36.898, 37.558, "w"], [37.558, 38.038, "w"], [38.038, 38.938, "w"], [38.938, 40.588, "w"]];
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 14.500);
+tl.fromTo("#camwrap", { scale: 1.075 }, { scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }, 2.867);
+const CAPS = [[0.0, 1.4, "w"], [1.4, 2.207, "w"], [2.207, 2.867, "w"], [2.867, 4.207, "w"], [4.207, 5.047, "w"], [5.047, 6.067, "w"], [6.067, 6.927, "w"], [6.927, 7.787, "w"], [7.787, 8.207, "w"], [8.207, 9.067, "w"], [9.067, 9.767, "w"], [9.767, 10.96, "w"], [10.96, 11.22, "w"], [11.22, 12.16, "w"], [12.16, 13.16, "w"], [13.16, 13.84, "w"], [13.84, 14.5, "w"], [14.5, 15.78, "w"], [15.78, 16.3, "w"], [16.3, 17.26, "w"], [17.26, 17.86, "w"], [17.86, 18.567, "w"], [18.567, 19.478, "w"], [19.478, 20.038, "w"], [20.038, 20.658, "w"], [20.658, 21.318, "w"], [21.318, 22.138, "w"], [22.138, 23.858, "w"], [23.858, 24.658, "w"], [24.658, 25.238, "w"], [25.238, 25.658, "w"], [25.658, 26.438, "w"], [26.438, 27.038, "w"], [27.038, 27.978, "w"], [27.978, 28.718, "w"], [28.718, 29.518, "w"], [29.518, 31.278, "w"], [31.278, 32.178, "w"], [32.178, 32.598, "w"], [32.598, 33.678, "w"], [33.678, 34.478, "w"], [34.478, 35.378, "w"], [35.378, 35.958, "w"], [35.958, 36.898, "w"], [36.898, 37.558, "w"], [37.558, 38.038, "w"], [38.038, 38.938, "w"], [38.938, 40.588, "w"]];
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => [{ opacity: 0, y: 10, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power2.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
