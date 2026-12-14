@@ -158,6 +158,26 @@ tl.fromTo("#end .go .sh", {{ x: 0 }}, {{ x: 900, duration: 0.9, ease: "power2.in
         ev.append((t - 0.12, "whoosh", 0.45, "defocus transition", 0.35))
     ev.append((0.0, "subdrop", 0.5, "hook"))
 
+    # rhythm pass (user, 2026-12-14): every graphic owns a sound, and no stretch before the CTA runs > ~5 s without an
+    # event. 1) gold accent captions get a soft tick; 2) a gap still longer than 5 s gets a motivated snap-zoom on the
+    # caption nearest its middle, with a short whoosh. Never closer than 1.6 s to another sound.
+    def free(t, gap=1.6):
+        return all(abs(t - e[0]) >= gap for e in ev)
+    ticks = ["pop2", "tap", "pop3", "t1"]
+    for k, c in enumerate(x for x in caps if "*" in x["text"] and x["s"] < c_at - 0.5):
+        if free(c["s"]):
+            ev.append((c["s"], ticks[k % 4], 0.38, f"accent {c['text']}"))
+    for _ in range(12):
+        ts = sorted([e[0] for e in ev if e[0] < c_at] + [c_at])
+        gaps = [(b - a, a, b) for a, b in zip(ts, ts[1:]) if b - a > 5.0]
+        if not gaps:
+            break
+        _, a, b = max(gaps); mid = (a + b) / 2
+        cand = [c["s"] for c in caps if a + 1.6 <= c["s"] <= b - 1.6] or [mid]
+        t = min(cand, key=lambda x: abs(x - mid))
+        cam.append(f'tl.fromTo("#camwrap", {{ scale: 1.075 }}, {{ scale: 1.0, duration: 0.55, ease: "expo.out", immediateRender: false }}, {t:.3f});')
+        ev.append((t - 0.06, "whoosh_short", 0.32, "snap zoom (rhythm)"))
+
     layers = f"""
   <div class="layer clip" id="bg" data-start="0" data-duration="{DUR}" data-track-index="2"><div id="ctabg"></div></div>
   <div class="layer clip" id="g" data-start="0" data-duration="{DUR}" data-track-index="3">
