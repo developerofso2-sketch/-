@@ -182,7 +182,7 @@ const CAPS = [[0.0, 1.22, "w"], [1.22, 1.98, "w"], [1.98, 2.68, "w"], [2.68, 3.2
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
-  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+  tl.to(id, { opacity: 0, duration: 0.06 }, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 });
 window.__timelines = window.__timelines || {};
 window.__timelines["main"] = tl;

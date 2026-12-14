@@ -27,7 +27,7 @@ M = [
       sfx=[("02_click/click1.wav", -8), ("13_paper/paper2.wav", -12, None, 1.18)]),
  dict(t=33.83, type="big", y=50, parts=[("СИГНАЛ", "w", 33.83), ("канал", "r", 34.19)], until=34.6, sfx=[("08_notify/notification3.wav", -7)]),
  dict(t=34.6, type="trans", kind="whip", sfx=[(W + "short5.wav", -7, None, -0.1)]),
- dict(t=35.42, type="big", y=50, parts=[("5 ЖЫЛДЫҚ", "w", 35.42, 170)], until=36.2, sfx=[("10_digital/display-digits-3.wav", -14, 0.6)]),
+ dict(t=35.42, type="big", y=50, parts=[("5 ЖЫЛДЫҚ", "w", 35.42, 170)], until=36.2, sfx=[("10_digital/display-digits-3.wav", -8, 0.6)]),
  dict(t=36.54, type="big", y=50, parts=[("тегін", "r", 36.54, 220)], until=38.0, sfx=[("08_notify/correct-sfx.wav", -9)]),
 ]
 CTA = dict(t=38.13, label="күнделікті", big="СТРИМ", script="тегін сигнал", steps_top=820, steps_gap=175, vpos="25% 30%",

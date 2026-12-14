@@ -18,7 +18,7 @@ M = [
  dict(t=17.77, type="card", text="курс", sub="алыңыз деп айтпаймын", sub_at=18.87, sub_dy=150, until=19.75, sfx=[("13_paper/marker7.wav", -12, 0.5, 1.1)]),
  dict(t=20.91, type="card", theme="blue", text="сигнал", icon="signal", icon_size=170, until=21.9, sfx=[(N + "notification3.wav", -6)]),
  dict(t=22.67, type="card", theme="gold", text="5 жыл", count=(0, 5), suffix=" жыл", sub="тәжірибе", sub_dy=150, until=23.65,
-      sfx=[("10_digital/display-digits-3.wav", -14, 0.6)]),
+      sfx=[("10_digital/display-digits-3.wav", -8, 0.6)]),
  dict(t=24.55, type="punch", scale=1.12, until=25.3, sfx=[(W + "whoosh.wav", -10)]),
  dict(t=25.37, type="trans", kind="white", sfx=[(W + "normal2.wav", -10, None, -0.12)]),
  dict(t=26.46, type="checks", rows=[(27.14, "курс алмайсыз", False), (28.71, "оқымайсыз", False), (29.63, "дайын сигнал", True)], until=30.8,

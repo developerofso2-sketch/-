@@ -17,7 +17,7 @@ M = [
  dict(t=11.31, type="icon", name="users", until=12.9, sfx=[("03_pop/pops7.wav", -6)]),
  dict(t=13.49, type="icon", name="chartup", until=15.2, sfx=[("02_click/interface-app-4.wav", -6)]),
  dict(t=16.15, type="card", text="5 ЖЫЛ", count=(0, 5), suffix=" ЖЫЛ", sub="трейдингпен", icon="calendar", until=18.25,
-      sfx=[(W + "normal3.wav", -7), ("10_digital/display-digits-3.wav", -14, 0.7, 0.1)]),
+      sfx=[(W + "normal3.wav", -7), ("10_digital/display-digits-3.wav", -8, 0.7, 0.1)]),
  dict(t=18.4, type="trans", kind="leak", sfx=[(W + "long5.wav", -10, 0.8, -0.25)]),
  dict(t=19.47, type="icon", name="bookx", until=20.35, sfx=[("13_paper/marker6.wav", -12, 0.6)]),
  dict(t=20.99, type="icon", name="gift", until=22.1, sfx=[("08_notify/uvedomlenie-15-soobschenie.wav", -9)]),
