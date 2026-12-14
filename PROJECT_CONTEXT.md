@@ -210,3 +210,18 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
     - Kazakh fonts loaded via FontFace from `public/fonts`, checked on rendered stills (ӘҒҚҢӨҰҮҺІ OK);
     - render with `--browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`.
   - Environment setup script fixed 2026-12-14: it held 3 hostnames and failed with exit 127; it is now a no-op, unproven until the next fresh container.
+- **Batch 6 j36–j42 + b5 redo (2026-12-14):** 7 car reels (Drive 19AW3x…, ftt1–5, IMG_4024/4025). The user said «делай без ЦК»
+  → `tools/cut_multi.py` grade `none` (matrix-only bt2020→bt709 scale, no tone-map/grade/sharpen) for j31–j42; never grade
+  the trader client's footage again. Money sums / % / income promises cut out by word index (`tools/word_cut.py`).
+  Engine `jobs/b6/lib6.py`. SFX gains ×0.6 (subdrop ×0.35) vs the old engine because the user's collection is louder;
+  `build/sfx/overrides.json` now takes `gain_db` and `highpass`.
+  b5 redo keeps the user's own CapCut soundtrack (`sources/b7/lv_*.mp4`, muxed "theirs", lag 0).
+  **Phone-screen blur** (client MRB17): `tools/blur_regions.py` modes keys / auto (Telegram green) / track / auto_track /
+  **yolo** (ultralytics YOLO11m COCO «cell phone», `~/.cache/yolo11m.pt`, boxes cached in `build/yolo_boxes.json`, ±4-frame
+  hold, 8 % pad). The green detectors missed dark/tilted screens → yolo is the default for b5 j33–j35; j32 used keys+track.
+- **j43 «ТӘУЕЛСІЗДІК КҮНІ»** (2026-12-14, school, 1920×1080, 52.5 s): `jobs/j43/brief.md`, `make_parts.py` (blue-gold grade
+  — this client asked for one), HyperFrames `jobs/j43/hf/index.html` (title mask → zoom-through, whip, defocus, vertical push,
+  B&W drain → archive 1986 from the user's 36995 recording 18.45–31.9 s only, year roll 1986→1991, gold sun match-cut to the
+  flag, light leak, navy panel sweep, chorus, freeze + end title), sound `jobs/j43/mix.py` (per-clip measured gain, afftdn,
+  sfx_user cues, `--music FILE --music-in S` ducks the song). Waiting for the user's «Мен қазақпын» audio file.
+  Open words: s2 «биіктігі бен» (both models hear «бен», brief had «һәм»), s3 «азаттығын».

@@ -93,6 +93,8 @@ for c in cs:
     for t, extra in ov.items():
         if abs(c["t"] - float(t)) < 0.03:
             c["gain_db"] = c.get("gain_db", 0) + extra.get("gain_db", 0)
+            if "highpass" in extra:
+                c["highpass"] = max(c.get("highpass", 0), extra["highpass"])
 json.dump(d, open(cues, "w"), ensure_ascii=False, indent=1)
 
 # 3. mix + critique

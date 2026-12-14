@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Playfair KZ";font-style:italic;src:url(assets/fonts/pfi-c.woff2) format("woff2");font-weight:400 900;font-display:block}
+@font-face{font-family:"Playfair KZ";font-style:italic;src:url(assets/fonts/pfi-l.woff2) format("woff2");font-weight:400 900;unicode-range:U+0000-00FF,U+2000-206F;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+.sh{position:absolute;inset:0;overflow:hidden;opacity:0}
+.sh video,.sh img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.layer{position:absolute;inset:0;pointer-events:none}
+:root{--gold:#D9B56E;--ivory:#F4EFE6;--navy:#0B1A2E}
+/* title */
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#title .row{overflow:hidden;padding:0 30px}
+#title .big{display:block;font:700 168px/1.02 "Oswald KZ";color:var(--ivory);letter-spacing:.06em;text-shadow:0 12px 50px rgba(0,0,0,.55)}
+#title .rule{width:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px 0 18px}
+#title .sub{font:italic 500 64px/1 "Playfair KZ";color:var(--gold);text-shadow:0 3px 18px rgba(0,0,0,.7);opacity:0}
+#title .kick{font:600 26px/1 "Golos KZ";color:var(--ivory);letter-spacing:.42em;margin-bottom:26px;opacity:0;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+/* lower-third subtitles */
+#band{position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(180deg,rgba(5,12,24,0),rgba(5,12,24,.62));opacity:0}
+.cap{position:absolute;left:0;right:0;bottom:84px;text-align:center;opacity:0;white-space:nowrap}
+.cap .in{display:inline-block;font:600 54px/1.15 "Golos KZ";color:var(--ivory);letter-spacing:-.005em;text-shadow:0 2px 3px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.55)}
+.cap .a{font:italic 600 1.12em/1 "Playfair KZ";color:var(--gold);text-shadow:0 2px 4px rgba(0,0,0,.8),0 8px 26px rgba(0,0,0,.6)}
+.cap.doc .in{font:500 44px/1.2 "Golos KZ";letter-spacing:.01em;color:#EDE9E1}
+/* archive */
+#arch{background:#050505}
+#arch video{left:240px;top:135px;width:1440px;height:810px;object-fit:fill}
+#arch .fr{position:absolute;left:240px;top:135px;width:1440px;height:810px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 120px rgba(0,0,0,.9)}
+#arch .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#stamp{position:absolute;left:240px;top:74px;font:600 30px/1 "Oswald KZ";color:#EDE9E1;letter-spacing:.34em;opacity:0}
+#stamp b{color:var(--gold);font-weight:600}
+#place{position:absolute;right:240px;top:76px;font:italic 500 32px/1 "Playfair KZ";color:#cfc8bb;opacity:0}
+#flick{position:absolute;inset:0;background:#fff;opacity:0;mix-blend-mode:screen}
+/* 1986 -> 1991 card */
+#card{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#13294a 0%,#0B1A2E 55%,#050b16 100%);opacity:0}
+#card .yr{position:absolute;left:0;right:0;top:330px;text-align:center;font:700 260px/1 "Oswald KZ";color:var(--ivory);letter-spacing:.04em;height:270px;overflow:hidden}
+#card .yr span{display:block}
+#card .ln{position:absolute;left:50%;top:640px;width:0;height:2px;margin-left:0;background:var(--gold)}
+#card .t1{position:absolute;left:0;right:0;top:672px;text-align:center;font:600 34px/1 "Golos KZ";letter-spacing:.38em;color:var(--gold);opacity:0}
+#card .t2{position:absolute;left:0;right:0;top:730px;text-align:center;font:italic 500 50px/1 "Playfair KZ";color:var(--ivory);opacity:0}
+#sun{position:absolute;left:1505px;top:400px;width:370px;height:370px;margin:-185px 0 0 -185px;border-radius:50%;
+  background:radial-gradient(circle,#F4D35E 0%,#E9C23D 70%,#d9ae2c 100%);box-shadow:0 0 120px 30px rgba(244,211,94,.35);opacity:0;transform:scale(0)}
+/* end */
+#endt{position:absolute;left:0;right:0;bottom:120px;text-align:center;opacity:0}
+#endt .k{font:700 132px/1 "Oswald KZ";color:var(--ivory);letter-spacing:.06em;text-shadow:0 10px 50px rgba(0,0,0,.65)}
+#endt .r{width:0;height:3px;margin:20px auto 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+#endt .s{font:italic 600 76px/1 "Playfair KZ";color:#FFE3A3;text-shadow:0 2px 4px rgba(0,0,0,.9),0 4px 30px rgba(0,0,0,.9);opacity:0}
+#chorus{position:absolute;left:0;right:0;bottom:90px;text-align:center;white-space:nowrap}
+#chorus span{display:inline-block;opacity:0;font:700 84px/1 "Oswald KZ";color:var(--ivory);letter-spacing:.03em;margin:0 14px;text-shadow:0 8px 40px rgba(0,0,0,.7)}
+#chorus span.g{color:#FFE9B0}
+#leak{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 85% 30%,rgba(255,214,140,.95),rgba(255,170,80,.35) 35%,rgba(0,0,0,0) 70%);mix-blend-mode:screen}
+#wipe{position:absolute;top:-60px;left:0;width:2400px;height:1200px;background:linear-gradient(90deg,#0B1A2E,#10253f 50%,#0B1A2E);transform:translateX(1960px) skewX(-8deg)}
+#wipe b{position:absolute;left:-10px;top:0;width:10px;height:100%;background:var(--gold);box-shadow:0 0 40px 8px rgba(217,181,110,.55)}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+#grain{position:absolute;inset:-50%;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="52.5" data-width="1920" data-height="1080">
+  <div class="sh" id="w_school" style="z-index:2"><video id="v_school" class="clip" src="assets/school.mov" data-start="0" data-duration="3.53" data-track-index="0" muted></video></div>
+  <div class="sh" id="w_hall" style="z-index:3"><video id="v_hall" class="clip" src="assets/hall.mov" data-start="3.15" data-duration="6.0" data-track-index="1" muted></video></div>
+  <div class="sh" id="w_s1" style="z-index:4"><video id="v_s1" class="clip" src="assets/s1_greet.mov" data-start="8.9" data-duration="6.53" data-track-index="2" muted></video></div>
+  <div class="sh" id="w_s2" style="z-index:5"><video id="v_s2" class="clip" src="assets/s2_arman.mov" data-start="15.15" data-duration="7.31" data-track-index="3" muted></video></div>
+  <div class="sh" id="w_s3" style="z-index:6"><video id="v_s3" class="clip" src="assets/s3_1986.mov" data-start="22.3" data-duration="5.7" data-track-index="4" muted></video></div>
+  <div class="sh" id="arch" style="z-index:7"><video id="v_arch" class="clip" src="assets/archive.mov" data-start="23.55" data-duration="10.2" data-track-index="5" muted></video>
+    <div class="fr"></div><div class="vig"></div>
+    <div id="stamp">ЖЕЛТОҚСАН · <b>1986</b></div><div id="place">Алматы</div><div id="flick"></div></div>
+  <div class="layer" id="card" style="z-index:6"><div class="yr"><span id="yr">1986</span></div><div class="ln"></div>
+    <div class="t1">16 ЖЕЛТОҚСАН</div><div class="t2">Тәуелсіздік жарияланды</div></div>
+  <div class="sh" id="w_s4" style="z-index:9"><video id="v_s4" class="clip" src="assets/s4_flag.mov" data-start="35.6" data-duration="4.9" data-track-index="6" muted></video></div>
+  <div class="layer" id="sunl" style="z-index:10"><div id="sun"></div></div>
+  <div class="sh" id="w_s5" style="z-index:11"><video id="v_s5" class="clip" src="assets/s5_bolashak.mov" data-start="40.25" data-duration="4.17" data-track-index="7" muted></video></div>
+  <div class="layer" style="z-index:15;overflow:hidden"><div id="wipe"><b></b></div></div>
+  <div class="sh" id="w_s6" style="z-index:13"><video id="v_s6" class="clip" src="assets/s6_chorus.mov" data-start="44.2" data-duration="2.27" data-track-index="8" muted></video>
+    <img id="frz" src="assets/s6_last.jpg" style="opacity:0" alt=""></div>
+  <div class="layer" id="leakl" style="z-index:14"><div id="leak"></div></div>
+
+  <div class="layer clip" id="txt" data-start="0" data-duration="52.5" data-track-index="9" style="z-index:20">
+    <div id="title"><div class="kick" id="tk">ҚАЗАҚСТАН РЕСПУБЛИКАСЫ</div>
+      <div class="row"><span class="big" id="tb">ТӘУЕЛСІЗДІК КҮНІ</span></div>
+      <div class="rule" id="tr"></div><div class="sub" id="ts">35 жыл</div></div>
+    <div id="band"></div>
+    <div class="cap" id="c0"><span class="in">Құрметті қазақ халқы!</span></div>
+    <div class="cap" id="c1"><span class="in">Ата-бабамыз көп жылдар бойы аңсаған</span></div>
+    <div class="cap" id="c2"><span class="in"><span class="a">Тәуелсіздік күнімен</span> құттықтаймын!</span></div>
+    <div class="cap" id="c3"><span class="in"><span class="a">Тәуелсіздік</span> — бабалар арманының ақиқаты,</span></div>
+    <div class="cap" id="c4"><span class="in">ұлт рухының биіктігі бен</span></div>
+    <div class="cap" id="c5"><span class="in">елге қалған <span class="a">аманат.</span></span></div>
+    <div class="cap" id="c6"><span class="in"><span class="a">1986</span> жылы қазақ жастары</span></div>
+    <div class="cap doc" id="c7"><span class="in">алаңға шығып,</span></div>
+    <div class="cap doc" id="c8"><span class="in">1991 жылы Қазақстан</span></div>
+    <div class="cap doc" id="c9"><span class="in">өз азаттығын алды.</span></div>
+    <div class="cap" id="c10"><span class="in"><span class="a">Егемендік</span> — біздің ең басты байлығымыз.</span></div>
+    <div class="cap" id="c11"><span class="in">Қазақстан Республикасының</span></div>
+    <div class="cap" id="c12"><span class="in"><span class="a">35 жылдығы</span> құтты болсын!</span></div>
+    <div class="cap" id="c13"><span class="in"><span class="a">Тәуелсіздік</span> — еліміздің</span></div>
+    <div class="cap" id="c14"><span class="in">жарқын болашағы мен бірлігінің <span class="a">белгісі.</span></span></div>
+    <div id="chorus"><span>Тәуелсіздік</span><span>күні</span><span class="g">құтты</span><span class="g">болсын!</span></div>
+    <div id="endt"><div class="k" id="ek">ТӘУЕЛСІЗДІК КҮНІ</div><div class="r" id="er"></div><div class="s" id="es">35 жыл</div></div>
+  </div>
+  <div class="layer" style="z-index:30"><div id="grain"></div></div>
+  <div class="layer" style="z-index:40"><div id="fade"></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const E = "power3.out", IO = "power2.inOut";
+// grain shimmer (deterministic)
+for (let i = 0; i < 52.5 * 12; i++) tl.set("#grain", { x: ((i * 73) % 200) - 100, y: ((i * 131) % 200) - 100 }, i / 12);
+
+// 1. SCHOOL: title revealed by a rising line mask, then zoom-through into the hall
+tl.set("#w_school", { opacity: 1, scale: 1.0 }, 0);
+tl.to("#w_school", { scale: 1.08, duration: 3.53, ease: "none" }, 0);
+tl.set("#title", { opacity: 1 }, 0);
+tl.fromTo("#tk", { opacity: 0, letterSpacing: ".6em" }, { opacity: 1, letterSpacing: ".42em", duration: 1.1, ease: E }, 0.25);
+tl.fromTo("#tb", { yPercent: 105 }, { yPercent: 0, duration: 1.0, ease: "expo.out" }, 0.45);
+tl.to("#tr", { width: 900, duration: 0.9, ease: E }, 0.95);
+tl.fromTo("#ts", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 1.25);
+// zoom-through: title flies past camera, school blurs, hall resolves
+tl.to("#title", { scale: 4.2, opacity: 0, filter: "blur(10px)", duration: 0.55, ease: "power2.in" }, 2.85);
+tl.to("#w_school", { scale: 1.45, filter: "blur(14px)", duration: 0.5, ease: "power2.in" }, 3.0);
+tl.fromTo("#w_hall", { opacity: 0, scale: 1.25, filter: "blur(16px)" }, { opacity: 1, scale: 1.0, filter: "blur(0px)", duration: 0.55, ease: "power2.out" }, 3.15);
+tl.set("#w_school", { opacity: 0 }, 3.7);
+// hall: gentle drift, banner arrives; whip right with motion blur into the first speaker
+tl.to("#w_hall", { scale: 1.06, duration: 5.5, ease: "none" }, 3.7);
+tl.to("#w_hall", { xPercent: -38, filter: "blur(22px)", duration: 0.3, ease: "power3.in" }, 8.75);
+tl.fromTo("#w_s1", { opacity: 1, xPercent: 38, filter: "blur(22px)" }, { xPercent: 0, filter: "blur(0px)", duration: 0.34, ease: "power3.out" }, 8.95);
+tl.set("#w_hall", { opacity: 0 }, 9.3);
+
+// 2. S1 greeting: slow push
+tl.to("#w_s1", { scale: 1.05, duration: 6.2, ease: "sine.inOut", transformOrigin: "50% 30%" }, 9.1);
+// defocus dissolve s1 -> s2
+tl.to("#w_s1", { filter: "blur(18px)", duration: 0.5, ease: IO }, 15.0);
+tl.fromTo("#w_s2", { opacity: 0, filter: "blur(18px)", scale: 1.04 }, { opacity: 1, filter: "blur(0px)", scale: 1.0, duration: 0.6, ease: IO }, 15.15);
+tl.set("#w_s1", { opacity: 0 }, 15.8);
+tl.to("#w_s2", { scale: 1.05, duration: 6.8, ease: "sine.inOut", transformOrigin: "50% 30%" }, 15.75);
+// vertical push s2 -> s3 (s2 leaves up, s3 rises in)
+tl.to("#w_s2", { yPercent: -100, duration: 0.5, ease: "power4.inOut" }, 22.2);
+tl.fromTo("#w_s3", { opacity: 1, yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power4.inOut" }, 22.2);
+tl.set("#w_s2", { opacity: 0 }, 22.75);
+// s3: as he says «1986», picture drains to B&W with grain, then film flicker into the archive
+tl.to("#w_s3", { scale: 1.04, duration: 1.4, ease: "none" }, 22.7);
+tl.to("#w_s3", { filter: "grayscale(1) contrast(1.15) brightness(.9)", duration: 0.8, ease: IO }, 22.75);
+tl.to("#grain", { opacity: .22, duration: 0.6 }, 23.0);
+tl.set("#arch", { opacity: 1 }, 23.55);
+tl.fromTo("#flick", { opacity: .85 }, { opacity: 0, duration: 0.25, ease: "power1.out" }, 23.55);
+tl.to("#flick", { opacity: .35, duration: 0.04 }, 23.9); tl.to("#flick", { opacity: 0, duration: 0.12 }, 23.94);
+tl.set("#w_s3", { opacity: 0 }, 23.6);
+tl.fromTo("#v_arch", { scale: 1.0 }, { scale: 1.07, duration: 10.2, ease: "none" }, 23.55);
+tl.fromTo("#stamp", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.8, ease: E }, 24.1);
+tl.fromTo("#place", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 24.4);
+tl.to("#flick", { opacity: .25, duration: 0.04 }, 28.6); tl.to("#flick", { opacity: 0, duration: 0.15 }, 28.64);
+tl.to("#flick", { opacity: .2, duration: 0.04 }, 31.2); tl.to("#flick", { opacity: 0, duration: 0.15 }, 31.24);
+// archive -> 1991 card: dip through a navy card, year rolls 1986 -> 1991
+tl.to("#arch", { opacity: 0, duration: 0.7, ease: IO }, 33.1);
+tl.to("#grain", { opacity: .07, duration: 0.8 }, 33.2);
+tl.set("#card", { opacity: 1 }, 32.9);
+const years = ["1986", "1987", "1988", "1989", "1990", "1991"];
+years.forEach((y, i) => { tl.set("#yr", { textContent: y }, 33.4 + i * 0.16); tl.fromTo("#yr", { yPercent: 22, opacity: .4 }, { yPercent: 0, opacity: 1, duration: 0.14, ease: "power2.out" }, 33.4 + i * 0.16); });
+tl.to("#yr", { color: "#D9B56E", duration: 0.4 }, 34.25);
+tl.to("#card .ln", { width: 560, marginLeft: -280, duration: 0.6, ease: E }, 34.25);
+tl.fromTo("#card .t1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 34.4);
+tl.fromTo("#card .t2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 34.6);
+// match cut: a gold sun grows where the flag's sun will be, card falls away, flag appears under it
+tl.to("#sun", { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 35.15);
+tl.to("#card", { opacity: 0, duration: 0.45, ease: IO }, 35.55);
+tl.fromTo("#w_s4", { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1.0, duration: 0.45, ease: IO }, 35.55);
+tl.to("#sun", { opacity: 0, scale: 1.08, duration: 0.6, ease: "power1.out" }, 35.85);
+tl.to("#w_s4", { scale: 1.045, duration: 4.4, ease: "sine.inOut", transformOrigin: "40% 30%" }, 36.0);
+// light-leak dissolve s4 -> s5
+tl.fromTo("#leak", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.in" }, 40.0);
+tl.to("#leak", { opacity: 0, duration: 0.55, ease: "power2.out" }, 40.3);
+tl.fromTo("#w_s5", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 40.25);
+tl.set("#w_s4", { opacity: 0 }, 40.5);
+tl.to("#w_s5", { scale: 1.06, duration: 4.0, ease: "sine.inOut", transformOrigin: "50% 35%" }, 40.4);
+// navy panel with a gold leading edge sweeps s5 -> chorus
+tl.to("#wipe", { x: -240, duration: 0.42, ease: "power3.in" }, 43.85);
+tl.set("#w_s5", { opacity: 0 }, 44.28); tl.set("#w_s6", { opacity: 1 }, 44.2);
+tl.to("#wipe", { x: -2700, duration: 0.45, ease: "power3.out" }, 44.27);
+// chorus: slow push, words land, then freeze frame keeps drifting
+tl.fromTo("#w_s6", { scale: 1.0 }, { scale: 1.12, duration: 8.0, ease: "sine.out", transformOrigin: "50% 40%" }, 44.2);
+tl.set("#frz", { opacity: 1 }, 46.43);
+tl.to("#w_s6", { filter: "brightness(.62) saturate(.9)", duration: 1.6, ease: IO }, 46.4);
+tl.to("#chorus", { opacity: 0, y: -10, duration: 0.5 }, 46.6);
+tl.set("#endt", { opacity: 1 }, 46.9);
+tl.fromTo("#ek", { opacity: 0, letterSpacing: ".18em" }, { opacity: 1, letterSpacing: ".06em", duration: 1.4, ease: E }, 46.9);
+tl.to("#er", { width: 820, duration: 1.0, ease: E }, 47.4);
+tl.fromTo("#es", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.9, ease: E }, 47.8);
+tl.to("#fade", { opacity: 1, duration: 1.6, ease: "power1.in" }, 50.9);
+
+// subtitles (from the boys' and girls' own words; times from word timings)
+const C = [["#c0",9.0,10.45],["#c1",10.5,12.8],["#c2",12.85,15.05],["#c3",15.2,18.0],["#c4",18.05,20.25],["#c5",20.3,22.15],
+           ["#c6",22.45,23.95],["#c7",24.0,24.8],["#c8",24.85,26.25],["#c9",26.3,28.0],
+           ["#c10",35.75,37.75],["#c11",37.8,38.95],["#c12",39.0,40.2],["#c13",40.4,41.55],["#c14",41.6,43.85]];
+C.forEach(([id, a, b]) => {
+  tl.fromTo(id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: E }, a);
+  tl.to(id, { opacity: 0, duration: 0.18, ease: "power1.in" }, b - 0.18);
+});
+[[9.0, 15.1], [15.2, 22.2], [22.45, 28.0], [35.75, 43.9], [44.2, 53]].forEach(([a, b]) => { tl.to("#band", { opacity: 1, duration: 0.35 }, a); tl.to("#band", { opacity: 0, duration: 0.3 }, b - 0.3); });
+const cw = [44.42, 44.9, 45.25, 45.7];
+cw.forEach((t, i) => tl.fromTo(`#chorus span:nth-child(${i + 1})`, { opacity: 0, y: 30, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: E }, t));
+tl.set("#root", {}, 52.5);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body></html>
