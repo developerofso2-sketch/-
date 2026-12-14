@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Golos KZ";src:url(assets/fonts/golos.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Oswald KZ";src:url(assets/fonts/oswald.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Onest KZ";src:url(assets/fonts/onest.ttf) format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Playfair KZ";font-style:italic;src:url(assets/fonts/pfi-c.woff2) format("woff2");font-weight:400 900;font-display:block}
+@font-face{font-family:"Playfair KZ";font-style:italic;src:url(assets/fonts/pfi-l.woff2) format("woff2");font-weight:400 900;unicode-range:U+0000-00FF,U+2000-206F;font-display:block}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden}
+#cam{position:absolute;inset:0;transform-origin:540px 820px}
+#cam video{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.layer{position:absolute;inset:0;pointer-events:none}
+.cap{position:absolute;left:70px;right:70px;text-align:center;opacity:0;white-space:nowrap}
+
+#bg{z-index:1} #g{z-index:5} #cl{z-index:6} #en{z-index:7}
+.cap{top:1300px}
+.cap .in{display:inline-block;font:600 66px/1.12 "Golos KZ";color:#fff;letter-spacing:-.02em;text-shadow:0 2px 3px rgba(0,0,0,.45),0 8px 28px rgba(0,0,0,.45)}
+.cap .a{font:italic 500 1.16em/1 "Playfair KZ";color:#F2D08F;letter-spacing:0;text-shadow:0 2px 4px rgba(0,0,0,.8),0 8px 30px rgba(0,0,0,.7)}
+.tri{position:absolute;left:0;right:0;top:150px;text-align:center;opacity:0}
+.tri .s{display:block;font:700 40px/1 "Golos KZ";color:#fff;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 3px 16px rgba(0,0,0,.45)}
+.tri .b{display:block;font:700 200px/0.92 "Oswald KZ";color:#F4EFE6;letter-spacing:-.012em;margin-top:8px;padding-bottom:.14em;white-space:nowrap;
+  text-shadow:0 10px 40px rgba(0,0,0,.35)}
+.tri .p{display:block;font:italic 500 82px/1 "Playfair KZ";color:#F2D08F;margin:-34px 0 0 240px;text-shadow:0 2px 4px rgba(0,0,0,.85),0 6px 26px rgba(0,0,0,.75)}
+.pills{position:absolute;left:0;right:0;top:130px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pill{display:flex;align-items:center;gap:18px;background:rgba(23,22,26,.78);border:1px solid rgba(217,183,122,.45);border-radius:60px;padding:14px 32px 16px 16px;
+  font:600 44px "Golos KZ";color:#fff;opacity:0;box-shadow:0 18px 50px rgba(0,0,0,.3);backdrop-filter:blur(6px)}
+.pill .ic{width:60px;height:60px;border-radius:50%;background:#F2D08F;display:flex;align-items:center;justify-content:center;flex:none}
+.pill.x .ic{background:#E5484D}
+.strike{position:absolute;left:0;right:0;top:170px;text-align:center;opacity:0}
+.strike b{position:relative;display:inline-block;font:700 190px/1 "Oswald KZ";color:#F4EFE6;text-shadow:0 10px 40px rgba(0,0,0,.35)}
+.strike i{position:absolute;left:-4%;top:54%;width:108%;height:20px;border-radius:10px;background:#E5484D;transform-origin:0 50%;transform:scaleX(0)}
+.strike small{display:block;font:italic 500 76px/1 "Playfair KZ";color:#F2D08F;margin-top:-6px;opacity:0;text-shadow:0 2px 4px rgba(0,0,0,.85),0 6px 26px rgba(0,0,0,.75)}
+.chart{position:absolute;left:120px;top:150px;width:840px;height:360px;opacity:0}
+.chart .lb{position:absolute;font:700 40px "Golos KZ";padding:10px 22px 14px;border-radius:16px;color:#fff;opacity:0}
+#cta{position:absolute;inset:0;opacity:0}
+#cta .h{position:absolute;left:84px;top:150px;font:700 46px "Golos KZ";color:#17161A;letter-spacing:.06em;text-transform:uppercase}
+#cta .t{position:absolute;left:72px;top:205px;font:700 230px/1 "Oswald KZ";color:#17161A;letter-spacing:-.015em}
+#cta .sp{position:absolute;left:84px;top:470px;font:italic 500 78px/1 "Playfair KZ";color:#A47F3E}
+#cta .steps{position:absolute;left:84px;right:84px;top:1450px;display:flex;flex-direction:column;gap:18px}
+#cta .st{display:flex;align-items:center;gap:22px;background:#17161A;color:#fff;border-radius:28px;padding:22px 30px 24px 22px;font:600 48px "Golos KZ";opacity:0}
+#cta .st .n{width:64px;height:64px;border-radius:50%;background:#F2D08F;color:#17161A;display:flex;align-items:center;justify-content:center;font:700 38px "Onest KZ";flex:none}
+#ctabg{position:absolute;inset:0;background:#F4EFE6;opacity:0}
+#end{position:absolute;inset:0;background:#17161A;opacity:0}
+#end .g{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(217,183,122,.18),transparent 62%)}
+#end .s{position:absolute;left:0;right:0;top:600px;text-align:center;font:700 44px "Golos KZ";color:#fff;opacity:.8;letter-spacing:.1em;text-transform:uppercase}
+#end .b{position:absolute;left:0;right:0;top:660px;text-align:center;font:700 300px/1 "Oswald KZ";color:#F4EFE6;letter-spacing:-.015em}
+#end .p{position:absolute;left:0;right:0;top:960px;text-align:center;font:italic 500 96px/1 "Playfair KZ";color:#F2D08F}
+#end .go{position:absolute;left:50%;top:1150px;transform:translateX(-50%);background:#F2D08F;color:#17161A;border-radius:30px;padding:30px 70px 34px;
+  font:700 54px "Onest KZ";white-space:nowrap;overflow:hidden}
+#end .go .sh{position:absolute;top:-20%;bottom:-20%;width:120px;left:-160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg)}
+
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="41.566" data-width="1080" data-height="1920">
+  <div id="camwrap" style="position:absolute;inset:0;overflow:hidden;transform-origin:540px 960px;z-index:3"><div id="cam">
+    <video id="src" class="clip" src="assets/edit.mp4" data-start="0" data-duration="39.666" data-track-index="0" data-has-audio="true"></video>
+
+  </div></div>
+
+  <div class="layer clip" id="bg" data-start="0" data-duration="41.566" data-track-index="2"><div id="ctabg"></div></div>
+  <div class="layer clip" id="g" data-start="0" data-duration="41.566" data-track-index="3">
+<div class="tri" id="bt0"><span class="s">су жаңа</span><span class="b" style="font-size:200px">САЛОН</span><span class="p">машинамның</span></div>
+<div class="tri" id="bt1"><span class="s">ешқандай</span><span class="b" style="font-size:184px">КРЕДИТСІЗ</span><span class="p">шүкір</span></div>
+<div class="chart" id="bt2"><svg viewBox="0 0 840 360" width="840" height="360">
+  <path id="bt2u" d="M10 320 L120 280 L190 300 L290 200 L360 230 L470 90" fill="none" stroke="#3CC77E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="bt2d" d="M470 90 L560 170 L620 140 L720 270 L830 330" fill="none" stroke="#E5484D" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="lb" id="bt2lu" style="left:380px;top:0;background:#3CC77E">▲ көтеріледі</div><div class="lb" id="bt2ld" style="left:560px;top:300px;background:#E5484D">▼ түседі</div></div>
+<div id="cta"><div class="h">бүгін кешкі</div><div class="t">20:00</div><div class="sp">тікелей эфир</div><div class="steps"><div class="st" id="st0"><span class="n">1</span>«Подробнее» батырмасы</div><div class="st" id="st1"><span class="n">2</span>Жабық топқа өтіңіз</div></div></div>
+  </div>
+  <div class="layer clip" id="cl" data-start="0" data-duration="41.566" data-track-index="4">
+<div class="cap w" id="c0"><span class="in" style="font-size:70px">бұл деген менің</span></div>
+<div class="cap w" id="c1"><span class="in" style="font-size:70px">су жаңа</span></div>
+<div class="cap w" id="c2"><span class="in" style="font-size:70px">машинамның салоны</span></div>
+<div class="cap w" id="c3"><span class="in" style="font-size:70px">қазір уже</span></div>
+<div class="cap w" id="c4"><span class="in" style="font-size:70px">пакеттерін қарап</span></div>
+<div class="cap w" id="c5"><span class="in" style="font-size:70px">шешіп жатырмын</span></div>
+<div class="cap w" id="c6"><span class="in" style="font-size:70px">салоннан алып</span></div>
+<div class="cap w" id="c7"><span class="in" style="font-size:70px">жатырмын шүкір</span></div>
+<div class="cap w" id="c8"><span class="in" style="font-size:70px">деймін</span></div>
+<div class="cap w" id="c9"><span class="in" style="font-size:70px">осы уақытқа дейін</span></div>
+<div class="cap w" id="c10"><span class="in" style="font-size:70px">ешкімнің сөзіне</span></div>
+<div class="cap w" id="c11"><span class="in" style="font-size:70px">қарамай трейдингті</span></div>
+<div class="cap w" id="c12"><span class="in" style="font-size:70px">зерттеп тастамай</span></div>
+<div class="cap w" id="c13"><span class="in" style="font-size:70px">плюсқа шығып</span></div>
+<div class="cap w" id="c14"><span class="in" style="font-size:70px">жасаған нәтижесіне</span></div>
+<div class="cap w" id="c15"><span class="in" style="font-size:70px">қазір шүкір</span></div>
+<div class="cap w" id="c16"><span class="in" style="font-size:70px">ешқандай <span class="a">кредитсіз</span></span></div>
+<div class="cap w" id="c17"><span class="in" style="font-size:70px">машина ала аламын</span></div>
+<div class="cap w" id="c18"><span class="in" style="font-size:70px">оны неге</span></div>
+<div class="cap w" id="c19"><span class="in" style="font-size:70px">негізі қиынды</span></div>
+<div class="cap w" id="c20"><span class="in" style="font-size:70px">ештеңесі жоқ</span></div>
+<div class="cap w" id="c21"><span class="in" style="font-size:70px">кез келген адам</span></div>
+<div class="cap w" id="c22"><span class="in" style="font-size:70px">жасай алады</span></div>
+<div class="cap w" id="c23"><span class="in" style="font-size:70px">мысалы мен</span></div>
+<div class="cap w" id="c24"><span class="in" style="font-size:70px">ешқандай да курс</span></div>
+<div class="cap w" id="c25"><span class="in" style="font-size:70px">оқытпаймын <span class="a">тегін</span></span></div>
+<div class="cap w" id="c26"><span class="in" style="font-size:70px">сізге көмектесе</span></div>
+<div class="cap w" id="c27"><span class="in" style="font-size:70px">аламын</span></div>
+<div class="cap w" id="c28"><span class="in" style="font-size:70px">қалай</span></div>
+<div class="cap w" id="c29"><span class="in" style="font-size:70px">ол күнделікті</span></div>
+<div class="cap w" id="c30"><span class="in" style="font-size:70px">алтын қай жерден</span></div>
+<div class="cap w" id="c31"><span class="in" style="font-size:70px">көтереді</span></div>
+<div class="cap w" id="c32"><span class="in" style="font-size:70px">қай жерден түседі</span></div>
+<div class="cap w" id="c33"><span class="in" style="font-size:70px">мен <span class="a">тегін</span> шатыма</span></div>
+<div class="cap w" id="c34"><span class="in" style="font-size:70px">қосып</span></div>
+<div class="cap w" id="c35"><span class="in" style="font-size:70px">сізге айтып отыра</span></div>
+<div class="cap w" id="c36"><span class="in" style="font-size:70px">аламын</span></div>
+<div class="cap w" id="c37"><span class="in" style="font-size:70px">давайте</span></div>
+<div class="cap w" id="c38"><span class="in" style="font-size:70px">оның барлығын айта</span></div>
+<div class="cap w" id="c39"><span class="in" style="font-size:70px">бермей</span></div>
+<div class="cap w" id="c40"><span class="in" style="font-size:70px">бүгін кешкі сағат</span></div>
+<div class="cap w" id="c41"><span class="in" style="font-size:70px"><span class="a">сегізде</span> бірге</span></div>
+<div class="cap w" id="c42"><span class="in" style="font-size:70px">отырып тікелей</span></div>
+<div class="cap w" id="c43"><span class="in" style="font-size:70px">эфирде жасайық</span></div>
+<div class="cap w" id="c44"><span class="in" style="font-size:70px">қатысу үшін</span></div>
+<div class="cap w" id="c45"><span class="in" style="font-size:70px">«подробный»</span></div>
+<div class="cap w" id="c46"><span class="in" style="font-size:70px">батырмасын басып</span></div>
+<div class="cap w" id="c47"><span class="in" style="font-size:70px">жабық топқа өтіңіз</span></div>
+  </div>
+  <div class="layer clip" id="en" data-start="0" data-duration="41.566" data-track-index="5">
+    <div id="end"><div class="g"></div><div class="s">бүгін кешкі</div><div class="b">20:00</div><div class="p">бірге сауда</div>
+      <div class="go">Подробнее ↓<div class="sh"></div></div></div>
+  </div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.set("#cam", { scale: 1.0 }, 0.0); tl.to("#cam", { scale: 1.035, duration: 2.57, ease: "sine.inOut" }, 0.0);
+tl.set("#cam", { scale: 1.08 }, 2.5666); tl.to("#cam", { scale: 1.115, duration: 19.20, ease: "sine.inOut" }, 2.5666);
+tl.set("#cam", { scale: 1.0 }, 21.7666); tl.to("#cam", { scale: 1.035, duration: 9.37, ease: "sine.inOut" }, 21.7666);
+tl.fromTo("#cam", { scale: 1.16 }, { scale: 1.035, duration: 0.5, ease: "expo.out", immediateRender: false }, 0);
+tl.to("#cam", { filter: "blur(14px)", duration: 0.18, ease: "power2.in" }, 21.587); tl.to("#cam", { filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 21.767);
+const CAPS = [[0.0, 1.593, "w"], [1.593, 2.567, "w"], [2.567, 3.68, "w"], [3.68, 4.44, "w"], [4.44, 5.5, "w"], [5.5, 6.28, "w"], [6.28, 7.1, "w"], [7.1, 8.24, "w"], [8.24, 8.54, "w"], [8.54, 9.3, "w"], [9.3, 10.2, "w"], [10.2, 11.66, "w"], [11.66, 12.9, "w"], [12.9, 13.62, "w"], [13.62, 14.58, "w"], [14.58, 15.425, "w"], [15.425, 16.505, "w"], [16.505, 17.625, "w"], [17.625, 18.545, "w"], [18.545, 19.485, "w"], [19.485, 20.265, "w"], [20.265, 21.005, "w"], [21.005, 21.767, "w"], [21.767, 22.185, "w"], [22.185, 23.025, "w"], [23.025, 24.365, "w"], [24.365, 25.165, "w"], [25.165, 25.525, "w"], [25.525, 25.885, "w"], [25.885, 26.785, "w"], [26.785, 27.485, "w"], [27.485, 27.885, "w"], [27.885, 28.685, "w"], [28.685, 29.585, "w"], [29.585, 29.905, "w"], [29.905, 30.765, "w"], [30.765, 31.133, "w"], [31.133, 31.571, "w"], [31.571, 32.532, "w"], [32.532, 32.911, "w"], [32.911, 33.771, "w"], [33.771, 34.432, "w"], [34.432, 35.012, "w"], [35.012, 35.971, "w"], [35.971, 36.792, "w"], [36.792, 37.232, "w"], [37.232, 38.111, "w"], [38.111, 39.841, "w"]];
+CAPS.forEach(([s, e, k], i) => {
+  const id = "#c" + i; const [a, b] = ((k) => [{ opacity: 0, y: 10, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.22, ease: "power2.out" }])(k);
+  tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
+  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+});
+tl.to("#cl", { opacity: 0, duration: 0.2 }, 31.133);
+tl.set("#bt0", { opacity: 1 }, 0.05);
+tl.fromTo("#bt0 .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out", immediateRender: false }, 0.05);
+tl.fromTo("#bt0 .b", { clipPath: "inset(100% 0 0 0)", y: 46, filter: "blur(6px)" }, { clipPath: "inset(0% 0 0 0)", y: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false }, 0.13);
+tl.fromTo("#bt0 .p", { opacity: 0, x: -30, rotate: -4 }, { opacity: 1, x: 0, rotate: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 0.37);
+tl.to("#bt0 .b", { letterSpacing: "0.01em", duration: 3.03, ease: "none" }, 0.55);
+tl.to("#bt0", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.22, ease: "power2.in" }, 3.46);
+tl.set("#bt1", { opacity: 1 }, 15.425);
+tl.fromTo("#bt1 .s", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out", immediateRender: false }, 15.425);
+tl.fromTo("#bt1 .b", { clipPath: "inset(100% 0 0 0)", y: 46, filter: "blur(6px)" }, { clipPath: "inset(0% 0 0 0)", y: 0, filter: "blur(0px)", duration: 0.42, ease: "expo.out", immediateRender: false }, 15.505);
+tl.fromTo("#bt1 .p", { opacity: 0, x: -30, rotate: -4 }, { opacity: 1, x: 0, rotate: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 15.745000000000001);
+tl.to("#bt1 .b", { letterSpacing: "0.01em", duration: 1.60, ease: "none" }, 15.925);
+tl.to("#bt1", { opacity: 0, y: -16, filter: "blur(6px)", duration: 0.22, ease: "power2.in" }, 17.405);
+tl.set("#bt2u", { strokeDasharray: 700, strokeDashoffset: 700 }, 0); tl.set("#bt2d", { strokeDasharray: 500, strokeDashoffset: 500 }, 0);
+tl.fromTo("#bt2", { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, 26.785);
+tl.to("#bt2u", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 27.185);
+tl.fromTo("#bt2lu", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, immediateRender: false }, 27.785);
+tl.to("#bt2d", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 28.205000000000002);
+tl.fromTo("#bt2ld", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.25, immediateRender: false }, 28.705000000000002);
+tl.to("#bt2", { opacity: 0, duration: 0.22 }, 30.913);
+tl.fromTo("#ctabg", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, 31.133);
+tl.fromTo("#camwrap", { scale: 1, borderRadius: 0, y: 0 }, { scale: 0.42, borderRadius: 54, y: 52, duration: 0.6, ease: "expo.inOut", immediateRender: false }, 31.133);
+tl.set("#camwrap", { boxShadow: "0 40px 90px rgba(0,0,0,.35)" }, 31.133);
+tl.set("#cta", { opacity: 1 }, 31.133);
+tl.fromTo("#cta .h", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 31.383);
+tl.fromTo("#cta .t", { opacity: 0, x: -120 }, { opacity: 1, x: 0, duration: 0.55, ease: "power3.out", immediateRender: false }, 31.433);
+tl.fromTo("#cta .sp", { opacity: 0, x: -30, rotate: -4 }, { opacity: 1, x: 0, rotate: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 31.683);
+tl.fromTo("#st0", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.32, ease: "back.out(1.5)", immediateRender: false }, 36.792);
+tl.fromTo("#st1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.32, ease: "back.out(1.5)", immediateRender: false }, 38.111);
+tl.fromTo("#end", { opacity: 1, clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.55, ease: "expo.inOut", immediateRender: false }, 39.416);
+tl.set("#end", { opacity: 0 }, 0);
+tl.from("#end .s", { opacity: 0, y: 12, duration: 0.3 }, 39.715999999999994);
+tl.from("#end .b", { clipPath: "inset(100% 0 0 0)", y: 60, duration: 0.5, ease: "expo.out" }, 39.766);
+tl.from("#end .p", { opacity: 0, x: -30, rotate: -4, duration: 0.4, ease: "power3.out" }, 40.016);
+tl.from("#end .go", { opacity: 0, y: 30, duration: 0.4, ease: "power3.out" }, 40.166);
+tl.fromTo("#end .b", { scale: 1 }, { scale: 1.04, duration: 1.25, ease: "sine.inOut", immediateRender: false }, 40.315999999999995);
+tl.fromTo("#end .go .sh", { x: 0 }, { x: 900, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 40.465999999999994);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script></body></html>

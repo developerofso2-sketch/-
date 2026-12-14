@@ -191,7 +191,7 @@ BREAK_BEFORE = {"қазір", "мысалы", "оның", "және", "ал", "�
 def auto_text(B, fix=None, merge=None, accent=(), maxc=18, gap=0.28):
     """Caption TEXT (lib5 syntax) from the edit's own words: chunks of <= maxc chars, broken at pauses > gap s and at
     piece joins. fix: {asr_word: shown_word} ('~' hides it); merge: [(w1, w2, shown)] for two consecutive ASR words."""
-    fix, merge = fix or {}, merge or []
+    fix, merge = fix or {}, list(merge or []) + [("кез", "келген", "кез келген"), ("ала", "аламын", "ала аламын"), ("ала", "аласыз", "ала аласыз"), ("бес", "жыл", "бес жыл"), ("қай", "жерден", "қай жерден"), ("кешкі", "сағат", "кешкі сағат")]
     W = lib5.edit_words(B); toks, i = [], 0
     while i < len(W):
         w = W[i]
