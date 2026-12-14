@@ -42,7 +42,7 @@ def band(a):
 ap = argparse.ArgumentParser()
 ap.add_argument("job"); ap.add_argument("--music", default="brainiac"); ap.add_argument("--music-start", type=float, default=16.3)
 ap.add_argument("--music-db", type=float, default=-22); ap.add_argument("--hit-trim", type=float, default=-2)
-ap.add_argument("--skip-premix", action="store_true"); ap.add_argument("--ceiling", default="-1.5")
+ap.add_argument("--skip-premix", action="store_true"); ap.add_argument("--sfx-db", type=float, default=0.0); ap.add_argument("--voice-depth", default="normal"); ap.add_argument("--ceiling", default="-1.5")
 a = ap.parse_args()
 J = os.path.abspath(a.job); name = os.path.basename(J); B = os.path.join(J, "build"); O = os.path.join(J, "out")
 os.makedirs(os.path.join(B, "sfx"), exist_ok=True); os.makedirs(O, exist_ok=True)
@@ -90,6 +90,7 @@ ov = json.load(open(os.path.join(B, "sfx", "overrides.json"))) if os.path.exists
 for c in cs:
     if '"role": "hit"' in json.dumps(c.get("pick", {})):
         c["highpass"] = 220; c["gain_db"] = c.get("gain_db", 0) + a.hit_trim
+    c["gain_db"] = c.get("gain_db", 0) + a.sfx_db
     for t, extra in ov.items():
         if abs(c["t"] - float(t)) < 0.03:
             c["gain_db"] = c.get("gain_db", 0) + extra.get("gain_db", 0)
@@ -99,7 +100,7 @@ json.dump(d, open(cues, "w"), ensure_ascii=False, indent=1)
 
 # 3. mix + critique
 res = os.path.join(B, "sfx", "result", f"{name}_sfx.mp4")
-out = sh(["python3", os.path.join(RS, "mix.py"), cues, "--out", res, "--voice-safe", "--target-lufs", "-14", "--ceiling-db", a.ceiling], cwd=os.path.dirname(RS))
+out = sh(["python3", os.path.join(RS, "mix.py"), cues, "--out", res, "--voice-safe", "--voice-depth", a.voice_depth, "--target-lufs", "-14", "--ceiling-db", a.ceiling], cwd=os.path.dirname(RS))
 print([l for l in out.splitlines() if l.startswith("loudness")][0][:90])
 rc = res.replace(".mp4", "_resolved_cues.json"); trk = res.replace(".mp4", "_sfx_track.wav")
 crit = subprocess.run(["python3", os.path.join(RS, "critique.py"), rc, trk], capture_output=True, text=True, cwd=os.path.dirname(RS)).stdout
