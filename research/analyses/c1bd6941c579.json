@@ -1,0 +1,71 @@
+{
+ "key": "user_b6_r4",
+ "slug": "c1bd6941c579",
+ "title": "user ref b6 r4",
+ "url": "",
+ "source": "user",
+ "licence": "",
+ "author": "",
+ "duration": 15.67,
+ "size": [
+  720,
+  720
+ ],
+ "fps": 30.0,
+ "aspect": "square",
+ "frames_analyzed": 188,
+ "analysis_fps": 12,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 15.667,
+   "len": 15.67,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.48,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.404,
+   "contrast": 0.283,
+   "sat": 0.17,
+   "temp": 0.002,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 15.67,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.3
+ },
+ "palette": [
+  [
+   "#0f0b0f",
+   0.31
+  ],
+  [
+   "#7a7778",
+   0.229
+  ],
+  [
+   "#a29fa0",
+   0.197
+  ],
+  [
+   "#d1ced0",
+   0.149
+  ],
+  [
+   "#4a454d",
+   0.115
+  ]
+ ],
+ "audio": {
+  "lufs": -21.0,
+  "onsets_per_s": 0.58
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research_cache/sheets/c1bd6941c579_seq1.jpg",
+  "research_cache/sheets/c1bd6941c579_hook.jpg"
+ ]
+}

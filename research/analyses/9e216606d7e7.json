@@ -1,0 +1,186 @@
+{
+ "key": "user_b6_r3",
+ "slug": "9e216606d7e7",
+ "title": "user ref b6 r3",
+ "url": "",
+ "source": "user",
+ "licence": "",
+ "author": "",
+ "duration": 38.68,
+ "size": [
+  576,
+  1024
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 464,
+ "analysis_fps": 12,
+ "cuts": [
+  5.433,
+  6.633,
+  8.333,
+  10.533,
+  11.733,
+  18.167,
+  27.133,
+  36.867
+ ],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 5.433,
+   "len": 5.43,
+   "camera": "pan",
+   "motion": 2.39,
+   "speed_curve": "ease-in-out",
+   "luma": 0.374,
+   "contrast": 0.215,
+   "sat": 0.414,
+   "temp": -0.032,
+   "achromatic": false
+  },
+  {
+   "t0": 5.433,
+   "t1": 6.633,
+   "len": 1.2,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 2.91,
+   "speed_curve": "ease-in-out",
+   "luma": 0.383,
+   "contrast": 0.227,
+   "sat": 0.289,
+   "temp": 0.049,
+   "achromatic": false
+  },
+  {
+   "t0": 6.633,
+   "t1": 8.333,
+   "len": 1.7,
+   "camera": "push-in",
+   "motion": 0.93,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.236,
+   "contrast": 0.234,
+   "sat": 0.292,
+   "temp": 0.087,
+   "achromatic": false
+  },
+  {
+   "t0": 8.333,
+   "t1": 10.533,
+   "len": 2.2,
+   "camera": "pan",
+   "motion": 1.65,
+   "speed_curve": "ease-in-out",
+   "luma": 0.304,
+   "contrast": 0.178,
+   "sat": 0.479,
+   "temp": 0.012,
+   "achromatic": false
+  },
+  {
+   "t0": 10.533,
+   "t1": 11.733,
+   "len": 1.2,
+   "camera": "static",
+   "motion": 0.33,
+   "speed_curve": "ease-in-out",
+   "luma": 0.222,
+   "contrast": 0.186,
+   "sat": 0.395,
+   "temp": -0.042,
+   "achromatic": false
+  },
+  {
+   "t0": 11.733,
+   "t1": 18.167,
+   "len": 6.43,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.78,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.397,
+   "contrast": 0.255,
+   "sat": 0.558,
+   "temp": 0.097,
+   "achromatic": false
+  },
+  {
+   "t0": 18.167,
+   "t1": 27.133,
+   "len": 8.97,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.86,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.346,
+   "contrast": 0.218,
+   "sat": 0.361,
+   "temp": -0.074,
+   "achromatic": false
+  },
+  {
+   "t0": 27.133,
+   "t1": 36.867,
+   "len": 9.73,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 2.0,
+   "speed_curve": "ease-in-out",
+   "luma": 0.327,
+   "contrast": 0.175,
+   "sat": 0.27,
+   "temp": 0.005,
+   "achromatic": false
+  },
+  {
+   "t0": 36.867,
+   "t1": 38.684,
+   "len": 1.82,
+   "camera": "pan",
+   "motion": 1.9,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.365,
+   "contrast": 0.219,
+   "sat": 0.396,
+   "temp": 0.003,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 2.07,
+ "avg_shot": 4.3,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 2.99
+ },
+ "palette": [
+  [
+   "#22201d",
+   0.373
+  ],
+  [
+   "#5b8cb4",
+   0.232
+  ],
+  [
+   "#684a43",
+   0.229
+  ],
+  [
+   "#bf926a",
+   0.128
+  ],
+  [
+   "#ccd2d0",
+   0.039
+  ]
+ ],
+ "audio": {
+  "lufs": -16.8,
+  "onsets_per_s": 0.34
+ },
+ "cuts_on_onsets": 0.12,
+ "sheets": [
+  "research_cache/sheets/9e216606d7e7_seq1.jpg",
+  "research_cache/sheets/9e216606d7e7_seq2.jpg",
+  "research_cache/sheets/9e216606d7e7_seq3.jpg",
+  "research_cache/sheets/9e216606d7e7_hook.jpg"
+ ]
+}
