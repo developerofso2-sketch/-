@@ -145,7 +145,8 @@ def write_sfx(B, events):
     json.dump(SFX_MAP, open(os.path.join(B, "sfx", "map.json"), "w"), indent=1)
     ev = []
     for e in sorted(events, key=lambda x: x[0]):
-        d = dict(t=round(e[0], 3), type=e[1], g=e[2], note=e[3])
+        # the user's collection (sfx_user) is mastered ~4–5 dB hotter than the old libraries: scale gains down
+        d = dict(t=round(e[0], 3), type=e[1], g=round(e[2] * (0.35 if e[1] == "subdrop" else 0.6), 3), note=e[3], scaled=True)
         if len(e) > 4: d["len"] = e[4]
         ev.append(d)
     json.dump(ev, open(os.path.join(B, "events.json"), "w"), ensure_ascii=False, indent=1)
