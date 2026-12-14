@@ -28,10 +28,13 @@ with open(lst, "w") as L:
         lab = p[3] if len(p) > 3 else f"p{i}"
         trc = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", src],
                              capture_output=True, text=True).stdout.strip()
-        look = HDR if trc in ("arib-std-b67", "smpte2084") else "format=yuv420p"
+        hdr = trc in ("arib-std-b67", "smpte2084")
+        look = HDR if hdr else "format=yuv420p"
         d = round(e - s, 4); f = os.path.join(tmp, f"p{i:03d}.mov")
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s), "-i", src, "-t", str(d), "-threads", "2",
-                            "-vf", f"fps=30,{look},scale=1080:1920:flags=lanczos,{grade},unsharp=5:5:0.35:5:5:0,format=yuv420p",
+                            "-vf", (f"fps=30,{look},scale=1080:1920:flags=lanczos,{grade},unsharp=5:5:0.35:5:5:0,format=yuv420p" if spec.get("grade", "warm") != "none" else
+                                    # «без ЦК» (user, 2026-12-14): no tone-map, no grade, no sharpening — only the YUV matrix
+                                    f"fps=30,scale=1080:1920:flags=lanczos:in_color_matrix={'bt2020' if hdr else 'bt709'}:out_color_matrix=bt709:in_range=tv:out_range=tv,format=yuv420p"),
                             "-af", f"aresample=48000,afade=t=in:d=0.01,afade=t=out:st={d - 0.01}:d=0.01",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-colorspace", "bt709", "-color_trc", "bt709",
                             "-color_primaries", "bt709", "-c:a", "pcm_s16le", f], capture_output=True, text=True)

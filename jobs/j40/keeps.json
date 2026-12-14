@@ -1,7 +1,7 @@
 {
  "src": "sources/b6/ftt5.mov",
  "asr": "jobs/b6asr/ftt5.json",
- "grade": "warm",
+ "grade": "none",
  "keeps": [
   [
    "A",
