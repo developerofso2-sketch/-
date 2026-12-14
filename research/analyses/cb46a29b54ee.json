@@ -1,0 +1,171 @@
+{
+ "key": "user:refs/src/b5/r7.mp4",
+ "slug": "cb46a29b54ee",
+ "title": "user reference r7",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 46.6,
+ "size": [
+  1280,
+  720
+ ],
+ "fps": 30.0,
+ "aspect": "horizontal",
+ "frames_analyzed": 373,
+ "analysis_fps": 8,
+ "cuts": [
+  2.133,
+  4.7,
+  14.6,
+  19.167,
+  23.067,
+  29.7,
+  34.6
+ ],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 2.133,
+   "len": 2.13,
+   "camera": "tilt",
+   "motion": 0.78,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.854,
+   "contrast": 0.14,
+   "sat": 0.01,
+   "temp": 0.0,
+   "achromatic": true
+  },
+  {
+   "t0": 2.133,
+   "t1": 4.7,
+   "len": 2.57,
+   "camera": "pull-out",
+   "motion": 0.97,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.326,
+   "contrast": 0.105,
+   "sat": 0.898,
+   "temp": 0.753,
+   "achromatic": false
+  },
+  {
+   "t0": 4.7,
+   "t1": 14.6,
+   "len": 9.9,
+   "camera": "handheld / shake",
+   "motion": 0.2,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.843,
+   "contrast": 0.143,
+   "sat": 0.035,
+   "temp": 0.019,
+   "achromatic": true
+  },
+  {
+   "t0": 14.6,
+   "t1": 19.167,
+   "len": 4.57,
+   "camera": "static",
+   "motion": 0.22,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.088,
+   "contrast": 0.166,
+   "sat": 0.115,
+   "temp": 0.003,
+   "achromatic": false
+  },
+  {
+   "t0": 19.167,
+   "t1": 23.067,
+   "len": 3.9,
+   "camera": "push-in",
+   "motion": 0.71,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.79,
+   "contrast": 0.208,
+   "sat": 0.054,
+   "temp": 0.03,
+   "achromatic": true
+  },
+  {
+   "t0": 23.067,
+   "t1": 29.7,
+   "len": 6.63,
+   "camera": "pan",
+   "motion": 0.29,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.849,
+   "contrast": 0.133,
+   "sat": 0.01,
+   "temp": 0.003,
+   "achromatic": true
+  },
+  {
+   "t0": 29.7,
+   "t1": 34.6,
+   "len": 4.9,
+   "camera": "pan",
+   "motion": 0.43,
+   "speed_curve": "ease-in-out",
+   "luma": 0.322,
+   "contrast": 0.123,
+   "sat": 0.862,
+   "temp": 0.738,
+   "achromatic": false
+  },
+  {
+   "t0": 34.6,
+   "t1": 46.6,
+   "len": 12.0,
+   "camera": "static",
+   "motion": 0.1,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.054,
+   "contrast": 0.051,
+   "sat": 0.098,
+   "temp": 0.007,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 1.5,
+ "avg_shot": 5.83,
+ "hook_first_3s": {
+  "cuts": 1,
+  "motion": 1.24
+ },
+ "palette": [
+  [
+   "#e1e0e1",
+   0.444
+  ],
+  [
+   "#0c0b0c",
+   0.355
+  ],
+  [
+   "#e40f0b",
+   0.14
+  ],
+  [
+   "#b08d85",
+   0.035
+  ],
+  [
+   "#4c4040",
+   0.026
+  ]
+ ],
+ "audio": {
+  "lufs": -32.5,
+  "onsets_per_s": 0.71
+ },
+ "cuts_on_onsets": 0.14,
+ "sheets": [
+  "research_cache/sheets/cb46a29b54ee_seq1.jpg",
+  "research_cache/sheets/cb46a29b54ee_seq2.jpg",
+  "research_cache/sheets/cb46a29b54ee_hook.jpg"
+ ]
+}

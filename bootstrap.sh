@@ -63,6 +63,11 @@ json.dump(c, open(p, "w"), indent=2)
 PY
 python3 $RSX/build_index.py >/dev/null 2>&1 || true
 
+# visual-intelligence agent + Remotion kit (research/AGENT.md)
+mkdir -p "$R/research_cache"
+[ -e "$R/remotion/node_modules" ] || ln -s /home/user/OpenMontage/remotion-composer/node_modules "$R/remotion/node_modules" 2>/dev/null || true
+python3 -c "import cv2, sklearn" 2>/dev/null || pip install -q opencv-python-headless scikit-learn >/dev/null 2>&1 || true
+
 log "7/8 earshot (CLI + MCP + skills; listening models ~1.1 GB)"
 command -v earshot >/dev/null || ~/.local/bin/uv tool install --python 3.12 --index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match "earshot[listen,measure,images,mcp] @ git+https://github.com/Leonxlnx/earshot" >/dev/null 2>&1
 clone Leonxlnx/earshot "$T/earshot"

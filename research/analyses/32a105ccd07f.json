@@ -1,0 +1,71 @@
+{
+ "key": "user:refs/src/ref6.mp4",
+ "slug": "32a105ccd07f",
+ "title": "user reference ref6",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 15.55,
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 124,
+ "analysis_fps": 8,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 15.552,
+   "len": 15.55,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.68,
+   "speed_curve": "ease-in-out",
+   "luma": 0.415,
+   "contrast": 0.246,
+   "sat": 0.173,
+   "temp": -0.011,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 15.55,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.94
+ },
+ "palette": [
+  [
+   "#b3b5c5",
+   0.222
+  ],
+  [
+   "#100d10",
+   0.208
+  ],
+  [
+   "#91959d",
+   0.195
+  ],
+  [
+   "#716568",
+   0.189
+  ],
+  [
+   "#493c40",
+   0.186
+  ]
+ ],
+ "audio": {
+  "lufs": -19.7,
+  "onsets_per_s": 0.64
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research/sheets/32a105ccd07f_seq1.jpg",
+  "research/sheets/32a105ccd07f_hook.jpg"
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "key": "user:refs/src/ref3.mp4",
+ "slug": "0ded1820e94b",
+ "title": "user reference ref3",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 20.74,
+ "size": [
+  1080,
+  1080
+ ],
+ "fps": 60.0,
+ "aspect": "square",
+ "frames_analyzed": 166,
+ "analysis_fps": 8,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 20.735,
+   "len": 20.74,
+   "camera": "static",
+   "motion": 0.31,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.532,
+   "contrast": 0.242,
+   "sat": 0.055,
+   "temp": -0.009,
+   "achromatic": true
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 20.74,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.35
+ },
+ "palette": [
+  [
+   "#7e7c7c",
+   0.286
+  ],
+  [
+   "#a9a8a8",
+   0.227
+  ],
+  [
+   "#dad9d9",
+   0.205
+  ],
+  [
+   "#484756",
+   0.174
+  ],
+  [
+   "#1c1a21",
+   0.109
+  ]
+ ],
+ "audio": {
+  "lufs": -24.4,
+  "onsets_per_s": 0.72
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research/sheets/0ded1820e94b_seq1.jpg",
+  "research/sheets/0ded1820e94b_hook.jpg"
+ ]
+}

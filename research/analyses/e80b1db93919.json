@@ -1,0 +1,71 @@
+{
+ "key": "user:refs/src/ref4.mp4",
+ "slug": "e80b1db93919",
+ "title": "user reference ref4",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 17.23,
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 138,
+ "analysis_fps": 8,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 17.233,
+   "len": 17.23,
+   "camera": "pan",
+   "motion": 1.09,
+   "speed_curve": "ease-in (accelerating)",
+   "luma": 0.081,
+   "contrast": 0.111,
+   "sat": 0.357,
+   "temp": -0.008,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 17.23,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 1.14
+ },
+ "palette": [
+  [
+   "#0d0910",
+   0.609
+  ],
+  [
+   "#150f17",
+   0.299
+  ],
+  [
+   "#362f36",
+   0.064
+  ],
+  [
+   "#d1cacb",
+   0.017
+  ],
+  [
+   "#866f6c",
+   0.011
+  ]
+ ],
+ "audio": {
+  "lufs": -14.8,
+  "onsets_per_s": 0.88
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research/sheets/e80b1db93919_seq1.jpg",
+  "research/sheets/e80b1db93919_hook.jpg"
+ ]
+}

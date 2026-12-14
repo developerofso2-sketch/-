@@ -1,0 +1,192 @@
+{
+ "user:refs/src/b5/r1.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r1",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 186,
+  "duration": 23.36,
+  "analysis": "research/analyses/27bacddbb4a6.json"
+ },
+ "user:refs/src/b5/r2.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r2",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 374,
+  "duration": 46.85,
+  "analysis": "research/analyses/fd61f5e09023.json"
+ },
+ "user:refs/src/b5/r3.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r3",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 502,
+  "duration": 62.88,
+  "analysis": "research/analyses/654ac23bafc8.json"
+ },
+ "user:refs/src/b5/r4.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r4",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 578,
+  "duration": 72.34,
+  "analysis": "research/analyses/f8b1404e8b08.json"
+ },
+ "user:refs/src/b5/r5.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r5",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 359,
+  "duration": 45.02,
+  "analysis": "research/analyses/3ca09f1c5403.json"
+ },
+ "user:refs/src/b5/r6.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r6",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 330,
+  "duration": 41.42,
+  "analysis": "research/analyses/beaf51d33f11.json"
+ },
+ "user:refs/src/b5/r7.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference r7",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 373,
+  "duration": 46.6,
+  "analysis": "research/analyses/cb46a29b54ee.json"
+ },
+ "user:refs/src/ref8_bauyrsak.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref8_bauyrsak",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 1106,
+  "duration": 138.32,
+  "analysis": "research/analyses/c08df81d101b.json"
+ },
+ "user:refs/src/ref9_ad.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref9_ad",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 153,
+  "duration": 19.1,
+  "analysis": "research/analyses/8ab2f15104d4.json"
+ },
+ "user:refs/src/ref1.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref1",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 125,
+  "duration": 15.63,
+  "analysis": "research/analyses/1e761e5f32a5.json"
+ },
+ "user:refs/src/ref2.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref2",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 153,
+  "duration": 19.1,
+  "analysis": "research/analyses/c581f118def2.json"
+ },
+ "user:refs/src/ref3.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref3",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 166,
+  "duration": 20.74,
+  "analysis": "research/analyses/0ded1820e94b.json"
+ },
+ "user:refs/src/ref4.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref4",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 138,
+  "duration": 17.23,
+  "analysis": "research/analyses/e80b1db93919.json"
+ },
+ "user:refs/src/ref5.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref5",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 42,
+  "duration": 5.27,
+  "analysis": "research/analyses/091c36aa99a7.json"
+ },
+ "user:refs/src/ref6.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref6",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 124,
+  "duration": 15.55,
+  "analysis": "research/analyses/32a105ccd07f.json"
+ },
+ "user:refs/src/ref7.mp4": {
+  "date": "2026-12-14",
+  "url": "",
+  "title": "user reference ref7",
+  "source": "user_references",
+  "licence": "user-provided reference (analysis only)",
+  "frames_analyzed": 107,
+  "duration": 13.43,
+  "analysis": "research/analyses/373b9c2721a5.json"
+ },
+ "lottiefiles:1523012": {
+  "date": "2026-12-14",
+  "url": "https://lottiefiles.com/animations/transition-2a-dxWl6eTJqt",
+  "title": "transition",
+  "source": "lottiefiles",
+  "licence": "Lottie Simple License",
+  "frames_analyzed": 96,
+  "duration": 4.0,
+  "analysis": "research/analyses/7c3c23fccb6a.json"
+ },
+ "internet_archive:aggrasive-transition-capcut-template": {
+  "date": "2026-12-14",
+  "url": "https://archive.org/details/aggrasive-transition-capcut-template",
+  "title": "Aggrasive Transition CapCut Template",
+  "source": "internet_archive",
+  "licence": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "frames_analyzed": 120,
+  "duration": 14.98,
+  "analysis": "research/analyses/29e7fb5f2e46.json"
+ },
+ "lottiefiles:1523010": {
+  "date": "2026-12-14",
+  "url": "https://lottiefiles.com/animations/transition-1a-XfKZ8Dc81f",
+  "title": "transition",
+  "source": "lottiefiles",
+  "licence": "Lottie Simple License",
+  "frames_analyzed": 48,
+  "duration": 2.0,
+  "analysis": "research/analyses/a31073d71f2d.json"
+ }
+}

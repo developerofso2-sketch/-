@@ -195,3 +195,18 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   (я его в 99% случаев использую)» and «вуш с затвором камеры». Large audio stays out of git (`sfx_drive/`, `sfx_user/`):
   `bootstrap.sh` re-downloads and rebuilds it. Test-mixed j31 with it: all 16 cues resolved from user_drive, QA passed.
   Collection names by type: Long/Normal/Short = whooshes by length, Other = deep cinematic whooshes, Marker = marker on paper.
+- **Visual Intelligence agent (2026-12-14):** an autonomous motion-design research loop. The playbook is `research/AGENT.md`, the code `tools/vi/`:
+  - `audit.py` re-checks every source each cycle;
+  - `discover.py`: LottieFiles public GraphQL, Internet Archive CC items, Wikimedia Commons;
+  - `fetch.py`: Lottie is rendered to video with Playwright + lottie-web;
+  - `analyze.py`: frame sequences, with cuts, per-shot camera from RANSAC similarity on tracked corners, speed-curve shape, colour/palette, audio onsets and cuts-on-onsets; sheets of 6 frames per shot plus the first 3 s at 6 fps;
+  - `kb.py`: `research/kb/techniques.json` + `TECHNIQUES.md`, with dedupe/merge, novelty, `trends.json` and `digest --for` for production;
+  - `cycle.py`: run / pending / done / report.
+  - **Audit 2026-12-14:** Instagram, TikTok and YouTube are NOT used. Their pages show a login wall and captcha, and their terms forbid automated collection and downloading. Vimeo, Behance and Reddit refuse with 403, Dribbble returns no content. Used: LottieFiles, Internet Archive, Commons (rate-limited 429 → slow), Motionographer and WebSearch (text only), and the user's references.
+  - **First cycle:** 16 user references measured. r1–r7 were reviewed visually; the sequences of ref1–ref9 still await review (sheets committed in `research/sheets/` for the next session). 3 public works were analysed (2 Lottie, 1 IA template). KB: 42 techniques across all 10 categories. Report: `research/reports/2026-12-14.md`.
+  - **Scheduled task** `trig_016ZznCrkTaP39iRqqPtq1Js`: a fresh session every Tue and Fri at 22:37 UTC, running one cycle and pushing to this branch. It stores no connectors and needs none.
+  - Remotion kit `remotion/` (node_modules = symlink to OpenMontage's Remotion 4):
+    - components TriadLockup, BlurWordBuild, MatteZoom (numeral matte + zoom-through into the stroke), CirclePipMorph (true circle → card) and DefocusSwap;
+    - Kazakh fonts loaded via FontFace from `public/fonts`, checked on rendered stills (ӘҒҚҢӨҰҮҺІ OK);
+    - render with `--browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`.
+  - Environment setup script fixed 2026-12-14: it held 3 hostnames and failed with exit 127; it is now a no-op, unproven until the next fresh container.

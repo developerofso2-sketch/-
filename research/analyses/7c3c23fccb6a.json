@@ -1,0 +1,68 @@
+{
+ "key": "lottiefiles:1523012",
+ "slug": "7c3c23fccb6a",
+ "title": "transition",
+ "url": "https://lottiefiles.com/animations/transition-2a-dxWl6eTJqt",
+ "source": "lottiefiles",
+ "licence": "Lottie Simple License",
+ "author": "",
+ "duration": 4.0,
+ "size": [
+  720,
+  720
+ ],
+ "fps": 60.0,
+ "aspect": "square",
+ "frames_analyzed": 96,
+ "analysis_fps": 24,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 4.0,
+   "len": 4.0,
+   "camera": "push-in",
+   "motion": 0.48,
+   "speed_curve": "ease-in-out",
+   "luma": 0.924,
+   "contrast": 0.172,
+   "sat": 0.146,
+   "temp": 0.138,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 4.0,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.44
+ },
+ "palette": [
+  [
+   "#fefdfe",
+   0.852
+  ],
+  [
+   "#fd5400",
+   0.129
+  ],
+  [
+   "#f9d9bd",
+   0.007
+  ],
+  [
+   "#e37339",
+   0.007
+  ],
+  [
+   "#efa276",
+   0.006
+  ]
+ ],
+ "audio": null,
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research_cache/sheets/7c3c23fccb6a_seq1.jpg",
+  "research_cache/sheets/7c3c23fccb6a_hook.jpg"
+ ]
+}

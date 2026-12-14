@@ -1,0 +1,100 @@
+{
+ "key": "user:refs/src/ref2.mp4",
+ "slug": "c581f118def2",
+ "title": "user reference ref2",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 19.1,
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 153,
+ "analysis_fps": 8,
+ "cuts": [
+  2.2,
+  11.333
+ ],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 2.2,
+   "len": 2.2,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 1.08,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.489,
+   "contrast": 0.224,
+   "sat": 0.2,
+   "temp": 0.08,
+   "achromatic": false
+  },
+  {
+   "t0": 2.2,
+   "t1": 11.333,
+   "len": 9.13,
+   "camera": "pan",
+   "motion": 0.42,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.508,
+   "contrast": 0.218,
+   "sat": 0.147,
+   "temp": 0.049,
+   "achromatic": false
+  },
+  {
+   "t0": 11.333,
+   "t1": 19.1,
+   "len": 7.77,
+   "camera": "pan",
+   "motion": 0.43,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.527,
+   "contrast": 0.21,
+   "sat": 0.139,
+   "temp": 0.052,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 1.05,
+ "avg_shot": 6.37,
+ "hook_first_3s": {
+  "cuts": 1,
+  "motion": 1.08
+ },
+ "palette": [
+  [
+   "#939392",
+   0.321
+  ],
+  [
+   "#c0bcb9",
+   0.233
+  ],
+  [
+   "#6c6663",
+   0.229
+  ],
+  [
+   "#221412",
+   0.146
+  ],
+  [
+   "#c0ae58",
+   0.07
+  ]
+ ],
+ "audio": {
+  "lufs": -33.7,
+  "onsets_per_s": 0.84
+ },
+ "cuts_on_onsets": 0.0,
+ "sheets": [
+  "research/sheets/c581f118def2_seq1.jpg",
+  "research/sheets/c581f118def2_hook.jpg"
+ ]
+}

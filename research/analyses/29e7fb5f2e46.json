@@ -1,0 +1,214 @@
+{
+ "key": "internet_archive:aggrasive-transition-capcut-template",
+ "slug": "29e7fb5f2e46",
+ "title": "Aggrasive Transition CapCut Template",
+ "url": "https://archive.org/details/aggrasive-transition-capcut-template",
+ "source": "internet_archive",
+ "licence": "https://creativecommons.org/publicdomain/mark/1.0/",
+ "author": "capcut",
+ "duration": 14.98,
+ "size": [
+  720,
+  960
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 120,
+ "analysis_fps": 8,
+ "cuts": [
+  3.2,
+  3.4,
+  5.167,
+  7.167,
+  8.067,
+  9.067,
+  10.0,
+  10.967,
+  13.533,
+  13.867
+ ],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 3.2,
+   "len": 3.2,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 2.61,
+   "speed_curve": "ease-in (accelerating)",
+   "luma": 0.421,
+   "contrast": 0.224,
+   "sat": 0.171,
+   "temp": -0.023,
+   "achromatic": false
+  },
+  {
+   "t0": 3.2,
+   "t1": 3.4,
+   "len": 0.2,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 9.29,
+   "speed_curve": "static",
+   "luma": 0.465,
+   "contrast": 0.218,
+   "sat": 0.31,
+   "temp": 0.141,
+   "achromatic": false
+  },
+  {
+   "t0": 3.4,
+   "t1": 5.167,
+   "len": 1.77,
+   "camera": "push-in",
+   "motion": 5.12,
+   "speed_curve": "ease-in-out",
+   "luma": 0.496,
+   "contrast": 0.275,
+   "sat": 0.194,
+   "temp": -0.048,
+   "achromatic": false
+  },
+  {
+   "t0": 5.167,
+   "t1": 7.167,
+   "len": 2.0,
+   "camera": "push-in",
+   "motion": 1.86,
+   "speed_curve": "ease-in-out",
+   "luma": 0.528,
+   "contrast": 0.22,
+   "sat": 0.161,
+   "temp": -0.019,
+   "achromatic": false
+  },
+  {
+   "t0": 7.167,
+   "t1": 8.067,
+   "len": 0.9,
+   "camera": "push-in",
+   "motion": 0.97,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.5,
+   "contrast": 0.182,
+   "sat": 0.127,
+   "temp": 0.032,
+   "achromatic": false
+  },
+  {
+   "t0": 8.067,
+   "t1": 9.067,
+   "len": 1.0,
+   "camera": "push-in",
+   "motion": 1.67,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.451,
+   "contrast": 0.208,
+   "sat": 0.245,
+   "temp": -0.002,
+   "achromatic": false
+  },
+  {
+   "t0": 9.067,
+   "t1": 10.0,
+   "len": 0.93,
+   "camera": "pan",
+   "motion": 2.22,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.543,
+   "contrast": 0.244,
+   "sat": 0.214,
+   "temp": -0.053,
+   "achromatic": false
+  },
+  {
+   "t0": 10.0,
+   "t1": 10.967,
+   "len": 0.97,
+   "camera": "push-in",
+   "motion": 0.94,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.534,
+   "contrast": 0.21,
+   "sat": 0.107,
+   "temp": 0.023,
+   "achromatic": false
+  },
+  {
+   "t0": 10.967,
+   "t1": 13.533,
+   "len": 2.57,
+   "camera": "push-in",
+   "motion": 2.33,
+   "speed_curve": "ease-in-out",
+   "luma": 0.465,
+   "contrast": 0.202,
+   "sat": 0.2,
+   "temp": 0.008,
+   "achromatic": false
+  },
+  {
+   "t0": 13.533,
+   "t1": 13.867,
+   "len": 0.33,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 7.57,
+   "speed_curve": "static",
+   "luma": 0.529,
+   "contrast": 0.234,
+   "sat": 0.236,
+   "temp": -0.072,
+   "achromatic": false
+  },
+  {
+   "t0": 13.867,
+   "t1": 14.975,
+   "len": 1.11,
+   "camera": "pan",
+   "motion": 2.15,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.505,
+   "contrast": 0.221,
+   "sat": 0.114,
+   "temp": 0.009,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 6.68,
+ "avg_shot": 1.36,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 2.61
+ },
+ "palette": [
+  [
+   "#515256",
+   0.29
+  ],
+  [
+   "#7b7779",
+   0.244
+  ],
+  [
+   "#ced1e4",
+   0.172
+  ],
+  [
+   "#b2a0a3",
+   0.167
+  ],
+  [
+   "#1c1a1e",
+   0.127
+  ]
+ ],
+ "audio": {
+  "lufs": -14.4,
+  "onsets_per_s": 0.13
+ },
+ "cuts_on_onsets": 0.0,
+ "sheets": [
+  "research_cache/sheets/29e7fb5f2e46_seq1.jpg",
+  "research_cache/sheets/29e7fb5f2e46_seq2.jpg",
+  "research_cache/sheets/29e7fb5f2e46_seq3.jpg",
+  "research_cache/sheets/29e7fb5f2e46_hook.jpg"
+ ]
+}

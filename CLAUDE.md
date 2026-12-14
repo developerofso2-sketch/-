@@ -27,6 +27,13 @@ no random memes or stock unrelated to the line being said. Virality can't be pro
 taken from the real content). 5. Order of reveal. 6. What can be cut without changing meaning (never splice words
 across sentences so the meaning changes). 7. The ending that pays off the hook.
 
+## Visual knowledge base (before every new edit)
+Run `python3 tools/vi/kb.py digest --for "<what this job is>"`. Pick 3–6 techniques that serve this content and list
+their ids in `brief.md` with the reason each earns its place. Build them originally (new layout, colours, timing)
+in HyperFrames or the Remotion kit (`remotion/`); never copy a reference. The library grows on its own: a scheduled
+session runs `research/AGENT.md` (audit → discover → analyse frame sequences → KB → report). Instagram/TikTok/YouTube
+are *not* used (login wall + terms); never claim otherwise unless this cycle's `research/audit.json` says USED.
+
 ## Edit craft
 - Hook in the first 1–2 s: no greetings/intros. Open on the strongest line or a visual contrast.
 - Every 2–4 s something new: punch-in/out (1.0→1.12 on emphasis), B-roll, graphic, layout change — motivated by
@@ -70,6 +77,8 @@ beat give a reason to keep watching? Fix and re-check before saying "done". Send
 | **SFX source (main)** | the user's own collection `sfx_user/` (Drive folder, built by `tools/sfx_user_build.py`, default kind map `tools/sfx_user_map.json`). The user calls the old Openverse/Mixkit sounds bad: use them only if the collection has nothing for a cue |
 | Find licensed SFX (fallback only) | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
 | Credit lines for a finished mix | `tools/sfx_credits.py RESOLVED_CUES.json` — give CC BY lines to the user with the video |
+| Visual research / technique library | `research/AGENT.md`, `tools/vi/*.py`, `research/kb/TECHNIQUES.md` |
+| AE-style comps in Remotion | `remotion/` kit (Kazakh fonts verified; `npx remotion still/render src/index.ts KitDemo`) |
 | Make / hear missing sounds | `earshot` CLI, skill and MCP (`earshot make`, `build`, `timeline`, `describe`) |
 
 ## Housekeeping

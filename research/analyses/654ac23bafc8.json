@@ -1,0 +1,129 @@
+{
+ "key": "user:refs/src/b5/r3.mp4",
+ "slug": "654ac23bafc8",
+ "title": "user reference r3",
+ "url": "",
+ "source": "user_references",
+ "licence": "user-provided reference (analysis only)",
+ "author": "",
+ "duration": 62.88,
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 502,
+ "analysis_fps": 8,
+ "cuts": [
+  34.367,
+  36.967,
+  39.433,
+  48.233
+ ],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 34.367,
+   "len": 34.37,
+   "camera": "tilt",
+   "motion": 0.2,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.114,
+   "contrast": 0.131,
+   "sat": 0.652,
+   "temp": 0.22,
+   "achromatic": false
+  },
+  {
+   "t0": 34.367,
+   "t1": 36.967,
+   "len": 2.6,
+   "camera": "tilt",
+   "motion": 1.06,
+   "speed_curve": "ease-out (fast start, slow settle)",
+   "luma": 0.318,
+   "contrast": 0.229,
+   "sat": 0.507,
+   "temp": 0.219,
+   "achromatic": false
+  },
+  {
+   "t0": 36.967,
+   "t1": 39.433,
+   "len": 2.47,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.44,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.221,
+   "contrast": 0.197,
+   "sat": 0.888,
+   "temp": 0.443,
+   "achromatic": false
+  },
+  {
+   "t0": 39.433,
+   "t1": 48.233,
+   "len": 8.8,
+   "camera": "tilt",
+   "motion": 0.18,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.067,
+   "contrast": 0.176,
+   "sat": 0.403,
+   "temp": -0.001,
+   "achromatic": false
+  },
+  {
+   "t0": 48.233,
+   "t1": 62.881,
+   "len": 14.65,
+   "camera": "tilt",
+   "motion": 0.13,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.139,
+   "contrast": 0.112,
+   "sat": 0.899,
+   "temp": 0.339,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.64,
+ "avg_shot": 12.58,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.25
+ },
+ "palette": [
+  [
+   "#820405",
+   0.437
+  ],
+  [
+   "#040205",
+   0.279
+  ],
+  [
+   "#180d10",
+   0.228
+  ],
+  [
+   "#887070",
+   0.034
+  ],
+  [
+   "#efdede",
+   0.021
+  ]
+ ],
+ "audio": {
+  "lufs": -14.1,
+  "onsets_per_s": 1.1
+ },
+ "cuts_on_onsets": 0.25,
+ "sheets": [
+  "research_cache/sheets/654ac23bafc8_seq1.jpg",
+  "research_cache/sheets/654ac23bafc8_seq2.jpg",
+  "research_cache/sheets/654ac23bafc8_hook.jpg"
+ ]
+}
