@@ -13,7 +13,7 @@ M = [
  dict(t=2.2, type="behind", seg=("a", 2.0, 4.7), y=470, align="right", lines=[("КІЛТІ", "w", 230)], until=4.65, sfx=[(H + "hit1.wav", -10, 1.4)]),
  dict(t=5.87, type="trans", kind="zoom", sfx=[(W + "long3.wav", -14, 0.7, -0.3)]),
  dict(t=9.19, type="punch", scale=1.1, until=11.2),
- dict(t=15.3, type="behind", seg=("b", 15.2, 18.4), y=440, align="right", lines=[("5 ЖЫЛ", "w", 230), ("трейдингпен", "r", None)], until=18.3,
+ dict(t=15.3, type="behind", seg=("b", 15.2, 18.4), y=150, lines=[("5 ЖЫЛ", "w", 190), ("трейдингпен", "r", 80)], until=18.3,
       sfx=[(W + "normal3.wav", -12, None, -0.15), (H + "hit5.wav", -14, 1.2, 0.05)]),
  dict(t=18.4, type="trans", kind="zoom", sfx=[(W + "normal2.wav", -15, None, -0.15)]),
  dict(t=19.05, type="big", y=230, parts=[("КУРС", "w", 19.05)], strike=19.77, until=20.4, sfx=[("13_paper/marker6.wav", -13, 0.5, 0.72)]),

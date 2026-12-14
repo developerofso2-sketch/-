@@ -231,7 +231,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
         elif ty == "behind":  # big type in the world, the speaker cut out in front of it (both inside #cam: they move together)
             y = m.get("y", 300); bid = f"{mid}b"
             lines = "".join(f'<div><span class="{c}" id="{bid}_{i}" style="position:relative;{("font-size:%dpx;" % sz) if sz else ""}">{tx}</span></div>' for i, (tx, c, sz) in enumerate([(q[0], q[1], q[2] if len(q) > 2 else None) for q in m["lines"]]))
-            al = m.get("align", "center"); pad = "padding-right:50px;" if al == "right" else ""
+            al = m.get("align", "center"); pad = f"padding-right:{m.get('pad', 50)}px;" if al == "right" else ""
             cam_extra.append(f'<div class="bh" id="{bid}" style="position:absolute;left:0;right:0;top:{y}px;text-align:{al};{pad}opacity:0;white-space:nowrap">{lines}</div>')
             seg = m["seg"]
             cam_extra.append(f'<video class="clip" src="assets/cut_{seg[0]}.webm" data-start="{seg[1]}" data-duration="{seg[2] - seg[1]:.3f}" data-track-index="{8 + len(cam_extra)}" muted '
