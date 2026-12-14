@@ -74,6 +74,16 @@ STYLES = {
   font:700 64px/1 "Oswald KZ";color:#111;text-transform:uppercase;opacity:0;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 """, inn='(k) => [{ opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }]',
      icon=dict(color="#fff", glow=None, sw=1.7)),
+ "pro": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1330, maxc=18, css="""
+.cap .in{display:inline-block;font:600 58px/1.12 "Golos KZ";color:#fff;letter-spacing:-.015em;text-shadow:0 2px 3px rgba(0,0,0,.45),0 6px 22px rgba(0,0,0,.35)}
+.cap .a{font:italic 600 1.14em/1 "Playfair KZ";color:#F2D08F;letter-spacing:0;text-shadow:0 2px 4px rgba(0,0,0,.6),0 6px 22px rgba(0,0,0,.45)}
+.big{position:absolute;left:0;right:0;text-align:center;opacity:0;white-space:nowrap}
+.big .w,.bh .w{display:inline-block;font:700 170px/.92 "Oswald KZ";color:#F4EFE6;letter-spacing:.005em;text-shadow:0 10px 40px rgba(0,0,0,.25)}
+.big .r,.bh .r{display:inline-block;font:italic 600 96px/1 "Playfair KZ";color:#F2D08F;text-shadow:0 2px 4px rgba(0,0,0,.6),0 6px 24px rgba(0,0,0,.45)}
+.list .ln{font:600 60px/1.25 "Golos KZ";color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.4);opacity:0}
+.list .ln b{display:inline-block;width:64px;font:700 56px "Golos KZ";color:#F2D08F}
+""", inn='(k) => [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }]',
+     icon=dict(color="#fff", glow=None, sw=1.6)),
  "cards": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1260, maxc=18, css="""
 .cap .in{display:inline-block;font:500 56px/1.12 "Golos KZ";color:#fff;letter-spacing:-.01em;text-shadow:0 2px 3px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.45)}
 .cap .a{font:italic 600 1.2em/1 "Playfair KZ";color:#FF3D3D;text-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -86,12 +96,18 @@ STYLES = {
 .panel{position:absolute;left:90px;right:150px;top:1000px;background:rgba(255,255,255,.94);border-radius:36px;padding:34px 40px;opacity:0;
   box-shadow:0 30px 80px rgba(0,0,0,.25)}
 .row{display:flex;align-items:center;gap:24px;font:600 56px/1.15 "Golos KZ";color:#111;opacity:0;padding:12px 0}
+.big{position:absolute;left:0;right:0;text-align:center;opacity:0;white-space:nowrap}
+.big .w,.bh .w{display:inline-block;font:700 168px/.92 "Oswald KZ";color:#fff;letter-spacing:.005em;text-shadow:0 10px 40px rgba(0,0,0,.2)}
+.big .r,.bh .r{display:inline-block;font:italic 600 96px/1 "Playfair KZ";color:#E3252B}
+.list .ln{font:500 60px/1.25 "Golos KZ";color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.4);opacity:0}
+.list .ln b{display:inline-block;width:64px;font:700 56px "Golos KZ";color:#FF4A4A}
+.list .ln b.ok{color:#5BE38A}
 """, inn='(k) => [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }]',
      icon=dict(color="#111", glow=None, sw=1.6)),
 }
 
 
-def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
+def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_style=None):
     """moments: list of dicts, each with t (edit s), type, and sfx=[(file under sfx_user/, dB, opt len)].
     cta: dict(t, theme args...)."""
     S = STYLES[style]
@@ -113,6 +129,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
         assert c["e"] - c["s"] >= 0.25 or c is caps[-1], f"caption too short: {c}"
     html, js, sfx = [], [], []
     hide = []  # caption-hiding windows (cards)
+    cam_extra = []  # elements living inside #cam (behind-subject type and cutouts)
     ic = S["icon"]
 
     for k, m in enumerate(moments):
@@ -143,7 +160,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
                 else:
                     js.append(f'tl.fromTo("#{mid}_{i}", {{ opacity: 0, x: -40, clipPath: "inset(0 100% 0 0)" }}, {{ opacity: 1, x: 0, clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out", immediateRender: false }}, {at_});')
             if m.get("strike"):
-                html[-1] = html[-1].replace('</div></div>', f'</div><div id="{mid}_k" style="position:absolute;left:12%;right:12%;top:46%;height:22px;border-radius:11px;background:#E3252B;transform:scaleX(0);transform-origin:0 50%"></div></div>', 1) if False else html[-1][:-6] + f'<div id="{mid}_k" style="position:absolute;left:14%;right:14%;top:44%;height:22px;border-radius:11px;background:#E3252B;transform:scaleX(0);transform-origin:0 50%"></div></div>'
+                html[-1] = html[-1].replace(f'id="{mid}_0" style="', f'id="{mid}_0" style="position:relative;', 1).replace('</span>', f'<i id="{mid}_k" style="position:absolute;left:-4%;width:108%;top:46%;height:20px;border-radius:10px;background:#E3252B;transform:scaleX(0);transform-origin:0 50%"></i></span>', 1)
                 js.append(f'tl.to("#{mid}_k", {{ scaleX: 1, duration: 0.28, ease: "power3.inOut" }}, {float(m["strike"])});')
             js.append(f'tl.to("#{mid}", {{ opacity: 0, y: -20, filter: "blur(10px)", duration: 0.2, ease: "power2.in" }}, {u - 0.2});')
         elif ty == "card":  # full-screen interrupt card; captions hidden while it is up
@@ -202,12 +219,36 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
             elif kind == "whip":
                 js.append(f'tl.fromTo("#cwrap", {{ x: 0, filter: "blur(0px)" }}, {{ x: -150, scale: 1.3, filter: "blur(16px)", duration: 0.12, ease: "power3.in", immediateRender: false }}, {t - 0.12});'
                           f'tl.fromTo("#cwrap", {{ x: 150, scale: 1.3, filter: "blur(16px)" }}, {{ x: 0, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.out", immediateRender: false }}, {t});')
+            elif kind == "zoom":  # zoom-blur through the cut, like an AE transform + motion blur
+                js.append(f'tl.fromTo("#cwrap", {{ scale: 1, filter: "blur(0px)" }}, {{ scale: 1.12, filter: "blur(10px)", duration: 0.14, ease: "power2.in", immediateRender: false }}, {t - 0.14});'
+                          f'tl.fromTo("#cwrap", {{ scale: 1.12, filter: "blur(10px)" }}, {{ scale: 1, filter: "blur(0px)", duration: 0.32, ease: "expo.out", immediateRender: false }}, {t});')
             elif kind == "white":
                 html.append(f'<div id="{mid}" style="position:absolute;inset:0;opacity:0;background:#fff"></div>')
                 js.append(f'tl.fromTo("#{mid}", {{ opacity: 0 }}, {{ opacity: 0.92, duration: 0.14, ease: "power2.in", immediateRender: false }}, {t - 0.14});'
                           f'tl.to("#{mid}", {{ opacity: 0, duration: 0.32, ease: "power2.out" }}, {t});'
                           f'tl.fromTo("#cam", {{ filter: "blur(0px)" }}, {{ filter: "blur(10px)", duration: 0.14, immediateRender: false }}, {t - 0.14});'
                           f'tl.to("#cam", {{ filter: "blur(0px)", duration: 0.3 }}, {t});')
+        elif ty == "behind":  # big type in the world, the speaker cut out in front of it (both inside #cam: they move together)
+            y = m.get("y", 300); bid = f"{mid}b"
+            lines = "".join(f'<div><span class="{c}" id="{bid}_{i}" style="position:relative;{("font-size:%dpx;" % sz) if sz else ""}">{tx}</span></div>' for i, (tx, c, sz) in enumerate([(q[0], q[1], q[2] if len(q) > 2 else None) for q in m["lines"]]))
+            al = m.get("align", "center"); pad = "padding-right:50px;" if al == "right" else ""
+            cam_extra.append(f'<div class="bh" id="{bid}" style="position:absolute;left:0;right:0;top:{y}px;text-align:{al};{pad}opacity:0;white-space:nowrap">{lines}</div>')
+            seg = m["seg"]
+            cam_extra.append(f'<video class="clip" src="assets/cut_{seg[0]}.webm" data-start="{seg[1]}" data-duration="{seg[2] - seg[1]:.3f}" data-track-index="{8 + len(cam_extra)}" muted '
+                             f'style="position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover"></video>')
+            js.append(f'tl.fromTo("#{bid}", {{ opacity: 0, y: 60, scale: 1.08 }}, {{ opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "expo.out", immediateRender: false }}, {t});'
+                      f'tl.to("#{bid}", {{ scale: 1.04, duration: {max(u - t - 0.8, 0.3):.2f}, ease: "none" }}, {t + 0.6});'
+                      f'tl.to("#{bid}", {{ opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }}, {u - 0.3});')
+            if m.get("strike"):
+                k = f'<i id="{bid}k" style="position:absolute;left:-4%;width:108%;top:46%;height:18px;border-radius:9px;background:{m.get("strike_color", "#E3252B")};transform:scaleX(0);transform-origin:0 50%"></i>'
+                cam_extra[-2] = cam_extra[-2].replace('</span>', k + '</span>', 1)
+                js.append(f'tl.to("#{bid}k", {{ scaleX: 1, duration: 0.32, ease: "power3.inOut" }}, {float(m["strike"])});')
+        elif ty == "list":  # clean text list, no panel
+            rows = "".join(f'<div class="ln" id="{mid}_{i}"><b class="{"ok" if ok else ""}">{"✓" if ok else "✕"}</b>{tx}</div>' for i, (_, tx, ok) in enumerate(m["rows"]))
+            html.append(f'<div class="list" id="{mid}" style="position:absolute;left:{m.get("x", 520)}px;top:{m.get("y", 300)}px">{rows}</div>')
+            for i, (at_, _, _) in enumerate(m["rows"]):
+                js.append(f'tl.fromTo("#{mid}_{i}", {{ opacity: 0, x: 40 }}, {{ opacity: 1, x: 0, duration: 0.35, ease: "power3.out", immediateRender: false }}, {at_});')
+            js.append(f'tl.to("#{mid} .ln", {{ opacity: 0, x: -20, stagger: 0.05, duration: 0.22 }}, {u - 0.3});')
         elif ty == "punch":
             sc = m.get("scale", 1.14)
             js.append(f'tl.fromTo("#cwrap", {{ scale: {sc + 0.06} }}, {{ scale: {sc}, duration: 0.3, ease: "expo.out", immediateRender: false }}, {t});'
@@ -228,10 +269,11 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
     js.append(f'tl.to("#cl", {{ opacity: 0, duration: 0.15 }}, {c_at});')
 
     # CTA
-    ch, cj, cs = cta_block(style, cta, EDIT, DUR)
+    cs_ = cta_style or style
+    ch, cj, cs = cta_block(cs_, cta, EDIT, DUR)
     html.append(ch); js.append(cj); sfx += cs
 
-    css = "#g{z-index:5} #cl{z-index:6}\n" + S["css"] + f"\n.cap{{top:{S['cap_top']}px}}\n.card .t,.card .s{{white-space:normal}}\n" + CTA_CSS[style]
+    css = "#g{z-index:5} #cl{z-index:6}\n" + S["css"] + f"\n.cap{{top:{S['cap_top']}px}}\n.card .t,.card .s{{white-space:normal}}\n" + CTA_CSS[cs_]
     layers = f"""
   <div class="layer clip" id="g" data-start="0" data-duration="{DUR}" data-track-index="3">
 {chr(10).join(html)}
@@ -240,7 +282,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
 {lib5.cap_html(caps)}
   </div>"""
     jsall = "\n".join(js) + "\n" + lib5.caps_js(caps, S["inn"])
-    page = lib5.page(os.path.basename(HERE), DUR, EDIT, font_css, css, "", layers, jsall)
+    page = lib5.page(os.path.basename(HERE), DUR, EDIT, font_css, css, "\n".join(cam_extra), layers, jsall)
     page = page.replace('<div id="cam">', '<div id="cwrap" style="position:absolute;inset:0;overflow:hidden;transform-origin:540px 900px;z-index:2"><div id="cam">', 1)
     page = page.replace('\n  </div>\n\n  <div class="layer clip" id="g"', '\n  </div></div>\n\n  <div class="layer clip" id="g"', 1)
     open(os.path.join(P, "index.html"), "w", encoding="utf-8").write(page)
@@ -256,6 +298,15 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8):
 
 
 CTA_CSS = {
+ "pro": """
+#cta{position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,rgba(10,9,8,.55) 0%,rgba(10,9,8,.25) 45%,rgba(10,9,8,.7) 100%)}
+#cta .h{position:absolute;left:0;right:0;top:330px;text-align:center;font:600 46px "Golos KZ";letter-spacing:.14em;color:#fff;text-transform:uppercase}
+#cta .b{position:absolute;left:0;right:0;top:390px;text-align:center;font:700 260px/1 "Oswald KZ";color:#F4EFE6;text-shadow:0 12px 50px rgba(0,0,0,.4)}
+#cta .p{position:absolute;left:0;right:0;top:660px;text-align:center;font:italic 600 92px/1 "Playfair KZ";color:#F2D08F;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+#cta .st{position:absolute;left:150px;right:150px;display:flex;align-items:center;gap:24px;border-radius:999px;padding:22px 36px;
+  font:600 48px "Golos KZ";color:#111;background:rgba(255,255,255,.92);opacity:0;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+#ctav{display:none}
+""",
  "glow": """
 #cta{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#3a2410 0%,#140c06 55%,#070504 100%)}
 #cta .grid{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(rgba(255,190,110,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,190,110,.5) 1px,transparent 1px);background-size:90px 90px}
@@ -294,7 +345,7 @@ def cta_block(style, c, EDIT, DUR):
     sh = ""
     for i, s in enumerate(steps):
         top = c.get("steps_top", 1000) + i * c.get("steps_gap", 190)
-        icon = icon_svg(s["icon"], 80, "#111" if style == "cards" or (style == "type" and s.get("w")) else ic["color"] if style == "glow" else "#fff", 1.8, ic["glow"]) if s.get("icon") else ""
+        icon = icon_svg(s["icon"], 80, "#111" if style in ("cards", "pro") or (style == "type" and s.get("w")) else ic["color"] if style == "glow" else "#fff", 1.8, ic["glow"]) if s.get("icon") else ""
         sh += f'<div class="st{" w" if s.get("w") else ""}" id="cs{i}" style="top:{top}px">{icon}<span>{s["text"]}</span></div>'
     grid = '<div class="grid"></div>' if style == "glow" else ""
     ic_html = f'<div id="cti" style="position:absolute;left:0;right:0;top:{c.get("icon_top", 170)}px;display:flex;justify-content:center">{icon_svg(c["icon"], 190, ic["color"], ic["sw"], ic["glow"])}</div>' if c.get("icon") else ""
@@ -302,13 +353,16 @@ def cta_block(style, c, EDIT, DUR):
     # the speaker keeps talking in a small window (a second copy of the same clip, muted)
     html += f'<div id="ctav"><video class="clip" src="assets/edit.mp4" data-start="{t}" data-duration="{EDIT - t:.3f}" data-media-start="{t}" data-track-index="7" muted style="width:100%;height:100%;object-fit:cover;object-position:{c.get("vpos", "35% 30%")}"></video></div>'
     js = [f'tl.set("#cta", {{ opacity: 1 }}, {t});',
-          f'tl.fromTo("#cta", {{ clipPath: "circle(0% at 50% 50%)" }}, {{ clipPath: "circle(75% at 50% 50%)", duration: 0.5, ease: "expo.inOut", immediateRender: false }}, {t});',
+          (f'tl.fromTo("#cta", {{ clipPath: "circle(0% at 50% 50%)" }}, {{ clipPath: "circle(75% at 50% 50%)", duration: 0.5, ease: "expo.inOut", immediateRender: false }}, {t});' if style != "pro" else
+           f'tl.fromTo("#cta", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.5, immediateRender: false }}, {t});'),
           f'tl.fromTo("#cta .h", {{ opacity: 0, y: 20 }}, {{ opacity: 1, y: 0, duration: 0.3, immediateRender: false }}, {t + 0.3});',
           f'tl.fromTo("#cta .b", {{ opacity: 0, scale: 1.3, filter: "blur(14px)" }}, {{ opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out", immediateRender: false }}, {t + 0.4});',
           f'tl.fromTo("#cta .p", {{ opacity: 0, x: -40 }}, {{ opacity: 1, x: 0, duration: 0.4, ease: "power3.out", immediateRender: false }}, {t + 0.7});',
           f'tl.fromTo("#ctav", {{ opacity: 0, scale: 0.7 }}, {{ opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.5)", immediateRender: false }}, {t + 0.5});',
           f'tl.fromTo("#cta .b", {{ scale: 1 }}, {{ scale: 1.05, duration: {DUR - t - 1:.2f}, ease: "sine.inOut", immediateRender: false }}, {t + 0.9});',
-          'tl.set("#cwrap", { opacity: 0 }, ' + f'{t + 0.5});',
+          'tl.set("#cwrap", { opacity: 0 }, ' + f'{t + 0.5});' if style != "pro" else
+          f'tl.fromTo("#cwrap", {{ filter: "blur(0px) brightness(1)", scale: 1 }}, {{ filter: "blur(14px) brightness(0.8)", scale: 1.06, duration: 0.7, ease: "power2.inOut", immediateRender: false }}, {t});'
+          f'tl.to("#cwrap", {{ opacity: 0, duration: 0.5 }}, {EDIT - 0.5:.3f});',
           f'tl.to("#ctav", {{ opacity: 0, scale: 0.9, duration: 0.25 }}, {EDIT - 0.25:.3f});']
     if c.get("icon"):
         js.append(f'tl.fromTo("#cti svg *", {{ strokeDasharray: 1, strokeDashoffset: 1 }}, {{ strokeDashoffset: 0, duration: 0.6, stagger: 0.05, immediateRender: false }}, {t + 0.2});')
