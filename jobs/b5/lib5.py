@@ -132,7 +132,7 @@ def caps_js(chunks, inn, out="{ opacity: 0, duration: 0.06 }"):
 CAPS.forEach(([s, e, k], i) => {{
   const id = "#c" + i; const [a, b] = ({inn})(k);
   tl.fromTo(id, a, Object.assign({{ immediateRender: false }}, b), s);
-  tl.to(id, {out}, e - 0.06);
+  tl.to(id, {out}, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 }});"""
 
 
