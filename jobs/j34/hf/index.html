@@ -186,7 +186,7 @@ const CAPS = [[0.0, 0.247, "w"], [0.247, 0.987, "w"], [0.987, 1.367, "k"], [1.36
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.26, ease: "power3.out" }] : [{ opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, ease: "power3.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
-  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+  tl.to(id, { opacity: 0, duration: 0.06 }, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 });
 // hook pair: sans + serif italic
 tl.fromTo("#t1 .s", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, stagger: 1.1, ease: "power3.out" }, 0.05);

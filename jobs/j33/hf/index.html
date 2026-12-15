@@ -195,7 +195,7 @@ const CAPS = [[0.047, 0.887, "w"], [0.887, 1.327, "w"], [1.327, 1.827, "w"], [1.
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 20, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: "back.out(1.8)" }] : [{ opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.14, ease: "power3.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
-  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+  tl.to(id, { opacity: 0, duration: 0.06 }, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 });
 // hook question, line by line
 tl.fromTo("#q div", { opacity: 0, y: 30, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power3.out" }, 0.02);

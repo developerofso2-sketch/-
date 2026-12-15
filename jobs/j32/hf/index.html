@@ -174,7 +174,7 @@ const CAPS = [[0.08, 0.84, "w"], [0.84, 1.32, "w"], [1.32, 1.52, "w"], [1.52, 2.
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 40, scaleY: 0.6 }, { opacity: 1, y: 0, scaleY: 1, duration: 0.22, ease: "back.out(1.8)" }] : [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.14, ease: "power3.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
-  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+  tl.to(id, { opacity: 0, duration: 0.06 }, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 });
 // hook numbers: 0 ₸ for the course -> 1200 people -> 50 000 / 100 000 a day
 tl.fromTo("#n1", { opacity: 0, y: 40, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, T.zero);

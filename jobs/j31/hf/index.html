@@ -141,7 +141,7 @@ const CAPS = [[0.0, 0.527, "w"], [0.527, 1.047, "k"], [1.047, 1.727, "w"], [1.72
 CAPS.forEach(([s, e, k], i) => {
   const id = "#c" + i; const [a, b] = ((k) => k === "k" ? [{ opacity: 0, y: 30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)" }] : [{ opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.16, ease: "power3.out" }])(k);
   tl.fromTo(id, a, Object.assign({ immediateRender: false }, b), s);
-  tl.to(id, { opacity: 0, duration: 0.06 }, e - 0.06);
+  tl.to(id, { opacity: 0, duration: 0.06 }, Math.max(e - 0.06, s + (b.duration || 0.2) + 0.01));  // a chunk shorter than its entrance must still leave
 });
 tl.set("#cl", { attr: { class: "layer clip" } }, 0);
 [[2.867, 4.827], [6.147, 11.167]].forEach(([a, b]) => { tl.set("#cl", { attr: { class: "layer clip ink" } }, a); tl.set("#cl", { attr: { class: "layer clip" } }, b); });
