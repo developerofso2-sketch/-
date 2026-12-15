@@ -225,3 +225,12 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   flag, light leak, navy panel sweep, chorus, freeze + end title), sound `jobs/j43/mix.py` (per-clip measured gain, afftdn,
   sfx_user cues, `--music FILE --music-in S` ducks the song). Waiting for the user's «Мен қазақпын» audio file.
   Open words: s2 «биіктігі бен» (both models hear «бен», brief had «һәм»), s3 «азаттығын».
+- **2026-12-15 b5 colour fix:** the user called the matrix-only HLG decode (grade none) «жёлтое». Fix: LUT
+  `assets/luts/b5_match_capcut.cube` (quadratic fit of our renders → the user's own CapCut exports `sources/b7/lv_*`,
+  median error 9/255) applied to `build/edit.mov` (backup `edit_naive.mov`; j32 cutout `cutW.webm` graded with alpha kept).
+  Use the same LUT for any later iPhone-HLG job of this client.
+- **2026-12-14/15 b6 j40–j42 redo:** `jobs/b6/lib7.py` (styles pro/type/cards; behind-subject type via per-segment
+  `remove-background` cutouts inside #cam; zoom-blur cuts; clean list; CTA over blurred footage) + `tools/sfx_mix_simple.py`
+  (peak-normalised real SFX, distinct per beat). User verdict: «type» (j41) good; glow/icon and card-heavy looks rejected as
+  too busy / AI-slop → j40, j42 v3 restrained «pro» edits. Short captions (< entrance time) used to stick on screen — fixed in
+  lib5.caps_js and merged in lib7.
