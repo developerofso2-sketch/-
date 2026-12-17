@@ -1,0 +1,71 @@
+{
+ "key": "user_b10_r5",
+ "slug": "df414ed9dc66",
+ "title": "user ref b10 r5",
+ "url": "",
+ "source": "user",
+ "licence": "",
+ "author": "",
+ "duration": 15.32,
+ "size": [
+  720,
+  1280
+ ],
+ "fps": 30.0,
+ "aspect": "vertical",
+ "frames_analyzed": 184,
+ "analysis_fps": 12,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 15.317,
+   "len": 15.32,
+   "camera": "local motion (graphics/subject, camera locked)",
+   "motion": 0.45,
+   "speed_curve": "ease-in-out",
+   "luma": 0.257,
+   "contrast": 0.19,
+   "sat": 0.18,
+   "temp": -0.003,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 15.32,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.5
+ },
+ "palette": [
+  [
+   "#49484a",
+   0.343
+  ],
+  [
+   "#0e0c0e",
+   0.258
+  ],
+  [
+   "#29292c",
+   0.202
+  ],
+  [
+   "#7b797b",
+   0.129
+  ],
+  [
+   "#bbb9bb",
+   0.069
+  ]
+ ],
+ "audio": {
+  "lufs": -13.3,
+  "onsets_per_s": 0.78
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research_cache/sheets/df414ed9dc66_seq1.jpg",
+  "research_cache/sheets/df414ed9dc66_hook.jpg"
+ ]
+}

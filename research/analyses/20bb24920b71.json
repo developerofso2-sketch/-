@@ -1,0 +1,71 @@
+{
+ "key": "user_b10_r2",
+ "slug": "20bb24920b71",
+ "title": "user ref b10 r2",
+ "url": "",
+ "source": "user",
+ "licence": "",
+ "author": "",
+ "duration": 20.77,
+ "size": [
+  720,
+  720
+ ],
+ "fps": 30.0,
+ "aspect": "square",
+ "frames_analyzed": 249,
+ "analysis_fps": 12,
+ "cuts": [],
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 20.767,
+   "len": 20.77,
+   "camera": "static",
+   "motion": 0.23,
+   "speed_curve": "snap (short burst)",
+   "luma": 0.53,
+   "contrast": 0.241,
+   "sat": 0.071,
+   "temp": -0.008,
+   "achromatic": false
+  }
+ ],
+ "cuts_per_10s": 0.0,
+ "avg_shot": 20.77,
+ "hook_first_3s": {
+  "cuts": 0,
+  "motion": 0.27
+ },
+ "palette": [
+  [
+   "#817d7f",
+   0.279
+  ],
+  [
+   "#aca9ab",
+   0.224
+  ],
+  [
+   "#dddadc",
+   0.196
+  ],
+  [
+   "#4d4a59",
+   0.182
+  ],
+  [
+   "#1f1d26",
+   0.12
+  ]
+ ],
+ "audio": {
+  "lufs": -24.4,
+  "onsets_per_s": 0.72
+ },
+ "cuts_on_onsets": null,
+ "sheets": [
+  "research_cache/sheets/20bb24920b71_seq1.jpg",
+  "research_cache/sheets/20bb24920b71_hook.jpg"
+ ]
+}
