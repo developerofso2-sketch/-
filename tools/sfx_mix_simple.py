@@ -11,7 +11,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MUSIC = os.path.expanduser("~/.claude/skills/ghost-editor/library/music")
 ap = argparse.ArgumentParser(); ap.add_argument("job"); ap.add_argument("--music", default="infinity")
 ap.add_argument("--music-start", type=float, default=0); ap.add_argument("--music-db", type=float, default=-24)
-ap.add_argument("--base-peak", type=float, default=-9.0); a = ap.parse_args()
+ap.add_argument("--base-peak", type=float, default=-9.0); ap.add_argument("--denoise", type=float, default=0, help="afftdn noise reduction dB (0 = off)")
+a = ap.parse_args()
 J = os.path.abspath(a.job); B = os.path.join(J, "build"); O = os.path.join(J, "out"); os.makedirs(O, exist_ok=True)
 name = os.path.basename(J); vis = os.path.join(B, "visual.mp4")
 
@@ -35,7 +36,7 @@ def peak(f, dur=None):
 D = float(sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", vis]).strip())
 cues = json.load(open(os.path.join(B, "sfx_cues7.json")))
 vc = os.path.join(B, "voice7.wav")
-sh(["ffmpeg", "-v", "error", "-y", "-i", vis, "-vn", "-af", "aresample=48000,highpass=f=70,acompressor=threshold=-32dB:ratio=3:attack=8:release=120:knee=4",
+sh(["ffmpeg", "-v", "error", "-y", "-i", vis, "-vn", "-af", "aresample=48000,highpass=f=70," + (f"afftdn=nr={a.denoise}:nf=-40:tn=1," if a.denoise else "") + "acompressor=threshold=-32dB:ratio=3:attack=8:release=120:knee=4",
     "-c:a", "pcm_s24le", vc])
 gv = round(-16 - lufs(vc), 2)
 ins = ["-i", vc, "-ss", str(a.music_start), "-t", str(D), "-i", os.path.join(MUSIC, a.music + ".mp3")]
