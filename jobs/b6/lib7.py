@@ -90,7 +90,7 @@ STYLES = {
      icon=dict(color="#fff", glow=None, sw=1.6)),
  "pop": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1180, maxc=14, css="""
 .cap .in{display:inline-block;font:700 56px/1.05 "Golos KZ";color:#fff;letter-spacing:-.02em;text-shadow:0 3px 4px rgba(0,0,0,.45),0 0 22px rgba(0,0,0,.35)}
-.cap .a{display:block;font:700 128px/0.95 "Oswald KZ";letter-spacing:.005em;text-transform:uppercase;margin-top:4px;
+.cap .a{display:block;font:700 128px/0.95 "Oswald KZ";letter-spacing:.005em;text-transform:uppercase;margin-top:4px;text-shadow:none;
   background:linear-gradient(180deg,#FFE9A8 0%,#FFC24A 45%,#FF8A1F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 4px 0 rgba(120,50,0,.55)) drop-shadow(0 10px 22px rgba(0,0,0,.45))}
 .big{position:absolute;left:0;right:0;text-align:center;opacity:0;white-space:nowrap}
@@ -318,7 +318,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
     js.append(f'tl.to("#cl", {{ opacity: 0, duration: 0.15 }}, {c_at});')
 
     # CTA
-    cs_ = cta_style or style
+    cs_ = cta_style or (style if style in CTA_CSS else "pro")
     ch, cj, cs = cta_block(cs_, cta, EDIT, DUR)
     html.append(ch); js.append(cj); sfx += cs
 
@@ -328,7 +328,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
 {chr(10).join(html)}
   </div>
   <div class="layer clip" id="cl" data-start="0" data-duration="{DUR}" data-track-index="4">
-{lib5.cap_html(caps)}
+{fit_accents(lib5.cap_html(caps), style)}
   </div>"""
     jsall = "\n".join(js) + "\n" + lib5.caps_js(caps, S["inn"])
     page = lib5.page(os.path.basename(HERE), DUR, EDIT, font_css, css, "\n".join(cam_extra), layers, jsall)
@@ -349,6 +349,17 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
     gaps = [round(b - a, 2) for a, b in zip([s["t"] for s in sfx], [s["t"] for s in sfx][1:])]
     json.dump({"dur": DUR, "cta": c_at, "caps": caps}, open(os.path.join(B, "timing.json"), "w"), ensure_ascii=False, indent=1)
     print("dur", DUR, "caps", len(caps), "moments", len(moments), "sfx", len(sfx), "repeated files", rep or "none", "max sfx gap", max(gaps) if gaps else 0)
+
+
+def fit_accents(h, style):
+    """pop style: the accent word is a 128 px line of its own; shrink long words so they keep a margin inside 1080 px."""
+    if style != "pop":
+        return h
+    import re
+    def f(m):
+        n = len(m.group(1))
+        return f'<span class="a" style="font-size:{min(128, int(128 * 8.0 / n))}px">{m.group(1)}</span>' if n > 8 else m.group(0)
+    return re.sub(r'<span class="a">(.*?)</span>', f, h)
 
 
 CTA_CSS = {
