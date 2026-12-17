@@ -169,7 +169,10 @@ static func settings(m: Node) -> Control:
 	touch_b.pressed.connect(func(): Game.settings.control = "touch"; tilt_b.button_pressed = false; touch_b.button_pressed = true; Game.save())
 	crow.add_child(UIK.expand(tilt_b)); crow.add_child(UIK.expand(touch_b))
 	v.add_child(crow)
-	if not Tilt.has_sensor() and OS.has_feature("mobile"):
+	var sens_l := UIK.label(Loc.t("SENSORS") + ":  " + Tilt.describe(), 20, UIK.DIM)
+	sens_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(sens_l)
+	if Tilt.status() == "absent":
 		v.add_child(UIK.label("This phone has no tilt sensor. Use TOUCH controls.", 22, UIK.PINK))
 	v.add_child(UIK.button("CALIBRATE TILT", func(): m.go("calibrate"), 84, UIK.PINK))
 	v.add_child(_slider("TILT SENSITIVITY", "tilt_sens", 0.4, 2.5, 0.05))

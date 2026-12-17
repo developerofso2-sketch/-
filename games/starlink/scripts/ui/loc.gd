@@ -53,7 +53,11 @@ const RU := {
 	"Slide until the dashed line meets the line on the other phone:": "Двигай, пока пунктир не совпадёт с линией на другом телефоне:",
 	"OPPONENT PAUSED": "СОПЕРНИК НА ПАУЗЕ", "RECONNECTED": "СВЯЗЬ ВОССТАНОВЛЕНА", "A LAN match cannot be paused.": "Сетевой бой нельзя поставить на паузу.",
 	"MATCH": "БОЙ", "Reached wave": "Дошёл до волны", "drones destroyed": "дронов сбито", "Damage dealt": "Урон", "Ultimates": "Ультимейты",
-	"LANGUAGE_AUTO": "АВТО",
+	"LANGUAGE_AUTO": "АВТО", "yes": "есть", "no": "нет", "Accelerometer": "Акселерометр", "Gravity": "Гравитация", "Gyroscope": "Гироскоп",
+	"Checking sensors…": "Проверяю датчики…", "USE TOUCH CONTROLS": "УПРАВЛЕНИЕ КАСАНИЕМ",
+	"No tilt sensor found — touch controls are on.": "Датчик наклона не найден — включено управление касанием.",
+	"Tilt further — the phone barely moved.": "Наклони сильнее — телефон почти не сдвинулся.", "SENSORS": "ДАТЧИКИ",
+	"Sensors work. Hold the phone the way you will play, then tap the button.": "Датчики работают. Держи телефон так, как будешь играть, и нажми кнопку.",
 }
 
 static func lang() -> String:

@@ -96,6 +96,7 @@ func _ready() -> void:
 	pause_b.size = Vector2(76, 64)
 	add_child(pause_b)
 	controls.ult_denied.connect(_on_ult_denied)
+	controls.switched_to_touch.connect(_on_switched_to_touch)
 	if role != "local":
 		# bound methods (not lambdas): Godot disconnects them automatically when this screen is freed
 		Net.input_received.connect(_on_remote_input)
@@ -132,6 +133,10 @@ func _on_remote_paused(p: bool) -> void:
 
 func _on_lobby_return() -> void:
 	m.go("lobby", {}, false)
+
+func _on_switched_to_touch() -> void:
+	m.toast(Loc.t("No tilt sensor found — touch controls are on."), UIK.PINK, 4.0)
+	Diag.event("tilt", "no sensor data -> touch controls")
 
 func _on_ult_denied() -> void:
 	ult_denied_t = 0.6
@@ -280,7 +285,7 @@ func _on_state(snap: Dictionary) -> void:
 	if st == "countdown":
 		round_dmg_taken = 0.0
 		if last_state != "countdown" and controls.mode == "tilt" and Game.settings.get("tilt_auto", true) and Game.settings.get("tilt_calibrated", false):
-			var g := Tilt.gravity_dir()
+			var g := Tilt.average(0.4)
 			if g != Vector3.ZERO: Tilt.save_neutral(g)
 	last_state = st
 

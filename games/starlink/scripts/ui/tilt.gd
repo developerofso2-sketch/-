@@ -1,31 +1,102 @@
 class_name Tilt
-## Phone-tilt steering. Reads the gravity vector (accelerometer, low-passed by Android, refined by the
-## gyroscope where the phone fuses them), subtracts the calibrated neutral pose and maps the tilt angle to
-## a -1..1 movement vector with dead zone, sensitivity and inversion.
+## Phone-tilt steering.
 ##
-## Axis signs differ between phones and Godot versions, so the calibration wizard measures them: the player
-## holds neutral, then tilts RIGHT, then tilts the TOP AWAY. Settings keep {neutral, axis map, signs}.
+## Sensors: Godot only registers Android SensorManager listeners for the sensors enabled in project settings
+## (input_devices/sensors/enable_accelerometer, enable_gravity, enable_gyroscope — all OFF by default in Godot 4).
+## They are enabled in project.godot. Values stay zero until Android delivers the first event, so presence is
+## decided from real readings over a short window, never from one read, and per sensor type:
+##   gravity (TYPE_GRAVITY, fused)  -> preferred direction source
+##   accelerometer (TYPE_ACCELEROMETER) -> fallback direction source (low-passed here)
+##   gyroscope (TYPE_GYROSCOPE) -> optional: makes the filter react faster during quick turns
+## Filtering: a One Euro filter on the direction vector — steady when the hands shake, quick when tilting.
+##
+## Mapping: the filtered direction minus the calibrated neutral pose gives the tilt; the calibration wizard
+## measures which sensor axis is "right" and which is "away" and their signs, so it works on every phone.
 
 const MAX_ANGLE := 0.42          # radians of tilt for full speed at sensitivity 1.0 (~24°)
+const DETECT_WINDOW := 2.5       # seconds of all-zero readings before a phone counts as "no tilt sensor"
 
-## raw gravity direction (unit vector) or ZERO when the phone has no usable sensor
-static func gravity_dir() -> Vector3:
+# ---- sensor monitor state (updated every frame by Tilt.update(), called from the Game autoload)
+static var acc_seen := false
+static var grav_seen := false
+static var gyro_seen := false
+static var watched := 0.0         # seconds the sensors have been observed
+static var reads := 0             # frames with a usable reading
+static var filtered := Vector3.ZERO
+static var _dx := Vector3.ZERO
+static var _hist: Array[Vector3] = []   # last ~1 s of filtered directions (for calibration averages)
+static var _logged := ""
+static var assume_mobile := false       # tests only: behave like a phone on desktop
+
+static func update(dt: float) -> void:
+	if dt <= 0.0: return
+	watched += dt
+	var a := Input.get_accelerometer()
 	var g := Input.get_gravity()
-	if g.length() < 0.5:
-		g = Input.get_accelerometer()
-	if g.length() < 0.5:
-		return Vector3.ZERO
-	return g.normalized()
+	var w := Input.get_gyroscope()
+	if a.length() > 0.05: acc_seen = true
+	if g.length() > 0.05: grav_seen = true
+	if w.length() > 0.000001: gyro_seen = true
+	var src := Vector3.ZERO
+	if g.length() > 0.5: src = g
+	elif a.length() > 0.5: src = a
+	if src != Vector3.ZERO:
+		reads += 1
+		_filter(src.normalized(), dt, w.length())
+		_hist.append(filtered)
+		if _hist.size() > 60: _hist.pop_front()
+	var st := status()
+	if st != _logged and st != "checking":
+		_logged = st
+		Diag.event("tilt", "sensors: %s (accelerometer=%s gravity=%s gyroscope=%s)" % [st, acc_seen, grav_seen, gyro_seen])
+
+## One Euro filter (Casiez et al.) on a unit vector
+static func _filter(x: Vector3, dt: float, gyro_mag: float) -> void:
+	if filtered == Vector3.ZERO:
+		filtered = x
+		return
+	var dx := (x - filtered) / dt
+	_dx = _dx.lerp(dx, _alpha(1.0, dt))
+	var cutoff := 1.0 + 0.6 * _dx.length() + 0.8 * gyro_mag    # Hz
+	filtered = filtered.lerp(x, _alpha(cutoff, dt)).normalized()
+
+static func _alpha(cutoff: float, dt: float) -> float:
+	var tau := 1.0 / (TAU * cutoff)
+	return 1.0 / (1.0 + tau / dt)
+
+## "ok" (tilt works), "checking" (no data yet), "absent" (no usable sensor), "desktop"
+static func status() -> String:
+	if acc_seen or grav_seen: return "ok"
+	if not (OS.has_feature("mobile") or assume_mobile): return "desktop"
+	return "checking" if watched < DETECT_WINDOW else "absent"
+
+static func describe() -> String:
+	var yes := Loc.t("yes"); var no := Loc.t("no")
+	return "%s: %s   ·   %s: %s   ·   %s: %s" % [Loc.t("Accelerometer"), yes if acc_seen else no, Loc.t("Gravity"), yes if grav_seen else no, Loc.t("Gyroscope"), yes if gyro_seen else no]
+
+## filtered gravity direction (unit vector) or ZERO when no sensor delivers data
+static func gravity_dir() -> Vector3:
+	return filtered if (acc_seen or grav_seen) else Vector3.ZERO
+
+## average of the last `secs` of readings (steadier than a single sample for calibration)
+static func average(secs := 0.5) -> Vector3:
+	if _hist.is_empty(): return gravity_dir()
+	var n := clampi(int(secs * 60.0), 1, _hist.size())
+	var s := Vector3.ZERO
+	for i in range(_hist.size() - n, _hist.size()): s += _hist[i]
+	return s.normalized() if s.length() > 0.001 else Vector3.ZERO
 
 static func has_sensor() -> bool:
-	return gravity_dir() != Vector3.ZERO
+	return status() == "ok"
 
 static func has_gyro() -> bool:
-	return Input.get_gyroscope().length() > 0.0001
+	return gyro_seen
 
 static func neutral() -> Vector3:
 	var n: Array = Game.settings.get("tilt_n", [])
-	if n.size() == 3: return Vector3(n[0], n[1], n[2]).normalized()
+	if n.size() == 3:
+		var v := Vector3(float(n[0]), float(n[1]), float(n[2]))
+		if v.length() > 0.001: return v.normalized()
 	return Vector3(0, 0, -1)
 
 static func calibrated() -> bool:
@@ -38,7 +109,7 @@ static func raw_tilt(g: Vector3) -> Vector2:
 	var m: Array = Game.settings.get("tilt_map", [])
 	if m.size() != 4: m = [0, 1.0, 1, 1.0]
 	var comps := [d.x, d.y, d.z]
-	return Vector2(comps[int(m[0])] * float(m[1]), comps[int(m[2])] * float(m[3]))
+	return Vector2(comps[clampi(int(m[0]), 0, 2)] * float(m[1]), comps[clampi(int(m[2]), 0, 2)] * float(m[3]))
 
 ## -1..1 movement on screen axes
 static func move(g: Vector3) -> Vector2:
@@ -60,6 +131,7 @@ static func _shape(v: float, dead: float, full: float) -> float:
 	return signf(v) * f
 
 static func save_neutral(g: Vector3) -> void:
+	if g == Vector3.ZERO: return
 	Game.settings.tilt_n = [g.x, g.y, g.z]
 	Game.save()
 
@@ -79,3 +151,16 @@ static func save_axes(right_g: Vector3, away_g: Vector3) -> bool:
 	Game.settings.tilt_map = [ax, signf(cr[ax]), ay, -signf(ca[ay])]
 	Game.save()
 	return true
+
+## test hook: feed a reading as if it came from the sensors
+static func inject(g: Vector3, gyro := 0.0, dt := 1.0 / 60.0) -> void:
+	grav_seen = true
+	_filter(g.normalized(), dt, gyro)
+	_hist.append(filtered)
+	if _hist.size() > 60: _hist.pop_front()
+
+static func reset_monitor() -> void:
+	acc_seen = false; grav_seen = false; gyro_seen = false
+	watched = 0.0; reads = 0
+	filtered = Vector3.ZERO; _dx = Vector3.ZERO
+	_hist.clear()

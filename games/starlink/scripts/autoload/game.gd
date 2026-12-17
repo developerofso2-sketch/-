@@ -69,3 +69,6 @@ func canvas_dpi() -> float:
 	var vp := get_viewport().get_visible_rect().size
 	if dpi <= 0.0 or win.x <= 0.0: return 0.0
 	return dpi * vp.x / win.x
+
+func _process(dt: float) -> void:
+	Tilt.update(dt)   # sensor monitor + filter run every frame, from app start

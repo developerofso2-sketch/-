@@ -41,6 +41,7 @@ var glow := UIK.CYAN
 var t := 0.0
 
 signal ult_denied()
+signal switched_to_touch()
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -48,7 +49,7 @@ func _ready() -> void:
 	mode = Game.settings.get("control", "tilt")
 	lefty = Game.settings.get("lefty", false)
 	autofire = Game.settings.get("autofire", false)
-	tilt_ok = Tilt.has_sensor() or not OS.has_feature("mobile")
+	tilt_ok = Tilt.status() != "absent"
 
 func fire_center() -> Vector2:
 	return Vector2(size.x - 112.0 if not lefty else 112.0, size.y - 112.0)
@@ -111,9 +112,16 @@ func _process(dt: float) -> void:
 	var m := Vector2.ZERO
 	var kfire := Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_J)
 	var kult := Input.is_physical_key_pressed(KEY_K) or Input.is_physical_key_pressed(KEY_SHIFT)
+	if mode == "tilt" and Tilt.status() == "absent":
+		# the phone delivered no tilt data in the detection window: offer touch controls automatically
+		mode = "touch"
+		tilt_ok = false
+		Game.settings.control = "touch"
+		Game.save()
+		switched_to_touch.emit()
 	if mode == "tilt":
-		var target := Tilt.move(Tilt.gravity_dir())
-		smooth = smooth.lerp(target, clampf(dt * 14.0, 0.0, 1.0))
+		var target := Tilt.move(Tilt.gravity_dir())   # already One-Euro filtered
+		smooth = smooth.lerp(target, clampf(dt * 25.0, 0.0, 1.0))
 		m = smooth
 		pulse = maxf(0.0, pulse - dt)
 		if press_id != -1:

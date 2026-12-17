@@ -13,7 +13,7 @@ func check(cond: bool, msg: String) -> void:
 
 func run(_main: Node) -> void:
 	var keep: Dictionary = Game.settings.duplicate(true)
-	for t in ["test_tilt_controls", "test_tap_and_hold"]:
+	for t in ["test_tilt_controls", "test_tap_and_hold", "test_sensor_detection", "test_sensor_filter"]:
 		current = t
 		var before := failed
 		call(t)
@@ -77,3 +77,42 @@ func test_tap_and_hold() -> void:
 	for i in 8: tc._process(0.05)
 	check(not tc.ult and tc.denied > 0.0, "holding while the ultimate recharges does nothing but shows feedback")
 	tc.free()
+
+func test_sensor_detection() -> void:
+	Tilt.reset_monitor()
+	Tilt.assume_mobile = true
+	Tilt.update(0.5)
+	check(Tilt.status() == "checking", "no readings yet -> still checking, not 'absent' (%s)" % Tilt.status())
+	check(Tilt.gravity_dir() == Vector3.ZERO, "no fake direction before data arrives")
+	for i in 150: Tilt.update(1.0 / 60.0)   # 2.5 s more of zeros
+	check(Tilt.status() == "absent", "after the detection window with no data -> absent")
+	Tilt.inject(Vector3(0, -6, -7))
+	check(Tilt.status() == "ok", "a real reading makes the sensor available")
+	check(Tilt.gravity_dir() != Vector3.ZERO, "direction available once data arrives")
+	Tilt.reset_monitor()
+	Tilt.assume_mobile = false
+	check(Tilt.status() == "desktop", "desktop without sensors is not reported as a broken phone")
+
+func test_sensor_filter() -> void:
+	Tilt.reset_monitor()
+	var base := Vector3(0, -0.57, -0.82).normalized()
+	var rng := RandomNumberGenerator.new(); rng.seed = 5
+	for i in 120: Tilt.inject(base)
+	var max_in := 0.0
+	var max_out := 0.0
+	for i in 240:   # hand tremor: ±0.03 noise every frame
+		var noisy := (base + Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(-0.03, 0.03), 0)).normalized()
+		Tilt.inject(noisy)
+		max_in = maxf(max_in, noisy.distance_to(base))
+		max_out = maxf(max_out, Tilt.gravity_dir().distance_to(base))
+	check(max_out < max_in * 0.5, "filter halves hand tremor (in %.3f -> out %.3f)" % [max_in, max_out])
+	var target := (base + Vector3(-0.35, 0, 0)).normalized()
+	var frames := 0
+	while Tilt.gravity_dir().distance_to(target) > 0.1 * base.distance_to(target) and frames < 120:
+		Tilt.inject(target, 1.5)
+		frames += 1
+	check(frames <= 18, "a quick tilt is followed within 0.3 s (%d frames)" % frames)
+	for i in 40: Tilt.inject(target)    # the player holds the pose, as in the wizard
+	var avg := Tilt.average(0.4)
+	check(avg.distance_to(Tilt.gravity_dir()) < 0.1, "calibration average follows the held pose")
+	Tilt.reset_monitor()

@@ -8,3 +8,13 @@
 | 4 | Tilt control and lying the phones top-to-top on a table do not mix; for table play choose TOUCH controls. | By design |
 | 5 | Ship descriptions and ultimate names are English in the Russian UI. | Planned |
 | 6 | Debug-grade signing key kept in the repo so updates install over older versions; not for a store release. | Intentional |
+
+## Fixed in 2.0.1 — "this phone has no tilt sensor"
+Cause: Godot 4 registers Android SensorManager listeners only for sensors enabled in project settings
+(`input_devices/sensors/enable_accelerometer`, `enable_gravity`, `enable_gyroscope`), and all are **off by default**
+(core/input/input.cpp, Godot.kt `registerSensorsIfNeeded`). The game therefore read zeros on every phone.
+Fix: the three settings are enabled (verified inside the built APK's project.binary). Detection now uses real
+readings per sensor type over a 2.5 s window (gravity, accelerometer fallback, gyroscope optional) instead of one
+read; readings pass a One Euro filter; calibration averages 0.4 s of readings; touch controls are offered
+automatically only when no tilt data arrives at all. Settings show which sensors answered.
+Not verified on a real phone (no device available to the build machine).
