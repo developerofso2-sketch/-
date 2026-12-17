@@ -98,7 +98,7 @@ func _pick(i: int) -> void:
 	var h := Game.hue_for(i)
 	preview.set_ship(i, h)
 	name_l.text = d.name
-	cls_l.text = ShipDB.CLASSES[d.cls]
+	cls_l.text = Loc.t(ShipDB.CLASSES[d.cls])
 	cls_l.add_theme_color_override("font_color", Art.class_color(d.cls))
 	desc_l.text = d.desc
 	for c in stats_box.get_children(): c.queue_free()
@@ -119,12 +119,12 @@ func _pick(i: int) -> void:
 		vl.custom_minimum_size = Vector2(110, 0)
 		r.add_child(vl)
 		stats_box.add_child(r)
-	weapon_l.text = "WEAPON  ·  " + WEAPON_NAMES.get(w.kind, w.kind.capitalize())
-	ult_l.text = "ULTIMATE  ·  %s — %s" % [d.ult.name, d.ult.desc]
+	weapon_l.text = Loc.t("WEAPON") + "  ·  " + WEAPON_NAMES.get(w.kind, w.kind.capitalize())
+	ult_l.text = Loc.t("ULTIMATE") + "  ·  %s — %s" % [d.ult.name, d.ult.desc]
 	if hue_slider: hue_slider.set_value_no_signal(h)
 	for ic in icons: ic.selected = ic.idx == sel
 	if select_btn:
-		select_btn.text = "SELECTED" if sel == int(Game.settings.ship) else "SELECT SHIP"
+		select_btn.text = Loc.t("SELECTED") if sel == int(Game.settings.ship) else Loc.t("SELECT SHIP")
 
 func _on_hue(x: float) -> void:
 	Game.settings.hue[sel] = x
@@ -137,7 +137,7 @@ func _select() -> void:
 	Game.settings.ship = sel
 	Game.save()
 	Sfx.ui("ready")
-	select_btn.text = "SELECTED"
+	select_btn.text = Loc.t("SELECTED")
 	m.toast(ShipDB.get_ship(sel).name + " ready for launch")
 
 class ShipIcon extends BaseButton:

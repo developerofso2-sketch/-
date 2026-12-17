@@ -21,7 +21,7 @@ func _ready() -> void:
 	toast_box.offset_left = 60; toast_box.offset_right = -60; toast_box.offset_top = 110
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toast_box)
-	Game.achievement.connect(func(_id, title): toast("ACHIEVEMENT  ·  " + title, UIK.GOLD))
+	Game.achievement.connect(_on_achievement)
 	Net.match_start.connect(_on_net_match_start)
 	Engine.max_fps = 60
 	var args := OS.get_cmdline_user_args()
@@ -30,6 +30,11 @@ func _ready() -> void:
 			var tester = load("res://tests/net_selftest.gd").new()
 			add_child(tester)
 			tester.run(self, a.split("=")[1])
+			return
+		if a == "--ui-tests":
+			var ut = load("res://tests/ui_tests.gd").new()
+			add_child(ut)
+			ut.run(self)
 			return
 		if a == "--soak":
 			var soak = load("res://tests/soak.gd").new()
@@ -42,7 +47,6 @@ func _ready() -> void:
 			shooter.run(self)
 			return
 	go("menu")
-	Sfx.music(true)
 
 func go(name: String, data := {}, remember := true) -> void:
 	if current != null:
@@ -57,7 +61,8 @@ func go(name: String, data := {}, remember := true) -> void:
 		"settings": scr = Screens.settings(self)
 		"credits": scr = Screens.credits(self)
 		"achievements": scr = Screens.achievements(self)
-		"log": scr = Screens.log_view(self)
+		"diag": scr = Screens.diag_view(self)
+		"calibrate": scr = _calibrate_screen()
 		"hangar": scr = preload("res://scripts/ui/screens/hangar.gd").new()
 		"lan": scr = preload("res://scripts/ui/screens/lan.gd").new()
 		"lobby": scr = preload("res://scripts/ui/screens/lobby.gd").new()
@@ -68,19 +73,64 @@ func go(name: String, data := {}, remember := true) -> void:
 	holder.add_child(scr)
 	current = scr
 	bg.visible = name != "match"
+	Diag.event("ui", "screen " + name)
+	if name != "match":
+		Sfx.music("menu")
+		Sfx.play("ui_whoosh", 1.0, 0.35)
+		scr.modulate.a = 0.0
+		scr.position.y = 24.0
+		var tw := scr.create_tween().set_parallel(true)
+		tw.tween_property(scr, "modulate:a", 1.0, 0.18)
+		tw.tween_property(scr, "position:y", 0.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func back() -> void:
+	if exit_box != null and is_instance_valid(exit_box):
+		exit_box.queue_free(); exit_box = null
+		return
 	if current != null and current.has_method("on_back"):
 		if current.on_back(): return
 	if history.is_empty():
 		if current_name == "menu":
-			get_tree().quit()
+			_confirm_exit()
 		else:
 			go("menu", {}, false)
 		return
 	var h: Array = history.pop_back()
 	Sfx.ui("back")
 	go(h[0], h[1], false)
+
+func _on_achievement(_id: String, title: String) -> void:
+	toast(Loc.t("ACHIEVEMENT") + "  ·  " + title, UIK.GOLD)
+
+func _calibrate_screen() -> Control:
+	var w := CalibWizard.new()
+	w.finished.connect(_on_calibrated)
+	return w
+
+func _on_calibrated(_ok: bool) -> void:
+	back()
+
+var exit_box: Control
+## the Android back gesture on the main menu asks first instead of closing the app
+func _confirm_exit() -> void:
+	if exit_box != null and is_instance_valid(exit_box):
+		quit_game(); return
+	exit_box = ColorRect.new()
+	exit_box.color = Color(0.04, 0.01, 0.1, 0.8)
+	exit_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(exit_box)
+	var v := UIK.vbox(20)
+	v.position = Vector2(80, get_viewport_rect().size.y * 0.36)
+	v.custom_minimum_size = Vector2(get_viewport_rect().size.x - 160, 0)
+	exit_box.add_child(v)
+	v.add_child(UIK.title("EXIT STARLINK?", 54))
+	v.add_child(UIK.button("STAY", func(): exit_box.queue_free(); exit_box = null, 96, UIK.PINK))
+	v.add_child(UIK.button("EXIT", quit_game, 86))
+
+func quit_game() -> void:
+	Game.save()
+	Diag.clean_exit()
+	get_tree().quit()
 
 func clear_history() -> void:
 	history.clear()
@@ -101,7 +151,7 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_WM_CLOSE_REQUEST:
 			if what == NOTIFICATION_WM_CLOSE_REQUEST and not OS.has_feature("mobile"):
-				get_tree().quit(); return
+				quit_game(); return
 			back()
 		NOTIFICATION_APPLICATION_PAUSED:
 			if current != null and current.has_method("on_app_pause"): current.on_app_pause(true)

@@ -48,11 +48,12 @@ func setup(main: Node, data: Dictionary) -> void:
 	team = int(cfg.get("team", 0))
 	if cfg.get("net", false):
 		role = Net.role
-	strip = Net.CONTROL_H
+	strip = Net.CONTROL_H if role != "local" else (120.0 if Game.settings.get("control", "tilt") == "tilt" else 230.0)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	Sfx.music(false)
+	Sfx.music("battle")
+	Art.low_quality = Game.settings.get("quality", "high") == "low"
 	var vp := get_viewport_rect().size
 	if role == "local":
 		hh = (vp.y - TOP_BAR - strip) / 2.0 * Sim.W / vp.x
@@ -70,7 +71,7 @@ func _ready() -> void:
 	add_child(view)
 	view.setup(team, role == "client", int(cfg.arena), hh)
 	view.sound.connect(_on_sound)
-	view.vibrate.connect(func(ms): Game.vibrate(ms))
+	view.vibrate.connect(_on_vibrate)
 	_apply_view()
 	hud = HudDraw.new()
 	hud.owner_match = self
@@ -94,21 +95,69 @@ func _ready() -> void:
 	pause_b.position = Vector2(vp.x - 96, vp.y - strip - 84) if role != "local" else Vector2(vp.x - 92, 14)
 	pause_b.size = Vector2(76, 64)
 	add_child(pause_b)
+	controls.ult_denied.connect(_on_ult_denied)
 	if role != "local":
-		Net.input_received.connect(func(inp): remote_input = inp)
+		# bound methods (not lambdas): Godot disconnects them automatically when this screen is freed
+		Net.input_received.connect(_on_remote_input)
 		Net.snapshot.connect(_on_snapshot)
-		Net.events.connect(func(evs): view.handle_events(evs); _track_events(evs))
+		Net.events.connect(_on_net_events)
 		Net.peer_lost.connect(_on_peer_lost)
 		Net.peer_back.connect(_on_peer_back)
-		Net.remote_paused.connect(func(p): remote_paused = p; _show_banner("OPPONENT PAUSED" if p else "", 99.0 if p else 0.0))
+		Net.remote_paused.connect(_on_remote_paused)
 		Net.rematch_changed.connect(_on_rematch)
 		Net.calib_state.connect(_on_calib_state)
-		Net.lobby_return.connect(func(): m.go("lobby", {}, false))
+		Net.lobby_return.connect(_on_lobby_return)
 		_show_calibration()
+	if controls.mode == "tilt" and not Game.settings.get("tilt_calibrated", false) and not scripted:
+		_open_wizard()
 	if role != "client":
 		view.push(sim.snapshot())
 	if cfg.mode == "training":
 		_show_banner("TRAINING", 2.0)
+
+func _on_vibrate(ms: int) -> void:
+	Game.vibrate(ms)
+
+func _on_remote_input(inp: Dictionary) -> void:
+	remote_input = inp
+
+func _on_net_events(evs: Array) -> void:
+	if not is_instance_valid(view): return
+	view.handle_events(evs)
+	_track_events(evs)
+
+func _on_remote_paused(p: bool) -> void:
+	remote_paused = p
+	_show_banner("OPPONENT PAUSED" if p else "", 99.0 if p else 0.0)
+
+func _on_lobby_return() -> void:
+	m.go("lobby", {}, false)
+
+func _on_ult_denied() -> void:
+	ult_denied_t = 0.6
+	Sfx.play("fizzle", 1.2, 0.5)
+
+var wizard: CalibWizard
+var ult_denied_t := 0.0
+var was_ready := false
+var neutral_taken := false
+
+func _open_wizard() -> void:
+	if wizard != null: return
+	if role == "local": paused = true   # a LAN match keeps running for the other phone
+	wizard = CalibWizard.new()
+	add_child(wizard)
+	wizard.finished.connect(_on_wizard_done)
+
+func _on_wizard_done(_ok: bool) -> void:
+	if wizard: wizard.queue_free()
+	wizard = null
+	if role == "local": paused = false
+	neutral_taken = true
+
+func _exit_tree() -> void:
+	Sfx.engine(false)
+	Sfx.charge_stop()
 
 func _apply_view() -> void:
 	var vp := get_viewport_rect().size
@@ -122,6 +171,8 @@ func _apply_view() -> void:
 # ---------------------------------------------------------------- loop
 func _process(dt: float) -> void:
 	_update_controls_display()
+	ult_denied_t = maxf(0.0, ult_denied_t - dt)
+	Sfx.engine(not paused and not ended and not calibrating, controls.move.length())
 	if banner_t > 0.0:
 		banner_t -= dt
 		if banner_t <= 0.0: banner.text = ""
@@ -180,14 +231,24 @@ func _charge_sound(inp: Dictionary) -> void:
 		charging_sfx = false; Sfx.charge_stop()
 	if charging_sfx: Sfx.charge_progress(ch)
 
+## 0..1 readiness of the ultimate: needs full energy AND cooldown over
+func ult_fill(me: Dictionary) -> float:
+	if me.is_empty(): return 0.0
+	var def := Art.def_for(int(me.idx))
+	var e: float = clampf(float(me.en) / maxf(1.0, float(me.men)), 0.0, 1.0)
+	var c: float = 1.0 - clampf(float(me.cd) / maxf(0.1, float(def.stats.ult_cd)), 0.0, 1.0)
+	return minf(e, c)
+
 func _update_controls_display() -> void:
 	var me := view.my_ship()
 	if me.is_empty(): return
-	controls.energy_f = clampf(me.en / maxf(1.0, me.men), 0.0, 1.0)
 	controls.charge = me.ch
-	var def := Art.def_for(me.idx)
-	controls.cd_f = clampf(me.cd / maxf(0.1, float(def.stats.ult_cd)), 0.0, 1.0)
-	controls.ult_ready = me.en >= me.men - 0.01 and me.cd <= 0.0
+	var ready: bool = float(me.en) >= float(me.men) - 0.01 and float(me.cd) <= 0.0
+	controls.ult_ready = ready
+	if ready and not was_ready and last_state == "play":
+		Sfx.play("ult_ready", 1.0, 0.7)
+		hud.ready_flash = 1.0
+	was_ready = ready
 
 func _on_snapshot(snap: Dictionary) -> void:
 	if calibrating:
@@ -216,7 +277,11 @@ func _on_state(snap: Dictionary) -> void:
 	elif st == "match_over" and not ended:
 		ended = true
 		get_tree().create_timer(1.4).timeout.connect(_show_results)
-	if st == "countdown": round_dmg_taken = 0.0
+	if st == "countdown":
+		round_dmg_taken = 0.0
+		if last_state != "countdown" and controls.mode == "tilt" and Game.settings.get("tilt_auto", true) and Game.settings.get("tilt_calibrated", false):
+			var g := Tilt.gravity_dir()
+			if g != Vector3.ZERO: Tilt.save_neutral(g)
 	last_state = st
 
 func _track_events(evs: Array) -> void:
@@ -242,6 +307,11 @@ func _track_events(evs: Array) -> void:
 				_show_banner(names.get(e.mod, str(e.mod).to_upper()), 1.8)
 
 func _show_banner(t: String, secs: float) -> void:
+	var parts := t.split(" ")
+	if parts.size() == 2 and parts[1].is_valid_int():
+		t = Loc.t(parts[0]) + " " + parts[1]     # "ROUND 2", "WAVE 3"
+	else:
+		t = Loc.t(t)
 	banner.text = t
 	banner_t = secs
 	banner.pivot_offset = banner.size / 2.0
@@ -506,61 +576,87 @@ func _on_sound(name: String, pitch: float, vol: float) -> void:
 class HudDraw extends Control:
 	var owner_match
 	var t := 0.0
+	var ready_flash := 0.0
+	var fill_shown := 0.0
 	func _process(dt: float) -> void:
 		t += dt
+		ready_flash = maxf(0.0, ready_flash - dt * 1.5)
 		queue_redraw()
+	func _pill(r: Rect2, col: Color) -> void:
+		var rad := r.size.y / 2.0
+		draw_circle(r.position + Vector2(rad, rad), rad, col)
+		draw_circle(r.position + Vector2(r.size.x - rad, rad), rad, col)
+		draw_rect(Rect2(r.position + Vector2(rad, 0), Vector2(maxf(0.0, r.size.x - rad * 2.0), r.size.y)), col)
+	func _text(p: Vector2, s: String, sz: int, col: Color, center := true) -> void:
+		var f: Font = UIK.heavy_font
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var x := p.x - w / 2.0 if center else p.x
+		draw_string(f, Vector2(x, p.y + 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color(0, 0, 0, 0.35))
+		draw_string(f, Vector2(x, p.y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 	func _draw() -> void:
 		var mt = owner_match
+		if mt == null or not is_instance_valid(mt.view): return
 		var vp := size
 		var view: WorldView = mt.view
 		var me := view.my_ship()
 		var snap: Dictionary = mt.last_snap
-		var f := UIK.title_font
 		var strip_top: float = vp.y - mt.strip
-		# bottom strip background
-		draw_rect(Rect2(0, strip_top, vp.x, mt.strip), Color(0.01, 0.02, 0.05, 0.82 if mt.role != "local" else 0.55))
-		draw_line(Vector2(0, strip_top), Vector2(vp.x, strip_top), Color(UIK.CYAN, 0.35), 2.0)
+		# bottom strip
+		draw_rect(Rect2(0, strip_top, vp.x, mt.strip), Color(0.06, 0.02, 0.14, 0.86))
+		draw_line(Vector2(0, strip_top), Vector2(vp.x, strip_top), Color(UIK.VIOLET, 0.6), 2.0)
 		if mt.role == "local":
-			draw_rect(Rect2(0, 0, vp.x, mt.TOP_BAR), Color(0.01, 0.02, 0.05, 0.75))
-			draw_line(Vector2(0, mt.TOP_BAR), Vector2(vp.x, mt.TOP_BAR), Color(UIK.PINK, 0.3), 2.0)
+			draw_rect(Rect2(0, 0, vp.x, mt.TOP_BAR), Color(0.06, 0.02, 0.14, 0.8))
+			draw_line(Vector2(0, mt.TOP_BAR), Vector2(vp.x, mt.TOP_BAR), Color(UIK.PINK, 0.45), 2.0)
+		# ---- ultimate cooldown bar (blue), bottom of the screen
 		if not me.is_empty():
-			var col = Art.palette(me.idx, me.hue).glow
-			var hp_f: float = clampf(me.hp / maxf(1.0, me.mhp), 0.0, 1.0)
-			var y := strip_top + 14.0
-			draw_rect(Rect2(20, y, 300, 16), Color(1, 1, 1, 0.1))
-			draw_rect(Rect2(20, y, 300 * hp_f, 16), col if hp_f > 0.3 else UIK.PINK)
-			draw_string(f, Vector2(20, y + 42), "%d HP" % maxi(0, int(me.hp)) if me.mhp < 5000 else "∞", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-			var en_f: float = clampf(me.en / maxf(1.0, me.men), 0.0, 1.0)
-			draw_rect(Rect2(20, y + 52, 300, 8), Color(1, 1, 1, 0.1))
-			draw_rect(Rect2(20, y + 52, 300 * en_f, 8), UIK.GOLD)
+			var fill: float = mt.ult_fill(me)
+			fill_shown = lerpf(fill_shown, fill, 0.2) if fill >= fill_shown else fill
+			var ch: float = me.ch
+			var ready: bool = mt.controls.ult_ready
+			var bar_y: float = vp.y - 62.0 if mt.controls.mode == "tilt" or mt.role != "local" else strip_top + 22.0
+			var bar_w: float = vp.x - 60.0 if mt.controls.mode == "tilt" or mt.role != "local" else vp.x - 420.0
+			var r := Rect2(30, bar_y, bar_w, 26)
+			var shake_x = sin(t * 60.0) * 6.0 * mt.ult_denied_t
+			r.position.x += shake_x
+			_pill(Rect2(r.position - Vector2(3, 3), r.size + Vector2(6, 6)), Color(0, 0, 0, 0.5))
+			_pill(r, Color(0.1, 0.12, 0.3))
+			var fw := maxf(r.size.y, r.size.x * fill_shown)
+			if fill_shown > 0.01:
+				var c0 := Color("#2a6cff"); var c1 := Color("#3ee6ff")
+				_pill(Rect2(r.position, Vector2(fw, r.size.y)), c0.lerp(c1, fill_shown))
+				draw_rect(Rect2(r.position + Vector2(r.size.y / 2.0, 4), Vector2(maxf(0.0, fw - r.size.y), 5)), Color(1, 1, 1, 0.3))
+			if ready:
+				var pulse := 0.5 + 0.5 * sin(t * 5.0)
+				_pill(Rect2(r.position - Vector2(6, 6), r.size + Vector2(12, 12)), Color(UIK.CYAN, 0.12 + 0.12 * pulse + 0.4 * ready_flash))
+			if ch > 0.0:
+				_pill(Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * ch), r.size.y)), Color(1, 1, 1, 0.55 + 0.3 * sin(t * 20.0) * (1.0 if ch >= 1.0 else 0.0)))
+			if mt.ult_denied_t > 0.0:
+				_pill(Rect2(r.position - Vector2(4, 4), r.size + Vector2(8, 8)), Color(1, 0.25, 0.35, mt.ult_denied_t * 0.5))
+			var label := Loc.t("CHARGING") if ch > 0.0 else (Loc.t("ULTIMATE READY") + "  ·  " + Loc.t("HOLD TO CHARGE") if ready else Loc.t("RECHARGING") + "  %d%%" % int(fill * 100.0))
+			_text(Vector2(r.position.x + r.size.x / 2.0, r.position.y - 12), label, 22, Color.WHITE if ready or ch > 0.0 else Color(1, 1, 1, 0.6))
+			var def := Art.def_for(int(me.idx))
+			_text(Vector2(r.position.x + 4, r.position.y + r.size.y + 26), def.ult.name.to_upper(), 18, Color(UIK.CYAN, 0.8), false)
 		if snap.is_empty(): return
-		# timer / score / wave
 		var info := ""
 		match String(snap.md):
-			"survival", "coop": info = "WAVE %d   ·   %d KILLS" % [int(snap.wv), int(snap.k)]
-			"training": info = "TRAINING"
-			_: info = "%d   ·   %d:%02d   ·   %d" % [int(snap.sc[mt.team]), int(snap.rt) / 60, int(snap.rt) % 60, int(snap.sc[1 - mt.team])]
+			"survival", "coop": info = "%s %d   ·   %d" % [Loc.t("WAVE"), int(snap.wv), int(snap.k)]
+			"training": info = Loc.t("TRAINING")
+			_: info = "%d   %d:%02d   %d" % [int(snap.sc[mt.team]), int(snap.rt) / 60, int(snap.rt) % 60, int(snap.sc[1 - mt.team])]
 		if String(snap.md) == "chaos" and String(snap.cm) != "": info += "   ·   " + String(snap.cm).to_upper()
-		var ty: float = 58.0 if mt.role == "local" else strip_top + 40.0
-		var tx: float = vp.x / 2.0 + (0.0 if mt.role == "local" else 80.0)
-		var w := f.get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		draw_string(f, Vector2(tx - w / 2.0, ty), info, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
 		if mt.role == "local":
-			var en := view.enemy_ship()
-			if not en.is_empty() and en.mhp < 5000:
-				var ef: float = clampf(en.hp / maxf(1.0, en.mhp), 0.0, 1.0)
-				draw_rect(Rect2(20, 74, vp.x - 140, 8), Color(1, 1, 1, 0.1))
-				draw_rect(Rect2(20, 74, (vp.x - 140) * ef, 8), Art.palette(en.idx, en.hue).glow)
+			_text(Vector2(vp.x / 2.0, 60), info, 32, Color.WHITE)
 		else:
-			var ping := "PING %d ms" % int(Net.rtt_ms) if Net.rtt_ms > 0 else ""
-			draw_string(f, Vector2(vp.x - 230, strip_top + 40), ping, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, 0.45))
+			_text(Vector2(vp.x / 2.0, strip_top + 38), info, 26, Color.WHITE)
+			if Net.rtt_ms > 0:
+				_text(Vector2(vp.x - 170, strip_top + 38), "%d ms" % int(Net.rtt_ms), 18, Color(1, 1, 1, 0.45), false)
+		if t < 6.0 and mt.controls.mode == "tilt" and not mt.calibrating:
+			_text(Vector2(vp.x / 2.0, strip_top - 24), Loc.t("TAP = SHOOT   ·   HOLD = ULTIMATE   ·   TILT = FLY"), 20, Color(1, 1, 1, clampf(6.0 - t, 0.0, 1.0) * 0.8))
 		if mt.calibrating:
 			var xf: Transform2D = view.transform
 			var top := xf * Vector2(Sim.W / 2.0, mt.hh)
 			var bottom := xf * Vector2(Sim.W / 2.0, mt.hh + (180.0 if mt.team == 0 else -180.0))
-			var n := 10
-			for i in n:
-				if i % 2 == 0: draw_line(top.lerp(bottom, float(i) / n), top.lerp(bottom, float(i + 1) / n), UIK.GOLD, 6.0)
+			for i in 10:
+				if i % 2 == 0: draw_line(top.lerp(bottom, float(i) / 10.0), top.lerp(bottom, float(i + 1) / 10.0), UIK.GOLD, 6.0)
 			draw_line(xf * Vector2(0, mt.hh), xf * Vector2(Sim.W, mt.hh), Color(UIK.GOLD, 0.8), 4.0)
 			var arrow := top + Vector2(0, 8)
 			draw_colored_polygon(PackedVector2Array([arrow, arrow + Vector2(-18, 30), arrow + Vector2(18, 30)]), UIK.GOLD)

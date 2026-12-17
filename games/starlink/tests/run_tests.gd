@@ -323,3 +323,4 @@ func test_determinism() -> void:
 	a.player(1).energy = 100; b.player(1).energy = 100
 	_run(a, 2.0, inp); _run(b, 2.0, inp)
 	check(a.player(0).pos.is_equal_approx(b.player(0).pos) and a.projs.size() == b.projs.size(), "same inputs, same result")
+

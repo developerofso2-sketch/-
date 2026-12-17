@@ -29,11 +29,16 @@ var shake := 0.0
 var flash := 0.0
 var flash_col := Color.WHITE
 var my_ship_id := -1
+var hp_shown := {}               # ship id -> [shown fraction, ghost fraction] for smooth health bars
+var bg_tex: Texture2D
+var low := false                 # graphics quality LOW: fewer particles and glows
 
 const MAX_PARTICLES := 700
 
 func setup(p_viewer_team: int, p_interp: bool, p_arena: int, p_hh: float) -> void:
 	viewer_team = p_viewer_team
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	low = Game.settings.get("quality", "high") == "low"
 	interpolate = p_interp
 	arena = p_arena
 	hh = p_hh
@@ -73,6 +78,9 @@ func push(snap: Dictionary) -> void:
 		prev_t = cur_t
 	cur = d
 	cur_t = now
+	if hp_shown.size() > 48:   # forget bars of ships that no longer exist (survival drones)
+		for k in hp_shown.keys():
+			if not d.ships.has(k): hp_shown.erase(k)
 	if absf(float(d.hh) - hh) > 0.5 or int(d.ar) != arena:
 		hh = float(d.hh); arena = int(d.ar)
 		_make_background()
@@ -138,6 +146,7 @@ func handle_events(evs: Array) -> void:
 				shake = minf(shake + 0.35 * p, 1.0)
 				flash = 0.18 * p; flash_col = col
 				sound.emit("ult_" + str(e.u), 1.0, 1.0)
+				if str(e.u) in ["barrier", "fortify", "satellites", "phase"]: sound.emit("shield", 1.0, 0.7)
 				if not s.is_empty() and s.team == viewer_team: vibrate.emit(60)
 			"charge":
 				sound.emit("charge", 1.0, 0.7)
@@ -159,7 +168,7 @@ func _ship(id: int) -> Dictionary:
 
 func _burst(at: Vector2, col: Color, n: int, spd: float, life: float, size: float) -> void:
 	for i in n:
-		if particles.size() >= MAX_PARTICLES: particles.pop_front()
+		if particles.size() >= (250 if low else MAX_PARTICLES): particles.pop_front()
 		var v := Vector2.from_angle(randf() * TAU) * spd * randf_range(0.2, 1.0)
 		var l := life * randf_range(0.5, 1.0)
 		particles.append([at, v, l, l, col, size * randf_range(0.6, 1.3)])
@@ -191,13 +200,14 @@ func _make_background() -> void:
 	rng.seed = 1000 + arena
 	stars.clear(); blobs.clear()
 	var h := hh * 2.0
-	var n := 70 if arena == 5 else 160
+	var pal := Backdrop.palette(arena)
+	var n := 40 if low else 110
 	for i in n:
-		stars.append([Vector2(rng.randf_range(-60, Sim.W + 60), rng.randf_range(-60, h + 60)), rng.randf_range(0.5, 2.0), rng.randf_range(0.2, 1.0), rng.randf() * TAU])
-	var a: Dictionary = ArenaDB.get_arena(arena)
-	var nb := 9 if arena == 1 else 4
-	for i in nb:
-		blobs.append([Vector2(rng.randf_range(0, Sim.W), rng.randf_range(0, h)), rng.randf_range(120, 300), a.a if i % 2 == 0 else a.b, rng.randf_range(0.04, 0.12)])
+		stars.append([Vector2(rng.randf_range(-60, Sim.W + 60), rng.randf_range(-60, h + 60)), rng.randf_range(0.6, 2.0), rng.randf_range(0.25, 0.9), rng.randf() * TAU])
+	# glowing bokeh dots in the accent colours (like floating lights)
+	for i in (6 if low else 16):
+		blobs.append([Vector2(rng.randf_range(0, Sim.W), rng.randf_range(0, h)), rng.randf_range(3.0, 7.0), pal[5] if i % 3 else pal[2], rng.randf() * TAU])
+	bg_tex = Backdrop.texture(arena, not low)
 	rocks.clear()
 
 func _rock_poly(o: Dictionary) -> PackedVector2Array:
@@ -215,22 +225,28 @@ func _draw() -> void:
 	var a: Dictionary = ArenaDB.get_arena(arena)
 	var h := hh * 2.0
 	var world_rect := Rect2(-400, -400, Sim.W + 800, h + 800)
-	draw_rect(world_rect, a.bg)
+	var pal := Backdrop.palette(arena)
+	draw_rect(world_rect, pal[1])
+	if bg_tex: draw_texture_rect(bg_tex, Rect2(-60, -60, Sim.W + 120, h + 120), false)
 	for b in blobs:
-		for k in 4:
-			draw_circle(b[0], b[1] * (1.0 - k * 0.22), Color(b[2], b[3] * 0.5))
+		var pulse: float = 0.6 + 0.4 * sin(now * 1.3 + b[3])
+		var bp: Vector2 = b[0] + Vector2(sin(now * 0.3 + b[3]) * 10.0, 0)
+		if not low: draw_circle(bp, b[1] * 2.6, Color(b[2], 0.10 * pulse))
+		draw_circle(bp, b[1], Color(b[2], 0.55 * pulse))
+		draw_circle(bp, b[1] * 0.45, Color(1, 1, 1, 0.7 * pulse))
 	for s in stars:
 		var tw: float = 0.55 + 0.45 * sin(now * 1.7 + s[3])
 		var p: Vector2 = s[0] + Vector2(0, fposmod(now * 6.0 * s[1], 1.0))
 		draw_circle(p, s[1], Color(1, 1, 1, s[2] * tw))
 	if arena == 3:   # planet in the middle bends shots
 		var c := Vector2(Sim.W / 2.0, hh)
-		for k in 6: draw_circle(c, 120.0 + k * 22.0, Color(a.b, 0.05))
-		draw_circle(c, 95.0, Color(a.a, 1.0))
-		draw_arc(c, 95.0, 0, TAU, 48, Color(a.b, 0.9), 3.0, true)
-		draw_arc(c, 150.0, 0, TAU, 64, Color(a.b, 0.25), 2.0, true)
+		for k in (2 if low else 5): draw_circle(c, 120.0 + k * 26.0, Color(a.b, 0.06))
+		draw_circle(c, 95.0, Color(pal[4], 1.0))
+		draw_circle(c + Vector2(-22, -22), 60.0, Color(1, 1, 1, 0.08))
+		draw_arc(c, 95.0, 0, TAU, 48, Color(a.b, 0.9), 3.0)
+		draw_arc(c, 150.0, 0, TAU, 64, Color(a.b, 0.25), 2.0)
 	# arena edge and the centre gate
-	draw_rect(Rect2(0, 0, Sim.W, h), Color(a.b, 0.35), false, 2.0)
+	draw_rect(Rect2(0, 0, Sim.W, h), Color(pal[5], 0.35), false, 2.0)
 	var gate := Color(a.b, 0.25 + 0.15 * sin(now * 3.0))
 	draw_line(Vector2(0, hh), Vector2(Sim.W, hh), gate, 3.0)
 	for k in 12:
@@ -249,7 +265,7 @@ func _draw() -> void:
 				var pts := _rock_poly(o)
 				draw_colored_polygon(pts, Color(a.a, 1.0))
 				var cl := pts.duplicate(); cl.append(pts[0])
-				draw_polyline(cl, Color(a.b, 0.8), 2.0, true)
+				draw_polyline(cl, Color(a.b, 0.8), 2.0)
 	if cur.is_empty(): return
 	var alpha := 1.0
 	if interpolate:
@@ -259,7 +275,7 @@ func _draw() -> void:
 	_draw_ships(alpha)
 	for r in rings:
 		var f: float = r[3] / r[4]
-		draw_arc(r[0], r[1], 0, TAU, 48, Color(r[5], f * 0.8), r[6] * f + 1.0, true)
+		draw_arc(r[0], r[1], 0, TAU, 48, Color(r[5], f * 0.8), r[6] * f + 1.0)
 	for p in particles:
 		var f: float = p[2] / p[3]
 		draw_circle(p[0], p[5] * (0.4 + f), Color(p[4], f))
@@ -340,10 +356,10 @@ func _draw_zones(zs: Array) -> void:
 				draw_rect(Rect2(c - Vector2(8, 8), Vector2(16, 16)), col)
 				draw_line(c, c + Vector2.from_angle(float(z[7])) * 20.0, Color.WHITE, 3.0)
 			"ring":
-				draw_arc(c, r, 0, TAU, 64, Color(col, life), 10.0 * life + 2.0, true)
+				draw_arc(c, r, 0, TAU, 64, Color(col, life), 10.0 * life + 2.0)
 			"emp":
-				draw_arc(c, r, 0, TAU, 64, Color(0.6, 0.9, 1.0, life), 6.0, true)
-				draw_arc(c, r * 0.9, 0, TAU, 64, Color(1, 1, 1, life * 0.5), 2.0, true)
+				draw_arc(c, r, 0, TAU, 64, Color(0.6, 0.9, 1.0, life), 6.0)
+				draw_arc(c, r * 0.9, 0, TAU, 64, Color(1, 1, 1, life * 0.5), 2.0)
 			"helix":
 				pass
 			"dark":
@@ -354,6 +370,7 @@ func _draw_projs(alpha: float) -> void:
 	var dt := clampf(now - cur_t, 0.0, 0.1) if interpolate else 0.0
 	for id in cur.projs:
 		var p: Dictionary = cur.projs[id]
+		if not p.pos.is_finite() or not p.vel.is_finite(): continue
 		var pos: Vector2 = p.pos + p.vel * dt
 		var col: Color = Art.palette(p.col, 0.0).glow
 		var r: float = p.r
@@ -375,8 +392,8 @@ func _draw_projs(alpha: float) -> void:
 				for i in 9:
 					var f := (i / 8.0 - 0.5) * 2.0
 					arc.append(pos + n * f * r * 2.2 - dir * f * f * r * 0.9)
-				draw_polyline(arc, col, 3.0, true)
-				draw_polyline(arc, Color(1, 1, 1, 0.7), 1.2, true)
+				draw_polyline(arc, col, 3.0)
+				draw_polyline(arc, Color(1, 1, 1, 0.7), 1.2)
 			"missile":
 				draw_line(tail - dir * 20.0, pos, Color(0.8, 0.8, 0.9, 0.25), 4.0)
 				var n := dir.orthogonal()
@@ -410,7 +427,7 @@ func _draw_projs(alpha: float) -> void:
 func _draw_ships(alpha: float) -> void:
 	for id in cur.ships:
 		var s: Dictionary = cur.ships[id]
-		if not s.alive: continue
+		if not s.alive or not s.pos.is_finite(): continue
 		var pos: Vector2 = s.pos
 		var ang: float = s.ang
 		if interpolate and prev.ships.has(id):
@@ -425,16 +442,28 @@ func _draw_ships(alpha: float) -> void:
 		var sc := 1.0
 		if cur.get("cm", "") == "giant" and s.team < 2: sc = 1.6
 		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a)
-		# small health bar over enemies and drones
-		if s.team != viewer_team and a > 0.3:
-			var r: float = Art.def_for(s.idx).stats.radius
-			var w := 36.0
-			var f: float = clampf(s.hp / maxf(1.0, s.mhp), 0.0, 1.0)
-			var up := Vector2(0, -1) if viewer_team == 0 else Vector2(0, 1)
-			var bp := pos + up * (r + 16.0) - Vector2(w / 2.0, 2.0)
-			if s.mhp < 5000:
-				draw_rect(Rect2(bp, Vector2(w, 4)), Color(0, 0, 0, 0.6))
-				draw_rect(Rect2(bp, Vector2(w * f, 4)), Color(1, 0.3, 0.35) if s.team == 2 else Art.palette(s.idx, s.hue).glow)
+		if s.mhp < 5000.0 and a > 0.3:
+			_health_bar(id, s, pos)
+
+## compact bar above every ship: green -> yellow -> red, with a white "ghost" that drains after a hit
+func _health_bar(id: int, s: Dictionary, pos: Vector2) -> void:
+	var f: float = clampf(s.hp / maxf(1.0, s.mhp), 0.0, 1.0)
+	var st: Array = hp_shown.get(id, [f, f])
+	st[0] = lerpf(st[0], f, 0.35)
+	st[1] = maxf(st[0], st[1] - 0.6 * get_process_delta_time()) if st[1] > st[0] else st[0]
+	hp_shown[id] = st
+	var r: float = Art.def_for(s.idx).stats.radius
+	var w := 46.0 if s.team < 2 else 34.0
+	var up := Vector2(0, -1) if viewer_team != 1 else Vector2(0, 1)
+	var c := pos + up * (r + 18.0)
+	# the client view is rotated 180°, so draw the bar with the same on-screen left-to-right direction
+	var left := c + Vector2(-w / 2.0, 0) * (1.0 if viewer_team != 1 else -1.0)
+	var dir := Vector2(1, 0) if viewer_team != 1 else Vector2(-1, 0)
+	var col := Color(1.0, 0.25, 0.3).lerp(Color(1.0, 0.85, 0.2), clampf(f * 2.0, 0.0, 1.0)) if f < 0.5 else Color(1.0, 0.85, 0.2).lerp(UIK.GREEN, (f - 0.5) * 2.0)
+	if f < 0.3 and int(now * 6.0) % 2 == 0: col = col.lightened(0.4)
+	draw_line(left - dir * 2, left + dir * (w + 2), Color(0, 0, 0, 0.65), 8.0)
+	draw_line(left, left + dir * (w * st[1]), Color(1, 1, 1, 0.75), 5.0)
+	draw_line(left, left + dir * (w * st[0]), col, 5.0)
 
 func _draw_overlays() -> void:
 	var me := my_ship()

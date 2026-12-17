@@ -5,6 +5,7 @@ var main: Node
 
 func run(p_main: Node) -> void:
 	main = p_main
+	Game.settings.tilt_calibrated = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://shots"))
 	await _wait(0.5)
 	main.go("menu"); await _shot("01_menu", 1.5)
@@ -16,6 +17,9 @@ func run(p_main: Node) -> void:
 	main.go("settings"); await _shot("07_settings", 0.6)
 	main.go("achievements"); await _shot("08_achievements", 0.6)
 	main.go("credits"); await _shot("09_credits", 0.6)
+	main.go("calibrate"); await _shot("09b_calibrate", 0.8)
+	Net.host("Pilot"); main.go("lobby"); await _shot("09c_lobby", 1.2)
+	Net.stop()
 	var arenas := [0, 1, 2, 3, 4, 5]
 	var i := 0
 	for mode in ["duel", "survival", "chaos", "training", "coop", "duel"]:

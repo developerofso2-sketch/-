@@ -18,7 +18,7 @@ func _draw() -> void:
 	var c := size / 2.0
 	var pal := Art.palette(idx, hue)
 	for k in 3:
-		draw_arc(c + Vector2(0, size.y * 0.32), size.x * (0.18 + k * 0.07), 0, TAU, 48, Color(pal.glow, 0.25 - k * 0.07), 2.0, true)
+		draw_arc(c + Vector2(0, size.y * 0.32), size.x * (0.18 + k * 0.07), 0, TAU, 48, Color(pal.glow, 0.25 - k * 0.07), 2.0)
 	var bob := sin(t * 1.6) * 8.0
 	var tilt := sin(t * 0.9) * 0.18
 	Art.draw_ship(self, idx, hue, c + Vector2(0, bob), -PI / 2 + tilt, sc, t, 0, 0.0, 1.0, 1.0 + 0.3 * sin(t * 3.0))

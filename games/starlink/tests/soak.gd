@@ -1,34 +1,65 @@
 extends Node
-## Soak test: every mode on every arena with scripted input, measures frame time and memory, looks for leaks.
+## Stability soak test (the 12-point list in docs/TEST_REPORT.md):
+## every mode/arena with scripted play (rapid taps, repeated ultimates), a long idle match with no input,
+## 60 rapid screen transitions, repeated match restarts; tracks frame time, memory, node/object counts and
+## every engine/script error caught by Diag.
 var main: Node
+func _stats(tag: String) -> String:
+	return "%s mem=%.1fMB nodes=%d objects=%d errors=%d" % [tag, OS.get_static_memory_usage() / 1048576.0,
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), Diag.error_count]
+
 func run(p_main: Node) -> void:
 	main = p_main
-	var modes := ["duel", "survival", "chaos", "coop", "training", "duel"]
+	Game.settings.tilt_calibrated = true
 	var secs := float(OS.get_environment("SOAK_SECS")) if OS.get_environment("SOAK_SECS") != "" else 40.0
-	var mem0 := OS.get_static_memory_usage()
+	await get_tree().create_timer(1.0).timeout
+	print("SOAK " + _stats("start"))
+	var modes := ["duel", "survival", "chaos", "coop", "training", "duel"]
 	for i in modes.size():
 		var cfg := Screens.local_cfg(modes[i], i, 2)
 		cfg.ships = [(i * 5 + 3) % 24, (i * 7 + 11) % 24]
 		main.go("match", cfg)
 		main.current.scripted = true
-		var worst := 0.0
-		var sum := 0.0
-		var n := 0
-		var t0 := Time.get_ticks_msec()
-		while Time.get_ticks_msec() - t0 < secs * 1000.0:
-			var f0 := Time.get_ticks_usec()
-			await get_tree().process_frame
-			var ft := (Time.get_ticks_usec() - f0) / 1000.0
-			worst = maxf(worst, ft); sum += ft; n += 1
-			var mt = main.current
-			if mt and mt.get("sim") and mt.sim.state == "match_over" and mt.result_shown:
-				main.go("match", cfg); main.current.scripted = true
-		var mt2 = main.current
-		print("SOAK %s arena=%d frames=%d avg=%.1fms worst=%.1fms projs=%d mem=%.1fMB" % [modes[i], i, n, sum / maxf(1, n), worst,
-			mt2.sim.projs.size() if mt2 and mt2.sim else -1, OS.get_static_memory_usage() / 1048576.0])
-	main.go("hangar"); await get_tree().create_timer(3).timeout
-	main.go("lan"); await get_tree().create_timer(5).timeout
-	main.go("settings"); await get_tree().create_timer(0.5).timeout
-	main.go("log"); await get_tree().create_timer(0.5).timeout
-	print("SOAK DONE mem start=%.1fMB end=%.1fMB" % [mem0 / 1048576.0, OS.get_static_memory_usage() / 1048576.0])
+		var r := await _measure(secs, cfg)
+		print("SOAK %s arena=%d frames=%d avg=%.1fms worst=%.1fms restarts=%d %s" % [modes[i], i, r[0], r[1], r[2], r[3], _stats("")])
+	# idle: a whole match with no input at all (the CPU plays, the player does nothing)
+	var idle := Screens.local_cfg("duel", 1, 2)
+	main.go("match", idle)
+	var ri := await _measure(secs * 2.0, idle)
+	print("SOAK idle frames=%d avg=%.1fms worst=%.1fms restarts=%d %s" % [ri[0], ri[1], ri[2], ri[3], _stats("")])
+	# rapid transitions between all screens
+	var screens := ["menu", "play", "hangar", "lan", "settings", "achievements", "credits", "calibrate", "diag", "menu"]
+	var total := int(OS.get_environment("SOAK_TRANS")) if OS.get_environment("SOAK_TRANS") != "" else 60
+	for k in total:
+		main.go(screens[k % screens.size()], {"collection": k % 3 == 0})
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if k % 60 == 59: print("SOAK " + _stats("transitions %d" % (k + 1)))
+	Net.stop()
+	main.go("menu")
+	await get_tree().create_timer(1.0).timeout
+	print("SOAK " + _stats("after 60 transitions"))
+	print("SOAK DONE errors=%d" % Diag.error_count)
+	if OS.get_environment("SOAK_TREE") != "": get_tree().root.print_tree_pretty()
 	get_tree().quit()
+
+## runs for `secs`; restarts the match whenever it ends (repeated play); returns [frames, avg, worst, restarts]
+func _measure(secs: float, cfg: Dictionary) -> Array:
+	var worst := 0.0
+	var sum := 0.0
+	var n := 0
+	var restarts := 0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < secs * 1000.0:
+		var f0 := Time.get_ticks_usec()
+		await get_tree().process_frame
+		var ft := (Time.get_ticks_usec() - f0) / 1000.0
+		if n > 5: worst = maxf(worst, ft)
+		sum += ft; n += 1
+		var mt = main.current
+		if mt and mt.get("result_shown"):
+			var scripted: bool = mt.scripted
+			main.go("match", cfg)
+			main.current.scripted = scripted
+			restarts += 1
+	return [n, sum / maxf(1, n), worst, restarts]

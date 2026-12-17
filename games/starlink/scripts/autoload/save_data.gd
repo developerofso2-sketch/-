@@ -1,13 +1,15 @@
 class_name SaveData
 ## Settings and progress, JSON in user://. Corrupt or missing files fall back to defaults.
 
-const VERSION := 1
+const VERSION := 2
 
 static func defaults() -> Dictionary:
 	var hue := []
 	for i in ShipDB.count(): hue.append(0.0)
 	return {"v": VERSION, "name": "Pilot", "ship": 0, "arena": 0, "hue": hue, "music": 0.7, "sfx": 0.9, "vibration": true,
-		"x_offset": 0.0, "last_ip": "", "wins": 0, "losses": 0, "best_wave": 0, "achievements": {}, "played": {}, "lefty": false, "stats": {}, "shake": true, "autofire": false, "streak": 0, "lang": "en"}
+		"x_offset": 0.0, "last_ip": "", "wins": 0, "losses": 0, "best_wave": 0, "achievements": {}, "played": {}, "lefty": false, "stats": {}, "shake": true, "autofire": false, "streak": 0, "lang": "",
+		"control": "tilt", "tilt_sens": 1.0, "tilt_dead": 0.05, "tilt_n": [], "tilt_map": [], "tilt_calibrated": false, "tilt_auto": true,
+		"invert_x": false, "invert_y": false, "mute": false, "quality": "high"}
 
 static func read(path: String) -> Dictionary:
 	var d := defaults()
@@ -22,6 +24,9 @@ static func read(path: String) -> Dictionary:
 		if a == b: d[k] = parsed[k]
 		elif a == TYPE_INT and b == TYPE_FLOAT: d[k] = int(parsed[k])
 		elif a == TYPE_FLOAT and b == TYPE_INT: d[k] = float(parsed[k])
+	if int(parsed.get("v", 1)) < 2:
+		d.lang = ""          # v1 stored "en" without asking; v2 follows the phone language by default
+	d.v = VERSION
 	d.ship = clampi(int(d.ship), 0, ShipDB.count() - 1)
 	while d.hue.size() < ShipDB.count(): d.hue.append(0.0)
 	return d

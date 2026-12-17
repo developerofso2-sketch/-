@@ -17,6 +17,7 @@ var result := {}
 func run(p_main: Node, p_role: String) -> void:
 	main = p_main
 	role = p_role
+	Game.settings.tilt_calibrated = true
 	Net.snapshot.connect(func(s): snaps += 1; _check_cross(s))
 	Net.events.connect(func(e): evs += e.size())
 	_log("selftest role=" + role)

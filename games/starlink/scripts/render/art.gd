@@ -2,6 +2,7 @@ class_name Art
 ## Vector neon art: ships from ShipDB parts, palettes with hue customisation, glow helpers.
 
 static var _cache := {}   # ship id -> Array of prepared parts
+static var low_quality := false
 
 static func shift(c: Color, hue: float) -> Color:
 	if absf(hue) < 0.001: return c
@@ -48,9 +49,9 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 	if flags & 64 and int(t * 12.0) % 2 == 0: alpha *= 0.55        # spawn invulnerability blink
 	ci.draw_set_transform(pos, ang + PI / 2.0, Vector2(sc, sc))
 	var glow: Color = pal.glow
-	# soft halo
-	for k in 3:
-		ci.draw_circle(Vector2.ZERO, r * (1.25 + k * 0.32), Color(glow, 0.07 * alpha))
+	# soft halo (one cheap disc; skipped on LOW graphics)
+	if not low_quality:
+		ci.draw_circle(Vector2.ZERO, r * 1.55, Color(glow, 0.10 * alpha))
 	# engines
 	for e in def.engines:
 		var p := Vector2(e[0], e[1])
@@ -64,15 +65,16 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 		if hit: c = c.lerp(Color.WHITE, 0.7)
 		c.a *= alpha
 		if e.has("ring"):
-			ci.draw_arc(e.ring[0], e.ring[1], 0, TAU, 28, c, e.ring[2], true)
+			ci.draw_arc(e.ring[0], e.ring[1], 0, TAU, 28, c, e.ring[2])
 		else:
 			if e.ok: ci.draw_colored_polygon(e.pts, c)
-			ci.draw_polyline(e.outline, Color(glow.lerp(Color.WHITE, 0.35), 0.9 * alpha), 1.2, true)
+			# bold flat shapes with a clean light outline (readable against any background)
+			ci.draw_polyline(e.outline, Color(1, 1, 1, 0.92 * alpha), 2.2 if e.c == "body" else 1.4)
 	# fortify shell
 	if flags & 8:
 		var hex := PackedVector2Array()
 		for k in 7: hex.append(Vector2.from_angle(TAU * k / 6.0 + t) * (r + 9.0))
-		ci.draw_polyline(hex, Color(pal.accent, 0.8 * alpha), 3.0, true)
+		ci.draw_polyline(hex, Color(pal.accent, 0.8 * alpha), 3.0)
 	if flags & 16:   # EMP: sparks
 		for k in 4:
 			var a := t * 20.0 + k * 1.7
@@ -83,7 +85,7 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 	if charge > 0.0:
 		var full := charge >= 0.999
 		var cc := Color.WHITE if full and int(t * 14.0) % 2 == 0 else glow
-		ci.draw_arc(Vector2.ZERO, r + 14.0, -PI / 2, -PI / 2 + TAU * charge, 40, Color(cc, 0.95 * alpha), 4.0, true)
+		ci.draw_arc(Vector2.ZERO, r + 14.0, -PI / 2, -PI / 2 + TAU * charge, 40, Color(cc, 0.95 * alpha), 4.0)
 		ci.draw_circle(Vector2(0, -r - 4), 3.0 + 9.0 * charge, Color(glow, 0.35 * alpha))
 		ci.draw_circle(Vector2(0, -r - 4), 1.5 + 4.0 * charge, Color(1, 1, 1, 0.9 * alpha))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

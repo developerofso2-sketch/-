@@ -23,7 +23,7 @@ const PORT := NetProto.PORT
 const PROBE_PORT := NetProto.DISCOVERY_PORT        # host listens for probes here
 const BEACON_PORT := NetProto.DISCOVERY_PORT + 1   # client listens for beacons/replies here
 const RECONNECT_WINDOW := 20.0
-const CONTROL_H := 230.0      # bottom strip of each screen reserved for touch controls
+const CONTROL_H := 150.0      # bottom strip of each screen reserved for the HUD (ultimate bar)
 
 var role := ""                # "", "host", "client"
 var peer: ENetMultiplayerPeer

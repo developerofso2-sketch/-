@@ -4,35 +4,64 @@ class_name Screens
 static func menu(m: Node) -> Control:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var v := UIK.vbox(16)
+	var v := UIK.vbox(18)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 70; v.offset_right = -70; v.offset_top = 150; v.offset_bottom = -60
+	v.offset_left = 54; v.offset_right = -54; v.offset_top = 130; v.offset_bottom = -50
 	root.add_child(v)
-	var t := UIK.title("STARLINK", 112)
-	v.add_child(t)
+	var logo := Logo.new()
+	logo.custom_minimum_size = Vector2(0, 170)
+	v.add_child(logo)
 	v.add_child(UIK.label("TWO PHONES  ·  ONE BATTLEFIELD", 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER, true))
 	var prev := ShipPreview.new()
 	prev.idx = Game.settings.ship
 	prev.hue = Game.hue_for(prev.idx)
-	prev.sc = 2.4
-	prev.custom_minimum_size = Vector2(0, 190)
+	prev.sc = 2.6
+	prev.custom_minimum_size = Vector2(0, 230)
 	v.add_child(prev)
-	v.add_child(UIK.button("START GAME", func(): m.go("play"), 92, UIK.CYAN))
-	v.add_child(UIK.button("LOCAL MULTIPLAYER  ·  2 PHONES", func(): m.go("lan"), 92, UIK.PINK))
-	var row := UIK.hbox()
-	row.add_child(UIK.expand(UIK.button("TRAINING", func(): m.go("match", Screens.local_cfg("training", Game.settings.arena)))))
-	row.add_child(UIK.expand(UIK.button("HANGAR", func(): m.go("hangar"))))
+	v.add_child(UIK.play_button("PLAY", func(): m.go("play"), 128))
+	v.add_child(UIK.button("LOCAL MULTIPLAYER", func(): m.go("lan"), 98, UIK.PINK))
+	var row := UIK.hbox(16)
+	row.add_child(UIK.expand(UIK.button("TRAINING", func(): m.go("match", Screens.local_cfg("training", Game.settings.arena)), 90)))
+	row.add_child(UIK.expand(UIK.button("HANGAR", func(): m.go("hangar"), 90)))
 	v.add_child(row)
-	var row2 := UIK.hbox()
-	row2.add_child(UIK.expand(UIK.button("SHIP COLLECTION", func(): m.go("hangar", {"collection": true}))))
-	row2.add_child(UIK.expand(UIK.button("ACHIEVEMENTS", func(): m.go("achievements"))))
+	var row2 := UIK.hbox(16)
+	row2.add_child(UIK.expand(UIK.button("SHIP COLLECTION", func(): m.go("hangar", {"collection": true}), 84)))
+	row2.add_child(UIK.expand(UIK.button("ACHIEVEMENTS", func(): m.go("achievements"), 84)))
 	v.add_child(row2)
-	var row3 := UIK.hbox()
-	row3.add_child(UIK.expand(UIK.button("SETTINGS", func(): m.go("settings"))))
-	row3.add_child(UIK.expand(UIK.button("CREDITS", func(): m.go("credits"))))
+	var row3 := UIK.hbox(16)
+	row3.add_child(UIK.expand(UIK.button("SETTINGS", func(): m.go("settings"), 84)))
+	row3.add_child(UIK.expand(UIK.button("CREDITS", func(): m.go("credits"), 84)))
 	v.add_child(row3)
-	v.add_child(UIK.label("v" + Sim.VERSION, 20, Color(1, 1, 1, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
 	return root
+
+## STARLINK logotype: heavy letters with a pink->violet gradient stripe and glow
+class Logo extends Control:
+	var t := 0.0
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(dt: float) -> void:
+		t += dt
+		queue_redraw()
+	func _draw() -> void:
+		UIK.theme()
+		var f: Font = UIK.heavy_font
+		var s := "STARLINK"
+		var sz := 104
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		while w > size.x - 10 and sz > 40:
+			sz -= 4
+			w = f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		var p := Vector2((size.x - w) / 2.0, size.y * 0.72)
+		for k in 3:
+			draw_string(f, p + Vector2(0, 10 - k * 3), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, [Color("#2a0b52"), Color("#45106e"), Color("#7a22c9")][k])
+		draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, Color.WHITE)
+		# moving shine across the letters
+		var sx := fposmod(t * 160.0, size.x + 300.0) - 150.0
+		draw_rect(Rect2(sx, p.y - sz * 0.8, 26, sz), Color(1, 1, 1, 0.0))
+		var y := p.y + 22
+		draw_rect(Rect2(p.x, y, w * 0.5, 8), UIK.PINK)
+		draw_rect(Rect2(p.x + w * 0.5, y, w * 0.5, 8), UIK.VIOLET)
+		draw_circle(Vector2(p.x + w * fposmod(t * 0.25, 1.0), y + 4), 7.0, Color.WHITE)
 
 static func local_cfg(mode: String, arena: int, ai := 1) -> Dictionary:
 	var me: int = Game.settings.ship
@@ -109,90 +138,152 @@ static func play(m: Node) -> Control:
 		m.go("match", Screens.local_cfg(state.mode, state.arena, state.ai)), 104, UIK.CYAN))
 	state.refresh = func():
 		for k in mode_btns: mode_btns[k][0].button_pressed = k == state.mode
-		desc.text = mode_btns[state.mode][1]
+		desc.text = Loc.t(mode_btns[state.mode][1])
 		for i in 3: diff_btns[i].button_pressed = i == state.ai
 		var a: Dictionary = ArenaDB.get_arena(state.arena)
 		aname.text = a.name
 		adesc.text = a.desc
-		sl.text = "SHIP:  " + ShipDB.get_ship(Game.settings.ship).name
+		sl.text = Loc.t("SHIP") + ":  " + ShipDB.get_ship(Game.settings.ship).name
 	state.refresh.call()
 	return root
 
 static func settings(m: Node) -> Control:
 	var pg := UIK.page("SETTINGS", m.back)
-	var v: VBoxContainer = pg[1]
-	v.add_child(UIK.label("PILOT NAME", 24, UIK.CYAN, 0, true))
+	var v0: VBoxContainer = pg[1]
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var v := UIK.vbox(14)
+	UIK.expand(v)
+	sc.add_child(v)
+	v0.add_child(sc)
+	# --- controls
+	v.add_child(_section("CONTROLS"))
+	var crow := UIK.hbox(12)
+	var tilt_b := UIK.button("TILT (gyroscope)", func(): pass, 80)
+	var touch_b := UIK.button("TOUCH (joystick)", func(): pass, 80)
+	tilt_b.toggle_mode = true; touch_b.toggle_mode = true
+	tilt_b.button_pressed = Game.settings.control == "tilt"
+	touch_b.button_pressed = Game.settings.control == "touch"
+	tilt_b.pressed.connect(func(): Game.settings.control = "tilt"; tilt_b.button_pressed = true; touch_b.button_pressed = false; Game.save())
+	touch_b.pressed.connect(func(): Game.settings.control = "touch"; tilt_b.button_pressed = false; touch_b.button_pressed = true; Game.save())
+	crow.add_child(UIK.expand(tilt_b)); crow.add_child(UIK.expand(touch_b))
+	v.add_child(crow)
+	if not Tilt.has_sensor() and OS.has_feature("mobile"):
+		v.add_child(UIK.label("This phone has no tilt sensor. Use TOUCH controls.", 22, UIK.PINK))
+	v.add_child(UIK.button("CALIBRATE TILT", func(): m.go("calibrate"), 84, UIK.PINK))
+	v.add_child(_slider("TILT SENSITIVITY", "tilt_sens", 0.4, 2.5, 0.05))
+	v.add_child(_check("INVERT LEFT/RIGHT", "invert_x"))
+	v.add_child(_check("INVERT UP/DOWN", "invert_y"))
+	v.add_child(_check("AUTO FIRE (touch mode)", "autofire"))
+	v.add_child(_check("LEFT-HANDED (touch mode)", "lefty"))
+	# --- sound
+	v.add_child(_section("SOUND EFFECTS"))
+	v.add_child(_slider("MUSIC", "music", 0.0, 1.0, 0.05))
+	v.add_child(_slider("SOUND EFFECTS", "sfx", 0.0, 1.0, 0.05))
+	v.add_child(_check("MUTE ALL SOUND", "mute"))
+	v.add_child(_check("VIBRATION", "vibration"))
+	# --- graphics / language
+	v.add_child(_section("GRAPHICS"))
+	v.add_child(_choice([["HIGH", "high"], ["LOW", "low"]], "quality"))
+	v.add_child(_check("SCREEN SHAKE", "shake"))
+	v.add_child(_section("LANGUAGE"))
+	v.add_child(_choice([["LANGUAGE_AUTO", ""], ["РУССКИЙ", "ru"], ["ENGLISH", "en"]], "lang", func(): m.go("settings", {}, false)))
+	v.add_child(_section("PILOT NAME"))
 	var name := LineEdit.new()
 	name.text = Game.settings.name
 	name.max_length = 16
 	name.custom_minimum_size = Vector2(0, 80)
 	name.text_changed.connect(func(t): Game.settings.name = t if t.strip_edges() != "" else "Pilot"; Game.save())
 	v.add_child(name)
-	for pair in [["music", "MUSIC"], ["sfx", "SOUND EFFECTS"]]:
-		v.add_child(UIK.label(pair[1], 24, UIK.CYAN, 0, true))
-		var s := HSlider.new()
-		s.min_value = 0; s.max_value = 1; s.step = 0.05
-		s.value = Game.settings[pair[0]]
-		s.custom_minimum_size = Vector2(0, 56)
-		var key: String = pair[0]
-		s.value_changed.connect(func(x):
-			Game.settings[key] = x
-			Sfx.refresh_volume()
-			if key == "music" and x > 0: Sfx.music(true)
-			Game.save())
-		s.drag_ended.connect(func(_c): if key == "sfx": Sfx.play("hit"))
-		v.add_child(s)
-	for pair in [["vibration", "VIBRATION"], ["shake", "SCREEN SHAKE"], ["autofire", "AUTO FIRE (no need to hold FIRE)"], ["lefty", "LEFT-HANDED CONTROLS"]]:
-		var key: String = pair[0]
-		var cb := CheckButton.new()
-		cb.text = pair[1]
-		cb.button_pressed = Game.settings.get(key, false)
-		cb.add_theme_font_size_override("font_size", 28)
-		cb.custom_minimum_size = Vector2(0, 70)
-		cb.toggled.connect(func(on):
-			Game.settings[key] = on
-			Sfx.ui("click")
-			if key == "vibration" and on: Game.vibrate(60)
-			Game.save())
-		v.add_child(cb)
 	v.add_child(UIK.spacer(10))
-	v.add_child(UIK.button("ERROR LOG (for bug reports)", func(): m.go("log"), 76))
+	v.add_child(UIK.button("RESET SETTINGS", func():
+		var d := SaveData.defaults()
+		for k in ["control", "tilt_sens", "tilt_dead", "invert_x", "invert_y", "music", "sfx", "mute", "vibration", "quality", "shake", "autofire", "lefty", "lang", "x_offset"]:
+			Game.settings[k] = d[k]
+		Game.save()
+		Sfx.refresh_volume()
+		m.toast(Loc.t("Settings reset"))
+		m.go("settings", {}, false), 80))
+	var ver := UIK.label("STARLINK v" + Sim.VERSION, 20, Color(1, 1, 1, 0.3), HORIZONTAL_ALIGNMENT_CENTER)
+	ver.mouse_filter = Control.MOUSE_FILTER_STOP
+	var taps := {"n": 0}
+	ver.gui_input.connect(func(e):   # hidden: tap the version 5 times for diagnostics
+		if e is InputEventScreenTouch and e.pressed or e is InputEventMouseButton and e.pressed:
+			taps.n += 1
+			if taps.n >= 5: m.go("diag"))
+	v.add_child(ver)
 	return pg[0]
 
-## Shows the end of the previous run's log, so a crash can be screenshotted and reported.
-static func log_view(m: Node) -> Control:
-	var pg := UIK.page("ERROR LOG", m.back)
+static func _section(t: String) -> Control:
+	var l := UIK.label(t, 26, UIK.PINK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	l.custom_minimum_size = Vector2(0, 44)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	return l
+
+static func _slider(t: String, key: String, lo: float, hi: float, step: float) -> Control:
+	var box := UIK.vbox(4)
+	box.add_child(UIK.label(t, 22, UIK.DIM, 0, true))
+	var s := HSlider.new()
+	s.min_value = lo; s.max_value = hi; s.step = step
+	s.value = float(Game.settings.get(key, lo))
+	s.custom_minimum_size = Vector2(0, 56)
+	s.value_changed.connect(func(x):
+		Game.settings[key] = x
+		if key in ["music", "sfx"]: Sfx.refresh_volume()
+		if key == "music" and x > 0.0: Sfx.music("menu"))
+	s.drag_ended.connect(func(_c):
+		Game.save()
+		if key == "sfx": Sfx.play("hit"))
+	box.add_child(s)
+	return box
+
+static func _check(t: String, key: String) -> Control:
+	var cb := CheckButton.new()
+	cb.text = Loc.t(t)
+	cb.button_pressed = bool(Game.settings.get(key, false))
+	cb.add_theme_font_size_override("font_size", 26)
+	cb.custom_minimum_size = Vector2(0, 70)
+	cb.toggled.connect(func(on):
+		Game.settings[key] = on
+		Sfx.ui("click")
+		if key == "vibration" and on: Game.vibrate(60)
+		if key == "mute": Sfx.refresh_volume(); Sfx.music("" if on else "menu")
+		Game.save())
+	return cb
+
+static func _choice(opts: Array, key: String, after: Callable = Callable()) -> Control:
+	var row := UIK.hbox(12)
+	var btns := []
+	for o in opts:
+		var b := UIK.button(o[0], func(): pass, 76)
+		b.toggle_mode = true
+		b.button_pressed = str(Game.settings.get(key, "")) == o[1]
+		btns.append(b)
+		row.add_child(UIK.expand(b))
+	for i in btns.size():
+		var val: String = opts[i][1]
+		btns[i].pressed.connect(func():
+			Game.settings[key] = val
+			for j in btns.size(): btns[j].button_pressed = j == i
+			Game.save()
+			if after.is_valid(): after.call())
+	return row
+
+## hidden diagnostics: previous-run crash log + recent errors, copyable as text
+static func diag_view(m: Node) -> Control:
+	var pg := UIK.page("DIAGNOSTICS", m.back)
 	var v: VBoxContainer = pg[1]
-	var files: Array = []
-	var d := DirAccess.open("user://logs")
-	if d:
-		for f in d.get_files():
-			if f.ends_with(".log"): files.append(f)
-	files.sort()
-	var text := ""
-	# godot.log = this run; the newest other file = the previous run (the one that may have crashed)
-	var prev := ""
-	for f in files:
-		if f != "godot.log": prev = f
-	for f in ([prev] if prev != "" else []) + ["godot.log"]:
-		var body := FileAccess.get_file_as_string("user://logs/" + f)
-		var lines := body.split("\n")
-		var keep := []
-		for l in lines:
-			if l.contains("ERROR") or l.contains("SCRIPT") or l.contains("at:") or l.contains("CrashHandler") or l.contains("signal"):
-				keep.append(l)
-		text += "== %s (%s) ==\n" % [f, "previous run" if f == prev else "this run"]
-		text += "\n".join(keep.slice(maxi(0, keep.size() - 40))) if keep.size() > 0 else "no errors\n"
-		text += "\n\n"
 	var te := TextEdit.new()
-	te.text = text
+	te.text = Diag.report_text()
 	te.editable = false
 	te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	te.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	te.add_theme_font_size_override("font_size", 18)
-	v.add_child(UIK.label("Take a screenshot of this screen and send it to the developer.", 22, UIK.DIM))
+	te.add_theme_font_size_override("font_size", 17)
 	v.add_child(te)
-	v.add_child(UIK.label("Version " + Sim.VERSION + "  ·  " + OS.get_model_name() + "  ·  Android " + OS.get_version(), 20, UIK.DIM))
+	v.add_child(UIK.button("COPY REPORT", func():
+		DisplayServer.clipboard_set(Diag.report_text())
+		m.toast(Loc.t("Copied")), 84, UIK.PINK))
 	return pg[0]
 
 static func credits(m: Node) -> Control:
@@ -213,7 +304,7 @@ static func achievements(m: Node) -> Control:
 	var pg := UIK.page("ACHIEVEMENTS", m.back)
 	var v: VBoxContainer = pg[1]
 	var got: Dictionary = Game.settings.achievements
-	v.add_child(UIK.label("%d / %d unlocked" % [got.size(), Game.ACHIEVEMENTS.size()], 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
+	v.add_child(UIK.label("%d / %d " % [got.size(), Game.ACHIEVEMENTS.size()] + Loc.t("unlocked"), 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
