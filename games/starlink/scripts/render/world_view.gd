@@ -1,0 +1,455 @@
+class_name WorldView
+extends Node2D
+## Draws one view of the shared arena from snapshots. Used by the host, the client and single-device modes.
+## The node's transform is the world->screen transform (Calib). Interpolates ships between snapshots and
+## extrapolates projectiles, spawns particles from events, shakes, and applies darkness / cloak per viewer.
+
+signal sound(name: String, pitch: float, vol: float)
+signal vibrate(ms: int)
+
+var viewer_team := 0
+var interpolate := false
+var base_xform := Transform2D.IDENTITY
+var screen_size := Vector2(720, 1280)
+var two_screen := false          # true = this device shows only its own half
+
+var prev := {}                   # decoded snapshot
+var cur := {}
+var prev_t := 0.0
+var cur_t := 0.0
+var now := 0.0
+var hh := 620.0
+var arena := 0
+var stars: Array = []
+var blobs: Array = []
+var rocks: Dictionary = {}
+var particles: Array = []        # [pos, vel, life, max_life, color, size, kind]
+var rings: Array = []            # [pos, r, grow, life, max_life, color, width]
+var shake := 0.0
+var flash := 0.0
+var flash_col := Color.WHITE
+var my_ship_id := -1
+
+const MAX_PARTICLES := 700
+
+func setup(p_viewer_team: int, p_interp: bool, p_arena: int, p_hh: float) -> void:
+	viewer_team = p_viewer_team
+	interpolate = p_interp
+	arena = p_arena
+	hh = p_hh
+	_make_background()
+
+func set_view(xf: Transform2D, screen: Vector2, p_two_screen: bool) -> void:
+	base_xform = xf
+	screen_size = screen
+	two_screen = p_two_screen
+	transform = xf
+
+# ---------------------------------------------------------------- snapshots
+static func decode(s: Dictionary) -> Dictionary:
+	var ships := {}
+	for a in s.sh:
+		ships[int(a[0])] = {"id": int(a[0]), "idx": int(a[1]), "team": int(a[2]), "pos": Vector2(a[3], a[4]), "ang": float(a[5]),
+			"hp": float(a[6]), "mhp": float(a[7]), "en": float(a[8]), "men": float(a[9]), "ch": float(a[10]), "fl": int(a[11]),
+			"cd": float(a[12]), "alive": bool(a[13]), "hue": float(a[14]), "decoy": int(a[15])}
+	var projs := {}
+	var pr: PackedFloat32Array = s.pr
+	for i in range(0, pr.size() - 8, 9):
+		var code := int(pr[i + 8])
+		projs[int(pr[i])] = {"pos": Vector2(pr[i + 1], pr[i + 2]), "vel": Vector2(pr[i + 3], pr[i + 4]), "r": pr[i + 5],
+			"team": int(pr[i + 6]), "col": int(pr[i + 7]), "kind": Sim.PROJ_KINDS[code % 100], "ult": code >= 100}
+	var out := s.duplicate()
+	out.ships = ships
+	out.projs = projs
+	return out
+
+func push(snap: Dictionary) -> void:
+	var d := decode(snap)
+	if cur.is_empty() or not interpolate:
+		prev = d
+		prev_t = now
+	else:
+		prev = cur
+		prev_t = cur_t
+	cur = d
+	cur_t = now
+	if absf(float(d.hh) - hh) > 0.5 or int(d.ar) != arena:
+		hh = float(d.hh); arena = int(d.ar)
+		_make_background()
+
+func my_ship() -> Dictionary:
+	if cur.is_empty(): return {}
+	for s in cur.ships.values():
+		if s.team == viewer_team and s.decoy < 0 and s.idx >= 0:
+			return s
+	return {}
+
+func enemy_ship() -> Dictionary:
+	if cur.is_empty(): return {}
+	for s in cur.ships.values():
+		if s.team != viewer_team and s.team < 2 and s.decoy < 0:
+			return s
+	return {}
+
+# ---------------------------------------------------------------- events -> particles / sound
+func handle_events(evs: Array) -> void:
+	var me := my_ship()
+	for e in evs:
+		match e.e:
+			"fire":
+				var s := _ship(int(e.s))
+				if not s.is_empty() and s.idx >= 0:
+					_burst(Vector2(e.x, e.y) + Vector2.from_angle(s.ang) * 20.0, Art.palette(s.idx, s.hue).glow, 3, 120.0, 0.18, 2.0)
+				if not s.is_empty() and s.team < 2 and s.decoy < 0:
+					sound.emit("fire_" + str(e.k), 1.0 + randf_range(-0.05, 0.05), 0.55 if s.team == viewer_team else 0.35)
+			"hit":
+				var s := _ship(int(e.s))
+				var col := Color.WHITE
+				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
+				_burst(Vector2(e.x, e.y), col, 6, 220.0, 0.35, 2.5)
+				if not me.is_empty() and int(e.s) == me.id:
+					shake = minf(shake + 0.25, 1.0)
+					flash = 0.25; flash_col = Color(1, 0.2, 0.2)
+					vibrate.emit(25)
+					sound.emit("hurt", 1.0, 0.8)
+				else:
+					sound.emit("hit", randf_range(0.9, 1.15), 0.5)
+			"boom":
+				var s := _ship(int(e.s))
+				var col := Color(1, 0.6, 0.2)
+				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
+				var big: bool = e.big
+				_burst(Vector2(e.x, e.y), col, 60 if big else 18, 420.0 if big else 260.0, 1.2 if big else 0.6, 4.0 if big else 3.0)
+				_burst(Vector2(e.x, e.y), Color.WHITE, 20 if big else 6, 600.0, 0.5, 2.0)
+				rings.append([Vector2(e.x, e.y), 10.0, 520.0 if big else 260.0, 0.6, 0.6, col, 5.0])
+				shake = minf(shake + (0.8 if big else 0.2), 1.0)
+				sound.emit("explode_big" if big else "explode", 1.0, 1.0 if big else 0.6)
+				if big: vibrate.emit(120)
+			"spark", "reflect", "bounce":
+				_burst(Vector2(e.x, e.y), Color(0.7, 0.9, 1), 5, 200.0, 0.25, 2.0)
+				if e.e != "bounce": sound.emit("deflect", randf_range(0.9, 1.2), 0.45)
+			"ult":
+				var s := _ship(int(e.s))
+				var col := Color.WHITE
+				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
+				var p: float = e.p
+				rings.append([Vector2(e.x, e.y), 20.0, 700.0 * p, 0.5, 0.5, col, 8.0 * p])
+				_burst(Vector2(e.x, e.y), col, int(30 * p), 380.0, 0.7, 3.5)
+				shake = minf(shake + 0.35 * p, 1.0)
+				flash = 0.18 * p; flash_col = col
+				sound.emit("ult_" + str(e.u), 1.0, 1.0)
+				if not s.is_empty() and s.team == viewer_team: vibrate.emit(60)
+			"charge":
+				sound.emit("charge", 1.0, 0.7)
+			"fizzle":
+				sound.emit("fizzle", 1.0, 0.6)
+			"go":
+				sound.emit("go", 1.0, 0.9)
+			"round_over":
+				sound.emit("round", 1.0, 0.9)
+			"wave":
+				sound.emit("wave", 1.0, 0.8)
+			"chaos":
+				flash = 0.3; flash_col = Color(1, 0.3, 0.9)
+				sound.emit("chaos", 1.0, 0.8)
+
+func _ship(id: int) -> Dictionary:
+	if cur.is_empty(): return {}
+	return cur.ships.get(id, {})
+
+func _burst(at: Vector2, col: Color, n: int, spd: float, life: float, size: float) -> void:
+	for i in n:
+		if particles.size() >= MAX_PARTICLES: particles.pop_front()
+		var v := Vector2.from_angle(randf() * TAU) * spd * randf_range(0.2, 1.0)
+		var l := life * randf_range(0.5, 1.0)
+		particles.append([at, v, l, l, col, size * randf_range(0.6, 1.3)])
+
+# ---------------------------------------------------------------- update
+func _process(dt: float) -> void:
+	now += dt
+	for p in particles:
+		p[0] += p[1] * dt
+		p[1] *= 0.93
+		p[2] -= dt
+	particles = particles.filter(func(p): return p[2] > 0.0)
+	for r in rings:
+		r[1] += r[2] * dt
+		r[3] -= dt
+	rings = rings.filter(func(r): return r[3] > 0.0)
+	shake = maxf(0.0, shake - dt * 1.8)
+	flash = maxf(0.0, flash - dt)
+	var xf := base_xform
+	if shake > 0.0 and Game.settings.get("shake", true):
+		var amt := shake * shake * 14.0
+		xf.origin += Vector2(randf_range(-amt, amt), randf_range(-amt, amt))
+	transform = xf
+	queue_redraw()
+
+# ---------------------------------------------------------------- background
+func _make_background() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1000 + arena
+	stars.clear(); blobs.clear()
+	var h := hh * 2.0
+	var n := 70 if arena == 5 else 160
+	for i in n:
+		stars.append([Vector2(rng.randf_range(-60, Sim.W + 60), rng.randf_range(-60, h + 60)), rng.randf_range(0.5, 2.0), rng.randf_range(0.2, 1.0), rng.randf() * TAU])
+	var a: Dictionary = ArenaDB.get_arena(arena)
+	var nb := 9 if arena == 1 else 4
+	for i in nb:
+		blobs.append([Vector2(rng.randf_range(0, Sim.W), rng.randf_range(0, h)), rng.randf_range(120, 300), a.a if i % 2 == 0 else a.b, rng.randf_range(0.04, 0.12)])
+	rocks.clear()
+
+func _rock_poly(o: Dictionary) -> PackedVector2Array:
+	var key := "%d_%d" % [int(o.x), int(o.y)]
+	if rocks.has(key): return rocks[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var pts := PackedVector2Array()
+	for k in 11:
+		pts.append(Vector2(o.x, o.y) + Vector2.from_angle(TAU * k / 11.0) * float(o.r) * rng.randf_range(0.82, 1.08))
+	rocks[key] = pts
+	return pts
+
+func _draw() -> void:
+	var a: Dictionary = ArenaDB.get_arena(arena)
+	var h := hh * 2.0
+	var world_rect := Rect2(-400, -400, Sim.W + 800, h + 800)
+	draw_rect(world_rect, a.bg)
+	for b in blobs:
+		for k in 4:
+			draw_circle(b[0], b[1] * (1.0 - k * 0.22), Color(b[2], b[3] * 0.5))
+	for s in stars:
+		var tw: float = 0.55 + 0.45 * sin(now * 1.7 + s[3])
+		var p: Vector2 = s[0] + Vector2(0, fposmod(now * 6.0 * s[1], 1.0))
+		draw_circle(p, s[1], Color(1, 1, 1, s[2] * tw))
+	if arena == 3:   # planet in the middle bends shots
+		var c := Vector2(Sim.W / 2.0, hh)
+		for k in 6: draw_circle(c, 120.0 + k * 22.0, Color(a.b, 0.05))
+		draw_circle(c, 95.0, Color(a.a, 1.0))
+		draw_arc(c, 95.0, 0, TAU, 48, Color(a.b, 0.9), 3.0, true)
+		draw_arc(c, 150.0, 0, TAU, 64, Color(a.b, 0.25), 2.0, true)
+	# arena edge and the centre gate
+	draw_rect(Rect2(0, 0, Sim.W, h), Color(a.b, 0.35), false, 2.0)
+	var gate := Color(a.b, 0.25 + 0.15 * sin(now * 3.0))
+	draw_line(Vector2(0, hh), Vector2(Sim.W, hh), gate, 3.0)
+	for k in 12:
+		var x := fposmod(now * 60.0 + k * 60.0, Sim.W)
+		draw_line(Vector2(x, hh - 3), Vector2(x + 18, hh - 3), Color(a.b, 0.35), 2.0)
+	# obstacles
+	if not cur.is_empty():
+		for o in cur.ob:
+			if o.get("wall", false):
+				var r := Rect2(o.x - o.w / 2.0, o.y - o.h / 2.0, o.w, o.h)
+				draw_rect(r, Color(a.a, 1.0))
+				draw_rect(r, Color(a.b, 0.9), false, 2.0)
+				for k in int(o.w / 24.0):
+					draw_line(Vector2(r.position.x + 12 + k * 24, r.position.y + 4), Vector2(r.position.x + 12 + k * 24, r.end.y - 4), Color(a.b, 0.25), 1.0)
+			else:
+				var pts := _rock_poly(o)
+				draw_colored_polygon(pts, Color(a.a, 1.0))
+				var cl := pts.duplicate(); cl.append(pts[0])
+				draw_polyline(cl, Color(a.b, 0.8), 2.0, true)
+	if cur.is_empty(): return
+	var alpha := 1.0
+	if interpolate:
+		alpha = clampf((now - cur_t) / maxf(0.016, cur_t - prev_t), 0.0, 1.0)
+	_draw_zones(cur.zs)
+	_draw_projs(alpha)
+	_draw_ships(alpha)
+	for r in rings:
+		var f: float = r[3] / r[4]
+		draw_arc(r[0], r[1], 0, TAU, 48, Color(r[5], f * 0.8), r[6] * f + 1.0, true)
+	for p in particles:
+		var f: float = p[2] / p[3]
+		draw_circle(p[0], p[5] * (0.4 + f), Color(p[4], f))
+	_draw_overlays()
+
+func _zone_col(z: Array) -> Color:
+	var idx := int(z[9])
+	return Art.palette(idx, 0.0).glow
+
+func _draw_zones(zs: Array) -> void:
+	for z in zs:
+		var k: String = Sim.ZONE_KINDS[int(z[0])] if int(z[0]) >= 0 else ""
+		var c := Vector2(z[1], z[2])
+		var r := float(z[3])
+		var t := float(z[4])
+		var dur := maxf(0.001, float(z[5]))
+		var life := t / dur
+		var col := _zone_col(z)
+		var mine := int(z[6]) == viewer_team
+		match k:
+			"beam":
+				var d := Vector2.from_angle(float(z[7]))
+				var end := c + d * 2600.0
+				draw_line(c, end, Color(col, 0.25), r * 2.4)
+				draw_line(c, end, Color(col, 0.7), r * 1.2)
+				draw_line(c, end, Color(1, 1, 1, 0.9), r * 0.4)
+			"sweep":
+				for ang in [float(z[7]), float(z[8])]:
+					var end := c + Vector2.from_angle(ang) * 2600.0
+					draw_line(c, end, Color(col, 0.35), r * 2.0)
+					draw_line(c, end, Color(1, 1, 1, 0.85), r * 0.5)
+			"rail":
+				var end := Vector2(z[7], z[8])
+				draw_line(c, end, Color(col, 0.4 * life), 26.0 * life)
+				draw_line(c, end, Color(1, 1, 1, life), 6.0 * life)
+			"chain":
+				var end := Vector2(z[7], z[8])
+				var pts := PackedVector2Array([c])
+				for i in range(1, 8):
+					pts.append(c.lerp(end, i / 8.0) + Vector2(randf_range(-12, 12), randf_range(-12, 12)))
+				pts.append(end)
+				draw_polyline(pts, Color(col, life), 4.0)
+				draw_polyline(pts, Color(1, 1, 1, life), 1.5)
+			"barrier":
+				var a := float(z[7])
+				var front := c + Vector2.from_angle(a) * 46.0
+				var side := Vector2.from_angle(a + PI / 2) * r * 0.75
+				draw_line(front - side, front + side, Color(col, 0.35), 16.0)
+				draw_line(front - side, front + side, Color(col, 0.9), 5.0)
+				draw_line(front - side, front + side, Color(1, 1, 1, 0.8), 1.5)
+			"sat":
+				for i in 3:
+					var sp := c + Vector2.from_angle(float(z[7]) + TAU * i / 3.0) * r
+					draw_circle(sp, 13.0, Color(col, 0.3))
+					draw_circle(sp, 7.0, col)
+					draw_circle(sp, 3.0, Color.WHITE)
+				draw_arc(c, r, 0, TAU, 40, Color(col, 0.2), 1.5)
+			"well":
+				for i in 4:
+					var rr := r * fposmod(1.0 - now * 0.8 - i * 0.25, 1.0)
+					draw_arc(c, rr, 0, TAU, 32, Color(col, 0.5), 2.0)
+				draw_circle(c, 14.0, Color(0, 0, 0))
+				draw_arc(c, 14.0, 0, TAU, 24, col, 3.0)
+			"hole":
+				draw_circle(c, r * 1.4, Color(col, 0.1))
+				for i in 5:
+					var a := now * 4.0 + i * TAU / 5.0
+					draw_arc(c, r * (0.5 + 0.1 * i), a, a + 2.0, 20, Color(col, 0.6), 3.0)
+				draw_circle(c, r * 0.45, Color(0, 0, 0))
+				draw_arc(c, r * 0.45, 0, TAU, 32, Color(1, 1, 1, 0.8), 2.0)
+			"cloud":
+				for i in 6:
+					var o := Vector2.from_angle(i * 1.1 + now * 0.3) * r * 0.35
+					draw_circle(c + o, r * 0.7, Color(col, 0.07))
+				draw_arc(c, r, 0, TAU, 40, Color(col, 0.35), 2.0)
+			"turret":
+				draw_circle(c, 14.0, Color(col, 0.35))
+				draw_rect(Rect2(c - Vector2(8, 8), Vector2(16, 16)), col)
+				draw_line(c, c + Vector2.from_angle(float(z[7])) * 20.0, Color.WHITE, 3.0)
+			"ring":
+				draw_arc(c, r, 0, TAU, 64, Color(col, life), 10.0 * life + 2.0, true)
+			"emp":
+				draw_arc(c, r, 0, TAU, 64, Color(0.6, 0.9, 1.0, life), 6.0, true)
+				draw_arc(c, r * 0.9, 0, TAU, 64, Color(1, 1, 1, life * 0.5), 2.0, true)
+			"helix":
+				pass
+			"dark":
+				if mine:
+					draw_arc(c, 40.0 + 10.0 * sin(now * 6.0), 0, TAU, 32, Color(col, 0.5), 2.0)
+
+func _draw_projs(alpha: float) -> void:
+	var dt := clampf(now - cur_t, 0.0, 0.1) if interpolate else 0.0
+	for id in cur.projs:
+		var p: Dictionary = cur.projs[id]
+		var pos: Vector2 = p.pos + p.vel * dt
+		var col: Color = Art.palette(p.col, 0.0).glow
+		var r: float = p.r
+		var sp: float = p.vel.length()
+		var dir: Vector2 = p.vel / sp if sp > 1.0 else Vector2.UP
+		var tail := pos - dir * minf(sp * 0.05, 46.0)
+		if p.ult: draw_circle(pos, r * 3.0, Color(col, 0.18))
+		match p.kind:
+			"needle", "laser":
+				draw_line(pos - dir * minf(sp * 0.07, 60.0), pos, Color(col, 0.5), r * 1.6)
+				draw_line(pos - dir * minf(sp * 0.05, 40.0), pos, Color.WHITE, maxf(1.5, r * 0.6))
+			"rail":
+				draw_line(pos - dir * 80.0, pos, Color(col, 0.5), r * 2.0)
+				draw_line(pos - dir * 70.0, pos, Color.WHITE, r * 0.8)
+			"wave":
+				var n := dir.orthogonal()
+				draw_line(tail, pos, Color(col, 0.25), r * 2.0)
+				var arc := PackedVector2Array()
+				for i in 9:
+					var f := (i / 8.0 - 0.5) * 2.0
+					arc.append(pos + n * f * r * 2.2 - dir * f * f * r * 0.9)
+				draw_polyline(arc, col, 3.0, true)
+				draw_polyline(arc, Color(1, 1, 1, 0.7), 1.2, true)
+			"missile":
+				draw_line(tail - dir * 20.0, pos, Color(0.8, 0.8, 0.9, 0.25), 4.0)
+				var n := dir.orthogonal()
+				draw_colored_polygon(PackedVector2Array([pos + dir * r * 1.8, pos - dir * r + n * r, pos - dir * r - n * r]), col)
+				draw_circle(pos - dir * r * 1.2, r * 0.7, Color(1, 0.8, 0.4))
+			"blade":
+				var a := now * 18.0 + float(id)
+				for i in 3:
+					var v := Vector2.from_angle(a + TAU * i / 3.0) * r * 1.6
+					draw_colored_polygon(PackedVector2Array([pos + v, pos + v.rotated(2.4) * 0.35, pos + v.rotated(-2.4) * 0.35]), col)
+				draw_circle(pos, r * 0.4, Color.WHITE)
+			"heavy", "orb":
+				draw_line(tail, pos, Color(col, 0.3), r * 1.5)
+				draw_circle(pos, r * 1.6, Color(col, 0.3))
+				draw_circle(pos, r, col)
+				draw_circle(pos, r * 0.5, Color.WHITE)
+			"frag":
+				draw_rect(Rect2(pos - Vector2(r, r), Vector2(r, r) * 2.0), col)
+			"helix":
+				draw_colored_polygon(PackedVector2Array([pos + dir * r * 1.6, pos + dir.orthogonal() * r, pos - dir * r * 1.6, pos - dir.orthogonal() * r]), col)
+				draw_circle(pos, r * 0.4, Color.WHITE)
+			"meteor":
+				draw_line(pos - dir * 40.0, pos, Color(1, 0.5, 0.1, 0.4), r * 1.4)
+				draw_circle(pos, r, Color(0.45, 0.32, 0.22))
+				draw_arc(pos, r, 0, TAU, 16, Color(1, 0.6, 0.2), 2.0)
+			_:
+				draw_line(tail, pos, Color(col, 0.35), r * 1.8)
+				draw_line(pos - dir * minf(sp * 0.025, 20.0), pos, col, r * 1.1)
+				draw_circle(pos, r * 0.75, Color.WHITE)
+
+func _draw_ships(alpha: float) -> void:
+	for id in cur.ships:
+		var s: Dictionary = cur.ships[id]
+		if not s.alive: continue
+		var pos: Vector2 = s.pos
+		var ang: float = s.ang
+		if interpolate and prev.ships.has(id):
+			var ps: Dictionary = prev.ships[id]
+			if ps.pos.distance_to(pos) < 200.0:
+				pos = ps.pos.lerp(s.pos, alpha)
+				ang = lerp_angle(ps.ang, s.ang, alpha)
+		var a := 1.0
+		if s.fl & 4:   # cloak
+			a = 0.4 if s.team == viewer_team else 0.05 + 0.05 * sin(now * 9.0)
+		if s.decoy >= 0: a *= 0.92
+		var sc := 1.0
+		if cur.get("cm", "") == "giant" and s.team < 2: sc = 1.6
+		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a)
+		# small health bar over enemies and drones
+		if s.team != viewer_team and a > 0.3:
+			var r: float = Art.def_for(s.idx).stats.radius
+			var w := 36.0
+			var f: float = clampf(s.hp / maxf(1.0, s.mhp), 0.0, 1.0)
+			var up := Vector2(0, -1) if viewer_team == 0 else Vector2(0, 1)
+			var bp := pos + up * (r + 16.0) - Vector2(w / 2.0, 2.0)
+			if s.mhp < 5000:
+				draw_rect(Rect2(bp, Vector2(w, 4)), Color(0, 0, 0, 0.6))
+				draw_rect(Rect2(bp, Vector2(w * f, 4)), Color(1, 0.3, 0.35) if s.team == 2 else Art.palette(s.idx, s.hue).glow)
+
+func _draw_overlays() -> void:
+	var me := my_ship()
+	var big := Rect2(-2000, -2000, Sim.W + 4000, hh * 2.0 + 4000)
+	if not me.is_empty() and me.fl & 512:
+		# darkness: only a small circle of light around the own ship
+		var c: Vector2 = me.pos
+		var r := 150.0
+		draw_rect(Rect2(big.position, Vector2(big.size.x, c.y - r - big.position.y)), Color(0, 0, 0, 0.94))
+		draw_rect(Rect2(Vector2(big.position.x, c.y + r), Vector2(big.size.x, big.end.y - c.y - r)), Color(0, 0, 0, 0.94))
+		draw_rect(Rect2(Vector2(big.position.x, c.y - r), Vector2(c.x - r - big.position.x, r * 2)), Color(0, 0, 0, 0.94))
+		draw_rect(Rect2(Vector2(c.x + r, c.y - r), Vector2(big.end.x - c.x - r, r * 2)), Color(0, 0, 0, 0.94))
+		var ring := PackedVector2Array()
+		for k in 33: ring.append(c + Vector2.from_angle(TAU * k / 32.0) * r * 1.42)
+		for k in 6:
+			draw_polyline(ring, Color(0, 0, 0, 0.94), r * 0.85 - k * 10.0)
+	if flash > 0.0:
+		draw_rect(big, Color(flash_col, flash * 0.5))

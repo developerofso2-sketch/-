@@ -7,7 +7,7 @@ static func defaults() -> Dictionary:
 	var hue := []
 	for i in ShipDB.count(): hue.append(0.0)
 	return {"v": VERSION, "name": "Pilot", "ship": 0, "arena": 0, "hue": hue, "music": 0.7, "sfx": 0.9, "vibration": true,
-		"x_offset": 0.0, "last_ip": "", "wins": 0, "losses": 0, "best_wave": 0, "achievements": {}, "played": {}, "lefty": false}
+		"x_offset": 0.0, "last_ip": "", "wins": 0, "losses": 0, "best_wave": 0, "achievements": {}, "played": {}, "lefty": false, "stats": {}, "shake": true, "autofire": false, "streak": 0, "lang": "en"}
 
 static func read(path: String) -> Dictionary:
 	var d := defaults()

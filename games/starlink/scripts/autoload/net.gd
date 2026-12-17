@@ -1,1 +1,508 @@
 extends Node
+## LAN multiplayer for two phones. Host-authoritative over ENet.
+## Discovery: the host broadcasts a beacon AND answers unicast probes; the client listens for beacons
+## and also probes its whole /24 subnet (works on networks/phones that filter broadcast).
+## Fallback: manual IP entry. No servers, no accounts, no internet needed.
+
+signal status(text: String)
+signal hosts_changed(list: Array)
+signal lobby_changed(lobby: Dictionary)
+signal connected()
+signal rejected(reason: String)
+signal peer_lost(reason: String)
+signal peer_back()
+signal match_start(cfg: Dictionary)
+signal snapshot(snap: Dictionary)
+signal events(evs: Array)
+signal input_received(inp: Dictionary)
+signal rematch_changed(host_wants: bool, client_wants: bool)
+signal remote_paused(paused: bool)
+signal calib_state(host_ready: bool, client_ready: bool)
+
+const PORT := NetProto.PORT
+const PROBE_PORT := NetProto.DISCOVERY_PORT        # host listens for probes here
+const BEACON_PORT := NetProto.DISCOVERY_PORT + 1   # client listens for beacons/replies here
+const RECONNECT_WINDOW := 20.0
+const CONTROL_H := 230.0      # bottom strip of each screen reserved for touch controls
+
+var role := ""                # "", "host", "client"
+var peer: ENetMultiplayerPeer
+var client_id := 0            # host side: the connected client's peer id
+var lobby := {}
+var hosts := {}               # ip -> {name, v, port, seen}
+var rtt_ms := 0.0
+var last_ip := ""
+var in_match := false
+var remote_lost := false
+var lost_t := 0.0
+var rematch := [false, false]
+var screen_info := {}         # remote phone's screen metrics
+var calib := [false, false]
+var test_version := ""        # self-test only: pretend to be another version
+
+var _udp_host: PacketPeerUDP  # host: probe listener + beacon sender
+var _udp_client: PacketPeerUDP
+var _beacon_t := 0.0
+var _probe_t := 0.0
+var _ping_t := 0.0
+var _reconnect_t := 0.0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_on_failed)
+	multiplayer.server_disconnected.connect(_on_server_gone)
+
+# ---------------------------------------------------------------- addresses
+static func local_ipv4() -> Array:
+	var out := []
+	for a in IP.get_local_addresses():
+		if a.contains(":") or a.begins_with("127.") or a.begins_with("169.254."): continue
+		if a.begins_with("192.168.") or a.begins_with("10.") or _is_172(a):
+			out.append(a)
+	return out
+
+static func _is_172(a: String) -> bool:
+	if not a.begins_with("172."): return false
+	var b := int(a.split(".")[1])
+	return b >= 16 and b <= 31
+
+func my_ip() -> String:
+	var ips := local_ipv4()
+	# prefer typical Wi-Fi / hotspot ranges
+	for ip in ips:
+		if ip.begins_with("192.168."): return ip
+	return ips[0] if ips.size() > 0 else "?"
+
+# ---------------------------------------------------------------- host
+func host(name: String) -> String:
+	stop()
+	peer = ENetMultiplayerPeer.new()
+	var err := peer.create_server(PORT, 1)
+	if err != OK:
+		return "Could not open port %d (error %d). Close other copies of the game and try again." % [PORT, err]
+	multiplayer.multiplayer_peer = peer
+	role = "host"
+	lobby = {"host": _me(name), "client": {}, "mode": "duel", "arena": 0, "state": "waiting"}
+	_udp_host = PacketPeerUDP.new()
+	_udp_host.set_broadcast_enabled(true)
+	var e2 := _udp_host.bind(PROBE_PORT)
+	if e2 != OK: push_warning("probe port busy: %d" % e2)
+	status.emit("Waiting for a player…")
+	lobby_changed.emit(lobby)
+	return ""
+
+func _me(name: String) -> Dictionary:
+	var ship: int = Game.settings.ship
+	return {"name": name, "ship": ship, "hue": Game.hue_for(ship), "ready": false}
+
+func set_mode_arena(mode: String, arena: int) -> void:
+	if role != "host": return
+	lobby.mode = mode
+	lobby.arena = arena
+	_push_lobby()
+
+# ---------------------------------------------------------------- client / discovery
+func start_discovery() -> void:
+	if _udp_client != null: return
+	hosts.clear()
+	_udp_client = PacketPeerUDP.new()
+	_udp_client.set_broadcast_enabled(true)
+	if _udp_client.bind(BEACON_PORT) != OK:
+		_udp_client.bind(0)   # port busy (same device): still works for probe replies
+	_probe_t = 0.0
+
+func stop_discovery() -> void:
+	if _udp_client != null:
+		_udp_client.close()
+		_udp_client = null
+
+func join(ip: String, name: String) -> String:
+	ip = ip.strip_edges()
+	if not ip.is_valid_ip_address():
+		return "That is not an IP address. It looks like 192.168.1.23."
+	stop_discovery()
+	if peer != null: peer.close()
+	peer = ENetMultiplayerPeer.new()
+	var err := peer.create_client(ip, PORT)
+	if err != OK:
+		return "Could not start connection (error %d)." % err
+	multiplayer.multiplayer_peer = peer
+	role = "client"
+	last_ip = ip
+	Game.settings.last_ip = ip
+	Game.settings.name = name
+	Game.save()
+	lobby = {"client": _me(name)}
+	status.emit("Connecting to %s…" % ip)
+	return ""
+
+func stop() -> void:
+	stop_discovery()
+	if _udp_host != null:
+		_udp_host.close(); _udp_host = null
+	if peer != null:
+		peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	peer = null
+	role = ""
+	client_id = 0
+	in_match = false
+	remote_lost = false
+	rematch = [false, false]
+
+func connected_peer() -> bool:
+	return role == "host" and client_id != 0 or role == "client" and peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+# ---------------------------------------------------------------- process
+func _process(dt: float) -> void:
+	if role == "host" and _udp_host != null:
+		while _udp_host.get_available_packet_count() > 0:
+			var pkt := _udp_host.get_packet()
+			var ip := _udp_host.get_packet_ip()
+			var port := _udp_host.get_packet_port()
+			if pkt.get_string_from_utf8().begins_with("STARLINK?") and client_id == 0:
+				_udp_host.set_dest_address(ip, port)
+				_udp_host.put_packet(NetProto.beacon(lobby.host.name, PORT))
+		_beacon_t -= dt
+		if _beacon_t <= 0.0 and client_id == 0:
+			_beacon_t = 0.5
+			var b := NetProto.beacon(lobby.host.name, PORT)
+			for target in _broadcast_targets():
+				_udp_host.set_dest_address(target, BEACON_PORT)
+				_udp_host.put_packet(b)
+	if _udp_client != null:
+		while _udp_client.get_available_packet_count() > 0:
+			var pkt := _udp_client.get_packet()
+			var ip := _udp_client.get_packet_ip()
+			var info := NetProto.parse_beacon(pkt)
+			if info.is_empty(): continue
+			if not info.is_empty():
+				info.seen = Time.get_ticks_msec()
+				var fresh := not hosts.has(ip)
+				hosts[ip] = info
+				if fresh: _emit_hosts()
+		_probe_t -= dt
+		if _probe_t <= 0.0:
+			_probe_t = 2.0
+			_probe_subnets()
+		var now := Time.get_ticks_msec()
+		var gone := []
+		for ip in hosts:
+			if now - int(hosts[ip].seen) > 6000: gone.append(ip)
+		for ip in gone: hosts.erase(ip)
+		if gone.size() > 0: _emit_hosts()
+	if connected_peer() and in_match:
+		_ping_t -= dt
+		if _ping_t <= 0.0:
+			_ping_t = 1.0
+			if _client_alive(): _ping.rpc_id(client_id, Time.get_ticks_msec())
+	if remote_lost:
+		lost_t += dt
+		if role == "client":
+			_reconnect_t -= dt
+			if _reconnect_t <= 0.0 and lost_t < RECONNECT_WINDOW:
+				_reconnect_t = 2.5
+				_try_reconnect()
+
+func _emit_hosts() -> void:
+	var list := []
+	for ip in hosts:
+		var h: Dictionary = hosts[ip]
+		list.append({"ip": ip, "name": h.name, "v": h.v, "ok": h.v == Sim.VERSION})
+	hosts_changed.emit(list)
+
+func _broadcast_targets() -> Array:
+	var out := ["255.255.255.255"]
+	for ip in local_ipv4():
+		var p: PackedStringArray = ip.split(".")
+		out.append("%s.%s.%s.255" % [p[0], p[1], p[2]])
+	return out
+
+func _probe_subnets() -> void:
+	var msg := ("STARLINK?" + Sim.VERSION).to_utf8_buffer()
+	for ip in local_ipv4():
+		var p: PackedStringArray = ip.split(".")
+		for i in range(1, 255):
+			_udp_client.set_dest_address("%s.%s.%s.%d" % [p[0], p[1], p[2], i], PROBE_PORT)
+			_udp_client.put_packet(msg)
+	# always probe localhost too (same-device testing)
+	_udp_client.set_dest_address("127.0.0.1", PROBE_PORT)
+	_udp_client.put_packet(msg)
+
+# ---------------------------------------------------------------- connection events
+func _on_peer_connected(id: int) -> void:
+	if role != "host": return
+	if client_id != 0 and id != client_id and not remote_lost:
+		peer.disconnect_peer(id)   # only one opponent
+		return
+	_set_timeout(id)
+
+func _set_timeout(id: int) -> void:
+	if peer == null: return
+	var p := peer.get_peer(id)
+	if p != null: p.set_timeout(32, 3000, 6000)
+
+func _on_peer_disconnected(id: int) -> void:
+	if role == "host" and id == client_id:
+		if in_match:
+			remote_lost = true
+			lost_t = 0.0
+			peer_lost.emit("The other phone lost the connection. Waiting for it to come back…")
+		else:
+			client_id = 0
+			lobby.client = {}
+			lobby.state = "waiting"
+			_push_lobby()
+			Sfx.play("disconnect")
+			status.emit("Player left. Waiting for a player…")
+
+func _on_connected() -> void:
+	_set_timeout(1)
+	var vp := get_viewport().get_visible_rect().size
+	var h := NetProto.hello(lobby.client.get("name", "Pilot"), Game.settings.ship, Game.hue_for(Game.settings.ship), Vector2i(vp), Game.canvas_dpi())
+	if test_version != "": h.v = test_version
+	_c_hello.rpc_id(1, h)
+	status.emit("Connected. Checking versions…")
+
+func _on_failed() -> void:
+	if remote_lost: return
+	status.emit("Could not reach the host. Same Wi-Fi? Is the host screen open?")
+	rejected.emit("Could not reach %s. Check that both phones are on the same Wi-Fi or hotspot, and that the host is waiting." % last_ip)
+	role = ""
+
+func _on_server_gone() -> void:
+	if in_match:
+		remote_lost = true
+		lost_t = 0.0
+		_reconnect_t = 1.0
+		peer_lost.emit("Lost the host. Reconnecting…")
+	else:
+		peer_lost.emit("The host closed the room.")
+		stop()
+
+func _try_reconnect() -> void:
+	if peer != null: peer.close()
+	peer = ENetMultiplayerPeer.new()
+	if peer.create_client(last_ip, PORT) == OK:
+		multiplayer.multiplayer_peer = peer
+
+# ---------------------------------------------------------------- RPC: handshake and lobby
+@rpc("any_peer", "call_remote", "reliable")
+func _c_hello(h: Dictionary) -> void:
+	if role != "host": return
+	var id := multiplayer.get_remote_sender_id()
+	var why := NetProto.validate_hello(h)
+	if why != "":
+		_h_reject.rpc_id(id, why)
+		get_tree().create_timer(0.5).timeout.connect(func(): if peer and multiplayer.get_peers().has(id): peer.disconnect_peer(id))
+		return
+	if remote_lost and in_match:
+		client_id = id
+		remote_lost = false
+		_h_resume.rpc_id(id)
+		peer_back.emit()
+		Sfx.play("connect")
+		return
+	client_id = id
+	screen_info = {"size": Vector2(h.sw, h.sh), "dpi": float(h.get("dpi", 0.0))}
+	lobby.client = {"name": h.name, "ship": int(h.ship), "hue": float(h.get("hue", 0.0)), "ready": false}
+	lobby.state = "lobby"
+	Sfx.play("connect")
+	status.emit("%s joined." % h.name)
+	_push_lobby()
+
+@rpc("authority", "call_remote", "reliable")
+func _h_reject(reason: String) -> void:
+	rejected.emit(reason)
+	stop()
+
+@rpc("authority", "call_remote", "reliable")
+func _h_resume() -> void:
+	remote_lost = false
+	peer_back.emit()
+	Sfx.play("connect")
+
+@rpc("authority", "call_remote", "reliable")
+func _h_lobby(l: Dictionary) -> void:
+	var first = lobby.get("host", {}).is_empty()
+	lobby = l
+	if first:
+		Sfx.play("connect")
+		connected.emit()
+	lobby_changed.emit(lobby)
+
+func _push_lobby() -> void:
+	if role == "host" and client_id != 0:
+		_h_lobby.rpc_id(client_id, lobby)
+	lobby_changed.emit(lobby)
+
+## both sides: change own ship / colour / ready flag
+func select(ship: int, hue: float, ready: bool) -> void:
+	if role == "host":
+		lobby.host.ship = ship; lobby.host.hue = hue; lobby.host.ready = ready
+		_push_lobby()
+	elif role == "client" and connected_peer():
+		_c_select.rpc_id(1, ship, hue, ready)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _c_select(ship: int, hue: float, ready: bool) -> void:
+	if role != "host" or multiplayer.get_remote_sender_id() != client_id: return
+	lobby.client.ship = clampi(ship, 0, ShipDB.count() - 1)
+	lobby.client.hue = hue
+	lobby.client.ready = ready
+	_push_lobby()
+
+func both_ready() -> bool:
+	return role == "host" and client_id != 0 and lobby.host.ready and lobby.client.get("ready", false)
+
+## host: compute shared geometry and start the match on both phones
+func start_match(my_screen: Vector2, my_dpi: float) -> void:
+	if role != "host": return
+	var cs: Vector2 = screen_info.get("size", my_screen)
+	var strip := Vector2(0, CONTROL_H)
+	var phys := Calib.physical(my_screen - strip, my_dpi, cs - strip, float(screen_info.get("dpi", 0.0)))
+	var cfg := {"mode": lobby.mode, "arena": lobby.arena, "ships": [lobby.host.ship, lobby.client.ship], "hues": [lobby.host.hue, lobby.client.hue],
+		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true}
+	var ccfg := cfg.duplicate()
+	cfg.scale = phys.s_a
+	cfg.team = 0
+	ccfg.scale = phys.s_b
+	ccfg.team = 1
+	in_match = true
+	rematch = [false, false]
+	calib = [false, false]
+	_h_start.rpc_id(client_id, ccfg)
+	match_start.emit(cfg)
+
+@rpc("authority", "call_remote", "reliable")
+func _h_start(cfg: Dictionary) -> void:
+	calib = [false, false]
+	in_match = true
+	rematch = [false, false]
+	match_start.emit(cfg)
+
+# ---------------------------------------------------------------- RPC: match traffic
+func send_input(inp: Dictionary) -> void:
+	if role == "client" and connected_peer() and not remote_lost:
+		_c_input.rpc_id(1, NetProto.pack_input(Vector2(inp.get("mx", 0.0), inp.get("my", 0.0)), inp.get("fire", false), inp.get("ult", false)))
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _c_input(p: PackedFloat32Array) -> void:
+	if role != "host" or multiplayer.get_remote_sender_id() != client_id: return
+	var inp := NetProto.unpack_input(p)
+	if not inp.is_empty(): input_received.emit(inp)
+
+func _client_alive() -> bool:
+	return role == "host" and client_id != 0 and not remote_lost and multiplayer.get_peers().has(client_id)
+
+func send_snapshot(snap: Dictionary) -> void:
+	if _client_alive():
+		_h_snap.rpc_id(client_id, snap)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _h_snap(snap: Dictionary) -> void:
+	snapshot.emit(snap)
+
+func send_events(evs: Array) -> void:
+	if _client_alive() and evs.size() > 0:
+		_h_events.rpc_id(client_id, evs)
+
+@rpc("authority", "call_remote", "reliable")
+func _h_events(evs: Array) -> void:
+	events.emit(evs)
+
+@rpc("authority", "call_remote", "unreliable")
+func _ping(t: int) -> void:
+	_pong.rpc_id(1, t)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _pong(t: int) -> void:
+	rtt_ms = lerpf(rtt_ms, float(Time.get_ticks_msec() - t), 0.3) if rtt_ms > 0 else float(Time.get_ticks_msec() - t)
+	if _client_alive(): _rtt.rpc_id(client_id, rtt_ms)
+
+@rpc("authority", "call_remote", "unreliable")
+func _rtt(v: float) -> void:
+	rtt_ms = v
+
+## pause from the app going to background
+func send_pause(p: bool) -> void:
+	if not connected_peer(): return
+	if role == "host": _pause.rpc_id(client_id, p)
+	else: _pause.rpc_id(1, p)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _pause(p: bool) -> void:
+	remote_paused.emit(p)
+
+func want_rematch() -> void:
+	var team := 0 if role == "host" else 1
+	rematch[team] = true
+	if role == "host":
+		_rematch_state.rpc_id(client_id, rematch[0], rematch[1])
+	else:
+		_c_rematch.rpc_id(1)
+	rematch_changed.emit(rematch[0], rematch[1])
+
+@rpc("any_peer", "call_remote", "reliable")
+func _c_rematch() -> void:
+	rematch[1] = true
+	_rematch_state.rpc_id(client_id, rematch[0], rematch[1])
+	rematch_changed.emit(rematch[0], rematch[1])
+
+@rpc("authority", "call_remote", "reliable")
+func _rematch_state(a: bool, b: bool) -> void:
+	rematch = [a, b]
+	rematch_changed.emit(a, b)
+
+func leave_match() -> void:
+	in_match = false
+	if role == "host" and client_id != 0:
+		_bye.rpc_id(client_id)
+	elif role == "client" and connected_peer():
+		_bye.rpc_id(1)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _bye() -> void:
+	in_match = false
+	peer_lost.emit("The other player left the match.")
+
+## calibration: each phone says "placed and aligned"
+func set_calib_ready(on: bool) -> void:
+	if role == "host":
+		calib[0] = on
+		_calib_state.rpc_id(client_id, calib[0], calib[1])
+		calib_state.emit(calib[0], calib[1])
+	elif connected_peer():
+		calib[1] = on
+		_c_calib.rpc_id(1, on)
+		calib_state.emit(calib[0], calib[1])
+
+@rpc("any_peer", "call_remote", "reliable")
+func _c_calib(on: bool) -> void:
+	calib[1] = on
+	_calib_state.rpc_id(client_id, calib[0], calib[1])
+	calib_state.emit(calib[0], calib[1])
+
+@rpc("authority", "call_remote", "reliable")
+func _calib_state(a: bool, b: bool) -> void:
+	calib = [a, b]
+	calib_state.emit(a, b)
+
+## host: back to the lobby for both (change ships)
+func back_to_lobby() -> void:
+	in_match = false
+	if role == "host":
+		lobby.host.ready = false
+		if lobby.client.size() > 0: lobby.client.ready = false
+		_h_back_lobby.rpc_id(client_id)
+		_push_lobby()
+
+signal lobby_return()
+
+@rpc("authority", "call_remote", "reliable")
+func _h_back_lobby() -> void:
+	in_match = false
+	lobby_return.emit()

@@ -35,6 +35,7 @@ var _next_id := 1
 var rng := RandomNumberGenerator.new()
 var player_ships := [0, 0]   # ship db index per team
 var colors := [0.0, 0.0]     # hue shifts
+var ai_level := 1            # 0 easy, 1 normal, 2 hard
 
 func _init(p_mode := "duel", p_arena := 0, p_hh := 620.0, seed_v := 67) -> void:
 	mode = p_mode

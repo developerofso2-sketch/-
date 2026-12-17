@@ -11,7 +11,12 @@ static func input(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 			return _bot(sim, s, dt)
 
 static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
-	var enemy := sim.player(1 - s.team) if s.team < 2 else null
+	var enemy: ShipState = null
+	if sim.mode in ["coop", "survival"]:
+		enemy = sim._nearest_enemy(s.team, s.pos)
+	elif s.team < 2:
+		enemy = sim.player(1 - s.team)
+	var lvl := sim.ai_level
 	var mx := 0.0
 	var my := 0.0
 	var home_y := sim.hh * 0.32 if s.team == 1 else sim.hh * 1.68
@@ -27,7 +32,7 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 		var to := s.pos - p.pos
 		if to.dot(p.vel) <= 0.0: continue
 		var tti := to.length() / maxf(60.0, p.vel.length())
-		if tti > 0.7: continue
+		if tti > [0.3, 0.55, 0.8][lvl]: continue
 		var miss := absf(to.normalized().cross(p.vel.normalized())) * to.length()
 		if miss < s.radius() + p.r + 18.0 and tti < best:
 			best = tti; threat = p
@@ -35,7 +40,8 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 		var side := signf((s.pos - threat.pos).cross(threat.vel)) * -1.0
 		if side == 0.0: side = 1.0
 		mx = clampf(side * 1.2, -1.0, 1.0)
-	var fire := enemy != null and absf(enemy.pos.x - s.pos.x) < 160.0
+	var fire = enemy != null and absf(enemy.pos.x - s.pos.x) < [90.0, 140.0, 190.0][lvl]
+	if lvl == 0 and fmod(sim.time + s.id, 3.0) < 0.9: fire = false
 	var ult := false
 	if s.charging:
 		ult = s.charge < 1.0

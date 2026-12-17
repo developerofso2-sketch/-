@@ -1,0 +1,123 @@
+extends Node
+## Two-process LAN self-test (run by tests/net_test.sh): one process hosts, one joins over 127.0.0.1.
+## Exercises discovery, handshake, version check, lobby, calibration, match traffic, disconnect + reconnect.
+## This proves the networking code works between two separate game instances; it is NOT a physical
+## two-phone test (no Wi-Fi, no real radio latency).
+
+var main: Node
+var role := ""
+var t := 0.0
+var phase := "start"
+var log_lines := []
+var snaps := 0
+var evs := 0
+var saw_cross := false
+var result := {}
+
+func run(p_main: Node, p_role: String) -> void:
+	main = p_main
+	role = p_role
+	Net.snapshot.connect(func(s): snaps += 1; _check_cross(s))
+	Net.events.connect(func(e): evs += e.size())
+	_log("selftest role=" + role)
+	if role == "host":
+		Game.settings.name = "HostBot"
+		Game.settings.ship = 3
+		var err := Net.host("HostBot")
+		_log("host: " + (err if err != "" else "listening on %d" % Net.PORT))
+		main.go("lobby", {}, false)
+		phase = "wait_client"
+	elif role == "badclient":
+		Net.test_version = "0.9.0"
+		Net.rejected.connect(func(r): _log("REJECTED as expected: " + r); _finish(true))
+		Net.join("127.0.0.1", "OldPhone")
+		phase = "bad"
+	else:
+		Game.settings.name = "ClientBot"
+		Game.settings.ship = 17
+		Net.start_discovery()
+		phase = "discover"
+
+func _log(s: String) -> void:
+	var line := "[%s %.1fs] %s" % [role, t, s]
+	print(line)
+	log_lines.append(line)
+
+func _check_cross(s: Dictionary) -> void:
+	# projectiles from the host's ship reaching the client's half (y < hh) = crossing the phone boundary
+	var pr: PackedFloat32Array = s.pr
+	for i in range(0, pr.size() - 8, 9):
+		if int(pr[i + 6]) == 0 and pr[i + 2] < float(s.hh) - 20.0:
+			saw_cross = true
+
+func _process(dt: float) -> void:
+	t += dt
+	match phase:
+		"discover":
+			if Net.hosts.size() > 0:
+				var ip: String = Net.hosts.keys()[0]
+				_log("discovered host %s (%s)" % [Net.hosts[ip].name, ip])
+				Net.join(ip, "ClientBot")
+				phase = "joining"
+			elif t > 8.0:
+				_log("discovery found nothing in 8 s, falling back to manual IP")
+				Net.join("127.0.0.1", "ClientBot")
+				phase = "joining"
+		"joining":
+			if Net.lobby.has("host") and not Net.lobby.host.is_empty():
+				_log("in lobby with " + Net.lobby.host.name)
+				Net.select(17, 0.0, true)
+				phase = "lobby"
+		"wait_client":
+			if Net.client_id != 0 and Net.lobby.client.get("ready", false):
+				_log("client %s ready, ship %d" % [Net.lobby.client.name, Net.lobby.client.ship])
+				Net.set_mode_arena("duel", 2)
+				Net.select(3, 0.0, true)
+				phase = "starting"
+		"starting":
+			if Net.both_ready():
+				Net.start_match(Vector2(720, 1280), 0.0)
+				phase = "calib"
+		"lobby", "calib":
+			var mt = main.current
+			if mt != null and main.current_name == "match":
+				mt.scripted = true
+				if not mt.my_ready:
+					mt.my_ready = true
+					Net.set_calib_ready(true)
+					_log("calibration ready, hh=%.0f" % float(mt.hh))
+				phase = "match"
+				t = 0.0
+		"match":
+			var mt = main.current
+			if role == "client" and t > 6.0 and not result.has("reconnect"):
+				result.reconnect = "testing"
+				_log("simulating a Wi-Fi drop: closing the connection")
+				Net.peer.close()
+				Net._on_server_gone()
+			if role == "client" and result.get("reconnect", "") == "testing" and not Net.remote_lost and Net.connected_peer():
+				result.reconnect = "ok"
+				_log("reconnected after %.1f s" % t)
+			if t > 16.0:
+				var me = mt.view.my_ship() if mt else {}
+				_log("snapshots=%d events=%d rtt=%.0fms ships_seen=%d crossed=%s" % [snaps, evs, Net.rtt_ms, mt.view.cur.get("ships", {}).size() if mt else 0, str(saw_cross)])
+				if role == "host":
+					var s: Sim = mt.sim
+					_log("host sim: state=%s time=%.1f projs=%d p0hp=%.0f p1hp=%.0f" % [s.state, s.time, s.projs.size(), s.player(0).hp, s.player(1).hp])
+					var ok: bool = s.time > 8.0 and (s.player(1).hp < s.player(1).max_hp or s.player(0).hp < s.player(0).max_hp)
+					_finish(ok)
+				else:
+					var ok = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross
+					_finish(ok)
+		"bad":
+			if t > 6.0:
+				_log("badclient was NOT rejected")
+				_finish(false)
+
+func _finish(ok: bool) -> void:
+	phase = "done"
+	_log("RESULT " + ("PASS" if ok else "FAIL"))
+	var f := FileAccess.open("user://selftest_%s.log" % role, FileAccess.WRITE)
+	if f: f.store_string("\n".join(log_lines) + "\n")
+	await get_tree().create_timer(1.0).timeout
+	get_tree().quit(0 if ok else 1)
