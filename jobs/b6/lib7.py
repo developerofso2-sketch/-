@@ -75,8 +75,8 @@ STYLES = {
 """, inn='(k) => [{ opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }]',
      icon=dict(color="#fff", glow=None, sw=1.7)),
  "pro": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1330, maxc=18, css="""
-.cap .in{display:inline-block;font:600 58px/1.12 "Golos KZ";color:#fff;letter-spacing:-.015em;text-shadow:0 2px 3px rgba(0,0,0,.45),0 6px 22px rgba(0,0,0,.35)}
-.cap .a{font:italic 600 1.14em/1 "Playfair KZ";color:#F2D08F;letter-spacing:0;text-shadow:0 2px 4px rgba(0,0,0,.6),0 6px 22px rgba(0,0,0,.45)}
+.cap .in{display:inline-block;font:600 58px/1.12 "Golos KZ";color:#fff;letter-spacing:-.015em;text-shadow:0 2px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.5),0 6px 22px rgba(0,0,0,.35)}
+.cap .a{font:italic 600 1.14em/1 "Playfair KZ";color:#F2D08F;letter-spacing:0;text-shadow:0 2px 4px rgba(0,0,0,.7),0 0 18px rgba(0,0,0,.6),0 6px 22px rgba(0,0,0,.45)}
 .big{position:absolute;left:0;right:0;text-align:center;opacity:0;white-space:nowrap}
 .big .w,.bh .w{display:inline-block;font:700 170px/.92 "Oswald KZ";color:#F4EFE6;letter-spacing:.005em;text-shadow:0 10px 40px rgba(0,0,0,.25)}
 .big .r,.bh .r{display:inline-block;font:italic 600 96px/1 "Playfair KZ";color:#F2D08F;text-shadow:0 2px 4px rgba(0,0,0,.6),0 6px 24px rgba(0,0,0,.45)}
@@ -115,7 +115,10 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
     font_css = lib5.setup(P, B, S["fonts"])
     pieces = json.load(open(os.path.join(B, "map.json")))
     EDIT = round(pieces[-1]["t1"], 3); DUR = round(EDIT + hold, 3)
-    text = lib6.auto_text(B, maxc=S["maxc"], **TEXT_ARGS)
+    TEXT_ARGS = dict(TEXT_ARGS)
+    if TEXT_ARGS.get("asr"):
+        lib5.ASR = TEXT_ARGS.pop("asr")
+    text = TEXT_ARGS.pop("text", None) or lib6.auto_text(B, maxc=S["maxc"], **TEXT_ARGS)
     caps, W = lib5.captions(B, text)
     # a chunk shorter than its own entrance (0.2 s) would end before it finished appearing and stay on screen: merge it
     merged = []
@@ -244,7 +247,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
                 cam_extra[-2] = cam_extra[-2].replace('</span>', k + '</span>', 1)
                 js.append(f'tl.to("#{bid}k", {{ scaleX: 1, duration: 0.32, ease: "power3.inOut" }}, {float(m["strike"])});')
         elif ty == "list":  # clean text list, no panel
-            rows = "".join(f'<div class="ln" id="{mid}_{i}"><b class="{"ok" if ok else ""}">{"✓" if ok else "✕"}</b>{tx}</div>' for i, (_, tx, ok) in enumerate(m["rows"]))
+            rows = "".join(f'<div class="ln" id="{mid}_{i}"><b class="{"ok" if ok is True else ""}">{ok if isinstance(ok, str) else ("✓" if ok else "✕")}</b>{tx}</div>' for i, (_, tx, ok) in enumerate(m["rows"]))
             html.append(f'<div class="list" id="{mid}" style="position:absolute;left:{m.get("x", 520)}px;top:{m.get("y", 300)}px">{rows}</div>')
             for i, (at_, _, _) in enumerate(m["rows"]):
                 js.append(f'tl.fromTo("#{mid}_{i}", {{ opacity: 0, x: 40 }}, {{ opacity: 1, x: 0, duration: 0.35, ease: "power3.out", immediateRender: false }}, {at_});')

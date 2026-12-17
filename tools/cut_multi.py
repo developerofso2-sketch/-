@@ -19,6 +19,8 @@ GRADES = {
     # moody editorial: darker mids, desaturated, heavier vignette (ref r2/r5 look)
     "moody": "eq=contrast=1.12:saturation=0.82:gamma=0.90,colorbalance=rs=-0.03:bs=0.03:rh=-0.02:bh=0.02,vignette=angle=PI/3.6:mode=forward",
     "none": "null",
+    # source colour of the user's iPhone HLG clips: matrix decode + the white-balance shift they accepted (2026-12-17)
+    "srcwb": "colortemperature=temperature=7600:mix=1:pl=1",
 }
 grade = GRADES[spec.get("grade", "warm")]
 tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp")); lst = os.path.join(tmp, "l.txt"); out = []; t = 0.0
@@ -32,9 +34,9 @@ with open(lst, "w") as L:
         look = HDR if hdr else "format=yuv420p"
         d = round(e - s, 4); f = os.path.join(tmp, f"p{i:03d}.mov")
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(s), "-i", src, "-t", str(d), "-threads", "2",
-                            "-vf", (f"fps=30,{look},scale=1080:1920:flags=lanczos,{grade},unsharp=5:5:0.35:5:5:0,format=yuv420p" if spec.get("grade", "warm") != "none" else
+                            "-vf", (f"fps=30,{look},scale=1080:1920:flags=lanczos,{grade},unsharp=5:5:0.35:5:5:0,format=yuv420p" if spec.get("grade", "warm") not in ("none", "srcwb") else
                                     # «без ЦК» (user, 2026-12-14): no tone-map, no grade, no sharpening — only the YUV matrix
-                                    f"fps=30,scale=1080:1920:flags=lanczos:in_color_matrix={'bt2020' if hdr else 'bt709'}:out_color_matrix=bt709:in_range=tv:out_range=tv,format=yuv420p"),
+                                    f"fps=30,scale=1080:1920:flags=lanczos:in_color_matrix={'bt2020' if hdr else 'bt709'}:out_color_matrix=bt709:in_range=tv:out_range=tv{(',' + grade) if spec.get('grade') == 'srcwb' else ''},format=yuv420p"),
                             "-af", f"aresample=48000,afade=t=in:d=0.01,afade=t=out:st={d - 0.01}:d=0.01",
                             "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-colorspace", "bt709", "-color_trc", "bt709",
                             "-color_primaries", "bt709", "-c:a", "pcm_s16le", f], capture_output=True, text=True)

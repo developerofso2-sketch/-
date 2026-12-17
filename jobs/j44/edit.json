@@ -1,0 +1,41 @@
+{
+ "grade": "srcwb",
+ "pieces": [
+  [
+   "sources/b5/IMG_4012.MOV",
+   2.445,
+   7.215,
+   "H"
+  ],
+  [
+   "sources/b5/IMG_4012.MOV",
+   7.195,
+   11.695,
+   "B"
+  ],
+  [
+   "sources/b5/IMG_4012.MOV",
+   12.65,
+   15.695,
+   "C"
+  ],
+  [
+   "sources/b5/IMG_4012.MOV",
+   15.675,
+   26.655,
+   "D"
+  ],
+  [
+   "sources/b5/IMG_4012.MOV",
+   26.64,
+   38.62,
+   "E"
+  ],
+  [
+   "sources/b5/IMG_4012.MOV",
+   39.12,
+   40.24,
+   "F"
+  ]
+ ]
+}
