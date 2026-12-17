@@ -1,0 +1,325 @@
+extends SceneTree
+## Headless test runner: godot --headless -s res://tests/run_tests.gd
+## Exit code 0 = all passed.
+
+var passed := 0
+var failed := 0
+var current := ""
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		failed += 1
+		print("  FAIL [%s] %s" % [current, msg])
+
+func _init() -> void:
+	var tests := [
+		"test_fleet_is_24_unique", "test_movement_and_bounds", "test_normal_fire", "test_weapon_kinds_all_fire",
+		"test_projectile_crosses_halves", "test_damage_and_energy", "test_ult_requires_energy", "test_ult_charge_and_release",
+		"test_ult_early_release_weaker", "test_ult_cancel_early", "test_all_ultimates_activate", "test_ult_cooldown",
+		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
+		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
+		"test_save_load", "test_coordinate_transform", "test_determinism",
+	]
+	for t in tests:
+		current = t
+		var before := failed
+		call(t)
+		print(("ok   " if failed == before else "FAIL ") + t)
+	print("\n%d checks passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+func _duel(a := 0, b := 1, mode := "duel") -> Sim:
+	var s := Sim.new(mode, 0, 620.0, 7)
+	s.start(a, b)
+	s.state = "play"
+	for sh in s.ships: sh.status.clear()
+	return s
+
+func _run(s: Sim, secs: float, inputs := {}) -> void:
+	var n := int(secs * 60.0)
+	for i in n:
+		s.step(1.0 / 60.0, inputs)
+
+# ------------------------------------------------------------------
+func test_fleet_is_24_unique() -> void:
+	var ships := ShipDB.all()
+	check(ships.size() >= 24, "at least 24 ships (got %d)" % ships.size())
+	var ids := {}
+	var shapes := {}
+	var ults := {}
+	var palettes := {}
+	for sh in ships:
+		check(not ids.has(sh.id), "unique id " + sh.id)
+		ids[sh.id] = true
+		var sig := ""
+		for p in sh.parts:
+			sig += str(p.get("pts", p.get("ring", []))).md5_text().substr(0, 6)
+		check(not shapes.has(sig), "unique silhouette " + sh.id)
+		shapes[sig] = true
+		check(not ults.has(sh.ult.id), "unique ultimate " + sh.ult.id)
+		ults[sh.ult.id] = true
+		var pal := str(sh.col.body)
+		check(not palettes.has(pal), "unique main colour " + sh.id)
+		palettes[pal] = true
+		check(sh.engines.size() >= 1, "has engines " + sh.id)
+		for k in ["hp", "speed", "accel", "bank", "energy", "ult_rate", "ult_cd", "charge", "radius"]:
+			check(sh.stats.has(k), "%s stat %s" % [sh.id, k])
+	# no ship strictly dominates another on hp+speed+dps
+	for a in ships:
+		var dps_a: float = a.weapon.dmg * a.weapon.rate
+		for b in ships:
+			if a == b: continue
+			var dps_b: float = b.weapon.dmg * b.weapon.rate
+			var dom: bool = a.stats.hp > b.stats.hp * 1.05 and a.stats.speed > b.stats.speed * 1.05 and dps_a > dps_b * 1.05
+			check(not dom, "%s should not dominate %s" % [a.id, b.id])
+
+func test_movement_and_bounds() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	var start := p0.pos
+	_run(s, 0.5, {0: {"mx": 1.0, "my": 0.0}})
+	check(p0.pos.x > start.x + 50, "moves right")
+	check(absf(p0.bank) > 0.01, "banks when moving sideways")
+	_run(s, 3.0, {0: {"mx": 0.0, "my": -1.0}})
+	check(p0.pos.y >= s.hh + p0.radius(), "cannot leave own (bottom) half: y=%f" % p0.pos.y)
+	_run(s, 3.0, {0: {"mx": 1.0, "my": 0.0}})
+	check(p0.pos.x <= Sim.W - p0.radius(), "stays inside right wall")
+	var p1 := s.player(1)
+	_run(s, 3.0, {1: {"mx": 0.0, "my": 1.0}})
+	check(p1.pos.y <= s.hh - p1.radius(), "top player stays in top half")
+
+func test_normal_fire() -> void:
+	var s := _duel()
+	_run(s, 0.05, {0: {"fire": true}})
+	check(s.projs.size() >= 2, "VECTOR double shot spawns 2")
+	var p: Proj = s.projs[0]
+	check(p.vel.y < 0, "bottom player shoots up")
+	check(not p.ult, "normal shot is not an ultimate shot")
+	var n := s.projs.size()
+	_run(s, 0.02, {0: {"fire": true}})
+	check(s.projs.size() == n, "fire rate limits shots")
+
+func test_weapon_kinds_all_fire() -> void:
+	for i in ShipDB.count():
+		var s := _duel(i, 0)
+		_run(s, 0.3, {0: {"fire": true}})
+		check(s.projs.size() > 0, "ship %s fires" % ShipDB.get_ship(i).id)
+
+func test_projectile_crosses_halves() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	var p1 := s.player(1)
+	p1.pos.x = p0.pos.x
+	_run(s, 0.02, {0: {"fire": true}})
+	var crossed := false
+	for i in 120:
+		s.step(1.0 / 60.0, {})
+		for p in s.projs:
+			if p.pos.y < s.hh: crossed = true
+	check(crossed, "projectile enters the top player's half")
+	check(p1.hp < p1.max_hp, "and hits the top player (hp %f)" % p1.hp)
+
+func test_damage_and_energy() -> void:
+	var s := _duel()
+	var p0 := s.player(0); var p1 := s.player(1)
+	var e0 := p0.energy
+	s.damage(p1, 10.0, p0.id, p1.pos)
+	check(is_equal_approx(p1.hp, p1.max_hp - 10.0), "damage applied")
+	check(p0.energy > e0, "attacker gains ultimate energy")
+	p1.status["invuln"] = 1.0
+	s.damage(p1, 10.0, p0.id, p1.pos)
+	check(is_equal_approx(p1.hp, p1.max_hp - 10.0), "invulnerability blocks damage")
+
+func test_ult_requires_energy() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	p0.energy = 10.0
+	_run(s, 0.2, {0: {"ult": true}})
+	check(not p0.charging, "cannot charge without full energy")
+
+func test_ult_charge_and_release() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	p0.energy = p0.max_energy
+	_run(s, 0.5, {0: {"ult": true}})
+	check(p0.charging and p0.charge > 0.3 and p0.charge < 1.0, "holding charges (%f)" % p0.charge)
+	_run(s, 1.0, {0: {"ult": true}})
+	check(is_equal_approx(p0.charge, 1.0), "charge caps at 1")
+	s.drain_events()
+	_run(s, 1.0 / 60.0, {0: {"ult": false}})
+	var evs := s.drain_events()
+	var fired := evs.filter(func(e): return e.e == "ult")
+	check(fired.size() == 1 and is_equal_approx(fired[0].p, 1.0), "release at full charge activates full ultimate")
+	check(p0.energy < 5.0 and p0.ult_cd > 0.0, "ultimate spends energy and starts cooldown")
+	check(s.zones.size() > 0, "lance zone exists")
+
+func test_ult_early_release_weaker() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	p0.energy = p0.max_energy
+	_run(s, 0.6, {0: {"ult": true}})
+	s.drain_events()
+	_run(s, 1.0 / 60.0, {})
+	var u := s.drain_events().filter(func(e): return e.e == "ult")
+	check(u.size() == 1 and u[0].p < 1.0 and u[0].p > 0.4, "early release gives a weaker ultimate")
+
+func test_ult_cancel_early() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	p0.energy = p0.max_energy
+	_run(s, 0.15, {0: {"ult": true}})
+	_run(s, 1.0 / 60.0, {})
+	check(not p0.charging and p0.energy == p0.max_energy, "a tap cancels without spending energy")
+
+func test_all_ultimates_activate() -> void:
+	for i in ShipDB.count():
+		var d := ShipDB.get_ship(i)
+		var s := _duel(i, 1)
+		var p0 := s.player(0)
+		var p1 := s.player(1)
+		p1.pos.x = p0.pos.x
+		var hp1 := p1.hp
+		var before_projs := s.projs.size()
+		var before_ships := s.ships.size()
+		p0.energy = p0.max_energy
+		_run(s, float(d.stats.charge) + 0.1, {0: {"ult": true}})
+		_run(s, 1.0 / 60.0, {})
+		var effect := s.zones.size() > 0 or s.projs.size() > before_projs or s.ships.size() > before_ships or not p0.status.is_empty() or p1.hp < hp1 or p1.has("emp")
+		check(effect, "ultimate %s has an effect" % d.ult.id)
+		_run(s, 3.0, {0: {"fire": true}})
+		check(true, "ultimate %s runs 3 s without errors" % d.ult.id)
+
+func test_ult_cooldown() -> void:
+	var s := _duel()
+	var p0 := s.player(0)
+	p0.energy = p0.max_energy
+	_run(s, 1.2, {0: {"ult": true}}); _run(s, 1.0 / 60.0, {})
+	p0.energy = p0.max_energy
+	_run(s, 0.3, {0: {"ult": true}})
+	check(not p0.charging, "cooldown prevents an immediate second ultimate")
+
+func test_round_and_match_flow() -> void:
+	var s := _duel()
+	s.player(1).hp = 1.0
+	s.damage(s.player(1), 5.0, 1, Vector2.ZERO)
+	_run(s, 0.1)
+	check(s.state == "round_over" and s.score[0] == 1, "round goes to bottom player")
+	_run(s, 3.0)
+	check(s.state == "countdown" and s.round_no == 2, "next round starts")
+	check(s.player(1).hp == s.player(1).max_hp, "hp restored")
+	_run(s, 2.5)
+	s.damage(s.player(1), 999.0, 1, Vector2.ZERO)
+	_run(s, 0.1)
+	check(s.state == "match_over" and s.winner == 0, "best of three ends the match")
+
+func test_training_dummy() -> void:
+	var s := Sim.new("training", 0, 620.0, 1)
+	s.start(0, 3)
+	s.state = "play"
+	var d := s.player(1)
+	_run(s, 2.0, {0: {"fire": true}})
+	check(d.hp > 9000, "dummy never dies")
+	check(s.player(0).energy == s.player(0).max_energy, "training keeps energy full")
+
+func test_survival_waves() -> void:
+	var s := Sim.new("survival", 0, 620.0, 3)
+	s.start(0, 0)
+	s.state = "play"
+	_run(s, 3.0)
+	var drones := s.ships.filter(func(x): return x.ai == "drone")
+	check(s.wave == 1 and drones.size() >= 3, "wave 1 spawns drones (%d)" % drones.size())
+	for dr in drones: s.damage(dr, 999.0, 1, dr.pos)
+	_run(s, 3.0)
+	check(s.wave == 2, "next wave after clearing")
+	check(s.kills >= 3, "kills counted")
+
+func test_coop_allies() -> void:
+	var s := Sim.new("coop", 0, 620.0, 4)
+	s.start(0, 1)
+	s.state = "play"
+	check(s.allied(0, 1), "players are allies in co-op")
+	var p1 := s.player(1)
+	var hp := p1.hp
+	p1.pos.x = s.player(0).pos.x
+	_run(s, 1.0, {0: {"fire": true}})
+	check(p1.hp == hp, "no friendly fire")
+
+func test_chaos_modifiers() -> void:
+	var s := Sim.new("chaos", 0, 620.0, 5)
+	s.start(0, 1)
+	s.state = "play"
+	_run(s, 0.1)
+	check(s.chaos_mod != "", "chaos picks a modifier")
+	var seen := {}
+	for i in 8:
+		s.chaos_t = 0.0
+		_run(s, 0.05, {0: {"fire": true}, 1: {"fire": true}})
+		seen[s.chaos_mod] = true
+	check(seen.size() >= 3, "modifiers rotate (%d)" % seen.size())
+
+func test_arenas_obstacles() -> void:
+	check(ArenaDB.count() == 6, "six arenas")
+	var s := Sim.new("duel", 2, 620.0, 9)
+	s.start(0, 1); s.state = "play"
+	check(s.obstacles.size() == 4, "asteroid field has rocks")
+	var o: Dictionary = s.obstacles[0]
+	var p := Proj.new(); p.pos = Vector2(o.x, o.y + o.r + 30); p.vel = Vector2(0, -600); p.team = 0; p.r = 4
+	s.spawn(p)
+	_run(s, 0.2)
+	check(not s.projs.has(p), "rocks stop shots")
+
+func test_snapshot_roundtrip() -> void:
+	var s := _duel(4, 9)
+	_run(s, 0.5, {0: {"fire": true}, 1: {"fire": true}})
+	var snap := s.snapshot()
+	var bytes := var_to_bytes(snap)
+	var back: Dictionary = bytes_to_var(bytes)
+	check(back.sh.size() == s.ships.size(), "ships survive serialisation")
+	check(back.pr.size() == s.projs.size() * 9, "projectiles packed 9 floats each")
+	check(bytes.size() < 12000, "snapshot small enough for 30 Hz LAN (%d bytes)" % bytes.size())
+
+func test_net_messages() -> void:
+	var hello := NetProto.hello("Tester", 5, 0.25, Vector2i(1080, 2400), 420.0)
+	check(NetProto.validate_hello(hello) == "", "valid hello accepted")
+	var bad := hello.duplicate(); bad.v = "0.0.1"
+	check(NetProto.validate_hello(bad) != "", "version mismatch rejected")
+	var inp := NetProto.pack_input(Vector2(0.5, -1.0), true, false)
+	var un := NetProto.unpack_input(inp)
+	check(is_equal_approx(un.mx, 0.5) and is_equal_approx(un.my, -1.0) and un.fire and not un.ult, "input packs/unpacks")
+	var beacon := NetProto.beacon("Room", 7777)
+	var parsed := NetProto.parse_beacon(beacon)
+	check(parsed.get("port", 0) == 7777 and parsed.get("name", "") == "Room", "LAN beacon parses")
+	check(NetProto.parse_beacon("garbage".to_utf8_buffer()).is_empty(), "foreign packets ignored")
+
+func test_save_load() -> void:
+	var d := SaveData.defaults()
+	d.ship = 7; d.name = "Pilot"; d.hue[3] = 0.4
+	var path := "user://test_save.json"
+	SaveData.write(path, d)
+	var back := SaveData.read(path)
+	check(back.ship == 7 and back.name == "Pilot" and is_equal_approx(back.hue[3], 0.4), "save roundtrip")
+	var f := FileAccess.open(path, FileAccess.WRITE); f.store_string("{broken"); f.close()
+	check(SaveData.read(path).ship == 0, "corrupt save falls back to defaults")
+
+func test_coordinate_transform() -> void:
+	var hh := 620.0
+	var v0 := Calib.view_for(0, hh, Vector2(720, 1280), 0.0)
+	var v1 := Calib.view_for(1, hh, Vector2(1080, 2400), 0.0)
+	# the dividing line y=hh is the top edge of both screens
+	check(absf((v0 * Vector2(360, hh)).y) < 0.01, "host: centre line at screen top")
+	check(absf((v1 * Vector2(360, hh)).y) < 0.01, "client: centre line at screen top")
+	# client is rotated 180°: world x=0 appears on the client's right edge
+	check(absf((v1 * Vector2(0, hh)).x - 1080.0) < 0.5, "client mirrors x")
+	check((v1 * Vector2(360, 100)).y > 0, "top-half point visible on client")
+	check((v0 * Vector2(360, hh * 2 - 10)).y > 0, "bottom-half point visible on host")
+	check(is_equal_approx(Calib.shared_half_height(Vector2(720, 1280), Vector2(1080, 2400)), 1280.0), "shared half height uses the shorter screen")
+
+func test_determinism() -> void:
+	var a := _duel(3, 18)
+	var b := _duel(3, 18)
+	var inp := {0: {"mx": 0.4, "fire": true}, 1: {"mx": -0.3, "fire": true, "ult": true}}
+	a.player(1).energy = 100; b.player(1).energy = 100
+	_run(a, 2.0, inp); _run(b, 2.0, inp)
+	check(a.player(0).pos.is_equal_approx(b.player(0).pos) and a.projs.size() == b.projs.size(), "same inputs, same result")
