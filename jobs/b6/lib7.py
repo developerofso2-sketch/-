@@ -133,7 +133,7 @@ STYLES = {
 }
 
 
-def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_style=None):
+def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_style=None, cap_top=None):
     """moments: list of dicts, each with t (edit s), type, and sfx=[(file under sfx_user/, dB, opt len)].
     cta: dict(t, theme args...)."""
     S = STYLES[style]
@@ -322,7 +322,7 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
     ch, cj, cs = cta_block(cs_, cta, EDIT, DUR)
     html.append(ch); js.append(cj); sfx += cs
 
-    css = "#g{z-index:5} #cl{z-index:6}\n" + S["css"] + f"\n.cap{{top:{S['cap_top']}px}}\n.card .t,.card .s{{white-space:normal}}\n" + CTA_CSS[cs_]
+    css = "#g{z-index:5} #cl{z-index:6}\n" + S["css"] + f"\n.cap{{top:{cap_top or S['cap_top']}px}}\n.card .t,.card .s{{white-space:normal}}\n" + CTA_CSS[cs_]
     layers = f"""
   <div class="layer clip" id="g" data-start="0" data-duration="{DUR}" data-track-index="3">
 {chr(10).join(html)}
