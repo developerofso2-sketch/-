@@ -201,7 +201,7 @@ static func _build() -> Array:
 	# ---------------- CLASS 5 — SPECIALIZED ----------------
 	s.append({"id": "sniper", "name": "SNIPER", "cls": 4, "desc": "A barrel with wings. Slow guns, enormous damage.",
 		"col": {"body": Color("#adb5bd"), "accent": Color("#ff5d5d"), "dark": Color("#212529"), "glow": Color("#ff7b7b")},
-		"stats": _s(86, 300, 2000, 0.3, 100, 9, 11, 1.6, 18),
+		"stats": _s(86, 306, 2000, 0.3, 100, 9, 11, 1.6, 18),
 		"parts": [{"pts": [-3, -38, 3, -38, 3, -6, -3, -6], "c": "dark"}, {"pts": _sym([0, -8, 16, 14, 4, 10, 0, 14]), "c": "body"}, {"pts": [-4, -36, 4, -36, 4, -33, -4, -33], "c": "accent"}],
 		"engines": [[0, 14]],
 		"weapon": _w("single", 42, 1.1, 1250, 3.5),
