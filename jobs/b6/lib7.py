@@ -46,6 +46,10 @@ def icon_svg(name, size, color, sw=1.6, glow=None):
             f'stroke-linecap="round" stroke-linejoin="round" style="{flt}overflow:visible">{body}</svg>')
 
 
+# the user's favourite text-appearance sound (b10 refs: soft round «chat message» bubble pop); variants keep it alive
+POPS = ["03_pop/es-pops-wobble-bloop-pops.wav", "03_pop/es-pops-wobble-bloop-pops.wav@1.06", "03_pop/pops1.wav@0.9",
+        "03_pop/es-pops-wobble-bloop-pops.wav@0.94", "03_pop/pops6.wav@0.8"]
+
 STYLES = {
  "glow": dict(fonts=["oswald", "golos", "playfair-i"], cap_top=1300, maxc=14, css="""
 .cap .in{display:inline-block;font:600 66px/1.08 "Oswald KZ";text-transform:uppercase;color:#FFE2B0;letter-spacing:.01em;
@@ -83,6 +87,28 @@ STYLES = {
 .list .ln{font:600 60px/1.25 "Golos KZ";color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.4);opacity:0}
 .list .ln b{display:inline-block;width:64px;font:700 56px "Golos KZ";color:#F2D08F}
 """, inn='(k) => [{ opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: "power2.out" }]',
+     icon=dict(color="#fff", glow=None, sw=1.6)),
+ "pop": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1180, maxc=14, css="""
+.cap .in{display:inline-block;font:700 56px/1.05 "Golos KZ";color:#fff;letter-spacing:-.02em;text-shadow:0 3px 4px rgba(0,0,0,.45),0 0 22px rgba(0,0,0,.35)}
+.cap .a{display:block;font:700 128px/0.95 "Oswald KZ";letter-spacing:.005em;text-transform:uppercase;margin-top:4px;
+  background:linear-gradient(180deg,#FFE9A8 0%,#FFC24A 45%,#FF8A1F 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(120,50,0,.55)) drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.big{position:absolute;left:0;right:0;text-align:center;opacity:0;white-space:nowrap}
+.big .w,.bh .w{display:inline-block;font:700 190px/.92 "Oswald KZ";letter-spacing:.01em;text-transform:uppercase;
+  background:linear-gradient(180deg,#FFF3C9 0%,#FFC24A 50%,#F07A12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 rgba(120,50,0,.6)) drop-shadow(0 14px 30px rgba(0,0,0,.45))}
+.big .r,.bh .r{display:inline-block;font:italic 600 84px/1 "Playfair KZ";color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.title{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.title i{display:inline-block;font-style:normal;font:700 210px/.9 "Oswald KZ";text-transform:uppercase;opacity:0;
+  background:linear-gradient(180deg,#FFF3C9 0%,#FFC24A 50%,#F07A12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(120,50,0,.6)) drop-shadow(0 16px 34px rgba(0,0,0,.5))}
+.title small{display:block;font:italic 600 80px/1 "Playfair KZ";color:#fff;opacity:0;margin-top:-6px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.emo{position:absolute;left:0;right:0;display:flex;justify-content:center;opacity:0}
+.emo img{width:170px;height:170px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+.list .ln{font:700 58px/1.25 "Golos KZ";color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.5),0 8px 26px rgba(0,0,0,.4);opacity:0}
+.list .ln b{display:inline-block;width:70px;font:700 56px "Golos KZ";color:#FFC24A}
+.list .ln b.ok{color:#5BE38A}
+""", inn='(k) => [{ opacity: 0, scale: 0.6, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.24, ease: "back.out(2.4)" }]',
      icon=dict(color="#fff", glow=None, sw=1.6)),
  "cards": dict(fonts=["golos", "oswald", "playfair-i"], cap_top=1260, maxc=18, css="""
 .cap .in{display:inline-block;font:500 56px/1.12 "Golos KZ";color:#fff;letter-spacing:-.01em;text-shadow:0 2px 3px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.45)}
@@ -252,6 +278,26 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
             for i, (at_, _, _) in enumerate(m["rows"]):
                 js.append(f'tl.fromTo("#{mid}_{i}", {{ opacity: 0, x: 40 }}, {{ opacity: 1, x: 0, duration: 0.35, ease: "power3.out", immediateRender: false }}, {at_});')
             js.append(f'tl.to("#{mid} .ln", {{ opacity: 0, x: -20, stagger: 0.05, duration: 0.22 }}, {u - 0.3});')
+        elif ty == "emoji":  # a 3D icon pops under the caption (Fluent Emoji 3D, MIT)
+            name = m["name"]; os.makedirs(os.path.join(P, "assets", "emoji"), exist_ok=True)
+            src = os.path.join(lib5.ROOT, "assets", "emoji3d", name + ".png"); dst = os.path.join(P, "assets", "emoji", name + ".png")
+            if not os.path.exists(dst):
+                import shutil; shutil.copy(src, dst)
+            html.append(f'<div class="emo" id="{mid}" style="top:{m.get("y", 1330)}px"><img src="assets/emoji/{name}.png" alt=""></div>')
+            js.append(f'tl.set("#{mid}", {{ opacity: 1 }}, {t});'
+                      f'tl.fromTo("#{mid} img", {{ scale: 0, rotate: -18 }}, {{ scale: 1, rotate: 0, duration: 0.42, ease: "back.out(2.6)", immediateRender: false }}, {t});'
+                      f'tl.to("#{mid} img", {{ y: -10, rotate: 4, duration: {max(u - t - 0.6, 0.3):.2f}, ease: "sine.inOut" }}, {t + 0.42});'
+                      f'tl.to("#{mid} img", {{ scale: 0, opacity: 0, duration: 0.2, ease: "back.in(2)" }}, {u - 0.2});')
+            if not m.get("sfx") and m.get("pop", True):
+                sfx.append(dict(t=round(t, 3), file=POPS[k % len(POPS)], db=m.get("pop_db", -9), len=None, note=f"emoji {name}"))
+        elif ty == "title":  # letter-by-letter gold title (ref r3 «MUSTANG»)
+            letters = "".join(f'<i>{ch if ch != " " else "&nbsp;"}</i>' for ch in m["text"])
+            sm = f'<small>{m["sub"]}</small>' if m.get("sub") else ""
+            html.append(f'<div class="title" id="{mid}" style="top:{m.get("y", 150)}px;{("font-size:%dpx" % m["size"]) if m.get("size") else ""}">{letters}{sm}</div>')
+            js.append(f'tl.fromTo("#{mid} i", {{ opacity: 0, y: 60, scale: 1.4, filter: "blur(10px)" }}, {{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.35, ease: "expo.out", stagger: 0.06, immediateRender: false }}, {t});'
+                      f'tl.fromTo("#{mid} small", {{ opacity: 0, y: 14 }}, {{ opacity: 1, y: 0, duration: 0.35, immediateRender: false }}, {t + 0.06 * len(m["text"]) + 0.1});'
+                      f'tl.to("#{mid}", {{ scale: 1.04, duration: {max(u - t - 0.8, 0.3):.2f}, ease: "none" }}, {t + 0.6});'
+                      f'tl.to("#{mid}", {{ opacity: 0, y: -20, filter: "blur(8px)", duration: 0.25 }}, {u - 0.25});')
         elif ty == "punch":
             sc = m.get("scale", 1.14)
             js.append(f'tl.fromTo("#cwrap", {{ scale: {sc + 0.06} }}, {{ scale: {sc}, duration: 0.3, ease: "expo.out", immediateRender: false }}, {t});'
@@ -291,6 +337,11 @@ def build(HERE, style, TEXT_ARGS, moments, cta, framing=None, hold=1.8, cta_styl
     open(os.path.join(P, "index.html"), "w", encoding="utf-8").write(page)
     open(os.path.join(P, "meta.json"), "w").write('{"name":"%s"}' % os.path.basename(HERE))
     os.makedirs(os.path.join(B, "sfx"), exist_ok=True)
+    if style == "pop":  # every accent caption pops in with the soft bubble pop, unless another sound already owns that moment
+        n = 0
+        for c in caps:
+            if "*" in c["text"] and c["s"] < c_at - 0.3 and all(abs(c["s"] - x["t"]) > 0.35 for x in sfx):
+                sfx.append(dict(t=round(c["s"], 3), file=POPS[n % len(POPS)], db=-9, len=None, note=f"pop {c['text']}")); n += 1
     sfx.sort(key=lambda x: x["t"])
     json.dump(sfx, open(os.path.join(B, "sfx_cues7.json"), "w"), ensure_ascii=False, indent=1)
     files = [s["file"] for s in sfx]

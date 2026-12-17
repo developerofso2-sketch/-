@@ -45,9 +45,12 @@ fl = [f"[0:a]volume={gv}dB,alimiter=limit=0.79:attack=3:release=50:level=false,a
       "[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=25:release=350:makeup=1,asplit=2[md][md2]"]
 labels = []
 for i, c in enumerate(cues):
-    f = os.path.join(ROOT, "sfx_user", c["file"]); ln = c.get("len")
+    fn, _, rate = c["file"].partition("@")  # «file@1.06» = same sound pitched (and shortened) by that rate
+    f = os.path.join(ROOT, "sfx_user", fn); ln = c.get("len")
     g = round(a.base_peak + c["db"] - peak(f, ln), 2)
     trim = f"atrim=0:{ln},afade=t=out:st={max(ln - 0.12, 0.01):.2f}:d=0.12," if ln else ""
+    if rate:
+        trim = f"asetrate={int(48000 * float(rate))},aresample=48000," + trim
     ins += ["-i", f]
     fl.append(f"[{i + 2}:a]aresample=48000,aformat=channel_layouts=stereo,{trim}volume={g}dB,adelay={int(c['t'] * 1000)}:all=1[s{i}]")
     labels.append(f"[s{i}]"); c["applied_gain_db"] = g
