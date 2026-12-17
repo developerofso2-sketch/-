@@ -18,7 +18,7 @@ M = [
  dict(t=13.30, type="trans", kind="zoom", sfx=[(W + "whoosh.wav", -15, None, -0.1)]),
  dict(t=20.80, type="trans", kind="zoom", sfx=[(W + "normal3.wav", -15, None, -0.12)]),
  dict(t=22.54, type="behind", seg=("b", 22.4, 23.8), y=150, lines=[("5 ЖЫЛ", "w", 240)], until=23.75, sfx=[(H + "hit5.wav", -12, 1.2)]),
- dict(t=25.46, type="behind", seg=("c", 25.3, 27.28), y=150, lines=[("90–95%", "w", 220), ("плюсте", "r", None)], until=27.25,
+ dict(t=25.46, type="behind", seg=("c", 25.3, 27.28), y=90, lines=[("90–95%", "w", 180), ("плюсте", "r", 80)], until=27.25,
       sfx=[("06_riser/riser-7.wav", -15, 0.5, -0.45), ("02_click/app-click-2.wav", -11)]),
  dict(t=27.30, type="trans", kind="zoom", sfx=[(W + "long5.wav", -15, 0.6, -0.25)]),
 ]
