@@ -8,10 +8,10 @@ var _pool: Array[AudioStreamPlayer] = []
 var _music: AudioStreamPlayer
 var _charge_player: AudioStreamPlayer
 var _last_play := {}
-var _mutex := Mutex.new()
-var _ready_data := {}        # name -> PackedFloat32Array made by the worker thread
-var _task := -1
+var _queue: Array = []       # sounds still to synthesise (done on the main thread, a bit per frame)
 var _want_music := false
+var _music_buf := PackedFloat32Array()
+var _music_pos := -1
 const PRELOAD := ["ui_click", "ui_back", "ui_select", "ui_ready", "ui_error", "fire_single", "fire_double", "fire_twin_alt", "fire_spread",
 	"fire_scatter", "fire_burst", "fire_heavy", "fire_needle", "fire_wave", "fire_orb", "hit", "hurt", "deflect", "explode", "explode_big",
 	"charge", "charge_loop", "fizzle", "go", "count", "round", "victory", "defeat", "wave", "chaos", "connect", "disconnect"]
@@ -27,27 +27,26 @@ func _ready() -> void:
 	add_child(_music)
 	_charge_player = AudioStreamPlayer.new()
 	add_child(_charge_player)
-	# synthesise everything off the main thread so the first shot or ultimate never stutters
-	var names: Array = ["music_loop"] + PRELOAD
-	for d in ShipDB.all(): names.append("ult_" + d.ult.id)
-	_task = WorkerThreadPool.add_task(_worker.bind(names), false, "sfx synth")
-
-func _worker(names: Array) -> void:
-	for n in names:
-		var data := _make(n)
-		_mutex.lock()
-		_ready_data[n] = data
-		_mutex.unlock()
+	# Synthesise everything gradually on the main thread (no worker threads: safer on Android).
+	_queue = PRELOAD.duplicate()
+	for d in ShipDB.all(): _queue.append("ult_" + d.ult.id)
+	_music_pos = 0
+	_music_buf.resize(_music_len())
 
 func _process(_dt: float) -> void:
-	if _ready_data.is_empty(): return
-	_mutex.lock()
-	var got := _ready_data.duplicate()
-	_ready_data.clear()
-	_mutex.unlock()
-	for n in got:
-		if not _cache.has(n): _cache[n] = _to_wav(n, got[n])
-	if _want_music and got.has("music_loop"): music(true)
+	var t0 := Time.get_ticks_usec()
+	if _music_pos >= 0:
+		var end := mini(_music_pos + 3000, _music_buf.size())
+		_music_fill(_music_pos, end)
+		_music_pos = end
+		if _music_pos >= _music_buf.size():
+			_music_pos = -1
+			_cache["music_loop"] = _to_wav("music_loop", _music_buf)
+			if _want_music: music(true)
+		return
+	while not _queue.is_empty() and Time.get_ticks_usec() - t0 < 4000:
+		var n: String = _queue.pop_front()
+		if not _cache.has(n): _sound(n)
 
 func _vol(kind: String) -> float:
 	var v: float = Game.settings.get("music" if kind == "music" else "sfx", 0.8)
@@ -223,7 +222,6 @@ func _make(name: String) -> PackedFloat32Array:
 		"chaos": return gain(tone(0.6, 200, 1200, "square", 0.01, 1.0, 0.1, 0.2, 9, 3), 0.2)
 		"connect": return gain(mix(tone(0.12, 600, 900, "sine"), tone(0.2, 900, 1350, "sine"), 1.0, 0.1), 0.4)
 		"disconnect": return gain(mix(tone(0.15, 900, 600, "sine"), tone(0.25, 600, 300, "sine"), 1.0, 0.12), 0.4)
-		"music_loop": return _music_loop()
 	return PackedFloat32Array()
 
 ## every ultimate gets its own sound, built from a small recipe per id
@@ -251,19 +249,18 @@ func _ult_sound(id: String) -> PackedFloat32Array:
 			body = tone(0.7, base * 3, base, "saw", 0.005, 1.2, 0.2)
 	return gain(mix(body, tone(0.15, 90, 40, "sine", 0.001, 1.5), 1.0), 0.45)
 
-## 8-bar ambient synth loop in A minor
-func _music_loop() -> PackedFloat32Array:
-	var bpm := 96.0
-	var beat := 60.0 / bpm
-	var bars := 8
-	var n := int(bars * 4 * beat * RATE)
-	var out := PackedFloat32Array()
-	out.resize(n)
+## 8-bar ambient synth loop in A minor, generated in chunks
+const BPM := 96.0
+func _music_len() -> int:
+	return int(8 * 4 * (60.0 / BPM) * RATE)
+
+func _music_fill(from: int, to: int) -> void:
+	var beat := 60.0 / BPM
 	var chords := [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 207.65, 246.94]]
 	var arp := [0, 1, 2, 1, 0, 2, 1, 2]
-	for i in n:
+	for i in range(from, to):
 		var t := float(i) / RATE
-		var bar := int(t / (4 * beat)) % bars
+		var bar := int(t / (4 * beat)) % 8
 		var ch: Array = chords[(bar / 2) % 4]
 		var v := 0.0
 		for f in ch: v += sin(TAU * f * 0.5 * t) * 0.06
@@ -272,11 +269,6 @@ func _music_loop() -> PackedFloat32Array:
 		var af: float = ch[arp[step]] * 2.0
 		v += (1.0 if fmod(af * t, 1.0) < 0.5 else -1.0) * 0.03 * exp(-step_t * 9.0)
 		var bt := fmod(t, beat)
-		v += sin(TAU * (55.0 + 30.0 * exp(-bt * 30.0)) * bt) * 0.22 * exp(-bt * 9.0) if int(t / beat) % 2 == 0 else 0.0
-		out[i] = v
-	return out
-
-func _exit_tree() -> void:
-	if _task != -1:
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+		if int(t / beat) % 2 == 0:
+			v += sin(TAU * (55.0 + 30.0 * exp(-bt * 30.0)) * bt) * 0.22 * exp(-bt * 9.0)
+		_music_buf[i] = v

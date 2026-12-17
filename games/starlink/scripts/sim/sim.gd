@@ -7,7 +7,7 @@ extends RefCounted
 ## Each phone shows its own half; projectiles crossing y = hh pass from one phone to the other.
 
 const W := 720.0
-const VERSION := "1.0.0"
+const VERSION := "1.0.1"
 const ROUND_TIME := 99.0
 const ROUNDS_TO_WIN := 2
 

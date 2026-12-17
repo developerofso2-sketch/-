@@ -10,3 +10,12 @@
 | 6 | No client-side prediction: the client's own ship reacts with one round-trip of delay (~20–40 ms on home Wi-Fi). | Acceptable on LAN |
 | 7 | UI text is English only. | Planned |
 | 8 | Signing key is a debug-grade key kept in the repo so future versions install over this one. Do not use it for a store release. | Intentional |
+
+## Fixed in 1.0.1 (crash reports)
+- Audio synthesis ran on a worker thread and shared a dictionary with the main thread without a lock — a data race
+  that can crash natively on phones. Now synthesised on the main thread in small slices per frame.
+- 2D MSAA removed (not supported by the GL Compatibility renderer on many phone GPUs; logged errors even on desktop).
+- Drone definitions were rebuilt for every projectile every frame; now cached.
+- Network: no RPC to a peer that already disconnected.
+- File logging enabled on Android; Settings → ERROR LOG shows the previous run's errors for bug reports.
+- Test scripts no longer packed into the APK.

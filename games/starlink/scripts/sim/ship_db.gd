@@ -271,10 +271,15 @@ static func _singularity_parts() -> Array:
 	return parts
 
 ## Drones for SURVIVAL / CO-OP: smaller, simpler AI craft
+static var _DRONES: Array = []
 static func drone(kind: int) -> Dictionary:
+	if _DRONES.is_empty(): _DRONES = _drones()
+	return _DRONES[posmod(kind, _DRONES.size())]
+
+static func _drones() -> Array:
 	var kinds := [
 		{"id": "drone_dart", "name": "Dart", "col": {"body": Color("#ff5d5d"), "accent": Color("#ffd0d0"), "dark": Color("#400"), "glow": Color("#ff6d6d")}, "stats": _s(18, 200, 1500, 0.3, 0, 0, 0, 1, 13), "parts": [{"pts": [0, -14, 10, 10, 0, 5, -10, 10], "c": "body"}], "engines": [[0, 8]], "weapon": _w("single", 5, 1.2, 420, 4)},
 		{"id": "drone_orb", "name": "Orb", "col": {"body": Color("#ff9f43"), "accent": Color("#fff"), "dark": Color("#430"), "glow": Color("#ffb066")}, "stats": _s(30, 140, 1000, 0.3, 0, 0, 0, 1, 15), "parts": [{"pts": _ngon(0, 0, 13, 10), "c": "body"}, {"pts": _ngon(0, 0, 5, 6), "c": "dark"}], "engines": [[0, 12]], "weapon": _w("spread", 4, 0.8, 360, 4, {"count": 3, "spread": 30})},
 		{"id": "drone_brute", "name": "Brute", "col": {"body": Color("#c0392b"), "accent": Color("#f5b7b1"), "dark": Color("#300"), "glow": Color("#e74c3c")}, "stats": _s(70, 100, 700, 0.2, 0, 0, 0, 1, 20), "parts": [{"pts": _ngon(0, 0, 18, 6), "c": "body"}, {"pts": _ngon(0, 0, 8, 6, PI / 6), "c": "accent"}], "engines": [[-8, 16], [8, 16]], "weapon": _w("heavy", 10, 0.6, 320, 7)},
 	]
-	return kinds[kind % kinds.size()]
+	return kinds

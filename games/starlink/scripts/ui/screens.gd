@@ -155,6 +155,44 @@ static func settings(m: Node) -> Control:
 			if key == "vibration" and on: Game.vibrate(60)
 			Game.save())
 		v.add_child(cb)
+	v.add_child(UIK.spacer(10))
+	v.add_child(UIK.button("ERROR LOG (for bug reports)", func(): m.go("log"), 76))
+	return pg[0]
+
+## Shows the end of the previous run's log, so a crash can be screenshotted and reported.
+static func log_view(m: Node) -> Control:
+	var pg := UIK.page("ERROR LOG", m.back)
+	var v: VBoxContainer = pg[1]
+	var files: Array = []
+	var d := DirAccess.open("user://logs")
+	if d:
+		for f in d.get_files():
+			if f.ends_with(".log"): files.append(f)
+	files.sort()
+	var text := ""
+	# godot.log = this run; the newest other file = the previous run (the one that may have crashed)
+	var prev := ""
+	for f in files:
+		if f != "godot.log": prev = f
+	for f in ([prev] if prev != "" else []) + ["godot.log"]:
+		var body := FileAccess.get_file_as_string("user://logs/" + f)
+		var lines := body.split("\n")
+		var keep := []
+		for l in lines:
+			if l.contains("ERROR") or l.contains("SCRIPT") or l.contains("at:") or l.contains("CrashHandler") or l.contains("signal"):
+				keep.append(l)
+		text += "== %s (%s) ==\n" % [f, "previous run" if f == prev else "this run"]
+		text += "\n".join(keep.slice(maxi(0, keep.size() - 40))) if keep.size() > 0 else "no errors\n"
+		text += "\n\n"
+	var te := TextEdit.new()
+	te.text = text
+	te.editable = false
+	te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	te.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	te.add_theme_font_size_override("font_size", 18)
+	v.add_child(UIK.label("Take a screenshot of this screen and send it to the developer.", 22, UIK.DIM))
+	v.add_child(te)
+	v.add_child(UIK.label("Version " + Sim.VERSION + "  ·  " + OS.get_model_name() + "  ·  Android " + OS.get_version(), 20, UIK.DIM))
 	return pg[0]
 
 static func credits(m: Node) -> Control:

@@ -27,12 +27,17 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		if a.begins_with("--net-test="):
-			var tester := preload("res://tests/net_selftest.gd").new()
+			var tester = load("res://tests/net_selftest.gd").new()
 			add_child(tester)
 			tester.run(self, a.split("=")[1])
 			return
+		if a == "--soak":
+			var soak = load("res://tests/soak.gd").new()
+			add_child(soak)
+			soak.run(self)
+			return
 		if a == "--shots":
-			var shooter := preload("res://tests/screenshots.gd").new()
+			var shooter = load("res://tests/screenshots.gd").new()
 			add_child(shooter)
 			shooter.run(self)
 			return
@@ -52,6 +57,7 @@ func go(name: String, data := {}, remember := true) -> void:
 		"settings": scr = Screens.settings(self)
 		"credits": scr = Screens.credits(self)
 		"achievements": scr = Screens.achievements(self)
+		"log": scr = Screens.log_view(self)
 		"hangar": scr = preload("res://scripts/ui/screens/hangar.gd").new()
 		"lan": scr = preload("res://scripts/ui/screens/lan.gd").new()
 		"lobby": scr = preload("res://scripts/ui/screens/lobby.gd").new()

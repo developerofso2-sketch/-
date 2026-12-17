@@ -4,7 +4,7 @@ A two-phone space battle for Android (Godot 4.8, GDScript, 2D vector neon).
 Lay two phones top-to-top: each phone shows its half of one arena, and shots fly across the edge into the other phone.
 
 ## Install (Android)
-1. Copy `STARLINK-v1.0.0.apk` to the phone and open it.
+1. Copy `STARLINK-v1.0.1.apk` to the phone and open it.
 2. Allow "install unknown apps" for the file manager or browser if Android asks.
 3. Install the same APK on the second phone. Both phones must have the **same version**.
 
