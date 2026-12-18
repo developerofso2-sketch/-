@@ -10,7 +10,15 @@ class_name = "Room"
 name = "LADDER"
 class_name = "Ladder"
 
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
 # SQLite-backed Durable Objects are available on the Workers Free plan
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room", "Ladder"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Matchmaker"]
