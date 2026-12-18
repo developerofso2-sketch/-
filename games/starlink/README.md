@@ -1,0 +1,39 @@
+# STARLINK
+
+A two-phone space battle for Android (Godot 4.8, GDScript, 2D vector neon).
+Lay two phones top-to-top: each phone shows its half of one arena, and shots fly across the edge into the other phone.
+
+## Install (Android)
+1. Copy `STARLINK-v2.1.0.apk` to the phone and open it.
+2. Allow "install unknown apps" for the file manager or browser if Android asks.
+3. Install the same APK on the second phone. Both phones must have the **same version**.
+
+## Play on two phones (LAN)
+1. Put both phones on the same Wi-Fi network. Without a router, phone A turns on its **hotspot** and phone B connects to it.
+2. Phone A: **LOCAL MULTIPLAYER → HOST A GAME**. The lobby shows phone A's IP address.
+3. Phone B: **LOCAL MULTIPLAYER**. The room appears under JOIN A GAME within ~2 s. Tap JOIN.
+   If it does not appear, type phone A's IP in the box and tap CONNECT.
+4. In the lobby, both pick ships (‹ ›) and tap READY. The host picks mode (Duel / Chaos / Co-op) and arena, then taps START MATCH.
+5. **Place the phones:** flat on a table, screens up, top edges touching, facing each other.
+   Move the slider until the yellow dashed lines meet across the gap, then tap READY on both.
+6. Controls (default TILT): tilt the phone to fly; TAP anywhere = shoot; HOLD anywhere = charge the ultimate, release to fire
+   (early release = weaker). The first match opens a 3-step tilt calibration (Settings → CALIBRATE TILT to redo it).
+   TOUCH controls (joystick + buttons) can be chosen in Settings, e.g. for playing with phones lying on a table.
+
+No internet, servers or accounts are used. Network ports: UDP 47067 (game), 47068–47069 (discovery).
+
+## Ranks
+Two-phone DUEL matches with "RANKED MATCH" on change your rating: win +25, loss −15, draw 0; 18 ranks from
+Bronze I to The Legend; everyone starts at 100. The RANK page shows your emblem, progress and history.
+
+## Single phone
+START GAME → Duel vs CPU (3 difficulties), Survival, Co-op with a CPU wingman, Chaos. TRAINING has an endless target and full energy.
+
+## Develop / test (in this repo)
+```
+godot --headless -s res://tests/run_tests.gd      # 1017 simulation checks
+tests/net_test.sh                                  # two game processes over ENet (not physical phones)
+xvfb-run -a godot --rendering-driver opengl3 --resolution 720x1560 -- --shots   # screenshots to user://shots
+godot --headless --export-release Android build/STARLINK.apk
+```
+Docs: `docs/DEVELOPMENT.md` (architecture + progress), `docs/TEST_REPORT.md`, `docs/LAN_TEST_PROCEDURE.md`, `docs/KNOWN_ISSUES.md`.

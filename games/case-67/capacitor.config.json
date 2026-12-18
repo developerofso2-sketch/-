@@ -1,0 +1,6 @@
+{
+  "appId": "com.greywood.case67",
+  "appName": "CASE №67",
+  "webDir": "dist-android",
+  "android": { "backgroundColor": "#0b0c0f" }
+}

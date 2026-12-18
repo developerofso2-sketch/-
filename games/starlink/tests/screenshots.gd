@@ -1,0 +1,73 @@
+extends Node
+## Visual QA: walks through the main screens and saves PNGs to user://shots/ (run under xvfb).
+
+var main: Node
+
+func run(p_main: Node) -> void:
+	main = p_main
+	Game.settings.tilt_calibrated = true
+	# demo ranked history so the RANK page has content (not saved)
+	Game.settings.rating = 100
+	Game.settings.rank_history = []
+	Game.settings.match_ids = []
+	var res := ["win", "win", "loss", "win", "win", "win", "loss", "win", "win", "win", "win", "loss", "win", "win", "win", "win", "win", "loss", "win", "win"]
+	for i in res.size(): Rank.apply(Game.settings, "demo%d" % i, res[i], ["Sayan", "Aru", "Dana", "Timur"][i % 4], i % 50, (i * 7) % 50)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://shots"))
+	await _wait(0.5)
+	main.go("menu"); await _shot("01_menu", 1.5)
+	main.go("shipselect"); await _shot("02_shipselect", 1.2)
+	main.current._pick(37); main.current._open_details(); await _shot("03_ship_details", 3.0)
+	main.current._close_details(); main.current._filter(5); await _shot("04_shipselect_experimental", 0.8)
+	main.go("rank"); await _shot("05_rank", 1.0)
+	main.go("play"); await _shot("06_play", 0.8)
+	main.go("lan"); await _shot("07_lan", 1.0)
+	Net.host("Pilot"); main.go("lobby"); await _shot("08_lobby", 1.2)
+	Net.stop()
+	main.go("settings"); await _shot("09_settings", 0.6)
+	main.go("online"); await _shot("09d_online", 1.5)
+	Net.host_online("Pilot"); main.go("lobby"); await _shot("09e_online_lobby", 1.5)
+	Net.stop()
+	main.go("rank", {"tab": "online"}); await _shot("09f_rank_online", 2.5)
+	# two-screen view of a duel: the enemy is on the "other phone" -> edge arrow
+	var cfg := Screens.local_cfg("duel", 1, 1)
+	cfg.ships = [44, 27]
+	main.go("match", cfg)
+	main.current.scripted = true
+	await _wait(0.2)
+	var mt = main.current
+	var vp: Vector2 = mt.get_viewport_rect().size
+	mt.view.set_view(Calib.view_for(0, mt.hh, vp, 0.0), vp, true)
+	await _shot("10_match_enemy_arrow", 5.0)
+	var i := 0
+	for mode in ["duel", "survival", "chaos", "coop"]:
+		var c2 := Screens.local_cfg(mode, i + 2, 2)
+		c2.ships = [25 + i * 6, 30 + i * 5]
+		main.go("match", c2)
+		main.current.scripted = true
+		await _shot("1%d_match_%s" % [i + 1, mode], 6.0)
+		i += 1
+	# results with the ranked panel animation
+	var c3 := Screens.local_cfg("duel", 0, 0)
+	main.go("match", c3)
+	main.current.scripted = true
+	await _wait(1.0)
+	main.current.role = "client"
+	main.current.cfg.ranked = true
+	main.current.rank_info = {"before": 1430, "after": 1455, "delta": 25, "rank_before": Rank.index_for(1430), "rank_after": Rank.index_for(1455), "result": "win"}
+	var fake: Dictionary = main.current.sim.snapshot()
+	fake.w = 0; fake.sc = [2, 1]
+	main.current.last_snap = fake
+	main.current.ended = true
+	main.current._show_results()
+	await _shot("20_results_rank_up", 2.5)
+	get_tree().quit()
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func _shot(name: String, delay: float) -> void:
+	await _wait(delay)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png("user://shots/%s.png" % name)
+	print("shot ", name)

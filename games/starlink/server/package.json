@@ -1,0 +1,14 @@
+{
+  "name": "starlink-online",
+  "private": true,
+  "version": "1.0.0",
+  "description": "STARLINK online rooms (relay by room code) and online ladder on Cloudflare Workers + Durable Objects (free plan)",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "test": "node test/ladder_test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
