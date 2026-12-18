@@ -75,3 +75,92 @@ host=0 client=0 version_check=0
 - Real gyroscope/accelerometer behaviour (sign conventions are measured by the calibration wizard, covered by tests).
 - Frame rate on phones (desktop numbers above use a software GPU and are not representative).
 - Two physical phones over Wi-Fi/hotspot — see LAN_TEST_PROCEDURE.md.
+
+---
+# STARLINK 2.1.0 update — balance, 50 ships, enemy arrow, ship select, ranks (2026-12-18)
+
+## What was built
+| Feature | Status |
+|---|---|
+| Balance in one config file (`scripts/sim/balance.gd`): normal damage ×1.7, ultimate damage ×1.2, hull ×1.0, max 40% hull per hit (no one-shots), round 75 s | done, tested |
+| Exactly 50 ships (26 new, `ship_db2.gd`), each with its own silhouette, palette, stats, weapon and named ultimate; 30 different ultimate mechanics (6 new: overdrive, repair, mines, starfall, shockwave, swarm) | done, tested (every ship spawns, every ultimate fires) |
+| Off-screen enemy indicator: edge arrow pointing at the enemy, distance in metres, fade in/out, red pulse while the enemy charges, hidden while cloaked | done, seen in screenshots |
+| SELECT SHIP screen: card grid with picture/name/class/speed-maneuver-hull-damage, class filter, details with live preview + colour, CONFIRM; replaces the arrows in the lobby | done, tested (all 50 picked) |
+| Ranked LAN duels: 18 ranks with the requested thresholds, start 100, +25/−15/0, never negative, 3-step confirmed result handshake, idempotent per match id, saved locally | done, tested |
+| RANK page: emblem, rank, points, progress, rating graph, recent matches, ladder of all 18 emblems; animated rating change on the results screen | done, seen in screenshots |
+| Main menu: PLAY, 2 PHONES, SELECT SHIP, RANK, TRAINING, SETTINGS (+ small achievements/credits) | done |
+
+## Balance measurement (`tools/measure_balance.gd`, bot vs bot, random ship pairs)
+Bots aim and fire much better than people, so a "human-like" model was added (taps ~3/s, 0.25 s reaction lag, aim error).
+With the final numbers the human-like model gives a **match median ≈ 25 s (rounds ≈ 7–9 s)**; real players miss more,
+so real duels are expected around 30–60 s — this has to be confirmed on phones and can be tuned in `balance.gd`.
+Finding: in bot fights ultimates decide most rounds; the normal-damage multiplier changes duration less than expected.
+
+## Tests (this build)
+| # | Required check | Result |
+|---|---|---|
+| 1 | Launch | PASS (soak, screenshots, packed build) |
+| 2 | Transitions between all screens | PASS — 120 rapid transitions incl. ship select/rank, memory flat, 0 errors |
+| 3 | Select each of the 50 ships | PASS — soak picks every ship on the select screen, confirms, flies it: 50/50 |
+| 4 | Second player sees the selected ship | PASS — net test: host ship 30, client ship 45 seen correctly on both |
+| 5 | Enemy indicator | PASS visually (screenshot 10); not measurable headless |
+| 6 | Damage rules | PASS — unit tests: no ship dies to one giant hit; one normal shot ≤ 40% of the weakest hull |
+| 7 | Win and loss | PASS — net test forces a host win: host +25 (125), client −15 (85) |
+| 8 | Rating changes | PASS — unit tests for all thresholds, +25/−15/0, clamp at 0, duplicates refused |
+| 9 | Rating survives restart | PASS — both processes restarted, ratings read back from disk (125 / 85) |
+| 10 | LAN reconnect | PASS — drop at 6 s, back at 7.1 s, rating unchanged mid-match |
+| 11 | Disconnect during a match | PASS — no rating change until the result is confirmed; a resent result packet is ignored |
+| 12 | Reopen screens / return to the game | PASS — soak (lobby↔ship select is covered by `_ready` guards) |
+| — | Rapid button presses | PASS — every menu button pressed 5× in one frame, 10 rounds, 0 errors |
+
+```
+3550 checks passed, 0 failed
+UI TESTS: 16 passed, 0 failed
+SOAK start mem=58.1MB nodes=25 objects=1654 errors=0
+SOAK duel arena=0 frames=1159 avg=17.2ms worst=26.3ms restarts=0  mem=65.1MB nodes=31 objects=1798 errors=0
+SOAK survival arena=1 frames=1181 avg=16.9ms worst=24.0ms restarts=0  mem=65.2MB nodes=31 objects=1790 errors=0
+SOAK chaos arena=2 frames=1178 avg=17.0ms worst=27.8ms restarts=0  mem=65.4MB nodes=31 objects=1814 errors=0
+SOAK coop arena=3 frames=995 avg=20.1ms worst=31.1ms restarts=0  mem=65.5MB nodes=31 objects=1815 errors=0
+SOAK training arena=4 frames=1178 avg=17.0ms worst=23.3ms restarts=0  mem=65.5MB nodes=31 objects=1801 errors=0
+SOAK duel arena=5 frames=1118 avg=17.9ms worst=30.5ms restarts=0  mem=65.6MB nodes=31 objects=1811 errors=0
+SOAK idle frames=2216 avg=18.0ms worst=36.0ms restarts=1  mem=70.4MB nodes=31 objects=1819 errors=0
+SOAK all ships selected and spawned: 50/50  mem=76.1MB nodes=33 objects=1856 errors=0
+SOAK after button mashing mem=86.9MB nodes=44 objects=2011 errors=0
+SOAK transitions 60 mem=88.4MB nodes=46 objects=1973 errors=0
+SOAK transitions 120 mem=89.4MB nodes=38 objects=2079 errors=0
+SOAK after 60 transitions mem=88.2MB nodes=42 objects=1997 errors=0
+SOAK DONE errors=0
+[host 0.0s] selftest role=host
+[host 0.0s] host: listening on 47067
+[host 2.2s] client ClientBot ready, ship 45
+[host 2.2s] calibration ready, hh=636
+[host 9.5s] rating after the mid-match connection drop: 100 (must be unchanged)
+[host 9.5s] ships in this match: host=30 client=45
+[host 10.0s] forcing the end: host wins the match
+[host 13.0s] re-sending the same result packet (must be ignored)
+[host 17.0s] snapshots=0 events=0 rtt=17ms ships_seen=2 crossed=false
+[host 17.0s] rating now 125, on disk 125, ranked matches recorded 1
+[host 17.0s] host sim: state=match_over time=15.9
+[host 17.0s] RESULT PASS
+[client 0.0s] selftest role=client
+[client 0.2s] discovered host HostBot (127.0.0.1)
+[client 0.2s] in lobby with HostBot
+[client 0.3s] calibration ready, hh=636
+[client 6.0s] simulating a Wi-Fi drop: closing the connection
+[client 7.1s] reconnected after 7.1 s
+[client 9.5s] rating after the mid-match connection drop: 100 (must be unchanged)
+[client 9.5s] ships in this match: host=30 client=45
+[client 17.0s] snapshots=472 events=84 rtt=17ms ships_seen=2 crossed=true
+[client 17.0s] rating now 85, on disk 85, ranked matches recorded 1
+[client 17.0s] RESULT PASS
+[badclient 0.0s] selftest role=badclient
+[badclient 0.2s] REJECTED as expected: Version mismatch: 0.9.0 vs 2.1.0. Install the same STARLINK version on both phones.
+[badclient 0.2s] RESULT PASS
+RANK CHECK rating=125 expected=125
+RANK CHECK rating=85 expected=85
+host=0 client=0 restart_host=0 restart_client=0 version_check=0
+```
+
+## Not verified
+- **Two physical Android phones** (no devices available here): Wi-Fi/hotspot behaviour, real duel length, tilt feel.
+- APK installation on a phone (the APK is built, signed and its manifest/settings were inspected).

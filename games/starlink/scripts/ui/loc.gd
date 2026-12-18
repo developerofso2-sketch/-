@@ -53,7 +53,14 @@ const RU := {
 	"Slide until the dashed line meets the line on the other phone:": "Двигай, пока пунктир не совпадёт с линией на другом телефоне:",
 	"OPPONENT PAUSED": "СОПЕРНИК НА ПАУЗЕ", "RECONNECTED": "СВЯЗЬ ВОССТАНОВЛЕНА", "A LAN match cannot be paused.": "Сетевой бой нельзя поставить на паузу.",
 	"MATCH": "БОЙ", "Reached wave": "Дошёл до волны", "drones destroyed": "дронов сбито", "Damage dealt": "Урон", "Ultimates": "Ультимейты",
-	"LANGUAGE_AUTO": "АВТО", "yes": "есть", "no": "нет", "Accelerometer": "Акселерометр", "Gravity": "Гравитация", "Gyroscope": "Гироскоп",
+	"LANGUAGE_AUTO": "АВТО", "Confirming the result with the other phone…": "Подтверждаю результат со вторым телефоном…",
+	"Result not confirmed — rating unchanged": "Результат не подтверждён — рейтинг не изменён", "Unranked match": "Матч без рейтинга",
+	"RANK UP!": "НОВОЕ ЗВАНИЕ!", "RANK DOWN": "ЗВАНИЕ ПОНИЖЕНО", "RANK": "РАНГ", "SELECT SHIP_BIG": "ВЫБРАТЬ КОРАБЛЬ", "CONFIRM": "ПОДТВЕРДИТЬ",
+	"DETAILS": "ПОДРОБНЕЕ", "ALL": "ВСЕ", "MANEUVER": "МАНЁВР", "DAMAGE": "УРОН", "RANKED": "РЕЙТИНГОВЫЙ", "RANKED MATCH": "РЕЙТИНГОВЫЙ МАТЧ",
+	"RECENT MATCHES": "ПОСЛЕДНИЕ МАТЧИ", "RATING HISTORY": "ИСТОРИЯ РЕЙТИНГА", "ALL RANKS": "ВСЕ ЗВАНИЯ", "No ranked matches yet": "Рейтинговых матчей пока нет",
+	"Ranked matches: two phones, DUEL mode. Win +25, loss −15, draw 0.": "Рейтинговые матчи: два телефона, режим ДУЭЛЬ. Победа +25, поражение −15, ничья 0.",
+	"Ratings are stored on each phone. Without a server they cannot be fully protected against tampering.": "Рейтинг хранится на каждом телефоне. Без сервера его нельзя полностью защитить от подделки.",
+	"WIN": "ПОБЕДА", "LOSS": "ПОРАЖ.", "to": "до", "yes": "есть", "no": "нет", "Accelerometer": "Акселерометр", "Gravity": "Гравитация", "Gyroscope": "Гироскоп",
 	"Checking sensors…": "Проверяю датчики…", "USE TOUCH CONTROLS": "УПРАВЛЕНИЕ КАСАНИЕМ",
 	"No tilt sensor found — touch controls are on.": "Датчик наклона не найден — включено управление касанием.",
 	"Tilt further — the phone barely moved.": "Наклони сильнее — телефон почти не сдвинулся.", "SENSORS": "ДАТЧИКИ",
@@ -66,6 +73,10 @@ static func lang() -> String:
 		l = "ru" if OS.get_locale_language() in ["ru", "kk", "uk", "be"] else "en"
 	return l
 
+## keys that are not plain English text
+const EN := {"SELECT SHIP_BIG": "SELECT SHIP", "LANGUAGE_AUTO": "AUTO"}
+
 static func t(s: String) -> String:
-	if s == "" or lang() != "ru": return s
+	if s == "": return s
+	if lang() != "ru": return EN.get(s, s)
 	return RU.get(s, s)

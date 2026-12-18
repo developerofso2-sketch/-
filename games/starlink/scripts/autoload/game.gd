@@ -3,7 +3,7 @@ extends Node
 
 signal achievement(id: String, title: String)
 
-const SAVE_PATH := "user://starlink_save.json"
+var SAVE_PATH := "user://starlink_save.json"
 
 var settings: Dictionary = {}     # the whole save dictionary
 ## what the next match should be: mode, arena, ships, net role
@@ -27,6 +27,8 @@ const ACHIEVEMENTS := {
 }
 
 func _ready() -> void:
+	# tests run two game processes on one machine: each gets its own save file
+	if OS.get_environment("STARLINK_SAVE") != "": SAVE_PATH = OS.get_environment("STARLINK_SAVE")
 	settings = SaveData.read(SAVE_PATH)
 	if not settings.has("stats"): settings["stats"] = {}
 	process_mode = Node.PROCESS_MODE_ALWAYS

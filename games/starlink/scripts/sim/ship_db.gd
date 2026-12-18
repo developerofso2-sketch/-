@@ -1,5 +1,5 @@
 class_name ShipDB
-## The STARLINK fleet: 24 spacecraft, each with its own silhouette, palette, engines,
+## The STARLINK fleet: 50 spacecraft (1–24 here, 25–50 in ShipDB2), each with its own silhouette, palette, engines,
 ## statistics, normal weapon and ultimate. Adding ship #25 = adding one entry to SHIPS.
 ##
 ## Shapes are in ship-local units, nose pointing up (-y), roughly radius 26.
@@ -256,6 +256,7 @@ static func _build() -> Array:
 		"engines": [[-8, 20], [8, 20]],
 		"weapon": _w("single", 9, 5.0, 700, 4.5, {"homing": 0.8}),
 		"ult": {"id": "black_hole", "name": "Event Horizon", "desc": "A black hole that reflects every enemy shot."}})
+	ShipDB2.extend(s)     # ships 25–50
 	return s
 
 static func _singularity_parts() -> Array:

@@ -415,6 +415,14 @@ func _draw_projs(alpha: float) -> void:
 			"helix":
 				draw_colored_polygon(PackedVector2Array([pos + dir * r * 1.6, pos + dir.orthogonal() * r, pos - dir * r * 1.6, pos - dir.orthogonal() * r]), col)
 				draw_circle(pos, r * 0.4, Color.WHITE)
+			"mine":
+				var spin := now * 3.0 + float(id)
+				for k in 6:
+					var v := Vector2.from_angle(spin + k * TAU / 6.0)
+					draw_line(pos + v * r * 0.6, pos + v * r * 1.5, col, 3.0)
+				draw_circle(pos, r, Color(0.15, 0.08, 0.2))
+				draw_arc(pos, r, 0, TAU, 16, col, 3.0)
+				draw_circle(pos, r * 0.35, Color(1, 0.3, 0.3) if int(now * 4.0) % 2 == 0 else Color.WHITE)
 			"meteor":
 				draw_line(pos - dir * 40.0, pos, Color(1, 0.5, 0.1, 0.4), r * 1.4)
 				draw_circle(pos, r, Color(0.45, 0.32, 0.22))

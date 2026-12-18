@@ -85,9 +85,9 @@ func _ready() -> void:
 	controls.glow = Art.palette(my_idx, float(cfg.hues[team])).glow
 	Game.mark_played(my_idx)
 	banner = UIK.title("", 72, Color.WHITE)
-	banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	banner.position = Vector2(0, vp.y * 0.42)
-	banner.size = Vector2(vp.x, 120)
+	banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	banner.offset_top = vp.y * 0.42
+	banner.offset_bottom = vp.y * 0.42 + 120.0
 	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(banner)
 	var pause_b := UIK.button("II", _toggle_pause, 64)
@@ -108,6 +108,8 @@ func _ready() -> void:
 		Net.rematch_changed.connect(_on_rematch)
 		Net.calib_state.connect(_on_calib_state)
 		Net.lobby_return.connect(_on_lobby_return)
+		Net.rank_applied.connect(_on_rank_applied)
+		Net.rank_unconfirmed.connect(_on_rank_unconfirmed)
 		_show_calibration()
 	if controls.mode == "tilt" and not Game.settings.get("tilt_calibrated", false) and not scripted:
 		_open_wizard()
@@ -130,6 +132,18 @@ func _on_net_events(evs: Array) -> void:
 func _on_remote_paused(p: bool) -> void:
 	remote_paused = p
 	_show_banner("OPPONENT PAUSED" if p else "", 99.0 if p else 0.0)
+
+var rank_panel: Widgets.RankPanel
+var rank_info := {}
+var rank_fail := ""
+
+func _on_rank_applied(info: Dictionary) -> void:
+	rank_info = info
+	if rank_panel and is_instance_valid(rank_panel): rank_panel.show_info(info)
+
+func _on_rank_unconfirmed(reason: String) -> void:
+	rank_fail = reason
+	if rank_panel and is_instance_valid(rank_panel): rank_panel.fail(reason)
 
 func _on_lobby_return() -> void:
 	m.go("lobby", {}, false)
@@ -281,6 +295,8 @@ func _on_state(snap: Dictionary) -> void:
 		if w == team and round_dmg_taken <= 0.0: Game.unlock("flawless")
 	elif st == "match_over" and not ended:
 		ended = true
+		if role == "host" and cfg.get("ranked", false):
+			Net.report_result(str(cfg.match_id), int(snap.w))
 		get_tree().create_timer(1.4).timeout.connect(_show_results)
 	if st == "countdown":
 		round_dmg_taken = 0.0
@@ -369,6 +385,12 @@ func _show_results() -> void:
 		var p := sim.player(team)
 		if p != null:
 			v.add_child(UIK.label("Damage dealt %d  ·  Ultimates %d" % [int(p.damage_dealt), p.ults_used], 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	if role != "local" and not survival:
+		rank_panel = Widgets.RankPanel.new()
+		v.add_child(rank_panel)
+		if not cfg.get("ranked", false): rank_panel.state = "unranked"
+		elif not rank_info.is_empty(): rank_panel.show_info(rank_info)
+		elif rank_fail != "": rank_panel.fail(rank_fail)
 	v.add_child(UIK.spacer(20))
 	if role == "local":
 		v.add_child(UIK.button("PLAY AGAIN", func(): m.go("match", _fresh_cfg(), false), 96, UIK.CYAN))
@@ -581,6 +603,69 @@ func _on_sound(name: String, pitch: float, vol: float) -> void:
 class HudDraw extends Control:
 	var owner_match
 	var t := 0.0
+	var arrow_alpha := {}      # ship id -> 0..1 fade
+
+	## Off-screen enemy indicator: an arrow on the nearest screen edge pointing straight at the enemy,
+	## with the distance. Fades in/out; hidden while the enemy is cloaked (counterplay of the cloak ult).
+	func _enemy_arrows(mt, view: WorldView, vp: Vector2, dt: float) -> void:
+		if view.cur.is_empty(): return
+		var me := view.my_ship()
+		var top: float = mt.TOP_BAR if mt.role == "local" else 0.0
+		var area := Rect2(0, top, vp.x, vp.y - top - mt.strip)
+		var inner := area.grow(-46.0)
+		var xf: Transform2D = view.transform
+		var shown := 0
+		var seen := {}
+		var cands: Array = []
+		for id in view.cur.ships:
+			var e: Dictionary = view.cur.ships[id]
+			if not e.alive or e.team == mt.team or (mt.cfg.mode in ["coop", "survival"] and e.team < 2): continue
+			if not e.pos.is_finite(): continue
+			var d: float = e.pos.distance_to(me.pos) if not me.is_empty() else 0.0
+			cands.append([d, id, e])
+		cands.sort_custom(func(a, b): return a[0] < b[0])
+		for c in cands:
+			if shown >= 3: break
+			var id: int = c[1]
+			var e: Dictionary = c[2]
+			var sp: Vector2 = xf * e.pos
+			var hidden: bool = (e.fl & 4) != 0
+			var off := not area.grow(-10.0).has_point(sp)
+			var target := 1.0 if (off and not hidden) else 0.0
+			var a: float = move_toward(float(arrow_alpha.get(id, 0.0)), target, dt * 5.0)
+			arrow_alpha[id] = a
+			seen[id] = true
+			if a <= 0.01: continue
+			shown += 1
+			var c0 := inner.get_center()
+			var dir := (sp - c0).normalized()
+			if dir == Vector2.ZERO: continue
+			# intersection of the ray from the centre with the inner rectangle
+			var tx := INF; var ty := INF
+			if absf(dir.x) > 0.0001: tx = ((inner.end.x if dir.x > 0 else inner.position.x) - c0.x) / dir.x
+			if absf(dir.y) > 0.0001: ty = ((inner.end.y if dir.y > 0 else inner.position.y) - c0.y) / dir.y
+			var p := c0 + dir * minf(tx, ty)
+			var col = Art.palette(int(e.idx), float(e.hue)).glow
+			var charging: bool = (e.fl & 1) != 0
+			if charging and int(t * 8.0) % 2 == 0: col = Color(1, 0.3, 0.35)
+			var pulse := 1.0 + 0.08 * sin(t * 6.0)
+			var R := 26.0 * pulse
+			draw_circle(p, R + 8.0, Color(0, 0, 0, 0.35 * a))
+			draw_circle(p, R, Color(col, 0.22 * a))
+			draw_arc(p, R, 0, TAU, 28, Color(col, 0.9 * a), 2.5)
+			var tip := p + dir * (R + 16.0)
+			var side := dir.orthogonal()
+			draw_colored_polygon(PackedVector2Array([tip, p + dir * (R - 2.0) + side * 12.0, p + dir * (R + 4.0), p + dir * (R - 2.0) - side * 12.0]), Color(col, a))
+			Art.draw_ship(self, int(e.idx), float(e.hue), p, dir.angle(), 0.55, t, 0, 0.0, a)
+			if not me.is_empty():
+				var meters := int(e.pos.distance_to(me.pos) / 10.0)
+				var s := "%d m" % meters
+				var f: Font = UIK.heavy_font
+				var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+				var lp := p - dir * (R + 22.0) + Vector2(-w / 2.0, 6)
+				draw_string(f, lp, s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.85 * a))
+		for id in arrow_alpha.keys():
+			if not seen.has(id): arrow_alpha.erase(id)
 	var ready_flash := 0.0
 	var fill_shown := 0.0
 	func _process(dt: float) -> void:
@@ -641,6 +726,7 @@ class HudDraw extends Control:
 			_text(Vector2(r.position.x + r.size.x / 2.0, r.position.y - 12), label, 22, Color.WHITE if ready or ch > 0.0 else Color(1, 1, 1, 0.6))
 			var def := Art.def_for(int(me.idx))
 			_text(Vector2(r.position.x + 4, r.position.y + r.size.y + 26), def.ult.name.to_upper(), 18, Color(UIK.CYAN, 0.8), false)
+		_enemy_arrows(mt, view, vp, get_process_delta_time())
 		if snap.is_empty(): return
 		var info := ""
 		match String(snap.md):

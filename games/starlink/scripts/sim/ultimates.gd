@@ -104,6 +104,46 @@ static func activate(sim: Sim, s: ShipState, power: float) -> void:
 			sim.add_zone({"k": "cloud", "owner": s.id, "team": s.team, "x": tx, "y": ty, "r": 120.0 + 30.0 * power, "t": 2.5 + 4.0 * power, "col": col})
 		"black_hole":
 			sim.add_zone({"k": "hole", "owner": s.id, "team": s.team, "x": s.pos.x, "y": sim.hh, "r": 60.0 + 20.0 * power, "t": 1.6 + 2.8 * power, "pull": 260.0, "dps": 20.0, "col": col})
+		# ---- ultimates introduced with ships 25–50
+		"overdrive":
+			s.status["overdrive"] = 2.0 + 3.0 * power
+			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 10.0, "t": 0.4, "grow": 260.0, "col": col})
+		"repair":
+			s.hp = minf(s.max_hp, s.hp + s.max_hp * 0.3 * power)
+			s.status["regen"] = 2.0 + 2.5 * power
+			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 30.0, "t": 0.5, "grow": 160.0, "col": col})
+		"mines":
+			for k in 6:
+				var a := (float(k) / 5.0 - 0.5) * 2.2
+				var p := _shot(sim, s, fwd.rotated(a), 150.0 + 30.0 * (k % 2), 9.0, 16.0 * power, "mine", {"life": 7.0})
+				p.data = {"mine": 1, "arm": 0.5}
+		"starfall":
+			var enemy := sim._nearest_enemy(s.team, s.pos)
+			var cx := enemy.pos.x if enemy != null else s.pos.x
+			var dir_y := -1.0 if s.team == 0 else 1.0
+			for k in 10:
+				var p := Proj.new()
+				p.pos = Vector2(clampf(cx + sim.rng.randf_range(-170, 170), 20, Sim.W - 20), sim.hh - dir_y * 10.0)
+				p.vel = Vector2(sim.rng.randf_range(-40, 40), dir_y * sim.rng.randf_range(300, 520))
+				p.r = 10.0; p.dmg = 11.0 * power * Balance.ULT_DMG; p.kind = "meteor"
+				p.team = s.team; p.owner = s.id; p.col = s.idx; p.life = 3.0; p.ult = true
+				sim.spawn(p)
+		"shockwave":
+			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 10.0, "t": 0.5, "grow": 700.0, "col": col})
+			var reach := 260.0 + 80.0 * power
+			for e in sim.ships:
+				if e.alive and not sim.allied(e.team, s.team) and e.pos.distance_to(s.pos) < reach:
+					var away := (e.pos - s.pos).normalized()
+					e.vel += away * 900.0 * power
+					sim.damage(e, 20.0 * power * Balance.ULT_DMG, s.id, e.pos)
+			for q in sim.projs:
+				if not sim.allied(q.team, s.team) and q.pos.distance_to(s.pos) < reach:
+					q.dead = true
+		"swarm":
+			for k in 10:
+				var a := (float(k) / 9.0 - 0.5) * 3.0
+				var p := _shot(sim, s, fwd.rotated(a), 460.0, 4.0, 4.2 * power, "missile", {"life": 3.6})
+				p.homing = 4.5
 		_:
 			push_warning("unknown ultimate " + id)
 
@@ -111,7 +151,7 @@ static func _shot(sim: Sim, s: ShipState, dir: Vector2, speed: float, r: float, 
 	var p := Proj.new()
 	p.pos = s.pos + dir * s.radius()
 	p.vel = dir * speed
-	p.r = r; p.dmg = dmg; p.kind = kind
+	p.r = r; p.dmg = dmg * Balance.ULT_DMG; p.kind = kind
 	p.team = s.team; p.owner = s.id; p.col = s.idx
 	p.life = float(ex.get("life", 2.5))
 	p.ult = true
@@ -134,7 +174,7 @@ static func _chain(sim: Sim, s: ShipState, power: float) -> void:
 		if best == null: break
 		hit[best.id] = true
 		sim.add_zone({"k": "chain", "owner": s.id, "team": s.team, "x": from.x, "y": from.y, "a": best.pos.x, "b": best.pos.y, "t": 0.5, "col": s.idx})
-		sim.damage(best, dmg, s.id, best.pos)
+		sim.damage(best, dmg * Balance.ULT_DMG, s.id, best.pos)
 		best.status["slow"] = 1.5
 		from = best.pos
 		dmg *= 0.7
@@ -145,6 +185,22 @@ static func _chain(sim: Sim, s: ShipState, power: float) -> void:
 
 ## Extra behaviour for projectiles that carry data (boomerang blades, splitting shells)
 static func proj_step(sim: Sim, p: Proj, dt: float) -> void:
+	if p.data.has("mine"):
+		p.vel *= maxf(0.0, 1.0 - 1.5 * dt)      # drifts to a stop
+		p.data.arm -= dt
+		if p.data.arm <= 0.0:
+			for e in sim.ships:
+				if e.alive and not sim.allied(e.team, p.team) and e.pos.distance_to(p.pos) < 70.0:
+					p.dead = true
+					sim.ev({"e": "boom", "x": p.pos.x, "y": p.pos.y, "s": 0, "big": false})
+					for k in 8:
+						var q := Proj.new()
+						q.pos = p.pos
+						q.vel = Vector2.from_angle(TAU * k / 8.0) * 420.0
+						q.r = 5.0; q.dmg = p.dmg * 0.5; q.kind = "frag"; q.team = p.team; q.owner = p.owner; q.col = p.col
+						q.life = 0.5; q.ult = true
+						sim.spawn(q)
+					break
 	if p.data.has("boomerang"):
 		p.data.boomerang -= dt
 		if p.data.boomerang <= 0.0:
@@ -163,7 +219,7 @@ static func proj_step(sim: Sim, p: Proj, dt: float) -> void:
 				var q := Proj.new()
 				q.pos = p.pos
 				q.vel = Vector2.from_angle(TAU * k / n + 0.13) * 480.0
-				q.r = 5.0; q.dmg = float(p.data.fdmg); q.kind = "frag"; q.team = p.team; q.owner = p.owner; q.col = p.col
+				q.r = 5.0; q.dmg = float(p.data.fdmg) * Balance.ULT_DMG; q.kind = "frag"; q.team = p.team; q.owner = p.owner; q.col = p.col
 				q.life = 1.4; q.ult = true
 				sim.spawn(q)
 			sim.ev({"e": "boom", "x": p.pos.x, "y": p.pos.y, "s": 0, "big": false})
@@ -181,7 +237,7 @@ static func _beam_hits(sim: Sim, z: Dictionary, origin: Vector2, ang: float, wid
 	var end := origin + Vector2.from_angle(ang) * 1800.0
 	for e in sim.ships:
 		if e.alive and not sim.allied(e.team, z.team) and _seg_dist(e.pos, origin, end) < width + e.radius() * 0.7:
-			sim.damage(e, dps * dt, int(z.owner), e.pos)
+			sim.damage(e, dps * dt * Balance.ULT_DMG, int(z.owner), e.pos)
 	for p in sim.projs:
 		if not sim.allied(p.team, z.team) and _seg_dist(p.pos, origin, end) < width:
 			p.dead = true
@@ -209,7 +265,7 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 					var sp = Vector2(z.x, z.y) + Vector2.from_angle(z.a + TAU * k / 3.0) * z.r
 					for e in sim.ships:
 						if e.alive and not sim.allied(e.team, z.team) and e.pos.distance_to(sp) < 16.0 + e.radius() * 0.7:
-							sim.damage(e, 30.0 * dt, int(z.owner), sp)
+							sim.damage(e, 30.0 * dt * Balance.ULT_DMG, int(z.owner), sp)
 			elif o != null:
 				z.a = o.angle()
 		"ring", "emp":
@@ -223,7 +279,7 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 					var p := Proj.new()
 					p.pos = Vector2(z.x, z.y)
 					p.vel = (t.pos - p.pos).normalized() * 700.0
-					p.r = 4.0; p.dmg = float(z.dmg); p.kind = "bolt"; p.team = z.team; p.owner = int(z.owner); p.col = int(z.col); p.life = 2.0; p.ult = true
+					p.r = 4.0; p.dmg = float(z.dmg) * Balance.ULT_DMG; p.kind = "bolt"; p.team = z.team; p.owner = int(z.owner); p.col = int(z.col); p.life = 2.0; p.ult = true
 					sim.spawn(p)
 					z.a = p.vel.angle()
 		"helix":
@@ -238,7 +294,7 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 		"well", "hole":
 			for e in sim.ships:
 				if e.alive and not sim.allied(e.team, z.team) and e.pos.distance_to(Vector2(z.x, z.y)) < z.r:
-					sim.damage(e, float(z.dps) * dt, int(z.owner), e.pos)
+					sim.damage(e, float(z.dps) * dt * Balance.ULT_DMG, int(z.owner), e.pos)
 		"cloud":
 			for e in sim.ships:
 				if not e.alive: continue

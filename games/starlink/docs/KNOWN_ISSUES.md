@@ -18,3 +18,12 @@ readings per sensor type over a 2.5 s window (gravity, accelerometer fallback, g
 read; readings pass a One Euro filter; calibration averages 0.4 s of readings; touch controls are offered
 automatically only when no tilt data arrives at all. Settings show which sensors answered.
 Not verified on a real phone (no device available to the build machine).
+
+## 2.1.0
+| # | Issue | Status |
+|---|---|---|
+| 7 | Duel length tuned with a simulated "human-like" player; real duels still need a check on phones. | Tune `scripts/sim/balance.gd` |
+| 8 | Ratings live on each phone; without a server they cannot be fully protected against editing the save file. | Honest limitation of LAN-only play |
+| 9 | If the connection drops after the host counted the result but before the "commit" reaches the guest, only the host's rating changes. | Very narrow window; logged in diagnostics |
+| 10 | 50 ships use 30 ultimate mechanics: 20 of the new ships have their own named ultimate built on an existing mechanic. | By design |
+| 11 | Only 2-phone DUEL matches are ranked (vs CPU, chaos and co-op are not). | By design (prevents farming) |

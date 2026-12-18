@@ -9,7 +9,8 @@ static func defaults() -> Dictionary:
 	return {"v": VERSION, "name": "Pilot", "ship": 0, "arena": 0, "hue": hue, "music": 0.7, "sfx": 0.9, "vibration": true,
 		"x_offset": 0.0, "last_ip": "", "wins": 0, "losses": 0, "best_wave": 0, "achievements": {}, "played": {}, "lefty": false, "stats": {}, "shake": true, "autofire": false, "streak": 0, "lang": "",
 		"control": "tilt", "tilt_sens": 1.0, "tilt_dead": 0.05, "tilt_n": [], "tilt_map": [], "tilt_calibrated": false, "tilt_auto": true,
-		"invert_x": false, "invert_y": false, "mute": false, "quality": "high"}
+		"invert_x": false, "invert_y": false, "mute": false, "quality": "high",
+		"rating": 100, "rank_history": [], "match_ids": []}
 
 static func read(path: String) -> Dictionary:
 	var d := defaults()

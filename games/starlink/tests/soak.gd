@@ -27,8 +27,39 @@ func run(p_main: Node) -> void:
 	main.go("match", idle)
 	var ri := await _measure(secs * 2.0, idle)
 	print("SOAK idle frames=%d avg=%.1fms worst=%.1fms restarts=%d %s" % [ri[0], ri[1], ri[2], ri[3], _stats("")])
+	# every one of the 50 ships: pick it on the select screen, confirm, then fly it in a short match
+	var spawned := 0
+	for idx in ShipDB.count():
+		main.go("shipselect")
+		await get_tree().process_frame
+		main.current._pick(idx)
+		main.current._confirm()
+		await get_tree().process_frame
+		var c := Screens.local_cfg("duel", idx % 6, 1)
+		main.go("match", c)
+		main.current.scripted = true
+		await get_tree().create_timer(1.2).timeout
+		var mp = main.current.sim.player(0)
+		if mp != null and mp.idx == idx and int(Game.settings.ship) == idx: spawned += 1
+	print("SOAK all ships selected and spawned: %d/%d %s" % [spawned, ShipDB.count(), _stats("")])
+	# rapid button mashing: every button on the menu pressed 5 times in one frame
+	for k in 10:
+		main.go("menu")
+		await get_tree().process_frame
+		var btns: Array = main.current.find_children("*", "BaseButton", true, false)
+		var b: BaseButton = btns[k % btns.size()]
+		for n in 5:
+			if is_instance_valid(b): b.pressed.emit()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if main.current_name == "menu" and main.has_method("_confirm_exit"): pass
+		main.back(); main.back(); main.back()
+		await get_tree().process_frame
+	if main.exit_box != null and is_instance_valid(main.exit_box): main.exit_box.queue_free()
+	Net.stop()
+	print("SOAK " + _stats("after button mashing"))
 	# rapid transitions between all screens
-	var screens := ["menu", "play", "hangar", "lan", "settings", "achievements", "credits", "calibrate", "diag", "menu"]
+	var screens := ["menu", "play", "shipselect", "rank", "lan", "settings", "achievements", "credits", "calibrate", "diag", "menu"]
 	var total := int(OS.get_environment("SOAK_TRANS")) if OS.get_environment("SOAK_TRANS") != "" else 60
 	for k in total:
 		main.go(screens[k % screens.size()], {"collection": k % 3 == 0})

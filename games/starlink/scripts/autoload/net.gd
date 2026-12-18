@@ -85,7 +85,7 @@ func host(name: String) -> String:
 		return "Could not open port %d (error %d). Close other copies of the game and try again." % [PORT, err]
 	multiplayer.multiplayer_peer = peer
 	role = "host"
-	lobby = {"host": _me(name), "client": {}, "mode": "duel", "arena": 0, "state": "waiting"}
+	lobby = {"host": _me(name), "client": {}, "mode": "duel", "arena": 0, "state": "waiting", "ranked": true}
 	_udp_host = PacketPeerUDP.new()
 	_udp_host.set_broadcast_enabled(true)
 	var e2 := _udp_host.bind(PROBE_PORT)
@@ -102,6 +102,11 @@ func set_mode_arena(mode: String, arena: int) -> void:
 	if role != "host": return
 	lobby.mode = mode
 	lobby.arena = arena
+	_push_lobby()
+
+func set_ranked(on: bool) -> void:
+	if role != "host": return
+	lobby.ranked = on
 	_push_lobby()
 
 # ---------------------------------------------------------------- client / discovery
@@ -152,6 +157,7 @@ func stop() -> void:
 	in_match = false
 	remote_lost = false
 	rematch = [false, false]
+	_drop_ranked("left")
 
 func connected_peer() -> bool:
 	return role == "host" and client_id != 0 or role == "client" and peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
@@ -199,6 +205,7 @@ func _process(dt: float) -> void:
 		if _ping_t <= 0.0:
 			_ping_t = 1.0
 			if _client_alive(): _ping.rpc_id(client_id, Time.get_ticks_msec())
+	_process_ranked(dt)
 	if remote_lost:
 		lost_t += dt
 		if role == "client":
@@ -365,7 +372,8 @@ func start_match(my_screen: Vector2, my_dpi: float) -> void:
 	var strip := Vector2(0, CONTROL_H)
 	var phys := Calib.physical(my_screen - strip, my_dpi, cs - strip, float(screen_info.get("dpi", 0.0)))
 	var cfg := {"mode": lobby.mode, "arena": lobby.arena, "ships": [lobby.host.ship, lobby.client.ship], "hues": [lobby.host.hue, lobby.client.hue],
-		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true}
+		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true,
+		"ranked": bool(lobby.get("ranked", true)) and lobby.mode == "duel", "match_id": Rank.new_match_id()}
 	var ccfg := cfg.duplicate()
 	cfg.scale = phys.s_a
 	cfg.team = 0
@@ -374,11 +382,13 @@ func start_match(my_screen: Vector2, my_dpi: float) -> void:
 	in_match = true
 	rematch = [false, false]
 	calib = [false, false]
+	_begin_ranked(cfg)
 	_h_start.rpc_id(client_id, ccfg)
 	match_start.emit(cfg)
 
 @rpc("authority", "call_remote", "reliable")
 func _h_start(cfg: Dictionary) -> void:
+	_begin_ranked(cfg)
 	calib = [false, false]
 	in_match = true
 	rematch = [false, false]
@@ -459,6 +469,7 @@ func _rematch_state(a: bool, b: bool) -> void:
 
 func leave_match() -> void:
 	in_match = false
+	_drop_ranked("left the match")
 	if role == "host" and client_id != 0:
 		_bye.rpc_id(client_id)
 	elif role == "client" and connected_peer():
@@ -467,6 +478,7 @@ func leave_match() -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _bye() -> void:
 	in_match = false
+	_drop_ranked("the other player left")
 	peer_lost.emit("The other player left the match.")
 
 ## calibration: each phone says "placed and aligned"
@@ -506,3 +518,90 @@ signal lobby_return()
 func _h_back_lobby() -> void:
 	in_match = false
 	lobby_return.emit()
+
+# ---------------------------------------------------------------- ranked result handshake
+# host: RESULT(id) -> client stores it, ACK(id) -> host applies, COMMIT(id) -> client applies.
+# Every message is idempotent (Rank.apply refuses an id it has seen). A lost connection before the
+# step that applies leaves the rating unchanged; nothing is ever counted for a match that did not end.
+signal rank_applied(info: Dictionary)
+signal rank_unconfirmed(reason: String)
+
+var ranked := {}               # {id, names, ships, team, winner, stage}
+var _result_retry := 0.0
+var _result_tries := 0
+
+func _begin_ranked(cfg: Dictionary) -> void:
+	ranked = {}
+	if cfg.get("ranked", false) and str(cfg.get("match_id", "")) != "":
+		ranked = {"id": str(cfg.match_id), "names": cfg.names, "ships": cfg.ships, "team": int(cfg.get("team", 0)), "winner": -9, "stage": "playing"}
+
+func _drop_ranked(reason: String) -> void:
+	if not ranked.is_empty() and ranked.stage != "applied":
+		Diag.event("net", "ranked %s not confirmed (%s): rating unchanged" % [ranked.id, reason])
+		rank_unconfirmed.emit(reason)
+	ranked = {}
+
+func _result_for(team: int, winner: int) -> String:
+	if winner == team: return "win"
+	if winner == 0 or winner == 1: return "loss"
+	return "draw"
+
+func _apply_ranked() -> void:
+	if ranked.is_empty() or ranked.stage == "applied": return
+	var me: int = ranked.team
+	var res := _result_for(me, int(ranked.winner))
+	var info := Rank.apply(Game.settings, ranked.id, res, str(ranked.names[1 - me]), int(ranked.ships[me]), int(ranked.ships[1 - me]))
+	ranked.stage = "applied"
+	if info.is_empty(): return            # already applied earlier (duplicate)
+	Game.save()
+	Diag.event("net", "ranked %s applied: %s %+d -> %d" % [ranked.id, res, info.delta, info.after])
+	rank_applied.emit(info)
+
+## host: called by the match when the host's simulation reaches match_over
+func report_result(match_id: String, winner: int) -> void:
+	if role != "host" or ranked.is_empty() or ranked.id != match_id or ranked.stage != "playing": return
+	ranked.winner = winner
+	ranked.stage = "sent"
+	_result_tries = 0
+	_result_retry = 0.0
+	_send_result()
+
+func _send_result() -> void:
+	if _client_alive():
+		_h_result.rpc_id(client_id, ranked.id, int(ranked.winner))
+	_result_tries += 1
+
+func _process_ranked(dt: float) -> void:
+	if role == "host" and not ranked.is_empty() and ranked.stage == "sent":
+		_result_retry += dt
+		if _result_retry >= 1.0:
+			_result_retry = 0.0
+			if _result_tries >= 12:
+				ranked.stage = "failed"
+				_drop_ranked("no answer")
+			else:
+				_send_result()
+
+@rpc("authority", "call_remote", "reliable")
+func _h_result(match_id: String, winner: int) -> void:
+	if ranked.is_empty() or ranked.id != match_id:
+		if match_id in Game.settings.get("match_ids", []):
+			_c_ack.rpc_id(1, match_id)   # we applied it already: just confirm again
+		return
+	if ranked.stage == "playing" or ranked.stage == "acked":
+		ranked.winner = winner
+		ranked.stage = "acked"
+	_c_ack.rpc_id(1, match_id)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _c_ack(match_id: String) -> void:
+	if role != "host" or multiplayer.get_remote_sender_id() != client_id: return
+	if not ranked.is_empty() and ranked.id == match_id and ranked.stage == "sent":
+		_apply_ranked()
+	if match_id in Game.settings.get("match_ids", []) and _client_alive():
+		_h_commit.rpc_id(client_id, match_id)
+
+@rpc("authority", "call_remote", "reliable")
+func _h_commit(match_id: String) -> void:
+	if not ranked.is_empty() and ranked.id == match_id and ranked.stage == "acked":
+		_apply_ranked()

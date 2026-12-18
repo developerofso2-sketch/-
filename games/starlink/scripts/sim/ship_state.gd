@@ -33,7 +33,7 @@ var decoy_of := -1      # decoys mirror this ship id
 
 func setup(p_id: int, p_idx: int, p_team: int, p_def: Dictionary) -> ShipState:
 	id = p_id; idx = p_idx; team = p_team; def = p_def
-	max_hp = def.stats.hp; hp = max_hp
+	max_hp = float(def.stats.hp) * (Balance.DRONE_HP if p_team == 2 else Balance.HP); hp = max_hp
 	max_energy = maxf(1.0, def.stats.energy); energy = 0.0
 	return self
 
@@ -64,4 +64,6 @@ func flags() -> int:
 	if has("dash"): f |= 128
 	if hit_flash > 0.0: f |= 256
 	if has("dark"): f |= 512
+	if has("overdrive"): f |= 1024
+	if has("regen"): f |= 2048
 	return f

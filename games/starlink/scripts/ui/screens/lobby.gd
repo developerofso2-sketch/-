@@ -11,6 +11,7 @@ var info_l: Label
 var ip_l: Label
 var my_ship := 0
 var my_ready := false
+var ranked_btn: Button
 const MODES := ["duel", "chaos", "coop"]
 const MODE_NAMES := {"duel": "DUEL", "chaos": "CHAOS", "coop": "CO-OP"}
 
@@ -20,6 +21,9 @@ func setup(main: Node, _data: Dictionary) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if Net.role == "":            # came back from ship select after the connection was closed
+		m.go.call_deferred("lan", {}, false)
+		return
 	var pg := UIK.page("LOBBY", _leave)
 	add_child(pg[0])
 	var v: VBoxContainer = pg[1]
@@ -56,11 +60,11 @@ func _ready() -> void:
 	vs.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	vs.offset_left = -60; vs.offset_right = 60; vs.offset_top = -60; vs.offset_bottom = 60
 	stage.add_child(vs)
-	var sr := UIK.hbox()
-	sr.add_child(UIK.button("‹", func(): _ship(-1), 80))
-	sr.add_child(UIK.expand(UIK.label("YOUR SHIP", 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)))
-	sr.add_child(UIK.button("›", func(): _ship(1), 80))
-	v.add_child(sr)
+	v.add_child(UIK.button("SELECT SHIP_BIG", _select_ship, 92, UIK.GOLD))
+	ranked_btn = UIK.button("RANKED MATCH", _toggle_ranked, 70)
+	ranked_btn.toggle_mode = true
+	ranked_btn.disabled = not host
+	v.add_child(ranked_btn)
 	var mr := UIK.hbox(10)
 	for md in MODES:
 		var b := UIK.button(MODE_NAMES[md], func(): _mode(md), 72)
@@ -122,16 +126,18 @@ func _refresh(l: Dictionary) -> void:
 	var md: String = l.get("mode", "duel")
 	for k in mode_btns: mode_btns[k].button_pressed = k == md
 	arena_l.text = ArenaDB.get_arena(int(l.get("arena", 0))).name
+	if ranked_btn:
+		ranked_btn.button_pressed = bool(l.get("ranked", true)) and md == "duel"
+		ranked_btn.disabled = Net.role != "host" or md != "duel"
 	if start_btn: start_btn.disabled = not Net.both_ready()
 
-func _ship(d: int) -> void:
-	my_ship = posmod(my_ship + d, ShipDB.count())
-	Game.settings.ship = my_ship
-	Game.save()
-	Sfx.ui("select")
+func _select_ship() -> void:
 	my_ready = false
-	ready_btn.text = Loc.t("READY")
 	Net.select(my_ship, Game.hue_for(my_ship), false)
+	m.go("shipselect")
+
+func _toggle_ranked() -> void:
+	Net.set_ranked(ranked_btn.button_pressed)
 
 func _mode(md: String) -> void:
 	if Net.role != "host": return

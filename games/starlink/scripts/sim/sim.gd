@@ -7,8 +7,8 @@ extends RefCounted
 ## Each phone shows its own half; projectiles crossing y = hh pass from one phone to the other.
 
 const W := 720.0
-const VERSION := "2.0.1"
-const ROUND_TIME := 99.0
+const VERSION := "2.1.0"
+const ROUND_TIME := Balance.ROUND_TIME
 const ROUNDS_TO_WIN := 2
 
 var hh := 620.0
@@ -219,6 +219,7 @@ func _update_ships(dt: float, inputs: Dictionary, frozen: bool) -> void:
 			s.energy = minf(s.max_energy, s.energy + s.def.stats.ult_rate * dt * (1.4 if mode == "training" else 1.0))
 		else:
 			s.energy = s.max_energy
+		if s.has("regen"): s.hp = minf(s.max_hp, s.hp + s.max_hp * 0.03 * dt)
 		_weapon(s, inp, dt)
 		_ultimate(s, inp, dt)
 	ships = ships.filter(func(x: ShipState) -> bool: return x.alive or (x.decoy_of < 0 and x.ai != "drone"))
@@ -284,6 +285,7 @@ func _weapon(s: ShipState, inp: Dictionary, dt: float) -> void:
 	var rate: float = w.rate
 	if s.has("cloak"): rate *= 1.6
 	if s.has("fortify"): rate *= 1.3
+	if s.has("overdrive"): rate *= 2.8
 	if s.fire_cd <= 0.0:
 		s.fire_cd = 1.0 / rate
 		Weapons.fire(self, s, w)
@@ -436,6 +438,7 @@ func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2) -> void:
 	if s.has("invuln") or (s.has("phase") and s.decoy_of < 0): return
 	var dmg := amount
 	if s.has("fortify"): dmg *= 0.3
+	if s.team < 2: dmg = minf(dmg, s.max_hp * Balance.MAX_HIT)   # no one-shot kills of player ships
 	s.hp -= dmg
 	s.hit_flash = 0.12
 	ev({"e": "hit", "x": at.x, "y": at.y, "s": s.id, "d": snappedf(dmg, 0.1)})
@@ -443,7 +446,7 @@ func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2) -> void:
 	if a != null and a.team != s.team:
 		a.damage_dealt += dmg
 		if not a.charging:
-			a.energy = minf(a.max_energy, a.energy + dmg * 0.45 * float(a.def.stats.ult_rate) / 10.0)
+			a.energy = minf(a.max_energy, a.energy + dmg * Balance.ENERGY_PER_DMG * float(a.def.stats.ult_rate) / 10.0)
 	if s.hp <= 0.0:
 		s.hp = 0.0
 		s.alive = false
@@ -522,7 +525,7 @@ func snapshot() -> Dictionary:
 	return {"t": time, "sh": sh, "pr": pr, "zs": zs, "st": state, "stt": state_t, "rt": round_time, "rn": round_no,
 		"sc": score.duplicate(), "w": winner, "hh": hh, "md": mode, "ar": arena, "wv": wave, "k": kills, "cm": chaos_mod, "ob": obstacles}
 
-const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone"]
+const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone", "mine"]
 static func Proj_kind_code(k: String) -> int:
 	var i := PROJ_KINDS.find(k)
 	return maxi(0, i)

@@ -79,6 +79,10 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 		for k in 4:
 			var a := t * 20.0 + k * 1.7
 			ci.draw_line(Vector2.from_angle(a) * r * 0.6, Vector2.from_angle(a + 0.4) * r * 1.2, Color(0.6, 0.9, 1, 0.8 * alpha), 1.5)
+	if flags & 1024:   # overdrive: hot exhaust ring
+		ci.draw_arc(Vector2.ZERO, r + 7.0, 0, TAU, 20, Color(1.0, 0.6, 0.2, 0.7 * alpha), 3.0)
+	if flags & 2048:   # regenerating
+		ci.draw_arc(Vector2.ZERO, r + 4.0 + 3.0 * sin(t * 8.0), 0, TAU, 20, Color(0.3, 1.0, 0.55, 0.6 * alpha), 2.5)
 	if flags & 32:   # slowed
 		ci.draw_arc(Vector2.ZERO, r + 5.0, 0, TAU, 20, Color(0.6, 0.4, 1.0, 0.5 * alpha), 2.0)
 	# ultimate charge ring

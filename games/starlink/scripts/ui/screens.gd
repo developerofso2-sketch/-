@@ -6,33 +6,56 @@ static func menu(m: Node) -> Control:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var v := UIK.vbox(18)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 54; v.offset_right = -54; v.offset_top = 130; v.offset_bottom = -50
+	v.offset_left = 54; v.offset_right = -54; v.offset_top = 90; v.offset_bottom = -40
 	root.add_child(v)
 	var logo := Logo.new()
-	logo.custom_minimum_size = Vector2(0, 170)
+	logo.custom_minimum_size = Vector2(0, 150)
 	v.add_child(logo)
 	v.add_child(UIK.label("TWO PHONES  ·  ONE BATTLEFIELD", 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER, true))
 	var prev := ShipPreview.new()
 	prev.idx = Game.settings.ship
 	prev.hue = Game.hue_for(prev.idx)
 	prev.sc = 2.6
-	prev.custom_minimum_size = Vector2(0, 230)
+	prev.custom_minimum_size = Vector2(0, 170)
 	v.add_child(prev)
 	v.add_child(UIK.play_button("PLAY", func(): m.go("play"), 128))
 	v.add_child(UIK.button("LOCAL MULTIPLAYER", func(): m.go("lan"), 98, UIK.PINK))
 	var row := UIK.hbox(16)
-	row.add_child(UIK.expand(UIK.button("TRAINING", func(): m.go("match", Screens.local_cfg("training", Game.settings.arena)), 90)))
-	row.add_child(UIK.expand(UIK.button("HANGAR", func(): m.go("hangar"), 90)))
+	row.add_child(UIK.expand(UIK.button("SELECT SHIP_BIG", func(): m.go("shipselect"), 92)))
+	row.add_child(UIK.expand(UIK.button("RANK", func(): m.go("rank"), 92, UIK.GOLD)))
 	v.add_child(row)
 	var row2 := UIK.hbox(16)
-	row2.add_child(UIK.expand(UIK.button("SHIP COLLECTION", func(): m.go("hangar", {"collection": true}), 84)))
-	row2.add_child(UIK.expand(UIK.button("ACHIEVEMENTS", func(): m.go("achievements"), 84)))
+	row2.add_child(UIK.expand(UIK.button("TRAINING", func(): m.go("match", Screens.local_cfg("training", Game.settings.arena)), 84)))
+	row2.add_child(UIK.expand(UIK.button("SETTINGS", func(): m.go("settings"), 84)))
 	v.add_child(row2)
 	var row3 := UIK.hbox(16)
-	row3.add_child(UIK.expand(UIK.button("SETTINGS", func(): m.go("settings"), 84)))
-	row3.add_child(UIK.expand(UIK.button("CREDITS", func(): m.go("credits"), 84)))
+	for pair in [["ACHIEVEMENTS", "achievements"], ["CREDITS", "credits"]]:
+		var b := UIK.button(pair[0], func(): m.go(pair[1]), 64)
+		(b as UIK.ArcadeButton).font_size = 22
+		row3.add_child(UIK.expand(b))
 	v.add_child(row3)
+	var rk := RankChip.new()
+	rk.custom_minimum_size = Vector2(0, 70)
+	v.add_child(rk)
 	return root
+
+## current rank under the menu buttons
+class RankChip extends Control:
+	var t := 0.0
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(dt: float) -> void:
+		t += dt
+		queue_redraw()
+	func _draw() -> void:
+		var r := Rank.rating(Game.settings)
+		var i := Rank.index_for(r)
+		var s := "%s  ·  %d RP" % [Rank.name_of(i).to_upper(), r]
+		var f: Font = UIK.heavy_font
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		var x := (size.x - w - 70.0) / 2.0
+		Emblem.draw(self, Vector2(x + 25, size.y / 2.0), 26.0, i, t)
+		draw_string(f, Vector2(x + 66, size.y / 2.0 + 9), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 
 ## STARLINK logotype: heavy letters with a pink->violet gradient stripe and glow
 class Logo extends Control:
@@ -127,7 +150,7 @@ static func play(m: Node) -> Control:
 	var sl := UIK.label("", 26, Color.WHITE, 0, true)
 	UIK.expand(sl)
 	ship_row.add_child(sl)
-	ship_row.add_child(UIK.button("CHANGE SHIP", func(): m.go("hangar"), 76))
+	ship_row.add_child(UIK.button("SELECT SHIP_BIG", func(): m.go("shipselect"), 76))
 	v.add_child(UIK.spacer(6))
 	v.add_child(ship_row)
 	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL

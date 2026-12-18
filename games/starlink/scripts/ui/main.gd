@@ -31,6 +31,11 @@ func _ready() -> void:
 			add_child(tester)
 			tester.run(self, a.split("=")[1])
 			return
+		if a.begins_with("--rank-check="):
+			var want := int(a.split("=")[1])
+			print("RANK CHECK rating=%d expected=%d" % [Rank.rating(Game.settings), want])
+			get_tree().quit(0 if Rank.rating(Game.settings) == want else 1)
+			return
 		if a == "--ui-tests":
 			var ut = load("res://tests/ui_tests.gd").new()
 			add_child(ut)
@@ -63,7 +68,8 @@ func go(name: String, data := {}, remember := true) -> void:
 		"achievements": scr = Screens.achievements(self)
 		"diag": scr = Screens.diag_view(self)
 		"calibrate": scr = _calibrate_screen()
-		"hangar": scr = preload("res://scripts/ui/screens/hangar.gd").new()
+		"hangar", "shipselect": scr = preload("res://scripts/ui/screens/shipselect.gd").new()
+		"rank": scr = preload("res://scripts/ui/screens/rank.gd").new()
 		"lan": scr = preload("res://scripts/ui/screens/lan.gd").new()
 		"lobby": scr = preload("res://scripts/ui/screens/lobby.gd").new()
 		"match": scr = preload("res://scripts/ui/screens/match.gd").new()

@@ -23,7 +23,7 @@ func run(p_main: Node, p_role: String) -> void:
 	_log("selftest role=" + role)
 	if role == "host":
 		Game.settings.name = "HostBot"
-		Game.settings.ship = 3
+		Game.settings.ship = 30
 		var err := Net.host("HostBot")
 		_log("host: " + (err if err != "" else "listening on %d" % Net.PORT))
 		main.go("lobby", {}, false)
@@ -35,7 +35,7 @@ func run(p_main: Node, p_role: String) -> void:
 		phase = "bad"
 	else:
 		Game.settings.name = "ClientBot"
-		Game.settings.ship = 17
+		Game.settings.ship = 45
 		Net.start_discovery()
 		phase = "discover"
 
@@ -67,13 +67,13 @@ func _process(dt: float) -> void:
 		"joining":
 			if Net.lobby.has("host") and not Net.lobby.host.is_empty():
 				_log("in lobby with " + Net.lobby.host.name)
-				Net.select(17, 0.0, true)
+				Net.select(45, 0.0, true)
 				phase = "lobby"
 		"wait_client":
 			if Net.client_id != 0 and Net.lobby.client.get("ready", false):
 				_log("client %s ready, ship %d" % [Net.lobby.client.name, Net.lobby.client.ship])
 				Net.set_mode_arena("duel", 2)
-				Net.select(3, 0.0, true)
+				Net.select(30, 0.0, true)
 				phase = "starting"
 		"starting":
 			if Net.both_ready():
@@ -99,16 +99,38 @@ func _process(dt: float) -> void:
 			if role == "client" and result.get("reconnect", "") == "testing" and not Net.remote_lost and Net.connected_peer():
 				result.reconnect = "ok"
 				_log("reconnected after %.1f s" % t)
-			if t > 16.0:
-				var me = mt.view.my_ship() if mt else {}
+			if t > 9.5 and not result.has("mid_rating"):
+				result.mid_rating = Rank.rating(Game.settings)
+				_log("rating after the mid-match connection drop: %d (must be unchanged)" % result.mid_rating)
+				var lb: Dictionary = Net.lobby
+				result.ships_seen = [int(mt.cfg.ships[0]), int(mt.cfg.ships[1])]
+				_log("ships in this match: host=%d client=%d" % result.ships_seen)
+			if role == "host" and t > 10.0 and not result.has("forced"):
+				var s: Sim = mt.sim
+				if s.state == "play":
+					result.forced = true
+					_log("forcing the end: host wins the match")
+					s.score[0] = 1
+					s.player(1).hp = 0.0
+					s.player(1).alive = false
+			if role == "host" and t > 13.0 and not result.has("dup"):
+				result.dup = true
+				_log("re-sending the same result packet (must be ignored)")
+				Net._h_result.rpc_id(Net.client_id, str(mt.cfg.match_id), 0)
+			if t > 17.0:
 				_log("snapshots=%d events=%d rtt=%.0fms ships_seen=%d crossed=%s" % [snaps, evs, Net.rtt_ms, mt.view.cur.get("ships", {}).size() if mt else 0, str(saw_cross)])
+				var hist: Array = Game.settings.get("rank_history", [])
+				var disk := SaveData.read(Game.SAVE_PATH)
+				_log("rating now %d, on disk %d, ranked matches recorded %d" % [Rank.rating(Game.settings), int(disk.rating), hist.size()])
+				var expect := 125 if role == "host" else 85
+				var rank_ok: bool = result.get("mid_rating", -1) == 100 and Rank.rating(Game.settings) == expect and int(disk.rating) == expect and hist.size() == 1
+				var ships_ok: bool = result.get("ships_seen", []) == [30, 45]
 				if role == "host":
 					var s: Sim = mt.sim
-					_log("host sim: state=%s time=%.1f projs=%d p0hp=%.0f p1hp=%.0f" % [s.state, s.time, s.projs.size(), s.player(0).hp, s.player(1).hp])
-					var ok: bool = s.time > 8.0 and (s.player(1).hp < s.player(1).max_hp or s.player(0).hp < s.player(0).max_hp)
-					_finish(ok)
+					_log("host sim: state=%s time=%.1f" % [s.state, s.time])
+					_finish(s.time > 8.0 and s.state == "match_over" and rank_ok and ships_ok)
 				else:
-					var ok = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross
+					var ok: bool = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross and rank_ok and ships_ok
 					_finish(ok)
 		"bad":
 			if t > 6.0:

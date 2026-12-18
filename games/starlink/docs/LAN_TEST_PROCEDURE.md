@@ -21,3 +21,14 @@ Equipment: two Android phones (ideally different screen sizes), same APK on both
 | 12 | Press Home on B for 3 s, return | A shows "OPPONENT PAUSED"; the match continues after return |
 | 13 | Install an older/newer version on B and join | B sees "Version mismatch" message |
 | 14 | Check PING in the bottom bar | Usually < 40 ms on home Wi-Fi |
+
+## STARLINK 2.1 additions (ranked, ship select, enemy arrow)
+| # | Step | Expected |
+|---|---|---|
+| 15 | In the lobby tap SELECT SHIP on B, pick ship #45, CONFIRM | A shows B's new ship within 1 s; B is back in the lobby, not ready |
+| 16 | Host keeps RANKED MATCH on (DUEL) and starts | Results screen on both shows the rating panel |
+| 17 | Finish a ranked duel | Winner +25, loser −15 (exactly once); RANK page lists the match on both phones |
+| 18 | Turn Wi-Fi off on B in the middle of a ranked match for 5 s, reconnect, finish | Rating changes only once, at the end |
+| 19 | Close the app on B during a ranked match and do not come back | A: "Result not confirmed — rating unchanged"; nobody gets points |
+| 20 | Restart both apps, open RANK | Ratings and history are still there |
+| 21 | During a match | An arrow at the top edge points at the enemy on the other phone and shows the distance; it hides while the enemy is cloaked |

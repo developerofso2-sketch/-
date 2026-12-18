@@ -99,3 +99,61 @@ class VsBadge extends Control:
 		var f: Font = UIK.heavy_font
 		var w := f.get_string_size("VS", HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 		draw_string(f, c + Vector2(-w / 2.0, 14), "VS", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
+
+## Rating change after a ranked match: emblem, count-up of points, progress bar, +25 / −15, RANK UP flash.
+class RankPanel extends Control:
+	var state := "pending"       # pending, applied, failed, unranked
+	var info := {}
+	var msg := ""
+	var t := 0.0
+	var anim := 0.0
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(0, 190)
+	func show_info(i: Dictionary) -> void:
+		info = i; state = "applied"; anim = 0.0
+		if int(i.rank_after) > int(i.rank_before): Sfx.play("victory", 1.2, 0.6)
+	func fail(m: String) -> void:
+		if state == "applied": return
+		state = "failed"; msg = m
+	func _process(dt: float) -> void:
+		t += dt
+		if state == "applied": anim = minf(1.0, anim + dt / 1.6)
+		queue_redraw()
+	func _txt(p: Vector2, s: String, sz: int, col: Color) -> void:
+		var f: Font = UIK.heavy_font
+		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+		draw_string(f, p - Vector2(w / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+	func _draw() -> void:
+		draw_colored_polygon(UIK.ArcadeButton._round(Rect2(Vector2.ZERO, size), 18), Color(0.1, 0.04, 0.22, 0.9))
+		var cx := size.x / 2.0
+		match state:
+			"pending":
+				_txt(Vector2(cx, 80), Loc.t("Confirming the result with the other phone…"), 22, UIK.DIM)
+				for k in 3:
+					draw_circle(Vector2(cx - 24 + k * 24, 120), 6.0 + 3.0 * sin(t * 6.0 - k), UIK.PINK)
+			"failed":
+				_txt(Vector2(cx, 80), Loc.t("Result not confirmed — rating unchanged"), 22, UIK.PINK)
+				_txt(Vector2(cx, 116), msg, 18, UIK.DIM)
+			"unranked":
+				_txt(Vector2(cx, 95), Loc.t("Unranked match"), 24, UIK.DIM)
+			"applied":
+				var e := anim * anim * (3.0 - 2.0 * anim)
+				var pts := int(round(lerpf(float(info.before), float(info.after), e)))
+				var ri := Rank.index_for(pts)
+				Emblem.draw(self, Vector2(95, size.y / 2.0), 58.0 * (1.0 + 0.12 * maxf(0.0, sin(anim * PI)) * (1.0 if info.rank_after != info.rank_before else 0.0)), ri, t)
+				var x0 := 180.0
+				draw_string(UIK.heavy_font, Vector2(x0, 58), Rank.name_of(ri).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+				var d := int(info.delta)
+				var dc := UIK.GREEN if d > 0 else (UIK.PINK if d < 0 else UIK.DIM)
+				draw_string(UIK.heavy_font, Vector2(x0, 104), "%d RP" % pts, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+				draw_string(UIK.heavy_font, Vector2(x0 + 170, 104), ("%+d" % d), HORIZONTAL_ALIGNMENT_LEFT, -1, 34 + int(6.0 * sin(minf(anim * 2.0, 1.0) * PI)), dc)
+				var pr := Rank.progress(pts)
+				var bw := size.x - x0 - 30.0
+				draw_rect(Rect2(x0, 128, bw, 14), Color(1, 1, 1, 0.12))
+				draw_rect(Rect2(x0, 128, bw * float(pr[2]), 14), Color("#3ee6ff"))
+				if int(pr[1]) > 0:
+					draw_string(UIK.body_font, Vector2(x0, 170), "%s: %d RP" % [Rank.name_of(ri + 1), int(pr[1]) - pts], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIK.DIM)
+				if info.rank_after != info.rank_before and anim >= 1.0:
+					var up: bool = int(info.rank_after) > int(info.rank_before)
+					_txt(Vector2(size.x - 110, 40), Loc.t("RANK UP!") if up else Loc.t("RANK DOWN"), 26, UIK.GOLD if up else UIK.PINK)

@@ -15,12 +15,12 @@ func check(cond: bool, msg: String) -> void:
 
 func _init() -> void:
 	var tests := [
-		"test_fleet_is_24_unique", "test_movement_and_bounds", "test_normal_fire", "test_weapon_kinds_all_fire",
+		"test_fleet_is_50_unique", "test_movement_and_bounds", "test_normal_fire", "test_weapon_kinds_all_fire",
 		"test_projectile_crosses_halves", "test_damage_and_energy", "test_ult_requires_energy", "test_ult_charge_and_release",
 		"test_ult_early_release_weaker", "test_ult_cancel_early", "test_all_ultimates_activate", "test_ult_cooldown",
 		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
 		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
-		"test_save_load", "test_coordinate_transform", "test_determinism",
+		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules",
 	]
 	for t in tests:
 		current = t
@@ -43,9 +43,19 @@ func _run(s: Sim, secs: float, inputs := {}) -> void:
 		s.step(1.0 / 60.0, inputs)
 
 # ------------------------------------------------------------------
-func test_fleet_is_24_unique() -> void:
+func test_fleet_is_50_unique() -> void:
 	var ships := ShipDB.all()
-	check(ships.size() >= 24, "at least 24 ships (got %d)" % ships.size())
+	check(ships.size() == 50, "exactly 50 ships (got %d)" % ships.size())
+	var names := {}
+	var ult_names := {}
+	for sh in ships:
+		check(not names.has(sh.name), "unique name " + sh.name)
+		names[sh.name] = true
+		check(not ult_names.has(sh.ult.name), "unique ultimate name " + sh.ult.name)
+		ult_names[sh.ult.name] = true
+	var mechanics := {}
+	for sh in ships: mechanics[sh.ult.id] = true
+	check(mechanics.size() >= 30, "at least 30 different ultimate mechanics (%d)" % mechanics.size())
 	var ids := {}
 	var shapes := {}
 	var ults := {}
@@ -58,8 +68,6 @@ func test_fleet_is_24_unique() -> void:
 			sig += str(p.get("pts", p.get("ring", []))).md5_text().substr(0, 6)
 		check(not shapes.has(sig), "unique silhouette " + sh.id)
 		shapes[sig] = true
-		check(not ults.has(sh.ult.id), "unique ultimate " + sh.ult.id)
-		ults[sh.ult.id] = true
 		var pal := str(sh.col.body)
 		check(not palettes.has(pal), "unique main colour " + sh.id)
 		palettes[pal] = true
@@ -210,7 +218,10 @@ func test_round_and_match_flow() -> void:
 	check(s.state == "countdown" and s.round_no == 2, "next round starts")
 	check(s.player(1).hp == s.player(1).max_hp, "hp restored")
 	_run(s, 2.5)
+	var before := s.player(1).hp
 	s.damage(s.player(1), 999.0, 1, Vector2.ZERO)
+	check(s.player(1).alive and s.player(1).hp >= before * 0.59, "one huge hit cannot kill from full hull (no one-shots)")
+	for i in 3: s.damage(s.player(1), 999.0, 1, Vector2.ZERO)
 	_run(s, 0.1)
 	check(s.state == "match_over" and s.winner == 0, "best of three ends the match")
 
@@ -324,3 +335,59 @@ func test_determinism() -> void:
 	_run(a, 2.0, inp); _run(b, 2.0, inp)
 	check(a.player(0).pos.is_equal_approx(b.player(0).pos) and a.projs.size() == b.projs.size(), "same inputs, same result")
 
+
+func test_rank_system() -> void:
+	check(Rank.TIERS.size() == 18, "18 ranks")
+	var expect := {0: "Bronze I", 284: "Bronze I", 285: "Bronze II", 394: "Bronze II", 395: "Bronze III", 494: "Bronze III", 495: "Bronze IV",
+		589: "Bronze IV", 590: "Silver I", 709: "Silver I", 710: "Silver II", 825: "Silver III", 940: "Silver IV", 1049: "Silver IV",
+		1050: "Gold I", 1155: "Gold II", 1250: "Gold III", 1350: "Gold IV", 1439: "Gold IV", 1440: "Phoenix", 1525: "Ranger",
+		1600: "Champion", 1675: "Master", 1794: "Master", 1795: "Elite", 2149: "Elite", 2150: "The Legend", 9999: "The Legend"}
+	for r in expect:
+		check(Rank.name_of(Rank.index_for(r)) == expect[r], "rating %d -> %s (got %s)" % [r, expect[r], Rank.name_of(Rank.index_for(r))])
+	var st := SaveData.defaults()
+	check(Rank.rating(st) == 100, "new players start with 100")
+	var a := Rank.apply(st, "m1", "win", "Bob", 1, 2)
+	check(a.delta == 25 and Rank.rating(st) == 125, "win +25")
+	check(Rank.apply(st, "m1", "win").is_empty() and Rank.rating(st) == 125, "same match id is never counted twice")
+	Rank.apply(st, "m2", "loss")
+	check(Rank.rating(st) == 110, "loss -15")
+	Rank.apply(st, "m3", "draw")
+	check(Rank.rating(st) == 110, "draw 0")
+	st.rating = 5
+	Rank.apply(st, "m4", "loss")
+	check(Rank.rating(st) == 0, "rating never goes negative")
+	check(st.rank_history.size() == 4 and st.rank_history[-1].after == 0, "history kept")
+	check(Rank.apply(st, "", "win").is_empty() and Rank.apply(st, "m9", "bogus").is_empty(), "invalid results ignored")
+	var pr := Rank.progress(1100)
+	check(pr[0] == 1050 and pr[1] == 1155 and absf(pr[2] - 50.0 / 105.0) < 0.001, "progress to next rank")
+	check(Rank.progress(3000)[1] == -1, "top rank has no next")
+	var path := "user://test_rank_save.json"
+	SaveData.write(path, st)
+	var back := SaveData.read(path)
+	check(Rank.rating(back) == 0 and back.rank_history.size() == 4 and "m1" in back.match_ids, "rank data survives save/load")
+	for k in 300: Rank.apply(st, "x%d" % k, "win")
+	check(st.rank_history.size() <= Rank.MAX_HISTORY and st.match_ids.size() <= Rank.MAX_IDS, "history and id lists stay bounded")
+
+func test_balance_rules() -> void:
+	# no ship can be destroyed from full hull by one hit of anything
+	for i in ShipDB.count():
+		var s := Sim.new("duel", 0, 620.0, 1)
+		s.start(i, (i + 1) % ShipDB.count())
+		s.state = "play"
+		for sh in s.ships: sh.status.clear()
+		s.damage(s.player(0), 100000.0, s.player(1).id, Vector2.ZERO)
+		check(s.player(0).alive, "%s survives one giant hit" % ShipDB.get_ship(i).id)
+	# the hardest-hitting normal shot against the weakest hull removes at most 40%
+	var weakest := 0
+	for i in ShipDB.count():
+		if float(ShipDB.get_ship(i).stats.hp) < float(ShipDB.get_ship(weakest).stats.hp): weakest = i
+	for i in ShipDB.count():
+		var s := Sim.new("duel", 0, 620.0, 1)
+		s.start(i, weakest)
+		s.state = "play"
+		for sh in s.ships: sh.status.clear()
+		var p := Weapons.make(s, s.player(0), ShipDB.get_ship(i).weapon, Vector2.UP)
+		var target := s.player(1)
+		var before := target.hp
+		s.damage(target, p.dmg, s.player(0).id, target.pos)
+		check(before - target.hp <= target.max_hp * Balance.MAX_HIT + 0.01, "%s: one normal shot takes at most 40%% of the weakest hull" % ShipDB.get_ship(i).id)
