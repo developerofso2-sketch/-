@@ -20,7 +20,9 @@ GRADES = {
     "moody": "eq=contrast=1.12:saturation=0.82:gamma=0.90,colorbalance=rs=-0.03:bs=0.03:rh=-0.02:bh=0.02,vignette=angle=PI/3.6:mode=forward",
     "none": "null",
     # source colour of the user's iPhone HLG clips: matrix decode + the white-balance shift they accepted (2026-12-17)
-    "srcwb": "colortemperature=temperature=7600:mix=1:pl=1",
+    # source colour as the user's phone shows it (fitted to their screenshot of IMG_4012, 2026-12-18); the earlier 7600K shift
+    # washed the image out («аппақ»). Name kept so every job using it picks this up.
+    "srcwb": "lut3d=" + os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "luts", "phone_look.cube"),
 }
 grade = GRADES[spec.get("grade", "warm")]
 tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp")); lst = os.path.join(tmp, "l.txt"); out = []; t = 0.0
