@@ -20,7 +20,7 @@ func _init() -> void:
 		"test_ult_early_release_weaker", "test_ult_cancel_early", "test_all_ultimates_activate", "test_ult_cooldown",
 		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
 		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
-		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules",
+		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules", "test_bot_levels", "test_match_events",
 	]
 	for t in tests:
 		current = t
@@ -391,3 +391,94 @@ func test_balance_rules() -> void:
 		var before := target.hp
 		s.damage(target, p.dmg, s.player(0).id, target.pos)
 		check(before - target.hp <= target.max_hp * Balance.MAX_HIT + 0.01, "%s: one normal shot takes at most 40%% of the weakest hull" % ShipDB.get_ship(i).id)
+
+## each difficulty level must be measurably different: weaker bots dodge less and hit less
+func _bot_trial(level: int, seed_v: int, shoot_at_bot: bool) -> float:
+	var s := Sim.new("duel", 0, 620.0, seed_v)
+	s.ai_level = level
+	s.start(0, 0)       # identical ships: only behaviour differs
+	s.state = "play"
+	for sh in s.ships: sh.status.clear()
+	var me := s.player(0)
+	var bot := s.player(1)
+	bot.ai = "bot"
+	var dealt := 0.0
+	for i in 60 * 30:
+		var tt := i / 60.0
+		var inp := {}
+		if shoot_at_bot:
+			inp = {"mx": clampf((bot.pos.x - me.pos.x) / 40.0, -1.0, 1.0), "my": 0.0, "fire": true}
+		else:
+			inp = {"mx": sin(tt * 1.1) * 0.9, "my": cos(tt * 0.7) * 0.4, "fire": false}
+		s.step(1.0 / 60.0, {0: inp})
+		for e in s.drain_events():
+			if e.e == "hit":
+				if shoot_at_bot and int(e.s) == bot.id: dealt += float(e.d)
+				if not shoot_at_bot and int(e.s) == me.id: dealt += float(e.d)
+		for sh in [me, bot]:
+			sh.hp = sh.max_hp; sh.alive = true; sh.status.erase("invuln")
+		me.energy = 0.0; bot.energy = 0.0    # weapons only: compare aim and dodging
+		if s.state != "play": s.state = "play"
+	return dealt / 30.0
+
+func test_bot_levels() -> void:
+	var taken := []
+	var dealt := []
+	for lvl in AIBrain.level_count():
+		var a := 0.0
+		var b := 0.0
+		for sd in [3, 17, 41]:
+			a += _bot_trial(lvl, sd, true)
+			b += _bot_trial(lvl, sd, false)
+		taken.append(a / 3.0)
+		dealt.append(b / 3.0)
+	print("    damage taken per s (easy..expert): %s" % str(taken.map(func(x): return snappedf(x, 0.1))))
+	print("    damage dealt per s (easy..expert): %s" % str(dealt.map(func(x): return snappedf(x, 0.1))))
+	for i in range(1, taken.size()):
+		check(taken[i] < taken[i - 1], "level %d dodges better than level %d" % [i, i - 1])
+		check(dealt[i] > dealt[i - 1], "level %d aims better than level %d" % [i, i - 1])
+	check(taken[0] > taken[3] * 1.6, "easy bots get hit clearly more often than experts")
+	check(taken[3] > 0.5, "experts are not untouchable")
+
+func test_match_events() -> void:
+	# every event kind runs, its zones/rocks are mirrored, and both sides are affected the same way
+	for k in MatchEvents.KINDS:
+		var s := _duel(0, 0)
+		s.ev_next = 0.01
+		_run(s, 0.05)
+		check(s.ev_phase == "warn", "%s: warning comes first" % k)
+		s.ev_kind = k
+		var snap := s.snapshot()
+		check(snap.evp == "warn" and snap.has("evk"), "%s: warning is in the snapshot (synced to all phones)" % k)
+		_run(s, MatchEvents.WARN_TIME + 0.1)
+		check(s.ev_phase == "active" and s.ev_kind == k, "%s: becomes active after the warning" % k)
+		var ez := s.zones.filter(func(z): return z.get("event", false))
+		if k in ["gravity_anomaly", "energy_rift", "distortion"]:
+			check(ez.size() == 2, "%s: two zones (one per half)" % k)
+			if ez.size() == 2:
+				var m := MatchEvents.mirror(s, Vector2(ez[0].x, ez[0].y))
+				check(m.distance_to(Vector2(ez[1].x, ez[1].y)) < 0.01, "%s: zones mirrored around the centre" % k)
+		if k == "asteroid_storm":
+			_run(s, 4.0)
+			var rocks := s.projs.filter(func(p): return p.kind == "meteor")
+			var bottom := rocks.filter(func(p): return p.pos.y > s.hh).size()
+			check(rocks.size() >= 2 and absi(bottom * 2 - rocks.size()) <= 2, "asteroid storm hits both halves equally (%d of %d)" % [bottom, rocks.size()])
+		_run(s, 13.0)
+		check(s.ev_phase == "" and s.zones.filter(func(z): return z.get("event", false)).is_empty(), "%s: ends and cleans up" % k)
+	# fairness: two ships at mirrored spots inside a gravity anomaly feel the same pull
+	var g := _duel(0, 0)
+	g.ev_next = 0.01
+	_run(g, 0.05)
+	g.ev_kind = "gravity_anomaly"
+	_run(g, MatchEvents.WARN_TIME + 0.05)
+	var z0: Dictionary = g.zones.filter(func(z): return z.get("event", false))[0]
+	var a := g.player(0); var b := g.player(1)
+	a.pos = Vector2(z0.x + 60, z0.y); a.vel = Vector2.ZERO
+	b.pos = MatchEvents.mirror(g, a.pos); b.vel = Vector2.ZERO
+	MatchEvents._tick(g, 0.1)
+	check(absf(a.vel.length() - b.vel.length()) < 0.01, "both teams get the same pull (%.2f vs %.2f)" % [a.vel.length(), b.vel.length()])
+	# events never start in training or survival
+	var t := Sim.new("training", 0, 620.0, 1)
+	t.start(0, 0); t.state = "play"
+	_run(t, 60.0)
+	check(t.ev_phase == "", "no events in training")

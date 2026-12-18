@@ -162,6 +162,12 @@ func handle_events(evs: Array) -> void:
 			"chaos":
 				flash = 0.3; flash_col = Color(1, 0.3, 0.9)
 				sound.emit("chaos", 1.0, 0.8)
+			"event_warn":
+				sound.emit("event_warn", 1.0, 0.8)
+			"event_start":
+				flash = 0.25; flash_col = Color(0.6, 0.4, 1.0)
+				shake = minf(shake + 0.2, 1.0)
+				sound.emit("event_start", 1.0, 0.9)
 
 func _ship(id: int) -> Dictionary:
 	if cur.is_empty(): return {}
@@ -363,6 +369,24 @@ func _draw_zones(zs: Array) -> void:
 				draw_arc(c, r * 0.9, 0, TAU, 64, Color(1, 1, 1, life * 0.5), 2.0)
 			"helix":
 				pass
+			"anomaly":   # gravity anomaly: inward spiralling rings
+				for i in 5:
+					var rr := r * fposmod(1.0 - now * 0.5 - i * 0.2, 1.0)
+					draw_arc(c, rr, now * 2.0 + i, now * 2.0 + i + 4.5, 28, Color(0.6, 0.4, 1.0, 0.55 * (1.0 - rr / r)), 3.0)
+				draw_circle(c, 18.0, Color(0.15, 0.05, 0.3))
+				draw_arc(c, r, 0, TAU, 48, Color(0.7, 0.5, 1.0, 0.25), 2.0)
+			"rift":      # energy rift: crackling gold zone
+				draw_circle(c, r, Color(1.0, 0.8, 0.2, 0.08 + 0.04 * sin(now * 8.0)))
+				draw_arc(c, r, 0, TAU, 40, Color(1.0, 0.85, 0.3, 0.7), 3.0)
+				for i in 6:
+					var a0 := now * 3.0 + i * TAU / 6.0
+					var p0 := c + Vector2.from_angle(a0) * r * 0.2
+					var p1 := c + Vector2.from_angle(a0 + sin(now * 11.0 + i) * 0.4) * r * 0.95
+					draw_line(p0, p0.lerp(p1, 0.5) + Vector2(randf_range(-8, 8), randf_range(-8, 8)), Color(1, 0.95, 0.6, 0.8), 2.0)
+			"warp":      # space distortion: rippling lens
+				for i in 4:
+					var rr2 := r * (0.3 + 0.18 * i) + sin(now * 4.0 + i) * 8.0
+					draw_arc(c, rr2, 0, TAU, 36, Color(0.3, 0.95, 1.0, 0.35 - i * 0.06), 2.5)
 			"dark":
 				if mine:
 					draw_arc(c, 40.0 + 10.0 * sin(now * 6.0), 0, TAU, 32, Color(col, 0.5), 2.0)
@@ -475,9 +499,30 @@ func _health_bar(id: int, s: Dictionary, pos: Vector2) -> void:
 	draw_line(left, left + dir * (w * st[1]), Color(1, 1, 1, 0.75), 5.0)
 	draw_line(left, left + dir * (w * st[0]), col, 5.0)
 
+## dark veil with a clear circle around `c` (used by the nebula event)
+func _fog(c: Vector2, r: float, alpha: float, big: Rect2) -> void:
+	var col := Color(0.12, 0.05, 0.2, alpha)
+	draw_rect(Rect2(big.position, Vector2(big.size.x, c.y - r - big.position.y)), col)
+	draw_rect(Rect2(Vector2(big.position.x, c.y + r), Vector2(big.size.x, big.end.y - c.y - r)), col)
+	draw_rect(Rect2(Vector2(big.position.x, c.y - r), Vector2(c.x - r - big.position.x, r * 2)), col)
+	draw_rect(Rect2(Vector2(c.x + r, c.y - r), Vector2(big.end.x - c.x - r, r * 2)), col)
+	var ring := PackedVector2Array()
+	for k in 33: ring.append(c + Vector2.from_angle(TAU * k / 32.0) * r * 1.42)
+	for k in 4:
+		draw_polyline(ring, Color(col, alpha * (0.6 + 0.1 * k)), r * 0.85 - k * 16.0)
+
 func _draw_overlays() -> void:
 	var me := my_ship()
 	var big := Rect2(-2000, -2000, Sim.W + 4000, hh * 2.0 + 4000)
+	# dynamic event: warning markers at both mirrored spots, and the nebula fog
+	if not cur.is_empty() and str(cur.get("evp", "")) == "warn" and str(cur.get("evk", "")) in ["gravity_anomaly", "energy_rift", "distortion"]:
+		var p0 := Vector2(float(cur.evx), float(cur.evy))
+		for pp in [p0, Vector2(Sim.W - p0.x, hh * 2.0 - p0.y)]:
+			var blink := 0.5 + 0.5 * sin(now * 10.0)
+			draw_arc(pp, 120.0 + 20.0 * blink, 0, TAU, 40, Color(1.0, 0.85, 0.2, 0.5 + 0.4 * blink), 4.0)
+			draw_string(UIK.heavy_font, pp + Vector2(-10, 18), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 54, Color(1.0, 0.85, 0.2, 0.9))
+	if not cur.is_empty() and str(cur.get("evk", "")) == "nebula" and str(cur.get("evp", "")) == "active" and not me.is_empty():
+		_fog(me.pos, 250.0, 0.78, big)
 	if not me.is_empty() and me.fl & 512:
 		# darkness: only a small circle of light around the own ship
 		var c: Vector2 = me.pos

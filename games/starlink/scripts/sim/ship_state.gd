@@ -26,6 +26,7 @@ var status := {}        # name -> seconds left: phase, cloak, fortify, emp, slow
 var ai := ""            # "", "bot", "dummy", "drone"
 var ai_t := 0.0
 var ai_target := Vector2.ZERO
+var ai_mem := {}       # bot "mind": plan, reaction timer, dodge state (host only, not networked)
 var color_shift := 0.0  # hangar customisation hue shift
 var damage_dealt := 0.0
 var ults_used := 0

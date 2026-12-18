@@ -158,3 +158,14 @@ save("music_menu", music(88, amin, 8, "calm", 0.025, 0.08, 0.05, 1), 1.0, loop=T
 emin = [[164.81, 196.0, 246.94], [130.81, 164.81, 196.0], [146.83, 185.0, 220.0], [123.47, 155.56, 185.0]]
 save("music_battle", music(124, emin, 8, "battle", 0.035, 0.14, 0.035, 2), 1.0, loop=True)
 print("audio written to", os.path.abspath(OUT), len(os.listdir(OUT)), "files")
+
+# 3.0: event warning (two-tone alarm) and event start (whoosh + low hit)
+al = np.zeros(1)
+for i in range(3):
+    al = mix(al, tone(0.16, 880, 880, "square", 0.002, 0.6, crush=2), 1, i * 0.36)
+    al = mix(al, tone(0.16, 660, 660, "square", 0.002, 0.6, crush=2), 1, i * 0.36 + 0.18)
+save("event_warn", al, 0.2)
+save("event_start", mix(lowpass(tone(0.7, 1, 1, "noise", 0.2, 1.0, seed=9), 0.08) * 3, tone(0.5, 70, 40, "sine", 0.01, 1.2), 0.9), 0.55)
+save("spawn_warp", mix(tone(0.45, 200, 1600, "sine", 0.01, 1.0), tone(0.45, 300, 2400, "tri", 0.01, 1.2), 0.4), 0.3)
+save("victory_fanfare", echo(mix(mix(tone(0.25, 523, 523, "saw", 0.01, 0.8, crush=2), tone(0.25, 659, 659, "saw", 0.01, 0.8, crush=2), 1, 0.2), tone(0.7, 784, 784, "saw", 0.01, 1.0, crush=2), 1, 0.4), 0.18, 0.3), 0.18)
+print("3.0 sounds added")

@@ -127,8 +127,8 @@ static func play(m: Node) -> Control:
 	v.add_child(UIK.label("DIFFICULTY", 24, UIK.CYAN, 0, true))
 	var diff := UIK.hbox()
 	var diff_btns := []
-	for i in 3:
-		var b := UIK.button(["EASY", "NORMAL", "HARD"][i], func():
+	for i in AIBrain.level_count():
+		var b := UIK.button(["EASY", "NORMAL", "HARD", "EXPERT"][i], func():
 			state.ai = i
 			state.refresh.call(), 76)
 		b.toggle_mode = true
@@ -165,7 +165,7 @@ static func play(m: Node) -> Control:
 	state.refresh = func():
 		for k in mode_btns: mode_btns[k][0].button_pressed = k == state.mode
 		desc.text = Loc.t(mode_btns[state.mode][1])
-		for i in 3: diff_btns[i].button_pressed = i == state.ai
+		for i in diff_btns.size(): diff_btns[i].button_pressed = i == state.ai
 		var a: Dictionary = ArenaDB.get_arena(state.arena)
 		aname.text = a.name
 		adesc.text = a.desc

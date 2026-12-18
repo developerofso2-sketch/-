@@ -35,7 +35,14 @@ var _next_id := 1
 var rng := RandomNumberGenerator.new()
 var player_ships := [0, 0]   # ship db index per team
 var colors := [0.0, 0.0]     # hue shifts
-var ai_level := 1            # 0 easy, 1 normal, 2 hard
+# dynamic match events (MatchEvents)
+var events_on := true
+var ev_kind := ""
+var ev_phase := ""          # "", "warn", "active"
+var ev_t := 0.0
+var ev_next := 25.0
+var ev_pos := Vector2.ZERO
+var ai_level := 1            # 0 easy, 1 normal, 2 hard, 3 expert (AIBrain.LEVELS)
 
 func _init(p_mode := "duel", p_arena := 0, p_hh := 620.0, seed_v := 67) -> void:
 	mode = p_mode
@@ -72,6 +79,7 @@ func start(ship0: int, ship1: int) -> void:
 	_place_players()
 	state = "countdown"; state_t = 3.0
 	round_time = ROUND_TIME
+	MatchEvents.reset(self)
 	wave = 0; wave_t = 2.0
 	if mode == "training":
 		for s in ships: s.energy = s.max_energy
@@ -136,6 +144,7 @@ func step(dt: float, inputs: Dictionary) -> void:
 	if mode in ["duel", "chaos", "coop"]:
 		round_time -= dt
 	_update_mode(dt)
+	MatchEvents.update(self, dt)
 	_update_ships(dt, inputs, false)
 	_update_zones(dt)
 	_update_projs(dt)
@@ -503,10 +512,11 @@ func _next_round() -> void:
 		s.energy = s.max_energy * 0.3; s.ult_cd = 0.0
 	_place_players()
 	round_time = ROUND_TIME
+	MatchEvents.reset(self)
 	state = "countdown"; state_t = 2.0
 
 # ---------------------------------------------------------------- network snapshot
-const ZONE_KINDS := ["beam", "barrier", "sat", "well", "cloud", "hole", "turret", "sweep", "ring", "dark", "emp", "helix", "chain", "rail"]
+const ZONE_KINDS := ["beam", "barrier", "sat", "well", "cloud", "hole", "turret", "sweep", "ring", "dark", "emp", "helix", "chain", "rail", "anomaly", "rift", "warp"]
 
 func snapshot() -> Dictionary:
 	var sh := []
@@ -523,7 +533,8 @@ func snapshot() -> Dictionary:
 	for z in zones:
 		zs.append([ZONE_KINDS.find(z.k), z.x, z.y, z.get("r", 0.0), z.t, z.dur, z.team, z.get("a", 0.0), z.get("b", 0.0), z.get("col", 0)])
 	return {"t": time, "sh": sh, "pr": pr, "zs": zs, "st": state, "stt": state_t, "rt": round_time, "rn": round_no,
-		"sc": score.duplicate(), "w": winner, "hh": hh, "md": mode, "ar": arena, "wv": wave, "k": kills, "cm": chaos_mod, "ob": obstacles}
+		"sc": score.duplicate(), "w": winner, "hh": hh, "md": mode, "ar": arena, "wv": wave, "k": kills, "cm": chaos_mod, "ob": obstacles,
+		"evk": ev_kind, "evp": ev_phase, "evt": ev_t, "evx": ev_pos.x, "evy": ev_pos.y}
 
 const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone", "mine"]
 static func Proj_kind_code(k: String) -> int:

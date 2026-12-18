@@ -353,6 +353,8 @@ func _track_events(evs: Array) -> void:
 					if int(e.n) >= 6: Game.unlock("wave_5")
 					if int(e.n) >= 11: Game.unlock("wave_10")
 				if cfg.mode == "coop" and int(e.n) >= 6: Game.unlock("coop_win")
+			"event_warn":
+				_show_banner(Loc.t(MatchEvents.NAMES.get(str(e.k), str(e.k))), 2.6)
 			"chaos":
 				var names := {"gravity": "HEAVY GRAVITY", "speed": "OVERDRIVE", "giant": "GIANT SHIPS", "bounce": "RICOCHET", "meteors": "METEOR SHOWER", "slowmo": "SLOW MOTION"}
 				_show_banner(names.get(e.mod, str(e.mod).to_upper()), 1.8)
