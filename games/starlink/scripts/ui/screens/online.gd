@@ -27,12 +27,16 @@ func _ready() -> void:
 	sc.add_child(v)
 	outer.add_child(sc)
 	# automatic matchmaking
-	for mdef in [["duel", "RANKED DUEL", "Find a random opponent with a similar rating."], ["team", "TEAM BATTLE 2v2", "Four real players, two teams. Teams are balanced by rating."]]:
+	for mdef in [["duel", "RANKED DUEL 1v1", "Find a random opponent with a similar rating."],
+			["team", "TEAM BATTLE 2v2", "Four real players, two teams. Teams are balanced by rating."],
+			["capture", "TERRITORY CONTROL", "2v2 for three points on the centre line. Hold them to score."]]:
 		var card := Widgets.Card.new()
 		card.title = Loc.t(mdef[1])
 		card.subtitle = Loc.t(mdef[2])
 		card.icon = "join"
-		card.cols = [Color("#3ee6ff"), Color("#2a9cf0"), Color("#3c4fd6"), Color("#1c2470")] if mdef[0] == "duel" else [Color("#ffd23f"), Color("#ff8a3d"), Color("#e8305a"), Color("#4d0a2c")]
+		card.cols = {"duel": [Color("#3ee6ff"), Color("#2a9cf0"), Color("#3c4fd6"), Color("#1c2470")],
+			"team": [Color("#ffd23f"), Color("#ff8a3d"), Color("#e8305a"), Color("#4d0a2c")],
+			"capture": [Color("#7dff9a"), Color("#2fc48a"), Color("#1d7f8c"), Color("#0b3340")]}[mdef[0]]
 		card.custom_minimum_size = Vector2(0, 160)
 		var md: String = mdef[0]
 		card.pressed.connect(func(): Sfx.ui("select"); m.go("queue", {"mode": md}))
@@ -46,6 +50,14 @@ func _ready() -> void:
 	host.custom_minimum_size = Vector2(0, 150)
 	host.pressed.connect(_create)
 	v.add_child(host)
+	var sq := Widgets.Card.new()
+	sq.title = Loc.t("FRIENDS' ROOM 2v2")
+	sq.subtitle = Loc.t("Team Battle or Territory Control with up to three friends. Bots take the empty seats.")
+	sq.icon = "host"
+	sq.cols = [Color("#7dff9a"), Color("#2fc48a"), Color("#1d7f8c"), Color("#0b3340")]
+	sq.custom_minimum_size = Vector2(0, 150)
+	sq.pressed.connect(_create_squad)
+	v.add_child(sq)
 	v.add_child(UIK.spacer(8))
 	v.add_child(UIK.label("JOIN BY CODE", 30, Color.WHITE, 0, true))
 	code_edit = LineEdit.new()
@@ -69,6 +81,7 @@ func _ready() -> void:
 	v.add_child(UIK.label("Online works over mobile data or any Wi-Fi. Both phones need the same game version.", 20, Color(1, 1, 1, 0.45)))
 	Net.status.connect(_on_status)
 	Net.connected.connect(_on_connected)
+	Net.squad_changed.connect(_on_squad)
 	Net.rejected.connect(_on_rejected)
 	Net.lobby_changed.connect(_on_lobby)
 	_check()
@@ -90,6 +103,14 @@ func _create() -> void:
 		status_l.text = err; Sfx.ui("error"); return
 	m.go("lobby", {}, false)
 
+func _create_squad() -> void:
+	if busy: return
+	Sfx.ui("select")
+	var err := Net.host_squad(Game.settings.name, "team")
+	if err != "":
+		status_l.text = err; Sfx.ui("error"); return
+	m.go("squad", {}, false)
+
 func _join() -> void:
 	if busy: return
 	var err := Net.join_online(code_edit.text, Game.settings.name)
@@ -106,7 +127,11 @@ func _on_lobby(_l: Dictionary) -> void:
 
 func _on_connected() -> void:
 	busy = false
-	m.go("lobby", {}, false)
+	m.go("squad" if not Net.squad_info.is_empty() else "lobby", {}, false)
+
+func _on_squad(_info: Dictionary) -> void:
+	busy = false
+	m.go("squad", {}, false)
 
 func _on_rejected(r: String) -> void:
 	busy = false
@@ -115,7 +140,7 @@ func _on_rejected(r: String) -> void:
 
 func _leave() -> void:
 	if Net.role != "": Net.stop()
-	m.go("menu", {}, false)
+	m.go("play", {}, false)
 
 func on_back() -> bool:
 	_leave()

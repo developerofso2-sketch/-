@@ -59,7 +59,7 @@ func run(p_main: Node) -> void:
 	Net.stop()
 	print("SOAK " + _stats("after button mashing"))
 	# rapid transitions between all screens
-	var screens := ["menu", "play", "shipselect", "rank", "lan", "settings", "achievements", "credits", "customize", "online", "calibrate", "diag", "menu"]
+	var screens := ["menu", "play", "solo", "shipselect", "rank", "lan", "settings", "achievements", "credits", "customize", "online", "calibrate", "diag", "menu"]
 	var total := int(OS.get_environment("SOAK_TRANS")) if OS.get_environment("SOAK_TRANS") != "" else 60
 	for k in total:
 		main.go(screens[k % screens.size()], {"collection": k % 3 == 0})

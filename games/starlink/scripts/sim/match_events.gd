@@ -6,13 +6,16 @@ class_name MatchEvents
 ##
 ## Timeline: quiet 20–30 s after a round starts, then a 3 s warning, the event (8–12 s), and 25–40 s of quiet.
 
-const KINDS := ["asteroid_storm", "gravity_anomaly", "energy_rift", "nebula", "distortion"]
+## To add an event: append its id to KINDS, give it a name in NAMES (and translations), start it in _start(),
+## run it in _tick(); zones it needs go in Sim.ZONE_KINDS and are drawn by WorldView.
+const KINDS := ["asteroid_storm", "gravity_anomaly", "energy_rift", "nebula", "distortion", "energy_pulse", "blackout"]
 const NAMES := {"asteroid_storm": "ASTEROID STORM", "gravity_anomaly": "GRAVITY ANOMALY", "energy_rift": "ENERGY RIFT",
-	"nebula": "NEBULA INTERFERENCE", "distortion": "SPACE DISTORTION"}
+	"nebula": "NEBULA INTERFERENCE", "distortion": "SPACE DISTORTION", "energy_pulse": "ENERGY PULSE", "blackout": "BLACKOUT"}
+const NO_REPEAT := 3            # an event never comes back within the next 3 events
 const WARN_TIME := 3.0
 
 static func enabled(sim: Sim) -> bool:
-	return sim.events_on and sim.mode in ["duel", "team"]
+	return sim.events_on and sim.mode in ["duel", "team", "capture"]
 
 static func reset(sim: Sim) -> void:
 	sim.ev_kind = ""
@@ -30,7 +33,10 @@ static func update(sim: Sim, dt: float) -> void:
 		"":
 			sim.ev_next -= dt
 			if sim.ev_next <= 0.0:
-				sim.ev_kind = KINDS[sim.rng.randi() % KINDS.size()]
+				var pool: Array = KINDS.filter(func(k): return not k in sim.ev_history)
+				sim.ev_kind = pool[sim.rng.randi() % pool.size()]
+				sim.ev_history.append(sim.ev_kind)
+				if sim.ev_history.size() > NO_REPEAT: sim.ev_history.pop_front()
 				sim.ev_phase = "warn"
 				sim.ev_t = WARN_TIME
 				# where it will happen: one spot in the bottom half, mirrored into the top half
@@ -62,6 +68,9 @@ static func _start(sim: Sim) -> void:
 		"gravity_anomaly": _zone_pair(sim, "anomaly", 150.0)
 		"energy_rift": _zone_pair(sim, "rift", 95.0)
 		"distortion": _zone_pair(sim, "warp", 140.0)
+		"energy_pulse":
+			# one ring from the arena centre: perfectly symmetric for both halves
+			sim.add_zone({"k": "pulse", "owner": -1, "team": -1, "x": Sim.W / 2.0, "y": sim.hh, "r": 0.0, "t": sim.ev_t + 0.2, "col": 0, "event": true, "a": 0.0})
 		_: pass
 
 static func _tick(sim: Sim, dt: float) -> void:
@@ -110,4 +119,20 @@ static func _tick(sim: Sim, dt: float) -> void:
 				for s in sim.ships:
 					if s.alive and s.pos.distance_to(c) < z.r:
 						s.vel += Vector2(cos(sim.time * 2.0), sin(sim.time * 1.6)) * 260.0 * dt
-		_: pass   # nebula: visibility only (drawn by each phone from the snapshot)
+		"energy_pulse":
+			for z in sim.zones:
+				if z.get("k") != "pulse": continue
+				var before := float(z.r)
+				z.r = fposmod(float(z.r) + 520.0 * dt, 900.0)       # a new wave every ~1.7 s
+				var c := Vector2(z.x, z.y)
+				for s in sim.ships:
+					if not s.alive or s.team > 1: continue
+					var d := s.pos.distance_to(c)
+					if (d >= before and d < z.r) or (z.r < before and (d >= before or d < z.r)):
+						s.vel += (s.pos - c).normalized() * 520.0        # the wave pushes ships outward…
+						s.status["slow"] = maxf(s.status.get("slow", 0.0), 0.6)   # …and jolts them
+				for p in sim.projs:
+					var d2 := p.pos.distance_to(c)
+					if d2 >= before and d2 < z.r and p.kind != "meteor":
+						p.vel = p.vel.rotated(0.35 * (1.0 if int(p.id) % 2 == 0 else -1.0))
+		_: pass   # nebula, blackout: visibility only (drawn by each phone from the snapshot)

@@ -12,7 +12,7 @@ const ROUND_TIME := Balance.ROUND_TIME
 const ROUNDS_TO_WIN := 2
 
 var hh := 620.0
-var mode := "duel"           # duel, training, survival, coop, chaos
+var mode := "duel"           # duel, training, survival, coop, chaos, team (2v2), capture (2v2 territory)
 var arena := 0
 var ships: Array[ShipState] = []
 var projs: Array[Proj] = []
@@ -42,7 +42,10 @@ var ev_phase := ""          # "", "warn", "active"
 var ev_t := 0.0
 var ev_next := 25.0
 var ev_pos := Vector2.ZERO
+var ev_history: Array = []    # recent events (no repeats)
 var ai_level := 1            # 0 easy, 1 normal, 2 hard, 3 expert (AIBrain.LEVELS)
+var cap: Array = []          # capture points (TeamPlay)
+var cap_score := [0.0, 0.0]
 
 func _init(p_mode := "duel", p_arena := 0, p_hh := 620.0, seed_v := 67) -> void:
 	mode = p_mode
@@ -87,19 +90,22 @@ func start(ship0: int, ship1: int) -> void:
 	if mode == "training":
 		for s in ships: s.energy = s.max_energy
 
-## TEAM BATTLE 2v2: four real players; slots 0,1 = team 0 (bottom half), slots 2,3 = team 1 (top half)
-func start_team(ship_list: Array, hue_list: Array) -> void:
+## TEAM BATTLE / CAPTURE 2v2: slots 0,1 = team 0 (bottom half), slots 2,3 = team 1 (top half).
+## `bot_slots`: slots flown by the computer (empty seats in a friends' room, or a single-phone game).
+func start_team(ship_list: Array, hue_list: Array, bot_slots := []) -> void:
 	player_ships = ship_list.duplicate()
 	ships.clear(); projs.clear(); zones.clear()
 	for i in 4:
 		var sh := ShipState.new().setup(i + 1, int(ship_list[i]), 0 if i < 2 else 1, ShipDB.get_ship(int(ship_list[i])))
 		sh.slot = i
 		sh.color_shift = float(hue_list[i]) if i < hue_list.size() else 0.0
+		if i in bot_slots: sh.ai = "bot"
 		ships.append(sh)
 	_next_id = 10
 	_place_players()
 	state = "countdown"; state_t = 3.0
 	round_time = ROUND_TIME
+	if mode == "capture": TeamPlay.setup_capture(self)
 	MatchEvents.reset(self)
 
 func players_of(team: int) -> Array:
@@ -108,7 +114,7 @@ func players_of(team: int) -> Array:
 func _place_players() -> void:
 	for s in ships:
 		var x := W / 2
-		if mode == "team" and s.slot >= 0:
+		if mode in ["team", "capture"] and s.slot >= 0:
 			x = W * (0.3 if s.slot % 2 == 0 else 0.7)
 		if s.team == 0:
 			s.pos = Vector2(x, hh * 2 - 150)
@@ -165,9 +171,11 @@ func step(dt: float, inputs: Dictionary) -> void:
 			_update_projs(dt)
 			return
 	# play
-	if mode in ["duel", "chaos", "coop", "team"]:
+	if mode in ["duel", "chaos", "coop", "team", "capture"]:
 		round_time -= dt
 	_update_mode(dt)
+	if mode in ["team", "capture"]:
+		TeamPlay.update(self, dt)
 	MatchEvents.update(self, dt)
 	_update_ships(dt, inputs, false)
 	_update_zones(dt)
@@ -537,6 +545,9 @@ func _check_round() -> void:
 		var d := player(1)
 		if d != null and d.hp < 9000: d.hp = 9999
 		return
+	if mode == "capture":
+		TeamPlay.check_capture(self)
+		return
 	if mode in ["survival", "coop"]:
 		var any_alive := false
 		for s in ships:
@@ -575,6 +586,7 @@ func _next_round() -> void:
 	ships = ships.filter(func(s: ShipState) -> bool: return s.decoy_of < 0 and s.ai != "drone")
 	for s in ships:
 		s.alive = true; s.hp = s.max_hp; s.status.clear(); s.charging = false; s.charge = 0.0
+		s.revived = false; s.revive_p = 0.0; s.respawn_t = 0.0; s.reflect_store = {}; s.bomb_dmg = 0.0
 		s.energy = s.max_energy * 0.3; s.ult_cd = 0.0
 	_place_players()
 	round_time = ROUND_TIME
@@ -588,7 +600,7 @@ const ZONE_KINDS := ["beam", "mirror", "sat", "well", "cloud", "hole", "turret",
 func snapshot() -> Dictionary:
 	var sh := []
 	for s in ships:
-		sh.append([s.id, s.idx, s.team, s.pos.x, s.pos.y, s.angle(), s.hp, s.max_hp, s.energy, s.max_energy, s.charge, s.flags(), s.ult_cd, s.alive, s.color_shift, s.decoy_of])
+		sh.append([s.id, s.idx, s.team, s.pos.x, s.pos.y, s.angle(), s.hp, s.max_hp, s.energy, s.max_energy, s.charge, s.flags(), s.ult_cd, s.alive, s.color_shift, s.decoy_of, s.aux()])
 	var pr := PackedFloat32Array()
 	pr.resize(projs.size() * 9)
 	var i := 0
@@ -601,7 +613,8 @@ func snapshot() -> Dictionary:
 		zs.append([ZONE_KINDS.find(z.k), z.x, z.y, z.get("r", 0.0), z.t, z.dur, z.team, z.get("a", 0.0), z.get("b", 0.0), z.get("col", 0)])
 	return {"t": time, "sh": sh, "pr": pr, "zs": zs, "st": state, "stt": state_t, "rt": round_time, "rn": round_no,
 		"sc": score.duplicate(), "w": winner, "hh": hh, "md": mode, "ar": arena, "wv": wave, "k": kills, "cm": chaos_mod, "ob": obstacles,
-		"evk": ev_kind, "evp": ev_phase, "evt": ev_t, "evx": ev_pos.x, "evy": ev_pos.y}
+		"evk": ev_kind, "evp": ev_phase, "evt": ev_t, "evx": ev_pos.x, "evy": ev_pos.y,
+		"cp": TeamPlay.snap_points(self) if mode == "capture" else [], "cs": [snappedf(cap_score[0], 0.1), snappedf(cap_score[1], 0.1)]}
 
 const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone", "mine",
 	"net", "hook", "sticky", "jam", "invert", "bouncer"]

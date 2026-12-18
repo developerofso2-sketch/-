@@ -43,7 +43,8 @@ func run(p_main: Node) -> void:
 	main.current._pick(37); main.current._open_details(); await _shot("03_ship_details", 3.0)
 	main.current._close_details(); main.current._filter(5); await _shot("04_shipselect_experimental", 0.8)
 	main.go("rank"); await _shot("05_rank", 1.0)
-	main.go("play"); await _shot("06_play", 0.8)
+	main.go("play"); await _shot("06_play_hub", 0.8)
+	main.go("solo"); await _shot("06b_vs_bots", 0.8)
 	main.go("lan"); await _shot("07_lan", 1.0)
 	Net.host("Pilot"); main.go("lobby"); await _shot("08_lobby", 1.2)
 	Net.stop()
@@ -92,12 +93,12 @@ func _match_shots() -> void:
 	mt.view.set_view(Calib.view_for(0, mt.hh, vp, 0.0), vp, true)
 	await _shot("10_match_enemy_arrow", 5.0)
 	var i := 0
-	for mode in ["duel", "survival", "chaos", "coop"]:
+	for mode in ["duel", "survival", "chaos", "coop", "team", "capture"]:
 		var c2 := Screens.local_cfg(mode, i + 2, 2)
-		c2.ships = [25 + i * 6, 30 + i * 5]
+		if not mode in ["team", "capture"]: c2.ships = [25 + i * 6, 30 + i * 5]
 		main.go("match", c2)
 		main.current.scripted = true
-		await _shot("1%d_match_%s" % [i + 1, mode], 6.0)
+		await _shot("1%d_match_%s" % [i + 1, mode], 6.0 if mode != "capture" else 14.0)
 		i += 1
 	# 2v2 HUD: a local team battle with bots in the other three slots (visual check only)
 	var c4 := Screens.local_cfg("duel", 1, 1)

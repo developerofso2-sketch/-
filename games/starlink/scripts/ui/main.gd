@@ -71,7 +71,8 @@ func go(name: String, data := {}, remember := true) -> void:
 	var scr: Control
 	match name:
 		"menu": scr = Screens.menu(self)
-		"play": scr = Screens.play(self)
+		"play": scr = Screens.hub(self)
+		"solo": scr = Screens.play(self)
 		"settings": scr = Screens.settings(self)
 		"credits": scr = Screens.credits(self)
 		"achievements": scr = Screens.achievements(self)
@@ -82,6 +83,7 @@ func go(name: String, data := {}, remember := true) -> void:
 		"lan": scr = preload("res://scripts/ui/screens/lan.gd").new()
 		"online": scr = preload("res://scripts/ui/screens/online.gd").new()
 		"queue": scr = preload("res://scripts/ui/screens/queue.gd").new()
+		"squad": scr = preload("res://scripts/ui/screens/squad.gd").new()
 		"customize": scr = preload("res://scripts/ui/screens/customize.gd").new()
 		"lobby": scr = preload("res://scripts/ui/screens/lobby.gd").new()
 		"match": scr = preload("res://scripts/ui/screens/match.gd").new()

@@ -100,10 +100,17 @@ func _ready() -> void:
 		br.add_child(UIK.expand(start_btn))
 	v.add_child(br)
 	Net.lobby_changed.connect(_refresh)
+	Net.squad_changed.connect(_on_squad)
 	Net.peer_lost.connect(_on_lost)
 	Net.rejected.connect(_on_lost)
 	Net.select(my_ship, Game.hue_for(my_ship), false)
 	_refresh(Net.lobby)
+	if not Net.squad_info.is_empty() and Net.role == "client":
+		_on_squad.call_deferred(Net.squad_info)
+
+## the code belonged to a friends' 2v2 room: show its seats instead
+func _on_squad(_info: Dictionary) -> void:
+	m.go("squad", {}, false)
 
 func _on_lost(r: String) -> void:
 	m.toast(r, UIK.PINK)

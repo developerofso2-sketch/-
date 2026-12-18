@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.."
 G=${GODOT:-godot}
 MODE=${1:-duel}
-N=2; [ "$MODE" = "team" ] && N=4
+N=2; [ "$MODE" = "team" ] && N=4; [ "$MODE" = "capture" ] && N=4
 SERVER=${SERVER:-http://127.0.0.1:8787}
 if [ "$SERVER" = "http://127.0.0.1:8787" ] && ! curl -s $SERVER/ >/dev/null; then
   (cd server && npx wrangler dev --port 8787 > /tmp/wrangler_test.log 2>&1 &)

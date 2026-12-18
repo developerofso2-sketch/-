@@ -215,7 +215,7 @@ func test_text_fit() -> void:
 	for lang in ["en", "ru"]:
 		Game.settings.lang = lang
 		Game.settings.name = "Aleksandr Konstantinopolsky the Third"
-		for scr in ["menu", "play", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits"]:
+		for scr in ["menu", "play", "solo", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits"]:
 			main.go(scr)
 			for i in 6: await get_tree().process_frame
 			var bad := 0

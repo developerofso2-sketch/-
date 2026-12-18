@@ -21,6 +21,7 @@ signal remote_paused(paused: bool)
 signal calib_state(host_ready: bool, client_ready: bool)
 signal input_slot(slot: int, inp: Dictionary)      # team battle: input from the player in `slot`
 signal squad_event(text: String)                   # team battle: someone left / came back
+signal squad_changed(info: Dictionary)             # friends' 2v2 room: seats changed (host and guests)
 
 const PORT := NetProto.PORT
 const PROBE_PORT := NetProto.DISCOVERY_PORT        # host listens for probes here
@@ -48,6 +49,8 @@ var test_version := ""        # self-test only: pretend to be another version
 # matchmade games (online PLAY): info from the matchmaker {mode, code, match_id, slot, host, players}
 var mm := {}
 var squad := {}               # host, team battle: peer id -> {slot, name, ship, hue, pid, sw, sh}
+var friends_slot := 1         # guest: the seat tried in a friends' room (next one when it is taken)
+var squad_info := {}          # friends' room as last announced by the host (both sides)
 var _mm_wait := 0.0           # seconds left for everyone to join the matchmade room
 
 var _udp_host: PacketPeerUDP  # host: probe listener + beacon sender
@@ -132,6 +135,8 @@ func join_online(code: String, name: String) -> String:
 	Game.settings.last_code = code
 	Game.settings.name = name
 	Game.save()
+	friends_slot = 1
+	squad_info = {}
 	var err := _open_relay("guest")
 	if err != "": return err
 	role = "client"
@@ -142,7 +147,8 @@ func join_online(code: String, name: String) -> String:
 
 func _open_relay(p_role: String) -> String:
 	var rp := RelayPeer.new()
-	var slot := int(mm.get("slot", 1)) if p_role == "guest" and not mm.is_empty() else 1
+	var slot := 1
+	if p_role == "guest": slot = int(mm.get("slot", friends_slot)) if not mm.is_empty() else friends_slot
 	var url := "%s/ws?code=%s&role=%s&slot=%d" % [ServerConfig.ws_base(), room_code, p_role, slot]
 	if rp.start(url, p_role, slot) != OK:
 		return "Cannot start the connection to the online server."
@@ -177,7 +183,7 @@ func _retry_guest() -> void:
 		_open_relay("guest")
 
 func team_mode() -> bool:
-	return str(mm.get("mode", "")) == "team"
+	return str(mm.get("mode", "")) in ["team", "capture"]
 
 func _mm_slot_of(pid: String) -> int:
 	for p in mm.get("players", []):
@@ -205,7 +211,12 @@ func _on_relay_control(t: String) -> void:
 				rejected.emit("No room with the code %s. Check the code with your friend." % room_code)
 				stop()
 		"room_full":
-			rejected.emit("Room %s already has two players." % room_code)
+			if role == "client" and mm.is_empty() and friends_slot < 3 and not in_match:
+				# a friends' room has seats 1–3: try the next free one
+				friends_slot += 1
+				_open_relay("guest")
+				return
+			rejected.emit("Room %s is full." % room_code)
 			stop()
 		"kicked":
 			if not remote_lost: stop()
@@ -266,6 +277,7 @@ func stop() -> void:
 	room_code = ""
 	mm = {}
 	squad = {}
+	squad_info = {}
 	_mm_wait = 0.0
 	if _udp_host != null:
 		_udp_host.close(); _udp_host = null
@@ -394,6 +406,11 @@ func _set_timeout(id: int) -> void:
 	if p != null: p.set_timeout(32, 3000, 6000)
 
 func _on_peer_disconnected(id: int) -> void:
+	if role == "host" and squad.has(id) and mm.get("friends", false) and not in_match:
+		squad.erase(id)            # left the friends' room before the start: the seat is free again
+		_push_squad()
+		Sfx.play("disconnect")
+		return
 	if role == "host" and squad.has(id):
 		var who: Dictionary = squad[id]
 		squad.erase(id)
@@ -421,7 +438,7 @@ func _on_connected() -> void:
 	if test_version != "": h.v = test_version
 	h.pid = Online.player_id()
 	h.cos = Cosmetics.mine()
-	if not mm.is_empty(): h.slot = int(mm.slot)
+	h.slot = int(mm.slot) if not mm.is_empty() else friends_slot
 	if _host_alive(): _c_hello.rpc_id(1, h)
 	status.emit("Connected. Checking versions…")
 
@@ -470,6 +487,9 @@ func _c_hello(h: Dictionary) -> void:
 		return
 	if team_mode():
 		_team_hello(id, h)
+		return
+	if id != 2 and peer is RelayPeer:
+		_h_reject.rpc_id(id, "This room already has two players.")
 		return
 	if remote_lost and in_match:
 		client_id = id
@@ -824,6 +844,9 @@ func _apply_online(r: Dictionary, res: String) -> void:
 # ---------------------------------------------------------------- TEAM BATTLE 2v2 (matchmade, four phones)
 func _team_hello(id: int, h: Dictionary) -> void:
 	var pid := str(h.get("pid", ""))
+	if mm.get("friends", false):
+		_friend_hello(id, h, pid)
+		return
 	var slot := _mm_slot_of(pid)
 	if slot < 1 or slot != int(h.get("slot", -1)):
 		_h_reject.rpc_id(id, "This seat belongs to another player.")
@@ -845,6 +868,72 @@ func _team_hello(id: int, h: Dictionary) -> void:
 
 var _team_cfg := {}
 
+# ---------------------------------------------------------------- FRIENDS' ROOM 2v2 / CAPTURE (room code, bots fill empty seats)
+## host: open a room for up to three friends. Seats 0,1 = team A (you + the first friend), 2,3 = team B.
+func host_squad(name: String, mode: String, code := "") -> String:
+	stop()
+	online = true
+	room_code = code if code != "" else Online.new_code()
+	mm = {"mode": mode, "friends": true, "slot": 0, "code": room_code, "match_id": "fr-" + Rank.new_match_id(), "ai": 1}
+	var err := _open_relay("host")
+	if err != "": return err
+	role = "host"
+	Game.settings.name = name
+	lobby = {"host": _me(name), "client": {}, "mode": mode, "arena": 0, "state": "squad", "code": room_code}
+	_push_squad()
+	Diag.event("net", "friends room %s (%s)" % [room_code, mode])
+	return ""
+
+func set_squad_mode(mode: String, ai: int) -> void:
+	if role != "host" or not mm.get("friends", false): return
+	mm.mode = mode
+	mm.ai = clampi(ai, 0, AIBrain.level_count() - 1)
+	_push_squad()
+
+func _friend_hello(id: int, h: Dictionary, pid: String) -> void:
+	var seat := clampi(int(h.get("slot", 1)), 1, 3)
+	if in_match:
+		for other in squad.keys():
+			if str(squad[other].pid) == pid:
+				seat = int(squad[other].slot)
+				squad.erase(other)
+				squad[id] = {"slot": seat, "name": str(h.name), "ship": clampi(int(h.ship), 0, ShipDB.count() - 1), "hue": float(h.get("hue", 0.0)),
+					"pid": pid, "sw": int(h.sw), "sh": int(h.sh), "cos": Cosmetics.sanitize(h.get("cos", {}))}
+				_h_resume.rpc_id(id)
+				_h_start.rpc_id(id, _team_cfg_for(seat))
+				squad_event.emit("%s is back" % str(h.name))
+				return
+		_h_reject.rpc_id(id, "The battle has already started.")
+		return
+	for other in squad.keys():
+		if int(squad[other].slot) == seat and other != id:
+			_h_reject.rpc_id(id, "This seat is taken.")
+			return
+	squad[id] = {"slot": seat, "name": str(h.name), "ship": clampi(int(h.ship), 0, ShipDB.count() - 1), "hue": float(h.get("hue", 0.0)),
+		"pid": pid, "sw": int(h.sw), "sh": int(h.sh), "cos": Cosmetics.sanitize(h.get("cos", {}))}
+	Sfx.play("connect")
+	squad_event.emit("%s joined" % str(h.name))
+	_push_squad()
+
+## the seat list everyone sees: [{name, ship} or {} for a bot seat]
+func _push_squad() -> void:
+	var seats := [{"name": str(Game.settings.name), "ship": int(Game.settings.ship)}, {}, {}, {}]
+	for id in squad: seats[int(squad[id].slot)] = {"name": str(squad[id].name), "ship": int(squad[id].ship)}
+	squad_info = {"mode": str(mm.get("mode", "team")), "ai": int(mm.get("ai", 1)), "code": room_code, "seats": seats, "match_id": str(mm.get("match_id", ""))}
+	for id in squad: _h_squad.rpc_id(id, squad_info, int(squad[id].slot))
+	squad_changed.emit(squad_info)
+
+@rpc("authority", "call_remote", "reliable")
+func _h_squad(info: Dictionary, my_slot: int) -> void:
+	squad_info = info
+	mm = {"mode": str(info.get("mode", "team")), "friends": true, "slot": my_slot, "code": room_code, "match_id": str(info.get("match_id", ""))}
+	squad_changed.emit(info)
+
+## host: START in the friends' room. Empty seats are flown by bots.
+func start_squad() -> void:
+	if role != "host" or not mm.get("friends", false) or in_match: return
+	_start_team()
+
 func _team_cfg_for(slot: int) -> Dictionary:
 	var c := _team_cfg.duplicate(true)
 	c.slot = slot
@@ -857,6 +946,14 @@ func _start_team() -> void:
 	var me := get_viewport().get_visible_rect().size
 	seats[0] = {"name": str(Game.settings.name), "ship": int(Game.settings.ship), "hue": Game.hue_for(int(Game.settings.ship)), "pid": Online.player_id(), "sw": int(me.x), "sh": int(me.y), "cos": Cosmetics.mine()}
 	for id in squad: seats[int(squad[id].slot)] = squad[id]
+	# friends' room: empty seats are bots (a random ship each; they use the host's screen size)
+	var bots := []
+	var brng := RandomNumberGenerator.new()
+	brng.randomize()
+	for i in 4:
+		if seats[i] == null:
+			bots.append(i)
+			seats[i] = {"name": "CPU", "ship": brng.randi() % ShipDB.count(), "hue": 0.0, "pid": "", "sw": int(me.x), "sh": int(me.y), "cos": Cosmetics.defaults()}
 	# shared half height: the shortest usable screen (each phone scales to its own width)
 	var hh := 1400.0
 	for st in seats:
@@ -865,8 +962,9 @@ func _start_team() -> void:
 	hh = clampf(hh, 420.0, 1400.0)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_team_cfg = {"mode": "team", "arena": rng.randi() % ArenaDB.count(), "hh": hh, "seed": rng.randi() % 100000, "net": true, "online": true,
-		"ranked": true, "matchmade": true, "match_id": str(mm.match_id),
+	_team_cfg = {"mode": str(mm.get("mode", "team")), "arena": rng.randi() % ArenaDB.count(), "hh": hh, "seed": rng.randi() % 100000, "net": true, "online": true,
+		"ranked": not mm.get("friends", false), "matchmade": not mm.get("friends", false), "match_id": str(mm.match_id),
+		"bots": bots, "ai": int(mm.get("ai", 1)),
 		"ships": seats.map(func(x): return int(x.ship)), "hues": seats.map(func(x): return float(x.hue)),
 		"names": seats.map(func(x): return str(x.name)), "pids": seats.map(func(x): return str(x.pid)),
 		"cos": seats.map(func(x): return x.get("cos", {}))}

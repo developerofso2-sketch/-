@@ -42,18 +42,18 @@ static func extend(s: Array) -> void:
 		"parts": [{"ring": [0, 0, 20, 5], "c": "body"}, {"pts": _tri(0, 1, 13), "c": "accent"}, {"pts": S._ngon(0, 2, 4, 6), "c": "dark"}],
 		"engines": [[0, 16]], "weapon": S._w("orb", 9, 4.6, 620, 6),
 		"ult": {"id": "shockwave", "name": "Halo Pulse", "desc": "A shockwave that damages and throws enemies back."}})
-	s.append({"id": "warden", "name": "WARDEN", "cls": 0, "desc": "Pentagon shield with a cross. Patches itself up mid-fight.",
+	s.append({"id": "warden", "name": "WARDEN", "cls": 0, "desc": "Pentagon shield with a cross. Drains the enemy to stay alive.",
 		"col": _c("#7aa7ff", "#eef4ff", "#16264d", "#8fb8ff"), "stats": S._s(110, 315, 2100, 0.4, 100, 9, 11, 1.1, 22),
 		"parts": [{"pts": S._ngon(0, 0, 22, 5), "c": "body"}, {"pts": _rect(0, 0, 18, 5), "c": "accent"}, {"pts": _rect(0, 0, 5, 18), "c": "accent"}, {"pts": S._ngon(0, 0, 4, 4, PI / 4), "c": "dark"}],
 		"engines": [[-9, 16], [9, 16]], "weapon": S._w("single", 11, 4.8, 800, 4.5),
 		"ult": {"id": "siphon", "name": "Field Repair", "desc": "Restores a third of the hull and keeps regenerating."}})
 	# ---------------- SPEED ----------------
-	s.append({"id": "dart", "name": "DART", "cls": 1, "desc": "A thin arrow with long tail fins. Burns hot, hits fast.",
+	s.append({"id": "dart", "name": "DART", "cls": 1, "desc": "A thin arrow with long tail fins. Its shots never stop bouncing.",
 		"col": _c("#ff6b35", "#fff1e8", "#4d1400", "#ff8c5a"), "stats": S._s(72, 465, 3600, 0.6, 100, 11, 8, 0.9, 17),
 		"parts": [{"pts": S._sym([0, -28, 5, -6, 16, 18, 4, 12, 0, 20]), "c": "body"}, {"pts": S._sym([0, -18, 2, -4, 0, 0]), "c": "accent"}, {"pts": S._sym([0, 6, 3, 12, 0, 14]), "c": "dark"}],
 		"engines": [[0, 18]], "weapon": S._w("needle", 5, 10.5, 1000, 3),
 		"ult": {"id": "splinter", "name": "Afterburn", "desc": "Guns fire nearly three times faster for a few seconds."}})
-	s.append({"id": "swift", "name": "SWIFT", "cls": 1, "desc": "Two crescent wings around a diamond. Slips between shots.",
+	s.append({"id": "swift", "name": "SWIFT", "cls": 1, "desc": "Two crescent wings around a diamond. Steals your shots in flight.",
 		"col": _c("#b8f2e6", "#ffffff", "#1f4d45", "#7ff5dd"), "stats": S._s(75, 450, 3500, 0.6, 100, 11, 8, 0.9, 18),
 		"parts": [{"pts": _e(-11, 2, 6, 17, -0.4, 14), "c": "body"}, {"pts": _e(11, 2, 6, 17, 0.4, 14), "c": "body"}, {"pts": S._ngon(0, -3, 9, 4), "c": "accent"}, {"pts": S._ngon(0, -3, 3.5, 4), "c": "dark"}],
 		"engines": [[-11, 16], [11, 16]], "weapon": S._w("burst", 6, 2.6, 900, 3.5, {"burst": 3}),
@@ -79,7 +79,7 @@ static func extend(s: Array) -> void:
 		"parts": [{"pts": [-24, 14, 24, 14, 14, -10, -14, -10], "c": "body"}, {"pts": _rect(0, -16, 8, 16), "c": "dark"}, {"pts": _rect(0, 4, 30, 5), "c": "accent"}],
 		"engines": [[-14, 16], [14, 16]], "weapon": S._w("heavy", 21, 1.9, 520, 7),
 		"ult": {"id": "megashell", "name": "Anvil Drop", "desc": "A huge shell that bursts into twelve fragments."}})
-	s.append({"id": "bulwark", "name": "BULWARK", "cls": 2, "desc": "Octagonal plate with a cross of steel. Walls off the lane.",
+	s.append({"id": "bulwark", "name": "BULWARK", "cls": 2, "desc": "Octagonal plate with a cross of steel. Mirrors the whole lane.",
 		"col": _c("#6c757d", "#e9ecef", "#212529", "#adb5bd"), "stats": S._s(155, 240, 1500, 0.25, 110, 8, 11, 1.2, 25),
 		"parts": [{"pts": S._ngon(0, 0, 24, 8, PI / 8), "c": "body"}, {"pts": _rect(0, 0, 30, 6), "c": "dark"}, {"pts": _rect(0, 0, 6, 30), "c": "dark"}, {"pts": S._ngon(0, 0, 7, 4), "c": "accent"}],
 		"engines": [[-10, 20], [10, 20]], "weapon": S._w("spread", 6, 2.6, 640, 5, {"count": 4, "spread": 26}),
@@ -121,7 +121,7 @@ static func extend(s: Array) -> void:
 		"parts": [{"pts": [-4, -30, 2, -30, 4, 10, -6, 10], "c": "dark"}, {"pts": [2, -6, 22, 10, 18, 16, 0, 14], "c": "body"}, {"pts": [-4, -2, -14, 12, -10, 16, -4, 14], "c": "body"}, {"pts": S._ngon(0, 6, 5, 6), "c": "accent"}],
 		"engines": [[-8, 16], [10, 16]], "weapon": S._w("single", 38, 1.3, 1200, 3.5, {"homing": 0.6}),
 		"ult": {"id": "railgun", "name": "Hunter's Mark", "desc": "A hyper-fast piercing slug. Longer charge, harder hit."}})
-	s.append({"id": "wraith", "name": "WRAITH", "cls": 4, "desc": "A ghost with a ragged hem. Now you see it…",
+	s.append({"id": "wraith", "name": "WRAITH", "cls": 4, "desc": "A ghost with a ragged hem. Slips its shots through folded space.",
 		"col": _c("#e0e1dd", "#ffffff", "#1b263b", "#c8d0e0"), "stats": S._s(82, 390, 3000, 0.5, 100, 10, 10, 1.0, 19),
 		"parts": [{"pts": [0, -22, 12, -16, 16, -2, 16, 16, 10, 10, 5, 18, 0, 11, -5, 18, -10, 10, -16, 16, -16, -2, -12, -16], "c": "body"}, {"pts": S._ngon(-6, -6, 3.5, 8), "c": "dark"}, {"pts": S._ngon(6, -6, 3.5, 8), "c": "dark"}],
 		"engines": [[0, 14]], "weapon": S._w("needle", 6.5, 7.5, 960, 3),

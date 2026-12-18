@@ -16,7 +16,7 @@ const LEVELS := [
 	{"think": 0.55, "notice": 0.10, "wrong": 0.30, "horizon": 0.35, "react": 0.38, "dodge_cd": 1.4, "aim_err": 110.0, "lead": 0.0, "duty": 0.45, "early_ult": 0.6, "range": 170.0, "name": "EASY"},
 	{"think": 0.35, "notice": 0.30, "wrong": 0.18, "horizon": 0.50, "react": 0.30, "dodge_cd": 1.0, "aim_err": 65.0, "lead": 0.0, "duty": 0.65, "early_ult": 0.3, "range": 150.0, "name": "NORMAL"},
 	{"think": 0.24, "notice": 0.42, "wrong": 0.10, "horizon": 0.60, "react": 0.24, "dodge_cd": 0.8, "aim_err": 38.0, "lead": 0.6, "duty": 0.80, "early_ult": 0.1, "range": 130.0, "name": "HARD"},
-	{"think": 0.15, "notice": 0.55, "wrong": 0.06, "horizon": 0.70, "react": 0.19, "dodge_cd": 0.6, "aim_err": 14.0, "lead": 0.7, "duty": 0.92, "early_ult": 0.05, "range": 120.0, "name": "EXPERT"},
+	{"think": 0.15, "notice": 0.55, "wrong": 0.06, "horizon": 0.70, "react": 0.19, "dodge_cd": 0.6, "aim_err": 8.0, "lead": 0.7, "duty": 0.95, "early_ult": 0.05, "range": 120.0, "name": "EXPERT"},
 ]
 
 static func level_count() -> int:
@@ -46,6 +46,19 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 			"aim_off": 0.0, "lane_y": 0.0, "ult_target": 1.0, "judged": {}, "react": 0.0, "pend_dir": 0.0, "dodge_cd": 0.0}
 	var enemy := _enemy_of(sim, s)
 	var home_y := sim.hh * 0.32 if s.team == 1 else sim.hh * 1.68
+	# team play: capture mode bots hold points on the centre line; team battle bots revive a downed ally
+	var goal_x := INF
+	if sim.mode == "capture" and not sim.cap.is_empty():
+		var cp := TeamPlay.bot_point(sim, s)
+		if not cp.is_empty():
+			goal_x = float(cp.x) + (s.slot % 2 - 0.5) * 50.0
+			home_y = sim.hh + (70.0 if s.team == 0 else -70.0)
+	elif sim.mode == "team":
+		for a in sim.ships:
+			if a != s and not a.alive and a.team == s.team and a.decoy_of < 0 and not a.revived:
+				goal_x = a.pos.x
+				home_y = a.pos.y
+				break
 	mem.t -= dt
 	mem.dodge = maxf(0.0, mem.dodge - dt)
 	mem.dodge_cd = maxf(0.0, mem.dodge_cd - dt)
@@ -65,10 +78,13 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 			target_x = enemy.pos.x + enemy.vel.x * lead_t * L.lead
 		mem.aim_off = lerpf(mem.aim_off, sim.rng.randfn(0.0, L.aim_err), 0.6)
 		var want_x = target_x + mem.aim_off
+		if goal_x != INF:
+			want_x = lerpf(goal_x, want_x, 0.25)    # mostly the objective, a little aiming
 		mem.mx = clampf((want_x - s.pos.x) / 90.0, -1.0, 1.0)
 		# drift in depth: weaker bots keep one lane longer, stronger ones vary distance
 		if sim.rng.randf() < 0.35:
 			mem.lane_y = sim.rng.randf_range(-90.0, 90.0) if sim.ai_level >= 2 else sim.rng.randf_range(-40.0, 40.0)
+		if goal_x != INF: mem.lane_y *= 0.3
 		mem.my = clampf((home_y + mem.lane_y - s.pos.y) / 80.0, -1.0, 1.0)
 		# notice a dangerous shot? (not every time, and sometimes the wrong way)
 		# each shot is judged ONCE: either the bot noticed it or it did not (no re-rolls every think)

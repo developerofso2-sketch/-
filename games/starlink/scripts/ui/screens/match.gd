@@ -50,7 +50,7 @@ func setup(main: Node, data: Dictionary) -> void:
 	cfg = data
 	team = int(cfg.get("team", 0))
 	slot = int(cfg.get("slot", team))
-	team_battle = str(cfg.get("mode", "")) == "team"
+	team_battle = str(cfg.get("mode", "")) in ["team", "capture"]
 	if cfg.get("net", false):
 		role = Net.role
 	strip = Net.CONTROL_H if role != "local" else (120.0 if Game.settings.get("control", "tilt") == "tilt" else 230.0)
@@ -69,7 +69,7 @@ func _ready() -> void:
 		sim.colors = [float(cfg.hues[0]), float(cfg.hues[1])]
 		sim.ai_level = int(cfg.get("ai", 1))
 		if team_battle:
-			sim.start_team(cfg.ships, cfg.hues)
+			sim.start_team(cfg.ships, cfg.hues, cfg.get("bots", []))
 		else:
 			sim.start(int(cfg.ships[0]), int(cfg.ships[1]))
 		if role == "local" and cfg.mode in ["duel", "chaos", "coop"]:
@@ -474,7 +474,7 @@ func _show_results() -> void:
 		v.add_child(UIK.button("CHANGE SHIP", func(): m.go("hangar", {}, false), 86))
 		v.add_child(UIK.button("MAIN MENU", _to_menu, 86))
 	elif cfg.get("matchmade", false):
-		var again_mode := "team" if team_battle else "duel"
+		var again_mode := str(cfg.mode) if team_battle else "duel"
 		v.add_child(UIK.play_button("FIND NEXT MATCH", func(): Net.leave_match(); Net.stop(); m.go("queue", {"mode": again_mode}, false), 100))
 		v.add_child(UIK.button("MAIN MENU", _to_menu, 86))
 	else:
@@ -826,6 +826,34 @@ class HudDraw extends Control:
 			if s.alive and r.grow(30.0).has_point(xf * s.pos): return 0.35
 		return 1.0
 
+	## capture mode scoreboard: both teams' points toward the target, the three points' owners, time left
+	func _capture_bar(mt, snap: Dictionary, vp: Vector2, y: float) -> void:
+		var cs: Array = snap.get("cs", [0, 0])
+		var mine := float(cs[mt.team])
+		var theirs := float(cs[1 - mt.team])
+		var w := minf(520.0, vp.x - 230.0)
+		var x0 := (vp.x - w) / 2.0 - 20.0
+		var half := w / 2.0 - 40.0
+		var my_col := UIK.CYAN
+		var en_col := Color(1.0, 0.3, 0.38)
+		draw_rect(Rect2(x0, y + 22, half, 14), Color(1, 1, 1, 0.1))
+		draw_rect(Rect2(x0 + half - half * clampf(mine / TeamPlay.CAP_TARGET, 0, 1), y + 22, half * clampf(mine / TeamPlay.CAP_TARGET, 0, 1), 14), my_col)
+		draw_rect(Rect2(x0 + w - half, y + 22, half, 14), Color(1, 1, 1, 0.1))
+		draw_rect(Rect2(x0 + w - half, y + 22, half * clampf(theirs / TeamPlay.CAP_TARGET, 0, 1), 14), en_col)
+		_text(Vector2(x0 + half / 2.0, y + 18), "%d" % int(mine), 24, my_col)
+		_text(Vector2(x0 + w - half / 2.0, y + 18), "%d" % int(theirs), 24, en_col)
+		# the three points as seen from this phone (left to right on screen)
+		var cps: Array = snap.get("cp", [])
+		for i in cps.size():
+			var idx: int = i if mt.team == 0 else cps.size() - 1 - i
+			var o: int = int(cps[idx][4])
+			var c := Vector2(vp.x / 2.0 + (i - 1) * 26.0, y + 30)
+			var col: Color = Color(1, 1, 1, 0.35) if o < 0 else (my_col if o == mt.team else en_col)
+			draw_circle(c, 10.0, col)
+			draw_string(UIK.heavy_font, c + Vector2(-5, 5), "ABC"[idx], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0, 0, 0, 0.8))
+		var rt := int(snap.get("rt", 0.0))
+		_text(Vector2(vp.x / 2.0, y + 62), "%d:%02d  ·  %s %d" % [rt / 60, rt % 60, Loc.t("TO WIN"), int(TeamPlay.CAP_TARGET)], 18, Color(1, 1, 1, 0.75))
+
 	func _cards(mt, view: WorldView, vp: Vector2, strip_top: float) -> void:
 		if view.cur.is_empty(): return
 		var md := String(mt.cfg.get("mode", ""))
@@ -929,6 +957,9 @@ class HudDraw extends Control:
 		_enemy_arrows(mt, view, vp, get_process_delta_time())
 		_cards(mt, view, vp, strip_top)
 		if snap.is_empty(): return
+		if String(snap.md) == "capture":
+			_capture_bar(mt, snap, vp, 14.0 if mt.role == "local" else strip_top + 14.0)
+			return
 		var info := ""
 		match String(snap.md):
 			"survival", "coop": info = "%s %d   ·   %d" % [Loc.t("WAVE"), int(snap.wv), int(snap.k)]

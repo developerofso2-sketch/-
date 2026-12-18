@@ -29,6 +29,9 @@ var shots_fired := 0    # "focus" trait counter
 var burn_from := -1     # "burn" trait: who set this ship on fire
 var bomb_from := -1     # sticky bomb attached by this ship id
 var bomb_dmg := 0.0
+var respawn_t := 0.0    # capture mode: seconds until a destroyed ship returns
+var revive_p := 0.0     # team battle: 0..1 progress of an ally reviving this wreck
+var revived := false    # revived once this round already
 var ai := ""            # "", "bot", "dummy", "drone"
 var ai_t := 0.0
 var ai_target := Vector2.ZERO
@@ -74,6 +77,10 @@ const F_JAM := 1024
 const F_BOMB := 2048
 const F_INVERT := 4096
 const F_SPLINTER := 8192
+
+## per-ship extra for the snapshot: revive progress (team battle) or respawn countdown (capture)
+func aux() -> float:
+	return snappedf(revive_p if revive_p > 0.0 else respawn_t, 0.01)
 
 func flags() -> int:
 	var f := 0

@@ -11,7 +11,7 @@
 //  GET  /rank/match?id=MATCH&player=ID
 //  GET  /rank/player?id=ID
 //  GET  /rank/top
-//  GET  /mm?mode=duel|team&id=ID&rating=R&name=N&v=VERSION[&ns=test]   WebSocket: matchmaking queue
+//  GET  /mm?mode=duel|team|capture&id=ID&rating=R&name=N&v=VERSION[&ns=test]   WebSocket: matchmaking queue
 //       server -> {"t":"queued"|"status"|"match"|"timeout"|"replaced"}; client may send "cancel"
 //  POST /rank/report_team {id, secret, match_id, team_a:[id,id], team_b:[id,id], winner:"a"|"b"|"draw"}
 //
@@ -378,7 +378,8 @@ export class Matchmaker {
 
   async fetch(request) {
     const url = new URL(request.url);
-    const mode = url.searchParams.get("mode") === "team" ? "team" : "duel";
+    const asked = url.searchParams.get("mode");
+    const mode = ["team", "capture"].includes(asked) ? asked : "duel";      // team + capture: 4 players
     const id = url.searchParams.get("id") || "";
     if (!ID_RE.test(id)) return json({ error: "bad id" }, 400);
     const pair = new WebSocketPair();
@@ -431,7 +432,7 @@ export class Matchmaker {
       formed = false;
       const waiting = [...this.queue].sort((a, b) => a.t - b.t);
       for (const a of waiting) {
-        const need = a.mode === "team" ? 3 : 1;
+        const need = a.mode === "duel" ? 1 : 3;
         const fits = waiting.filter((b) => b !== a && b.mode === a.mode && b.v === a.v && b.id !== a.id &&
           Math.abs(a.rating - b.rating) <= Math.min(this.window(a, now), this.window(b, now)));
         if (fits.length < need) continue;
@@ -453,14 +454,14 @@ export class Matchmaker {
     const code = randomCode(6);
     const matchId = "mm-" + Date.now().toString(16) + "-" + randomCode(8).toLowerCase();
     let order;
-    if (mode === "team") {
+    if (mode !== "duel") {
       // balanced teams: strongest + weakest vs the two in the middle
       const byRating = [...group].sort((x, y) => y.rating - x.rating);
       order = [byRating[0], byRating[3], byRating[1], byRating[2]];   // slots 0,1 = team 0; slots 2,3 = team 1
     } else {
       order = group;
     }
-    const players = order.map((g, i) => ({ id: g.id, name: g.name, rating: g.rating, slot: i, team: mode === "team" ? (i < 2 ? 0 : 1) : i }));
+    const players = order.map((g, i) => ({ id: g.id, name: g.name, rating: g.rating, slot: i, team: mode !== "duel" ? (i < 2 ? 0 : 1) : i }));
     order.forEach((g, i) => {
       this.send(g.ws, { t: "match", mode, code, match_id: matchId, slot: i, host: i === 0, team: players[i].team, players });
       // the client closes after reading "match"; close ourselves later only as a fallback

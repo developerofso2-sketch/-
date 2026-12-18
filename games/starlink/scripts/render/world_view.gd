@@ -60,7 +60,7 @@ static func decode(s: Dictionary) -> Dictionary:
 	for a in s.sh:
 		ships[int(a[0])] = {"id": int(a[0]), "idx": int(a[1]), "team": int(a[2]), "pos": Vector2(a[3], a[4]), "ang": float(a[5]),
 			"hp": float(a[6]), "mhp": float(a[7]), "en": float(a[8]), "men": float(a[9]), "ch": float(a[10]), "fl": int(a[11]),
-			"cd": float(a[12]), "alive": bool(a[13]), "hue": float(a[14]), "decoy": int(a[15])}
+			"cd": float(a[12]), "alive": bool(a[13]), "hue": float(a[14]), "decoy": int(a[15]), "aux": float(a[16]) if a.size() > 16 else 0.0}
 	var projs := {}
 	var pr: PackedFloat32Array = s.pr
 	for i in range(0, pr.size() - 8, 9):
@@ -194,6 +194,14 @@ func handle_events(evs: Array) -> void:
 				sound.emit("chaos", 1.0, 0.8)
 			"event_warn":
 				sound.emit("event_warn", 1.0, 0.8)
+			"capture":
+				var o := int(e.get("o", -1))
+				rings.append([Vector2(e.x, e.y), 40.0, 260.0, 0.6, 0.6, UIK.CYAN if o == viewer_team else (Color(1, 0.3, 0.38) if o >= 0 else Color.WHITE), 6.0])
+				sound.emit("event_start" if o >= 0 else "deflect", 1.2, 0.7)
+			"revive":
+				rings.append([Vector2(e.x, e.y), 10.0, 200.0, 0.5, 0.5, UIK.GREEN, 5.0])
+				_burst(Vector2(e.x, e.y), UIK.GREEN, 18, 260.0, 0.6, 3.0)
+				sound.emit("ult_ready", 1.0, 0.8)
 			"event_start":
 				flash = 0.25; flash_col = Color(0.6, 0.4, 1.0)
 				shake = minf(shake + 0.2, 1.0)
@@ -352,6 +360,11 @@ func _draw() -> void:
 	var alpha := 1.0
 	if interpolate:
 		alpha = clampf((now - cur_t) / maxf(0.016, cur_t - prev_t), 0.0, 1.0)
+	if blackout():
+		# lights out: the arena goes dark, but ships, shots and points stay lit so nobody plays blind
+		draw_rect(Rect2(-400, -400, Sim.W + 800, h + 800), Color(0, 0, 0, 0.8))
+		draw_line(Vector2(0, hh), Vector2(Sim.W, hh), Color(a.b, 0.35), 2.0)
+	_draw_capture()
 	_draw_zones(cur.zs)
 	_draw_projs(alpha)
 	_draw_ships(alpha)
@@ -362,6 +375,34 @@ func _draw() -> void:
 		var f: float = p[2] / p[3]
 		draw_circle(p[0], p[5] * (0.4 + f), Color(p[4], f))
 	_draw_overlays()
+
+func blackout() -> bool:
+	return not cur.is_empty() and str(cur.get("evk", "")) == "blackout" and str(cur.get("evp", "")) == "active"
+
+## capture points: a ring per point, filled toward the team that is taking it, letter A/B/C
+func _draw_capture() -> void:
+	var cps: Array = cur.get("cp", [])
+	for i in cps.size():
+		var cp: Array = cps[i]
+		var c := Vector2(cp[0], cp[1])
+		var r: float = cp[2]
+		var prog: float = cp[3]
+		var owner: int = int(cp[4])
+		var t0 := Color(UIK.CYAN) if viewer_team == 0 else Color(1.0, 0.3, 0.38)   # team 0 colour as this phone sees it
+		var t1 := Color(1.0, 0.3, 0.38) if viewer_team == 0 else Color(UIK.CYAN)
+		var oc: Color = Color(1, 1, 1, 0.5) if owner < 0 else (t0 if owner == 0 else t1)
+		draw_circle(c, r, Color(oc, 0.10 + (0.06 * sin(now * 3.0) if owner >= 0 else 0.0)))
+		draw_arc(c, r, 0, TAU, 48, Color(oc, 0.8), 3.0)
+		# control progress arc (toward team 0 = clockwise, team 1 = counter-clockwise)
+		if absf(prog) > 0.01:
+			var pc := t0 if prog > 0.0 else t1
+			draw_arc(c, r - 8.0, -PI / 2.0, -PI / 2.0 + TAU * prog, 40, pc, 6.0)
+		var letter := "ABC"[i] if i < 3 else str(i + 1)
+		var f: Font = UIK.heavy_font
+		var w := f.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		draw_set_transform(c, 0.0 if viewer_team != 1 else PI, Vector2.ONE)
+		draw_string(f, Vector2(-w / 2.0, 12), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(oc, 0.9))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func _zone_col(z: Array) -> Color:
 	var idx := int(z[9])
@@ -566,6 +607,10 @@ func _draw_zones(zs: Array) -> void:
 				for i in 4:
 					var rr2 := r * (0.3 + 0.18 * i) + sin(now * 4.0 + i) * 8.0
 					draw_arc(c, rr2, 0, TAU, 36, Color(0.3, 0.95, 1.0, 0.35 - i * 0.06), 2.5)
+			"pulse":     # energy pulse event: a bright ring running out from the centre
+				draw_arc(c, r, 0, TAU, 72, Color(0.5, 0.9, 1.0, 0.85), 8.0)
+				draw_arc(c, r - 14.0, 0, TAU, 72, Color(1, 1, 1, 0.4), 3.0)
+				draw_circle(c, 22.0 + 6.0 * sin(now * 8.0), Color(0.5, 0.9, 1.0, 0.5))
 			"dark":
 				if mine:
 					draw_arc(c, 40.0 + 10.0 * sin(now * 6.0), 0, TAU, 32, Color(col, 0.5), 2.0)
@@ -668,9 +713,13 @@ func _draw_projs(alpha: float) -> void:
 				draw_circle(pos, r * 0.75, Color.WHITE)
 
 func _draw_ships(alpha: float) -> void:
+	var bo := blackout()
 	for id in cur.ships:
 		var s: Dictionary = cur.ships[id]
-		if not s.alive or not s.pos.is_finite(): continue
+		if not s.pos.is_finite(): continue
+		if not s.alive:
+			_draw_wreck(s)
+			continue
 		var pos: Vector2 = s.pos
 		var ang: float = s.ang
 		if interpolate and prev.ships.has(id):
@@ -690,9 +739,33 @@ func _draw_ships(alpha: float) -> void:
 			var tc: Color = UIK.GOLD if id == my_id else (UIK.CYAN if s.team == viewer_team else Color(1.0, 0.3, 0.38))
 			draw_circle(pos, rr, Color(tc, 0.1 * a))
 			draw_arc(pos, rr, 0, TAU, 32, Color(tc, 0.75 * a), 2.5)
+		if bo and s.team < 2:
+			draw_arc(pos, Art.def_for(s.idx).stats.radius + 8.0, 0, TAU, 28, Color(Art.palette(s.idx, s.hue).glow, 0.9), 2.5)
 		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a, 1.0, cos)
 		if s.mhp < 5000.0 and a > 0.3:
 			_health_bar(id, s, pos)
+
+## a destroyed player ship in team modes: dim wreck with the revive / respawn progress
+func _draw_wreck(s: Dictionary) -> void:
+	if s.team > 1 or s.decoy >= 0 or s.idx < 0: return
+	var md := str(cur.get("md", ""))
+	if not md in ["team", "capture"]: return
+	var pos: Vector2 = s.pos
+	var r: float = Art.def_for(s.idx).stats.radius
+	var aux: float = s.get("aux", 0.0)
+	Art.draw_ship(self, s.idx, s.hue, pos, s.ang, 0.9, now, 0, 0.0, 0.25)
+	if md == "team":
+		draw_arc(pos, r + 16.0, 0, TAU, 32, Color(1, 1, 1, 0.25), 2.0)
+		if aux > 0.0:
+			draw_arc(pos, r + 16.0, -PI / 2.0, -PI / 2.0 + TAU * aux, 32, UIK.GREEN, 4.0)
+		elif s.team == viewer_team:
+			draw_arc(pos, TeamPlay.REVIVE_RANGE, now, now + 1.5, 20, Color(UIK.GREEN, 0.5), 2.0)   # "come here"
+	else:
+		var f: Font = UIK.heavy_font
+		var txt := "%d" % ceili(aux) if aux > 0.0 else ""
+		draw_set_transform(pos, 0.0 if viewer_team != 1 else PI, Vector2.ONE)
+		draw_string(f, Vector2(-8, 10), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(1, 1, 1, 0.8))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## cosmetic movement trail (drawn under the ship; low graphics keeps it short)
 func _trail(id: int, pos: Vector2, style: String, col: Color, a: float) -> void:

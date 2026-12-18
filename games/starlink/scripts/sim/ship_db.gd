@@ -117,7 +117,7 @@ static func _build() -> Array:
 		"weapon": _w("orb", 9, 4.5, 600, 6),
 		"ult": {"id": "satellites", "name": "Gyro Shield", "desc": "Three orbiting satellites block shots and burn enemies."}})
 	# ---------------- CLASS 2 — SPEED ----------------
-	s.append({"id": "phantom", "name": "PHANTOM", "cls": 1, "desc": "Stealth chevron. Fragile, almost impossible to pin down.",
+	s.append({"id": "phantom", "name": "PHANTOM", "cls": 1, "desc": "Stealth chevron. Fragile, and it turns your own fire against you.",
 		"col": {"body": Color("#9b8cff"), "accent": Color("#efeaff"), "dark": Color("#261f63"), "glow": Color("#b3a6ff")},
 		"stats": _s(70, 470, 3600, 0.55, 100, 11, 8, 0.9, 18),
 		"parts": [{"pts": _sym([0, -22, 26, 14, 10, 8, 0, 20]), "c": "body"}, {"pts": _sym([0, -12, 8, 6, 0, 2]), "c": "dark"}, {"pts": _sym([0, -16, 2, -10, 0, -8]), "c": "accent"}],
@@ -131,7 +131,7 @@ static func _build() -> Array:
 		"engines": [[0, 23]],
 		"weapon": _w("single", 6, 8.0, 1000, 3.5),
 		"ult": {"id": "ram", "name": "Comet Run", "desc": "A burning dash forward that damages everything in its path."}})
-	s.append({"id": "spectre", "name": "SPECTRE", "cls": 1, "desc": "Twin hulls joined by a beam. Fades out when it wants to.",
+	s.append({"id": "spectre", "name": "SPECTRE", "cls": 1, "desc": "Twin hulls joined by a beam. Opens doors where you least expect.",
 		"col": {"body": Color("#c8d6e5"), "accent": Color("#ffffff"), "dark": Color("#34495e"), "glow": Color("#dfe9f5")},
 		"stats": _s(68, 455, 3400, 0.5, 100, 11, 9, 1.0, 19),
 		"parts": [{"pts": [-10, -22, -5, 16, -15, 16], "c": "body"}, {"pts": [10, -22, 15, 16, 5, 16], "c": "body"}, {"pts": [-6, -2, 6, -2, 6, 3, -6, 3], "c": "dark"}, {"pts": _ngon(0, 0, 3, 4), "c": "accent"}],
@@ -146,14 +146,14 @@ static func _build() -> Array:
 		"weapon": _w("spread", 4, 6.5, 820, 3, {"count": 3, "spread": 18}),
 		"ult": {"id": "blades", "name": "Blade Fan", "desc": "Five spinning blades that sweep out and boomerang back."}})
 	# ---------------- CLASS 3 — HEAVY ----------------
-	s.append({"id": "titan", "name": "TITAN", "cls": 2, "desc": "A flying hexagon of armour. Slow, stubborn, shielded.",
+	s.append({"id": "titan", "name": "TITAN", "cls": 2, "desc": "A flying hexagon of armour with a mirror-bright face.",
 		"col": {"body": Color("#4a6fa5"), "accent": Color("#dbe8ff"), "dark": Color("#162a46"), "glow": Color("#7aa7ff")},
 		"stats": _s(165, 230, 1400, 0.25, 100, 8, 10, 1.2, 27),
 		"parts": [{"pts": _ngon(0, 2, 23, 6, PI / 6), "c": "body"}, {"pts": [-18, -16, 0, -26, 18, -16, 14, -10, 0, -18, -14, -10], "c": "accent"}, {"pts": _ngon(0, 3, 9, 6, PI / 6), "c": "dark"}],
 		"engines": [[-12, 20], [-4, 22], [4, 22], [12, 20]],
 		"weapon": _w("heavy", 16, 2.6, 560, 7),
 		"ult": {"id": "mirror", "name": "Aegis Wall", "desc": "A wide energy wall in front that eats incoming fire."}})
-	s.append({"id": "bastion", "name": "BASTION", "cls": 2, "desc": "Wide armoured platform. Plants itself and becomes a turret.",
+	s.append({"id": "bastion", "name": "BASTION", "cls": 2, "desc": "Wide armoured platform. Raises crystal walls in front of it.",
 		"col": {"body": Color("#8d99ae"), "accent": Color("#f1f3f6"), "dark": Color("#2b2d42"), "glow": Color("#c0c9d6")},
 		"stats": _s(155, 240, 1500, 0.22, 100, 8, 10, 1.2, 28),
 		"parts": [{"pts": [-30, 4, -24, -10, -8, -14, 0, -22, 8, -14, 24, -10, 30, 4, 20, 16, -20, 16], "c": "body"}, {"pts": [-22, -6, -16, -6, -16, 4, -22, 4], "c": "dark"}, {"pts": [16, -6, 22, -6, 22, 4, 16, 4], "c": "dark"}, {"pts": _ngon(0, -4, 6, 4), "c": "accent"}],

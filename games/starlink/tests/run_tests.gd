@@ -22,6 +22,7 @@ func _init() -> void:
 		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
 		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules", "test_bot_levels", "test_match_events", "test_team_battle",
 		"test_reflector", "test_new_ultimates", "test_traits", "test_removed_stat_abilities",
+		"test_capture_mode", "test_team_revive", "test_events_no_repeat", "test_team_bots",
 	]
 	for t in tests:
 		current = t
@@ -751,3 +752,124 @@ func test_removed_stat_abilities() -> void:
 	var bad := ["phase", "cloak", "fortify", "overdrive", "repair", "barrier"]
 	for i in ShipDB.count():
 		check(not str(ShipDB.get_ship(i).ult.id) in bad, "ship %d has no plain stat ultimate" % i)
+
+
+# ------------------------------------------------------------------ team modes
+func _team(mode := "capture", bots := []) -> Sim:
+	var s := Sim.new(mode, 0, 620.0, 11)
+	s.events_on = false
+	s.start_team([0, 1, 2, 3], [0, 0, 0, 0], bots)
+	s.state = "play"
+	for sh in s.ships: sh.status.clear()
+	return s
+
+func test_capture_mode() -> void:
+	var s := _team()
+	check(s.cap.size() == 3, "three capture points")
+	check(absf(s.cap[0].x - (Sim.W - s.cap[2].x)) < 0.01 and absf(s.cap[1].x - Sim.W / 2.0) < 0.01, "point layout is mirror-symmetric")
+	for cp in s.cap: check(absf(cp.y - s.hh) < 0.01, "points sit on the centre line (both halves reach them)")
+	var a := s.ships[0]
+	var b := s.ships[2]
+	# team 0 ship parks on point A (it can reach the centre line from its own half)
+	for i in 200:
+		a.pos = Vector2(s.cap[0].x, s.hh + a.radius() + 6.0)
+		s.step(1.0 / 60.0, {})
+	check(s.cap[0].o == 0, "standing in a point captures it (progress %.2f)" % s.cap[0].p)
+	var sc := float(s.cap_score[0])
+	_run(s, 2.0)
+	check(float(s.cap_score[0]) > sc + 1.5, "a held point scores every second")
+	# contested: an enemy inside stops the progress
+	var c: Dictionary = s.cap[1]
+	var p0 := float(c.p)
+	for i in 120:
+		a.pos = Vector2(c.x - 30, s.hh + a.radius() + 6.0)
+		b.pos = Vector2(c.x + 30, s.hh - b.radius() - 6.0)
+		s.step(1.0 / 60.0, {})
+	check(absf(float(c.p) - p0) < 0.001, "with both teams inside the point is contested and frozen")
+	# enemy alone takes it back over time
+	for i in 400:
+		a.pos = Vector2(80, s.hh * 2.0 - 100)
+		b.pos = Vector2(s.cap[0].x, s.hh - b.radius() - 6.0)
+		s.step(1.0 / 60.0, {})
+	check(s.cap[0].o == 1, "the other team can take a point back")
+	# respawn
+	s.damage(a, 9999.0, b.id, a.pos)
+	for k in 30: s.damage(a, 50.0, b.id, a.pos)
+	check(not a.alive, "ship destroyed")
+	_run(s, TeamPlay.RESPAWN + 0.3)
+	check(a.alive and a.has("invuln"), "destroyed ships respawn in capture mode")
+	# win by score
+	s.cap_score = [TeamPlay.CAP_TARGET, 10.0]
+	_run(s, 0.1)
+	check(s.state == "match_over" and s.winner == 0, "first to %d wins" % int(TeamPlay.CAP_TARGET))
+	var snap := s.snapshot()
+	check(snap.cp.size() == 3 and snap.cs.size() == 2, "capture state is in the snapshot")
+	# by time
+	var t := _team()
+	t.cap_score = [30.0, 40.0]
+	t.round_time = 0.01
+	_run(t, 0.1)
+	check(t.state == "match_over" and t.winner == 1, "on time the higher score wins")
+
+func test_team_revive() -> void:
+	var s := _team("team")
+	var a := s.ships[0]
+	var mate := s.ships[1]
+	var foe := s.ships[2]
+	for k in 30: s.damage(a, 50.0, foe.id, a.pos)
+	check(not a.alive, "team battle: ship down")
+	_run(s, 1.0)
+	check(not a.alive, "no automatic respawn in team battle")
+	for i in int(TeamPlay.REVIVE_TIME * 60.0) + 20:
+		mate.pos = a.pos + Vector2(30, 0)
+		s.step(1.0 / 60.0, {})
+	check(a.alive and absf(a.hp - a.max_hp * 0.4) < 1.0, "an ally next to the wreck revives it with 40%% hull")
+	check(a.has("invuln"), "a revived ship is briefly protected")
+	a.status.clear()
+	for k in 30: s.damage(a, 50.0, foe.id, a.pos)
+	for i in int(TeamPlay.REVIVE_TIME * 60.0) + 20:
+		mate.pos = a.pos + Vector2(30, 0)
+		s.step(1.0 / 60.0, {})
+	check(not a.alive, "only one revive per ship per round")
+	check(s.snapshot().sh[0].size() >= 17, "revive progress travels in the snapshot")
+
+func test_events_no_repeat() -> void:
+	var s := _duel()
+	check(MatchEvents.KINDS.has("energy_pulse") and MatchEvents.KINDS.has("blackout"), "energy pulse and blackout exist")
+	var seen := []
+	for k in 30:
+		s.ev_next = 0.0; s.ev_phase = ""
+		MatchEvents.update(s, 0.01)
+		seen.append(s.ev_kind)
+		s.ev_phase = ""; s.ev_kind = ""
+	var ok := true
+	for i in range(1, seen.size()):
+		for j in range(maxi(0, i - MatchEvents.NO_REPEAT), i):
+			if seen[i] == seen[j]: ok = false
+	check(ok, "no event repeats within %d events: %s" % [MatchEvents.NO_REPEAT, str(seen.slice(0, 8))])
+	# energy pulse pushes ships, same for both halves
+	var p := _duel()
+	p.ev_kind = "energy_pulse"; p.ev_phase = "warn"; p.ev_t = 0.0
+	MatchEvents.update(p, 0.01)
+	var a := p.player(0)
+	var b := p.player(1)
+	a.pos = Vector2(Sim.W / 2.0, p.hh + 200); b.pos = Vector2(Sim.W / 2.0, p.hh - 200)
+	a.vel = Vector2.ZERO; b.vel = Vector2.ZERO
+	for i in 30: MatchEvents.update(p, 1.0 / 60.0)
+	check(a.vel.y > 100.0 and b.vel.y < -100.0 and absf(a.vel.y + b.vel.y) < 1.0, "energy pulse pushes both sides equally (%s / %s)" % [a.vel, b.vel])
+
+func test_team_bots() -> void:
+	# a single-phone 2v2 / capture game: player in slot 0, three bots; must run and end without errors
+	for mode in ["team", "capture"]:
+		var s := _team(mode, [1, 2, 3])
+		s.events_on = true
+		check(s.ships.filter(func(x): return x.ai == "bot").size() == 3, "%s: three bots" % mode)
+		var t := 0.0
+		while s.state != "match_over" and t < 400.0:
+			s.step(1.0 / 30.0, {0: {"fire": true, "mx": sin(t)}})
+			if s.state == "round_over" or s.state == "countdown":
+				s.step(3.0, {})
+			t += 1.0 / 30.0
+		check(s.state == "match_over", "%s: a bot game reaches the end (%.0f s)" % [mode, t])
+		if mode == "capture":
+			check(float(s.cap_score[0]) + float(s.cap_score[1]) > 20.0, "capture: bots fight over the points")

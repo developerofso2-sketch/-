@@ -19,7 +19,7 @@ func setup(main: Node, data: Dictionary) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pg := UIK.page("TEAM BATTLE 2v2" if mode == "team" else "RANKED DUEL", _cancel)
+	var pg := UIK.page({"team": "TEAM BATTLE 2v2", "capture": "TERRITORY CONTROL"}.get(mode, "RANKED DUEL 1v1"), _cancel)
 	add_child(pg[0])
 	var v: VBoxContainer = pg[1]
 	v.add_child(UIK.spacer(30))

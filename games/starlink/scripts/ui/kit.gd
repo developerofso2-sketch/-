@@ -23,6 +23,14 @@ static func theme() -> Theme:
 	title_font = load("res://assets/fonts/Oswald-SemiBold.ttf")
 	body_font = load("res://assets/fonts/Rubik-Medium.ttf")
 	heavy_font = load("res://assets/fonts/Onest-Black.ttf")
+	# Chinese glyphs come from Noto Sans CJK SC (OFL), cut down to the characters the game uses
+	var cb := "res://assets/fonts/NotoSansSC-Bold-subset.otf"
+	var cr := "res://assets/fonts/NotoSansSC-Regular-subset.otf"
+	if ResourceLoader.exists(cb) and ResourceLoader.exists(cr):
+		var cjk_bold: FontFile = load(cb)
+		var cjk_reg: FontFile = load(cr)
+		for f in [title_font, heavy_font]: f.fallbacks = [cjk_bold]
+		body_font.fallbacks = [cjk_reg]
 	var t := Theme.new()
 	t.default_font = body_font
 	t.default_font_size = 26

@@ -19,10 +19,6 @@ static func menu(m: Node) -> Control:
 	prev.custom_minimum_size = Vector2(0, 170)
 	v.add_child(prev)
 	v.add_child(UIK.play_button("PLAY", func(): m.go("play"), 128))
-	var mp := UIK.hbox(16)
-	mp.add_child(UIK.expand(UIK.button("ONLINE", func(): m.go("online"), 98, UIK.PINK)))
-	mp.add_child(UIK.expand(UIK.button("2 PHONES", func(): m.go("lan"), 98, UIK.PINK)))
-	v.add_child(mp)
 	var row := UIK.hbox(16)
 	row.add_child(UIK.expand(UIK.button("SELECT SHIP_BIG", func(): m.go("shipselect"), 92)))
 	row.add_child(UIK.expand(UIK.button("RANK", func(): m.go("rank"), 92, UIK.GOLD)))
@@ -97,17 +93,58 @@ static func local_cfg(mode: String, arena: int, ai := 1) -> Dictionary:
 	if other == me: other = (other + 7) % ShipDB.count()
 	if mode == "training": other = 0
 	var vp: Vector2 = Engine.get_main_loop().root.get_visible_rect().size
+	if mode in ["team", "capture"]:
+		# single phone 2v2: you + a CPU wingman against two CPU ships
+		var ships := [me]
+		while ships.size() < 4:
+			var k := rng.randi() % ShipDB.count()
+			if not k in ships: ships.append(k)
+		return {"mode": mode, "arena": arena, "ships": ships, "hues": [Game.hue_for(me), 0.0, 0.0, 0.0], "hh": Calib.single_half_height(vp),
+			"seed": rng.randi() % 100000, "net": false, "team": 0, "slot": 0, "ai": ai, "bots": [1, 2, 3],
+			"names": [Game.settings.name, Loc.t("CPU WINGMAN"), "CPU", "CPU"],
+			"cos": [Cosmetics.mine(), Cosmetics.defaults(), Cosmetics.defaults(), Cosmetics.defaults()]}
 	return {"mode": mode, "arena": arena, "ships": [me, other], "hues": [Game.hue_for(me), 0.0], "hh": Calib.single_half_height(vp),
 		"seed": rng.randi() % 100000, "net": false, "team": 0, "ai": ai, "names": [Game.settings.name, "CPU"],
 		"cos": [Cosmetics.mine(), Cosmetics.defaults()]}
 
+## PLAY: where to play — online, two phones side by side, or against the computer on this phone
+static func hub(m: Node) -> Control:
+	var pg := UIK.page("PLAY", m.back)
+	var root: Control = pg[0]
+	var v: VBoxContainer = pg[1]
+	v.add_theme_constant_override("separation", 18)
+	var cards := [
+		["ONLINE", "1v1, 2v2 and Territory Control against players anywhere. Or a private room for friends.", "join", "online",
+			[Color("#3ee6ff"), Color("#2a9cf0"), Color("#3c4fd6"), Color("#1c2470")]],
+		["2 PHONES", "Two phones on one Wi-Fi or hotspot, lying top to top. No internet needed.", "wifi", "lan",
+			[Color("#ff2d78"), Color("#d81fb0"), Color("#7a22c9"), Color("#45106e")]],
+		["VS BOTS", "Duel, 2v2, Territory Control, survival and more against the computer on this phone.", "host", "solo",
+			[Color("#ffd23f"), Color("#ff8a3d"), Color("#e8305a"), Color("#4d0a2c")]],
+	]
+	for c in cards:
+		var card := Widgets.Card.new()
+		card.title = Loc.t(c[0])
+		card.subtitle = Loc.t(c[1])
+		card.icon = c[2]
+		card.cols = c[4]
+		card.custom_minimum_size = Vector2(0, 190)
+		var route: String = c[3]
+		card.pressed.connect(func(): Sfx.ui("select"); m.go(route))
+		v.add_child(card)
+	var sp := Control.new(); sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(sp)
+	v.add_child(UIK.button("BACK", m.back, 90))
+	return root
+
 static func play(m: Node) -> Control:
-	var pg := UIK.page("START GAME", m.back)
+	var pg := UIK.page("VS BOTS", m.back)
 	var root: Control = pg[0]
 	var v: VBoxContainer = pg[1]
 	var state := {"mode": "duel", "arena": int(Game.settings.arena), "ai": 1}
 	var modes := [["duel", "DUEL", "Best of three against the CPU."], ["survival", "SURVIVAL", "Endless drone waves. How far can you go?"],
-		["coop", "CO-OP", "You and a CPU wingman hold the middle line."], ["chaos", "CHAOS", "Duel, but the rules change every 12 seconds."]]
+		["coop", "CO-OP", "You and a CPU wingman hold the middle line."], ["chaos", "CHAOS", "Duel, but the rules change every 12 seconds."],
+		["team", "2 VS 2", "You and a CPU wingman against two CPU ships. Revive your ally by hovering over its wreck."],
+		["capture", "CAPTURE", "2 vs 2 for three points on the centre line. Hold them to score; first to 100 wins."]]
 	var mode_btns := {}
 	var desc := UIK.label("", 24, UIK.DIM)
 	var grid := GridContainer.new()
@@ -218,7 +255,7 @@ static func settings(m: Node) -> Control:
 	v.add_child(_choice([["HIGH", "high"], ["LOW", "low"]], "quality"))
 	v.add_child(_check("SCREEN SHAKE", "shake"))
 	v.add_child(_section("LANGUAGE"))
-	v.add_child(_choice([["LANGUAGE_AUTO", ""], ["РУССКИЙ", "ru"], ["ENGLISH", "en"]], "lang", func(): m.go("settings", {}, false)))
+	v.add_child(_choice([["LANGUAGE_AUTO", ""], ["РУССКИЙ", "ru"], ["ENGLISH", "en"], ["ҚАЗАҚША", "kk"], ["中文", "zh"]], "lang", func(): m.go("settings", {}, false)))
 	v.add_child(_section("PILOT NAME"))
 	var name := LineEdit.new()
 	name.text = Game.settings.name
@@ -283,7 +320,13 @@ static func _check(t: String, key: String) -> Control:
 	return cb
 
 static func _choice(opts: Array, key: String, after: Callable = Callable()) -> Control:
-	var row := UIK.hbox(12)
+	var row: Container = UIK.hbox(12)
+	if opts.size() > 4:           # many options (languages): a 3-column grid instead of one cramped row
+		var g := GridContainer.new()
+		g.columns = 3
+		g.add_theme_constant_override("h_separation", 12)
+		g.add_theme_constant_override("v_separation", 12)
+		row = g
 	var btns := []
 	for o in opts:
 		var b := UIK.button(o[0], func(): pass, 76)

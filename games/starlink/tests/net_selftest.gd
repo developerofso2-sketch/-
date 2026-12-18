@@ -36,6 +36,23 @@ func run(p_main: Node, p_role: String) -> void:
 		Game.settings.online_rating = 100
 		main.go("queue", {"mode": parts[1]})
 		phase = "mm_queue"
+	elif role == "fhost":
+		# friends' room: host + one friend vs two bots, Territory Control, unranked
+		Game.settings.name = "Captain"
+		Game.settings.ship = 50
+		Game.settings.online_rating = 100
+		var e4 := Net.host_squad("Captain", "capture", OS.get_environment("STARLINK_CODE"))
+		_log("friends room %s %s" % [Net.room_code, e4])
+		main.go("squad", {}, false)
+		phase = "f_wait"
+	elif role == "fguest":
+		Game.settings.name = "Mate"
+		Game.settings.ship = 77
+		Game.settings.online_rating = 100
+		main.go("online", {}, false)
+		var e5 := Net.join_online(OS.get_environment("STARLINK_CODE"), "Mate")
+		_log("join friends room: %s" % e5)
+		phase = "f_join"
 	elif role == "ohost":
 		Game.settings.name = "HostBot"
 		Game.settings.ship = 30
@@ -162,6 +179,23 @@ func _process(dt: float) -> void:
 				else:
 					var ok: bool = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross and rank_ok and ships_ok
 					_finish(ok)
+		"f_wait":
+			if Net.squad.size() >= 1 and t > 4.0:
+				_log("friend in the room: %s; starting with %d bots" % [str(Net.squad_info.get("seats", [])), 2])
+				Net.start_squad()
+				phase = "mm_queue"
+				t = 0.0
+			elif t > 30.0:
+				_log("no friend joined"); _finish(false)
+		"f_join":
+			if main.current_name == "squad" and not result.has("saw_squad"):
+				result.saw_squad = true
+				_log("guest sees the friends' room: mode=%s seats=%s" % [str(Net.squad_info.get("mode", "")), str(Net.squad_info.get("seats", []))])
+			if main.current_name == "match":
+				phase = "mm_queue"
+				t = 0.0
+			elif t > 40.0:
+				_log("never got into the friends' match"); _finish(false)
 		"mm_queue":
 			if main.current_name == "match":
 				var mt = main.current
@@ -184,6 +218,7 @@ func _process(dt: float) -> void:
 					result.forced = true
 					_log("forcing the end: team 0 wins")
 					s.score[0] = 1
+					if s.mode == "capture": s.cap_score = [TeamPlay.CAP_TARGET, 0.0]
 					for sh in s.ships:
 						if sh.team == 1:
 							sh.hp = 0.0
@@ -193,12 +228,15 @@ func _process(dt: float) -> void:
 				var ships_seen: int = mt.view.cur.get("ships", {}).size() if not mt.view.cur.is_empty() else 0
 				var my_team: int = mt.team
 				var expect := 125 if my_team == 0 else 85
+				if role.begins_with("f"): expect = 100     # friends' rooms are not ranked
 				var got := int(Game.settings.get("online_rating", -1))
 				var srv: Dictionary = await Online.me()
 				var srv_r := int(srv.get("player", {}).get("rating", -1))
 				_log("ships seen %d, snapshots %d, rating %d (server %d), expected %d" % [ships_seen, snaps, got, srv_r, expect])
 				var need_ships := 4 if result.get("team_battle", false) else 2
-				var ok: bool = ships_seen == need_ships and got == expect and srv_r == expect and (Net.role == "host" or snaps > 100)
+				var ok: bool = ships_seen == need_ships and got == expect and (srv_r == expect or role.begins_with("f")) and (Net.role == "host" or snaps > 100)
+				if role.begins_with("f"):
+					ok = ok and str(mt.cfg.mode) == "capture" and mt.cfg.get("bots", []).size() == 2 and (role == "fhost" or result.has("saw_squad"))
 				_finish(ok)
 		"bad":
 			if t > 6.0:
