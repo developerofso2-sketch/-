@@ -211,3 +211,34 @@ installs over them, permissions INTERNET/network/Wi-Fi/vibrate) and `STARLINK-v3
 signed, for Google Play; Play needs its own upload key — this one is the debug-grade key).
 
 NOT verified: real phones (tilt feel, FPS, four physical devices in 2v2), WebRTC P2P (not implemented — relay only).
+
+---
+# STARLINK 4.0.0 — fleet 151, ability overhaul, 4 languages, Territory Control, new ranks (2026-12-18)
+
+All online tests below ran against the redeployed real server (https://starlink-online.starlink-9f3k.workers.dev).
+
+| # | Required check | How | Result |
+|---|---|---|---|
+| 1 | All four languages | `--ui-tests` test_languages: 11 screens × RU/KK/ZH with miss tracking, no English words on Chinese screens, live switch, Kazakh letters in all fonts, Chinese glyphs in the fallback font; test_text_fit: 11 screens × 4 languages, nothing outside the screen; `tools/i18n_build.py`: 822 texts, 0 missing in RU/KK/ZH, placeholders checked | PASS |
+| 2 | All 150+ ships | test_fleet_is_151_unique (151 ships, unique names, unique ultimate/weapon/trait combinations, 46 mechanics, unique silhouettes and colours, no ship dominates another); soak flies all 151 | PASS |
+| 3 | All abilities | test_all_ultimates_activate (every ship's ultimate fires and runs 3 s), test_new_ultimates (21 new mechanics + interaction checks), test_traits (12 traits), screenshots of every new ultimate | PASS |
+| 4 | Reflector | test_reflector: 3–5 s shell, damage stored per attacker, 115 % returned, no ping-pong between two Reflectors, 45 % cap, released if destroyed | PASS |
+| 5 | Random events | test_match_events (7 kinds, mirrored zones), test_events_no_repeat (no repeat within 3 events, energy pulse pushes both sides equally) | PASS |
+| 6 | 1v1 | `tests/mm_test.sh duel`, `tests/online_test.sh`, soak duel | PASS |
+| 7 | 2v2 | `tests/mm_test.sh team` (4 processes), test_team_revive, test_team_bots, `tests/friends_test.sh`, `tests/lan2v2_test.sh` | PASS |
+| 8 | Territory Control | test_capture_mode (symmetric points, capture, contest, take back, respawn, score + time win), `tests/mm_test.sh capture` (4 processes, real server) | PASS |
+| 9 | Two phones (LAN) | `tests/net_test.sh` (duel, drop + reconnect, restart, version check), `tests/lan2v2_test.sh` (3 phones + 1 Normal bot) | PASS |
+| 10 | Backward flight | ui test: same tilt angle forward/backward gives the same speed (8°/15°/22°), diagonal, old calibrations still work | PASS |
+| 11 | Bots | test_bot_levels: damage taken per s Easy 23.9 → Expert 10.2 (before: Expert 3.1 = near-perfect dodging), each shot judged once, reaction delay | PASS |
+| 12 | Menu & navigation | PLAY hub (Online / 2 phones / vs bots / back), soak: 60 rapid transitions incl. new screens | PASS |
+| 13 | Text on screens | test_text_fit + card subtitles that shrink instead of being cut | PASS |
+| 14 | No crashes | soak: 8 modes incl. team + capture, idle match, all 151 ships, button mashing, transitions — see raw output | PASS |
+| 15 | Repeated abilities | soak: scripted hold/release every 4 s in every mode, all 151 ships | PASS |
+| 16 | Online sync | all 4-player online tests check ships seen = 4 and > 100 snapshots on every guest, ratings = server | PASS |
+
+Latency changes measured: one snapshot 2.8 KB raw → 1.1 KB compressed; 20 instead of 30 per second online; in
+team modes the host now uploads one copy (the relay fans it out) instead of three: host upload in 2v2 dropped from
+~250 KB/s to ~22 KB/s. Unreliable packets are skipped when more than 12 KB is waiting to leave the phone, so a slow
+moment no longer builds a growing delay.
+
+NOT verified on real devices: tilt feel, FPS on weak phones, four physical phones online/LAN.

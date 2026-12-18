@@ -7,7 +7,7 @@ extends RefCounted
 ## Each phone shows its own half; projectiles crossing y = hh pass from one phone to the other.
 
 const W := 720.0
-const VERSION := "3.0.0"
+const VERSION := "4.0.0"
 const ROUND_TIME := Balance.ROUND_TIME
 const ROUNDS_TO_WIN := 2
 
@@ -96,7 +96,8 @@ func start_team(ship_list: Array, hue_list: Array, bot_slots := []) -> void:
 	player_ships = ship_list.duplicate()
 	ships.clear(); projs.clear(); zones.clear()
 	for i in 4:
-		var sh := ShipState.new().setup(i + 1, int(ship_list[i]), 0 if i < 2 else 1, ShipDB.get_ship(int(ship_list[i])))
+		var si: int = int(ship_list[i]) if i < ship_list.size() else (i * 37) % ShipDB.count()   # never crash on a short list
+		var sh := ShipState.new().setup(i + 1, si, 0 if i < 2 else 1, ShipDB.get_ship(si))
 		sh.slot = i
 		sh.color_shift = float(hue_list[i]) if i < hue_list.size() else 0.0
 		if i in bot_slots: sh.ai = "bot"

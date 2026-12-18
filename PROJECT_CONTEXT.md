@@ -160,6 +160,12 @@ battle (4-slot relay rooms, 3-of-4 ladder report), new HUD cards, 5 mirrored mat
 behaviour-based bot levels, text-fit pass; server redeployed; all 14 required tests PASS against the real server
 (docs/TEST_REPORT.md). APK `games/starlink/STARLINK-v3.0.0.apk` + AAB (gradle, built in a scratch copy with
 `android/build` unpacked from android_source.zip). Known limits in docs/KNOWN_ISSUES.md (relay only, no WebRTC;
-no physical-phone test). Build machine setup (not in bootstrap.sh): Godot 4.8 + Android templates in `~/godot`,
+no physical-phone test). **v4.0.0 (code 9), 2026-12-18:** 151 ships (ShipDB3 generator + data), ability
+overhaul (Ultimates2, Traits, REFLECTOR payback), 4 languages (data/i18n/*.json built by tools/i18n_build.py from
+data/i18n/src/*.tsv; Chinese font subset by tools/cjk_subset.py from Debian fonts-noto-cjk), Territory Control
+(TeamPlay), 2v2 revive, friends' room + LAN 2v2 with bot seats, PLAY hub, online split view, compressed 20 Hz
+snapshots + relay broadcast + backlog drop, co-op spectate, new ranks with the owner's emblem art
+(assets/ranks). Server redeployed with capture matchmaking. APK games/starlink/STARLINK-v4.0.0.apk + AAB.
+Build machine setup (not in bootstrap.sh): Godot 4.8 + Android templates in `~/godot`,
 `~/.local/share/godot/export_templates/4.8.stable`, Android SDK `~/android-sdk` (build-tools 36.1.0, platforms android-36),
 `~/.config/godot/editor_settings-4.8.tres` with sdk/java paths. Next: physical two-phone online test by the user.

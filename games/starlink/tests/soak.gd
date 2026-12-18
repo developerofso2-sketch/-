@@ -17,7 +17,7 @@ func run(p_main: Node) -> void:
 	var modes := ["duel", "survival", "chaos", "coop", "training", "team", "capture", "duel"]
 	for i in modes.size():
 		var cfg := Screens.local_cfg(modes[i], i, i % 4)
-		cfg.ships = [(i * 5 + 3) % 24, (i * 7 + 11) % 24]
+		if not modes[i] in ["team", "capture"]: cfg.ships = [(i * 5 + 3) % 24, (i * 7 + 11) % 24]
 		main.go("match", cfg)
 		main.current.scripted = true
 		var r := await _measure(secs, cfg)

@@ -46,3 +46,13 @@ Not verified on a real phone (no device available to the build machine).
 | 20 | Close handshake through Cloudflare can take ~3 s after CANCEL; the game closes its own socket at once, so the button reacts immediately. | Harmless |
 | 21 | AAB is built and signed with the debug-grade key; Google Play needs the owner's own upload key before publishing. | Owner action for a store release |
 | 22 | Free-plan limits: 100 000 Worker requests/day, Durable Objects 100 000 requests/day and 13 000 GB-s/day. One match uses a handful of requests (WebSocket messages to a Durable Object count 20:1), enough for hundreds of matches a day. | Free tier |
+
+## 4.0.0
+| # | Issue | Status |
+|---|---|---|
+| 23 | Ship names and descriptions were translated by the developer (RU, KK, ZH); a native Kazakh / Chinese speaker should proofread them. | Proofreading welcome |
+| 24 | The Chinese font is a subset of Noto Sans CJK SC (OFL) with the ~970 characters the game uses. After changing zh.json run `tools/cjk_subset.py` again. | Build step |
+| 25 | Ship hulls 51–151 are generated from 12 hull archetypes, wing add-ons and details seeded by the ship's name; every outline and colour is different, but they are simpler than the hand-made 50. | By design |
+| 26 | Online play still goes through the Cloudflare relay (no direct P2P). Latency was reduced (compressed 20 Hz snapshots, one broadcast instead of one copy per player, stale packets dropped instead of queued); a slow mobile connection still adds its own delay. | Improved |
+| 27 | LAN 2v2 needs every phone on the same Wi-Fi / hotspot; phones see the whole arena (no top-to-top layout with four phones). | By design |
+| 28 | Physical phones: tilt feel, FPS and 4-phone LAN / online play are tested with game processes, not on real devices. | Needs a device check |
