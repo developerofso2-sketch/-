@@ -12,7 +12,7 @@ U=~/.local/share/godot/app_userdata/STARLINK
 HS=$U/otest_host.json; CS=$U/otest_client.json
 rm -f $HS $CS
 CODE=T$(head -c 64 /dev/urandom | tr -dc 'A-HJ-NP-Z2-9' | head -c 4)
-export STARLINK_SERVER=$SERVER STARLINK_CODE=$CODE
+export STARLINK_SERVER=$SERVER STARLINK_CODE=$CODE STARLINK_LADDER=test
 STARLINK_SAVE=$HS $G --headless -- --net-test=ohost > /tmp/ot_host.txt 2>&1 &
 H=$!
 sleep 3
