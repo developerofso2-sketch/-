@@ -143,7 +143,7 @@ class RankPanel extends Control:
 				var ri := Rank.index_for(pts)
 				Emblem.draw(self, Vector2(95, size.y / 2.0), 58.0 * (1.0 + 0.12 * maxf(0.0, sin(anim * PI)) * (1.0 if info.rank_after != info.rank_before else 0.0)), ri, t)
 				var x0 := 180.0
-				draw_string(UIK.heavy_font, Vector2(x0, 58), Rank.name_of(ri).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+				draw_string(UIK.heavy_font, Vector2(x0, 58), Loc.rank_name(ri).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
 				var d := int(info.delta)
 				var dc := UIK.GREEN if d > 0 else (UIK.PINK if d < 0 else UIK.DIM)
 				draw_string(UIK.heavy_font, Vector2(x0, 104), "%d RP" % pts, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
@@ -153,7 +153,7 @@ class RankPanel extends Control:
 				draw_rect(Rect2(x0, 128, bw, 14), Color(1, 1, 1, 0.12))
 				draw_rect(Rect2(x0, 128, bw * float(pr[2]), 14), Color("#3ee6ff"))
 				if int(pr[1]) > 0:
-					draw_string(UIK.body_font, Vector2(x0, 170), "%s: %d RP" % [Rank.name_of(ri + 1), int(pr[1]) - pts], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIK.DIM)
+					draw_string(UIK.body_font, Vector2(x0, 170), "%s: %d RP" % [Loc.rank_name(ri + 1), int(pr[1]) - pts], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UIK.DIM)
 				if info.rank_after != info.rank_before and anim >= 1.0:
 					var up: bool = int(info.rank_after) > int(info.rank_before)
 					_txt(Vector2(size.x - 110, 40), Loc.t("RANK UP!") if up else Loc.t("RANK DOWN"), 26, UIK.GOLD if up else UIK.PINK)

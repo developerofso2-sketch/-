@@ -3,6 +3,9 @@ class_name Loc
 ## Language: settings.lang = "ru" / "en" / "" (auto from the phone's locale).
 
 const RU := {
+	"Iron": "Железо", "Bronze": "Бронза", "Silver": "Серебро", "Platinum": "Платина", "Diamond": "Алмаз",
+	"Ascendant": "Восходящий", "Immortal": "Бессмертный", "Radiant": "Сияющий", "Legend": "Легенда", "Champion": "Чемпион",
+	"Master": "Мастер", "Grandmaster": "Грандмастер", "Supreme": "Верховный",
 	"Open space. Nothing between you and them.": "Открытый космос. Между вами — ничего.",
 	"Drifting pink gas clouds. Pretty, and distracting.": "Розовые газовые облака. Красиво — и отвлекает.",
 	"Four rocks block shots. Use them as cover.": "Четыре скалы гасят выстрелы. Прячься за ними.",
@@ -113,3 +116,8 @@ static func t(s: String) -> String:
 	if s == "": return s
 	if lang() != "ru": return EN.get(s, s)
 	return RU.get(s, s)
+
+## translated rank name, e.g. "Золото II"
+static func rank_name(i: int) -> String:
+	var tier: Array = Rank.TIERS[clampi(i, 0, Rank.TIERS.size() - 1)]
+	return t(Rank.FAMILY_NAMES[Rank.FAMILIES.find(tier[2])]) + " " + Rank.ROMAN[int(tier[3]) - 1]

@@ -42,7 +42,7 @@ func run(p_main: Node) -> void:
 	await _wait(1.0)
 	main.current.role = "client"
 	main.current.cfg.ranked = true
-	main.current.rank_info = {"before": 1430, "after": 1455, "delta": 25, "rank_before": Rank.index_for(1430), "rank_after": Rank.index_for(1455), "result": "win"}
+	main.current.rank_info = {"before": 300, "after": 325, "delta": 25, "rank_before": Rank.index_for(300), "rank_after": Rank.index_for(325), "result": "win"}
 	var fake: Dictionary = main.current.sim.snapshot()
 	fake.w = 0; fake.sc = [2, 1]
 	main.current.last_snap = fake

@@ -62,7 +62,7 @@ func _ready() -> void:
 		v.add_child(UIK.panel(row))
 	v.add_child(UIK.label("ALL RANKS", 24, UIK.PINK, 0, true))
 	var ladder := Ladder.new()
-	ladder.custom_minimum_size = Vector2(0, 6 * 150)
+	ladder.custom_minimum_size = Vector2(0, 5 * 165)
 	v.add_child(ladder)
 	v.add_child(UIK.label("Ranked matches: two phones, DUEL mode. Win +25, loss −15, draw 0.", 20, UIK.DIM))
 	v.add_child(UIK.label("Ratings are stored on each phone. Without a server they cannot be fully protected against tampering.", 18, Color(1, 1, 1, 0.4)))
@@ -127,7 +127,7 @@ class Hero extends Control:
 		var c := Vector2(size.x / 2.0, 150)
 		Emblem.draw(self, c, 115.0, i, t)
 		var f: Font = UIK.heavy_font
-		var name := Rank.name_of(i).to_upper()
+		var name := Loc.rank_name(i).to_upper()
 		var w := f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 46).x
 		draw_string(f, Vector2((size.x - w) / 2.0, 318), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 46, Color.WHITE)
 		var pts := "%d RP" % r
@@ -138,7 +138,7 @@ class Hero extends Control:
 		var bw := size.x - 80.0
 		draw_rect(Rect2(bx, 376, bw, 16), Color(1, 1, 1, 0.12))
 		draw_rect(Rect2(bx, 376, bw * float(pr[2]), 16), Color("#3ee6ff"))
-		var s := Loc.t("to") + " %s: %d RP" % [Rank.name_of(i + 1), int(pr[1]) - r] if int(pr[1]) > 0 else "MAX"
+		var s := Loc.t("to") + " %s: %d RP" % [Loc.rank_name(i + 1), int(pr[1]) - r] if int(pr[1]) > 0 else "MAX"
 		draw_string(UIK.body_font, Vector2(bx, 420), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIK.DIM)
 
 class Graph extends Control:
@@ -157,12 +157,13 @@ class Graph extends Control:
 			var py := size.y - pad - (size.y - pad * 2) * ((float(vals[k]) - lo) / (hi - lo))
 			pts.append(Vector2(px, py))
 		# rank boundaries inside the visible range
-		for tier in Rank.TIERS:
+		for ti in Rank.TIERS.size():
+			var tier: Array = Rank.TIERS[ti]
 			var tv: int = tier[1]
 			if tv > lo and tv < hi:
 				var y := size.y - pad - (size.y - pad * 2) * ((tv - lo) / (hi - lo))
 				draw_line(Vector2(pad, y), Vector2(size.x - pad, y), Color(1, 1, 1, 0.08), 1.0)
-				draw_string(UIK.body_font, Vector2(size.x - 130, y - 4), tier[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.3))
+				draw_string(UIK.body_font, Vector2(size.x - 130, y - 4), Loc.rank_name(ti), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.3))
 		if pts.size() >= 2:
 			draw_polyline(pts, Color("#3ee6ff"), 3.0)
 		for p in pts: draw_circle(p, 4.0, UIK.PINK)
@@ -174,16 +175,20 @@ class Ladder extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		var cur := Rank.index_for(Game.rank_view_rating if Game.rank_view_rating >= 0 else Rank.rating(Game.settings))
+		var cur_fam := cur / 3
 		var cols := 3
 		var cw := size.x / cols
-		for i in Rank.TIERS.size():
-			var c := Vector2(cw * (i % cols) + cw / 2.0, 60.0 + 150.0 * (i / cols))
-			if i == cur: draw_circle(c, 62.0, Color(UIK.PINK, 0.18))
-			Emblem.draw(self, c, 42.0, i, t)
-			var f: Font = UIK.body_font
-			var n: String = Rank.TIERS[i][0]
-			var w := f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-			draw_string(f, Vector2(c.x - w / 2.0, c.y + 68), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE if i <= cur else Color(1, 1, 1, 0.45))
-			var th := "%d+" % int(Rank.TIERS[i][1])
+		var f: Font = UIK.body_font
+		for fi in Rank.FAMILIES.size():
+			var i := fi * 3 + (cur % 3 if fi == cur_fam else 0)
+			var c := Vector2(cw * (fi % cols) + cw / 2.0, 62.0 + 165.0 * (fi / cols))
+			if fi == cur_fam: draw_circle(c, 64.0, Color(UIK.PINK, 0.18))
+			Emblem.draw(self, c, 46.0, i, t)
+			var n: String = Loc.t(Rank.FAMILY_NAMES[fi]).to_upper()
+			var fs := 18
+			while fs > 12 and f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > cw - 8: fs -= 1
+			var w := f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			draw_string(f, Vector2(c.x - w / 2.0, c.y + 74), n, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Rank.color(fi * 3) if fi <= cur_fam else Color(1, 1, 1, 0.45))
+			var th := "%d+" % int(Rank.TIERS[fi * 3][1])
 			w = f.get_string_size(th, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			draw_string(f, Vector2(c.x - w / 2.0, c.y + 88), th, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UIK.DIM)
+			draw_string(f, Vector2(c.x - w / 2.0, c.y + 94), th, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UIK.DIM)

@@ -337,13 +337,17 @@ func test_determinism() -> void:
 
 
 func test_rank_system() -> void:
-	check(Rank.TIERS.size() == 18, "18 ranks")
-	var expect := {0: "Bronze I", 284: "Bronze I", 285: "Bronze II", 394: "Bronze II", 395: "Bronze III", 494: "Bronze III", 495: "Bronze IV",
-		589: "Bronze IV", 590: "Silver I", 709: "Silver I", 710: "Silver II", 825: "Silver III", 940: "Silver IV", 1049: "Silver IV",
-		1050: "Gold I", 1155: "Gold II", 1250: "Gold III", 1350: "Gold IV", 1439: "Gold IV", 1440: "Phoenix", 1525: "Ranger",
-		1600: "Champion", 1675: "Master", 1794: "Master", 1795: "Elite", 2149: "Elite", 2150: "The Legend", 9999: "The Legend"}
+	check(Rank.TIERS.size() == 42, "14 ranks x 3 divisions")
+	var expect := {0: "Iron I", 100: "Iron I", 174: "Iron I", 175: "Iron II", 250: "Iron III", 325: "Bronze I",
+		549: "Bronze III", 550: "Silver I", 775: "Gold I", 3100: "Supreme II", 3175: "Supreme III", 9999: "Supreme III"}
 	for r in expect:
-		check(Rank.name_of(Rank.index_for(r)) == expect[r], "rating %d -> %s (got %s)" % [r, expect[r], Rank.name_of(Rank.index_for(r))])
+		check(Rank.TIERS[Rank.index_for(r)][0] == expect[r], "rating %d -> %s (got %s)" % [r, expect[r], Rank.TIERS[Rank.index_for(r)][0]])
+	# 3–4 games per division: 3 straight wins from the bottom of a division reach the next one
+	for i in range(1, Rank.TIERS.size()):
+		var w: int = int(Rank.TIERS[i][1]) - (Rank.START if i == 1 else int(Rank.TIERS[i - 1][1]))
+		check(w <= Rank.WIN * 3 and w > Rank.WIN * 2, "division %d is %d RP wide (3 wins)" % [i, w])
+	for f in Rank.FAMILIES:
+		check(ResourceLoader.exists("res://assets/ranks/%s.png" % f), "emblem picture for " + f)
 	var st := SaveData.defaults()
 	check(Rank.rating(st) == 100, "new players start with 100")
 	var a := Rank.apply(st, "m1", "win", "Bob", 1, 2)
@@ -358,9 +362,9 @@ func test_rank_system() -> void:
 	check(Rank.rating(st) == 0, "rating never goes negative")
 	check(st.rank_history.size() == 4 and st.rank_history[-1].after == 0, "history kept")
 	check(Rank.apply(st, "", "win").is_empty() and Rank.apply(st, "m9", "bogus").is_empty(), "invalid results ignored")
-	var pr := Rank.progress(1100)
-	check(pr[0] == 1050 and pr[1] == 1155 and absf(pr[2] - 50.0 / 105.0) < 0.001, "progress to next rank")
-	check(Rank.progress(3000)[1] == -1, "top rank has no next")
+	var pr := Rank.progress(800)
+	check(pr[0] == 775 and pr[1] == 850 and absf(pr[2] - 25.0 / 75.0) < 0.001, "progress to next rank (%s)" % str(pr))
+	check(Rank.progress(4000)[1] == -1, "top rank has no next")
 	var path := "user://test_rank_save.json"
 	SaveData.write(path, st)
 	var back := SaveData.read(path)

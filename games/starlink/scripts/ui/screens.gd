@@ -53,7 +53,7 @@ class RankChip extends Control:
 	func _draw() -> void:
 		var r := Rank.rating(Game.settings)
 		var i := Rank.index_for(r)
-		var s := "%s  ·  %d RP" % [Rank.name_of(i).to_upper(), r]
+		var s := "%s  ·  %d RP" % [Loc.rank_name(i).to_upper(), r]
 		var f: Font = UIK.heavy_font
 		var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 		var x := (size.x - w - 70.0) / 2.0
