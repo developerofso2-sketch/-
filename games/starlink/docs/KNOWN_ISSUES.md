@@ -27,3 +27,10 @@ Not verified on a real phone (no device available to the build machine).
 | 9 | If the connection drops after the host counted the result but before the "commit" reaches the guest, only the host's rating changes. | Very narrow window; logged in diagnostics |
 | 10 | 50 ships use 30 ultimate mechanics: 20 of the new ships have their own named ultimate built on an existing mechanic. | By design |
 | 11 | Only 2-phone DUEL matches are ranked (vs CPU, chaos and co-op are not). | By design (prevents farming) |
+
+## Online (in progress)
+| # | Issue | Status |
+|---|---|---|
+| 12 | Online server not deployed yet: needs the owner's Cloudflare API token (see server/DEPLOY.md). Until then the ONLINE screen shows "Server unreachable". | Waiting for token |
+| 13 | Online traffic goes through the relay (no direct phone-to-phone WebRTC yet): works on every network, adds the round trip to the nearest Cloudflare location. | By design for v1 |
+| 14 | Two own phones can farm the online ladder (both reports agree). | Needs accounts/anti-cheat later |
