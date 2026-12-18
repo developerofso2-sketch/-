@@ -1,8 +1,12 @@
 # Deploying the STARLINK online server (Cloudflare Workers, free plan)
 
-Status (2026-12-18): code finished and tested locally (`npm test` against `wrangler dev`: 25/25; two game
-processes played an online room-code match through it: `tests/online_test.sh` PASS). **Not deployed yet** —
-waiting for the owner's Cloudflare API token.
+Status (2026-12-18): **deployed** — https://starlink-online.starlink-9f3k.workers.dev (workers.dev subdomain
+`starlink-9f3k`). Against the live server: `node test/ladder_test.mjs` 25/25, `tests/online_test.sh` PASS (rtt 46 ms,
+reconnect after a drop). Tests send `X-Starlink-Ladder: test` (Godot: `STARLINK_LADDER=test`) and use a separate
+ladder; the real one is `season1` (`global` held only early test data and is no longer used).
+Note: a token that verifies only at `/accounts/<id>/tokens/verify` (account-owned) works fine; `/user/tokens/verify`
+then says "Invalid API Token". A brand-new workers.dev subdomain needs ~1 min before TLS works.
+Redeploy after server changes: the same `npx wrangler deploy` (step below), then both tests.
 
 ## What the owner does once (phone is enough)
 1. Free account at dash.cloudflare.com/sign-up (no card).

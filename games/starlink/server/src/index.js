@@ -40,7 +40,9 @@ export default {
       return stub.fetch(request);
     }
     if (url.pathname.startsWith("/rank/")) {
-      const stub = env.LADDER.get(env.LADDER.idFromName("global"));
+      // Tests send "X-Starlink-Ladder: test" and play on a separate ladder, so the real TOP 50 stays clean.
+      const ns = request.headers.get("X-Starlink-Ladder") === "test" ? "test" : "season1";
+      const stub = env.LADDER.get(env.LADDER.idFromName(ns));
       return stub.fetch(request);
     }
     return json({ error: "not found" }, 404);

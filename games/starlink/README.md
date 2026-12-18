@@ -4,7 +4,7 @@ A two-phone space battle for Android (Godot 4.8, GDScript, 2D vector neon).
 Lay two phones top-to-top: each phone shows its half of one arena, and shots fly across the edge into the other phone.
 
 ## Install (Android)
-1. Copy `STARLINK-v2.1.0.apk` to the phone and open it.
+1. Copy `STARLINK-v2.2.0.apk` to the phone and open it.
 2. Allow "install unknown apps" for the file manager or browser if Android asks.
 3. Install the same APK on the second phone. Both phones must have the **same version**.
 
@@ -20,7 +20,14 @@ Lay two phones top-to-top: each phone shows its half of one arena, and shots fly
    (early release = weaker). The first match opens a 3-step tilt calibration (Settings → CALIBRATE TILT to redo it).
    TOUCH controls (joystick + buttons) can be chosen in Settings, e.g. for playing with phones lying on a table.
 
-No internet, servers or accounts are used. Network ports: UDP 47067 (game), 47068–47069 (discovery).
+LAN play needs no internet. Network ports: UDP 47067 (game), 47068–47069 (discovery).
+
+## Play online (any distance, v2.2.0+)
+1. Both phones need internet (Wi-Fi or mobile data).
+2. Phone A: **ONLINE → CREATE ROOM**. The lobby shows a room code.
+3. Phone B: **ONLINE**, type the code, **JOIN**. Then pick ships, READY, START MATCH as in LAN.
+4. Online DUEL results go to the world ladder (RANK → ONLINE, TOP 50); a result counts only when both phones agree.
+Server: `server/` (Cloudflare Worker, free plan), address in `scripts/net/server_config.gd`.
 
 ## Ranks
 Two-phone DUEL matches with "RANKED MATCH" on change your rating: win +25, loss −15, draw 0; 18 ranks from

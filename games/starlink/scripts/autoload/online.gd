@@ -45,6 +45,9 @@ func _request(path: String, method := HTTPClient.METHOD_GET, body := {}) -> Dict
 	req.timeout = 8.0
 	add_child(req)
 	var headers := PackedStringArray(["content-type: application/json"])
+	# automated tests set STARLINK_LADDER=test so their matches never reach the real online ladder
+	if OS.get_environment("STARLINK_LADDER") == "test":
+		headers.append("X-Starlink-Ladder: test")
 	var err := req.request(ServerConfig.http_base() + path, headers, method, JSON.stringify(body) if method == HTTPClient.METHOD_POST else "")
 	if err != OK:
 		req.queue_free()

@@ -1,5 +1,6 @@
 // Integration test for the STARLINK online server. Run against `wrangler dev` (default http://127.0.0.1:8787)
 // or a deployed URL: SERVER=https://starlink-online.xxx.workers.dev node test/ladder_test.mjs
+const TEST = { headers: { "X-Starlink-Ladder": "test" } };
 const BASE = process.env.SERVER || "http://127.0.0.1:8787";
 const WS = BASE.replace(/^http/, "ws");
 let pass = 0, fail = 0;
@@ -20,7 +21,7 @@ function open(code, role) {
 }
 
 async function post(path, body) {
-  const r = await fetch(BASE + path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json" } });
+  const r = await fetch(BASE + path, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", "X-Starlink-Ladder": "test" } });
   return [r.status, await r.json()];
 }
 
@@ -84,13 +85,13 @@ check(r.status === "waiting", "repeated report is harmless");
 check(r.status === "applied" && r.delta === -15 && r.after === 85, "both agree -> applied; loser -15");
 [s, r] = await post("/rank/report", { ...B, match_id: m1, opp_id: A.id, winner: A.id });
 check(r.status === "applied" && r.after === 85, "applied only once");
-r = await (await fetch(`${BASE}/rank/match?id=${m1}&player=${A.id}`)).json();
+r = await (await fetch(`${BASE}/rank/match?id=${m1}&player=${A.id}`, TEST)).json();
 check(r.status === "applied" && r.delta === 25 && r.after === 125, "winner +25");
 const m2 = "m-" + hex(8);
 await post("/rank/report", { ...A, match_id: m2, opp_id: B.id, winner: A.id });
 [s, r] = await post("/rank/report", { ...B, match_id: m2, opp_id: A.id, winner: B.id });
 check(r.status === "disputed", "disagreeing reports change nothing");
-r = await (await fetch(`${BASE}/rank/player?id=${A.id}`)).json();
+r = await (await fetch(`${BASE}/rank/player?id=${A.id}`, TEST)).json();
 check(r.player.rating === 125 && r.player.wins === 1 && r.history.length === 1, "A has one counted match");
 [s] = await post("/rank/report", { ...A, match_id: "m-" + hex(8), opp_id: A.id, winner: A.id });
 check(s === 400, "cannot play against yourself");
@@ -100,7 +101,7 @@ const m3 = "m-" + hex(8);
 await post("/rank/report", { ...A, match_id: m3, opp_id: B.id, winner: A.id });
 [s] = await post("/rank/report", { ...C, match_id: m3, opp_id: A.id, winner: A.id });
 check(s === 409, "a third player cannot confirm someone else's match");
-const top = await (await fetch(`${BASE}/rank/top`)).json();
+const top = await (await fetch(`${BASE}/rank/top`, TEST)).json();
 check(top.top.length >= 2 && top.top[0].rating >= top.top[1].rating, "leaderboard sorted");
 // floor at zero
 const D = { id: hex(16), secret: hex(16), name: "Delta" };
