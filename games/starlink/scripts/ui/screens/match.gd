@@ -110,7 +110,13 @@ func _ready() -> void:
 		Net.lobby_return.connect(_on_lobby_return)
 		Net.rank_applied.connect(_on_rank_applied)
 		Net.rank_unconfirmed.connect(_on_rank_unconfirmed)
-		_show_calibration()
+		if cfg.get("online", false):
+			# players are far apart: nothing to line up; both phones say "ready" at once
+			calibrating = true
+			my_ready = true
+			Net.set_calib_ready.call_deferred(true)
+		else:
+			_show_calibration()
 	if controls.mode == "tilt" and not Game.settings.get("tilt_calibrated", false) and not scripted:
 		_open_wizard()
 	if role != "client":
@@ -200,6 +206,7 @@ func _process(dt: float) -> void:
 	if role == "client":
 		if not calibrating and not paused:
 			Net.send_input(inp)
+		_predict_own(inp, dt)
 		return
 	if calibrating or paused or (role == "host" and (Net.remote_lost or remote_paused)) or ended and result_shown and role == "local":
 		return
@@ -230,6 +237,29 @@ func _process(dt: float) -> void:
 				Net.send_events(pending_events)
 				pending_events = []
 	_on_state(snap)
+
+## Client-side prediction: the own ship moves at once with the input and is pulled softly toward the
+## position the host reports, so it feels responsive over the internet without drifting away from the truth.
+var pred_pos := Vector2.INF
+func _predict_own(inp: Dictionary, dt: float) -> void:
+	if not cfg.get("online", false): return
+	var me := view.my_ship()
+	if me.is_empty() or not me.alive:
+		pred_pos = Vector2.INF
+		view.override_pos.clear()
+		return
+	var server_pos: Vector2 = me.pos
+	if pred_pos == Vector2.INF or pred_pos.distance_to(server_pos) > 160.0: pred_pos = server_pos
+	var d := Art.def_for(int(me.idx))
+	var r: float = d.stats.radius + 4.0
+	var mv := Vector2(float(inp.get("mx", 0.0)), float(inp.get("my", 0.0))).limit_length(1.0)
+	var spd: float = float(d.stats.speed) * (0.55 if float(me.ch) > 0.0 else 1.0)
+	pred_pos += mv * spd * dt
+	var lead := server_pos + mv * spd * clampf(Net.rtt_ms / 1000.0 * 0.5, 0.0, 0.2)
+	pred_pos = pred_pos.lerp(lead, clampf(dt * 6.0, 0.0, 1.0))
+	pred_pos.x = clampf(pred_pos.x, r, Sim.W - r)
+	pred_pos.y = clampf(pred_pos.y, r, hh - r) if team == 1 else clampf(pred_pos.y, hh + r, hh * 2.0 - r)
+	view.override_pos = {int(me.id): pred_pos}
 
 func _local_input() -> Dictionary:
 	var mv := controls.move
@@ -584,11 +614,11 @@ func _show_offset_tool() -> void:
 	v.add_child(UIK.button("DONE", func(): Game.save(); box.queue_free(), 90, UIK.CYAN))
 
 func _on_calib_state(a: bool, b: bool) -> void:
-	if calib_status == null or not is_instance_valid(calib_status): return
 	var mine: bool = a if team == 0 else b
 	var theirs: bool = b if team == 0 else a
-	calib_status.text = "Both ready!" if a and b else ("Other phone is ready" if theirs else ("Waiting for the other phone…" if mine else ""))
-	if a and b and role == "host":
+	if calib_status != null and is_instance_valid(calib_status):   # no label online: there is no placement step
+		calib_status.text = "Both ready!" if a and b else ("Other phone is ready" if theirs else ("Waiting for the other phone…" if mine else ""))
+	if a and b and role == "host" and calibrating:
 		calibrating = false
 		if calib_box: calib_box.queue_free(); calib_box = null
 		Net.send_snapshot(sim.snapshot())

@@ -24,6 +24,10 @@ func run(p_main: Node) -> void:
 	Net.host("Pilot"); main.go("lobby"); await _shot("08_lobby", 1.2)
 	Net.stop()
 	main.go("settings"); await _shot("09_settings", 0.6)
+	main.go("online"); await _shot("09d_online", 1.5)
+	Net.host_online("Pilot"); main.go("lobby"); await _shot("09e_online_lobby", 1.5)
+	Net.stop()
+	main.go("rank", {"tab": "online"}); await _shot("09f_rank_online", 2.5)
 	# two-screen view of a duel: the enemy is on the "other phone" -> edge arrow
 	var cfg := Screens.local_cfg("duel", 1, 1)
 	cfg.ships = [44, 27]

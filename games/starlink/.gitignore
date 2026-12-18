@@ -2,3 +2,5 @@ build/
 *.apk
 *.idsig
 .godot/
+server/node_modules/
+server/.wrangler/

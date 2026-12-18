@@ -8,6 +8,7 @@ var SAVE_PATH := "user://starlink_save.json"
 var settings: Dictionary = {}     # the whole save dictionary
 ## what the next match should be: mode, arena, ships, net role
 var match_cfg := {}
+var rank_view_rating := -1   # which rating the RANK page shows (LAN or online)
 
 const ACHIEVEMENTS := {
 	"first_win": ["FIRST LIGHT", "Win your first duel."],

@@ -78,6 +78,7 @@ func record(kind: String, component: String, msg: String) -> void:
 
 func event(component: String, msg: String) -> void:
 	record("INFO", component, msg)
+	if OS.get_environment("STARLINK_VERBOSE") != "": print("[diag] %s: %s" % [component, msg])
 
 func _process(dt: float) -> void:
 	_flush_t -= dt

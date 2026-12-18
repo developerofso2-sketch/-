@@ -29,6 +29,7 @@ var shake := 0.0
 var flash := 0.0
 var flash_col := Color.WHITE
 var my_ship_id := -1
+var override_pos := {}          # ship id -> position (client-side prediction of the own ship)
 var hp_shown := {}               # ship id -> [shown fraction, ghost fraction] for smooth health bars
 var bg_tex: Texture2D
 var low := false                 # graphics quality LOW: fewer particles and glows
@@ -443,6 +444,7 @@ func _draw_ships(alpha: float) -> void:
 			if ps.pos.distance_to(pos) < 200.0:
 				pos = ps.pos.lerp(s.pos, alpha)
 				ang = lerp_angle(ps.ang, s.ang, alpha)
+		if override_pos.has(id): pos = override_pos[id]
 		var a := 1.0
 		if s.fl & 4:   # cloak
 			a = 0.4 if s.team == viewer_team else 0.05 + 0.05 * sin(now * 9.0)

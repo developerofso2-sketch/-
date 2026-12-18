@@ -12,24 +12,33 @@ var ip_l: Label
 var my_ship := 0
 var my_ready := false
 var ranked_btn: Button
+var copy_btn: Button
+var was_online := false
 const MODES := ["duel", "chaos", "coop"]
 const MODE_NAMES := {"duel": "DUEL", "chaos": "CHAOS", "coop": "CO-OP"}
 
 func setup(main: Node, _data: Dictionary) -> void:
 	m = main
+	was_online = Net.online
 	my_ship = int(Game.settings.ship)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if Net.role == "":            # came back from ship select after the connection was closed
-		m.go.call_deferred("lan", {}, false)
+		m.go.call_deferred("menu", {}, false)
 		return
 	var pg := UIK.page("LOBBY", _leave)
 	add_child(pg[0])
 	var v: VBoxContainer = pg[1]
 	var host := Net.role == "host"
+	var top := UIK.hbox(10)
 	ip_l = UIK.title("", 30, UIK.CYAN)
-	v.add_child(ip_l)
+	top.add_child(UIK.expand(ip_l))
+	copy_btn = UIK.button("COPY", func(): DisplayServer.clipboard_set(str(Net.room_code)); m.toast(Loc.t("Copied")), 64)
+	copy_btn.custom_minimum_size = Vector2(150, 64)
+	copy_btn.visible = false
+	top.add_child(copy_btn)
+	v.add_child(top)
 	info_l = UIK.label("", 22, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	info_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(info_l)
@@ -98,14 +107,18 @@ func _ready() -> void:
 
 func _on_lost(r: String) -> void:
 	m.toast(r, UIK.PINK)
-	m.go("lan", {}, false)
+	m.go("online" if was_online else "lan", {}, false)
 
 func _refresh(l: Dictionary) -> void:
 	if not is_inside_tree(): return
 	var host := Net.role == "host"
-	ip_l.text = (Loc.t("YOUR IP") + ":  " + Net.my_ip()) if host else ""
+	if Net.online:
+		ip_l.text = Loc.t("ROOM CODE") + ":  " + str(Net.room_code)
+		if copy_btn: copy_btn.visible = true
+	else:
+		ip_l.text = (Loc.t("YOUR IP") + ":  " + Net.my_ip()) if host else ""
 	if host and Net.client_id == 0:
-		info_l.text = Loc.t("Waiting for a player…")
+		info_l.text = Loc.t("Send this code to your friend: ONLINE → JOIN BY CODE") if Net.online else Loc.t("Waiting for a player…")
 	else:
 		info_l.text = Loc.t("Both tap READY, then the host starts.") if host else Loc.t("Connected. Tap READY.")
 	for i in 2:
@@ -157,8 +170,9 @@ func _start() -> void:
 	Net.start_match(get_viewport_rect().size, Game.canvas_dpi())
 
 func _leave() -> void:
+	var was_online := Net.online
 	Net.stop()
-	m.go("lan", {}, false)
+	m.go("online" if was_online else "lan", {}, false)
 
 func on_back() -> bool:
 	_leave()

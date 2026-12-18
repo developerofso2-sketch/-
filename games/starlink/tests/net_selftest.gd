@@ -28,6 +28,19 @@ func run(p_main: Node, p_role: String) -> void:
 		_log("host: " + (err if err != "" else "listening on %d" % Net.PORT))
 		main.go("lobby", {}, false)
 		phase = "wait_client"
+	elif role == "ohost":
+		Game.settings.name = "HostBot"
+		Game.settings.ship = 30
+		var err2 := Net.host_online("HostBot", OS.get_environment("STARLINK_CODE"))
+		_log("online host: room %s %s" % [Net.room_code, err2])
+		main.go("lobby", {}, false)
+		phase = "wait_client"
+	elif role == "oclient":
+		Game.settings.name = "ClientBot"
+		Game.settings.ship = 45
+		var err3 := Net.join_online(OS.get_environment("STARLINK_CODE"), "ClientBot")
+		_log("online join: %s" % err3)
+		phase = "joining"
 	elif role == "badclient":
 		Net.test_version = "0.9.0"
 		Net.rejected.connect(func(r): _log("REJECTED as expected: " + r); _finish(true))
@@ -91,21 +104,21 @@ func _process(dt: float) -> void:
 				t = 0.0
 		"match":
 			var mt = main.current
-			if role == "client" and t > 6.0 and not result.has("reconnect"):
+			if role.ends_with("client") and t > 6.0 and not result.has("reconnect"):
 				result.reconnect = "testing"
 				_log("simulating a Wi-Fi drop: closing the connection")
 				Net.peer.close()
 				Net._on_server_gone()
-			if role == "client" and result.get("reconnect", "") == "testing" and not Net.remote_lost and Net.connected_peer():
+			if role.ends_with("client") and result.get("reconnect", "") == "testing" and not Net.remote_lost and Net.connected_peer():
 				result.reconnect = "ok"
 				_log("reconnected after %.1f s" % t)
 			if t > 9.5 and not result.has("mid_rating"):
-				result.mid_rating = Rank.rating(Game.settings)
+				result.mid_rating = int(Game.settings.get("online_rating", 100)) if role.begins_with("o") else Rank.rating(Game.settings)
 				_log("rating after the mid-match connection drop: %d (must be unchanged)" % result.mid_rating)
 				var lb: Dictionary = Net.lobby
 				result.ships_seen = [int(mt.cfg.ships[0]), int(mt.cfg.ships[1])]
 				_log("ships in this match: host=%d client=%d" % result.ships_seen)
-			if role == "host" and t > 10.0 and not result.has("forced"):
+			if role.ends_with("host") and t > 10.0 and not result.has("forced"):
 				var s: Sim = mt.sim
 				if s.state == "play":
 					result.forced = true
@@ -113,19 +126,28 @@ func _process(dt: float) -> void:
 					s.score[0] = 1
 					s.player(1).hp = 0.0
 					s.player(1).alive = false
-			if role == "host" and t > 13.0 and not result.has("dup"):
+			if role.ends_with("host") and t > 13.0 and not result.has("dup"):
 				result.dup = true
 				_log("re-sending the same result packet (must be ignored)")
 				Net._h_result.rpc_id(Net.client_id, str(mt.cfg.match_id), 0)
 			if t > 17.0:
+				phase = "finishing"   # the checks below await the server; stop re-entering
 				_log("snapshots=%d events=%d rtt=%.0fms ships_seen=%d crossed=%s" % [snaps, evs, Net.rtt_ms, mt.view.cur.get("ships", {}).size() if mt else 0, str(saw_cross)])
-				var hist: Array = Game.settings.get("rank_history", [])
+				_log("ranked state: %s  peers=%s client_id=%d" % [str(Net.ranked), str(multiplayer.get_peers()), Net.client_id])
+				var onl := role.begins_with("o")
+				var key := "online_rating" if onl else "rating"
+				var hist: Array = Game.settings.get("online_history" if onl else "rank_history", [])
 				var disk := SaveData.read(Game.SAVE_PATH)
-				_log("rating now %d, on disk %d, ranked matches recorded %d" % [Rank.rating(Game.settings), int(disk.rating), hist.size()])
-				var expect := 125 if role == "host" else 85
-				var rank_ok: bool = result.get("mid_rating", -1) == 100 and Rank.rating(Game.settings) == expect and int(disk.rating) == expect and hist.size() == 1
+				var now_r := int(Game.settings.get(key, 100))
+				_log("%s now %d, on disk %d, ranked matches recorded %d" % [key, now_r, int(disk.get(key, -1)), hist.size()])
+				var expect := 125 if role.ends_with("host") else 85
+				var rank_ok: bool = result.get("mid_rating", -1) == 100 and now_r == expect and int(disk.get(key, -1)) == expect and hist.size() == 1
+				if onl:
+					var srv: Dictionary = await Online.me()
+					_log("server says: %s" % str(srv.get("player", {})))
+					rank_ok = rank_ok and int(srv.get("player", {}).get("rating", -1)) == expect
 				var ships_ok: bool = result.get("ships_seen", []) == [30, 45]
-				if role == "host":
+				if role.ends_with("host"):
 					var s: Sim = mt.sim
 					_log("host sim: state=%s time=%.1f" % [s.state, s.time])
 					_finish(s.time > 8.0 and s.state == "match_over" and rank_ok and ships_ok)

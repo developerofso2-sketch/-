@@ -3,9 +3,12 @@ extends Control
 ## recent ranked matches, and the ladder of all 18 ranks.
 
 var m: Node
+var tab := "lan"
 
-func setup(main: Node, _data: Dictionary) -> void:
+
+func setup(main: Node, data: Dictionary) -> void:
 	m = main
+	tab = str(data.get("tab", "lan"))
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -19,6 +22,18 @@ func _ready() -> void:
 	UIK.expand(v)
 	sc.add_child(v)
 	v0.add_child(sc)
+	var tabs := UIK.hbox(12)
+	for pair in [["LAN", "lan"], ["ONLINE", "online"]]:
+		var b := UIK.button(pair[0], func(): m.go("rank", {"tab": pair[1]}, false), 70)
+		b.toggle_mode = true
+		b.button_pressed = tab == pair[1]
+		tabs.add_child(UIK.expand(b))
+	v0.add_child(tabs)
+	v0.move_child(tabs, 1)
+	Game.rank_view_rating = int(Game.settings.get("online_rating", Rank.START)) if tab == "online" else Rank.rating(Game.settings)
+	if tab == "online":
+		_build_online(v)
+		return
 	var hero := Hero.new()
 	hero.custom_minimum_size = Vector2(0, 430)
 	v.add_child(hero)
@@ -52,13 +67,62 @@ func _ready() -> void:
 	v.add_child(UIK.label("Ranked matches: two phones, DUEL mode. Win +25, loss −15, draw 0.", 20, UIK.DIM))
 	v.add_child(UIK.label("Ratings are stored on each phone. Without a server they cannot be fully protected against tampering.", 18, Color(1, 1, 1, 0.4)))
 
+func _build_online(v: VBoxContainer) -> void:
+	var hero := Hero.new()
+	hero.custom_minimum_size = Vector2(0, 430)
+	v.add_child(hero)
+	var info := UIK.label("Loading…", 22, UIK.DIM)
+	v.add_child(info)
+	v.add_child(UIK.label("TOP 50", 26, UIK.PINK, 0, true))
+	var list := UIK.vbox(8)
+	v.add_child(list)
+	v.add_child(UIK.label("Online rating is kept on the STARLINK server. A match counts only when both phones report the same result.", 18, Color(1, 1, 1, 0.45)))
+	var me: Dictionary = await Online.me()
+	if not is_inside_tree(): return
+	if me.has("player"):
+		Game.rank_view_rating = int(me.player.rating)
+		info.text = "%s  ·  %s %d  ·  %s %d" % [str(me.player.name), Loc.t("Wins"), int(me.player.wins), Loc.t("Losses"), int(me.player.losses)]
+	elif str(me.get("_error", "")) == "unknown player":
+		info.text = Loc.t("No ranked matches yet")
+	else:
+		info.text = Loc.t("Server unreachable — check the internet connection")
+	var top: Array = await Online.top()
+	if not is_inside_tree(): return
+	var my_id := Online.player_id()
+	for i in top.size():
+		var p: Dictionary = top[i]
+		var row := UIK.hbox(10)
+		var pos := UIK.label("%d" % (i + 1), 24, UIK.GOLD, 0, true)
+		pos.custom_minimum_size = Vector2(52, 0)
+		row.add_child(pos)
+		var em := EmblemDot.new()
+		em.rank = Rank.index_for(int(p.rating))
+		em.custom_minimum_size = Vector2(48, 48)
+		row.add_child(em)
+		var nl := UIK.label(str(p.name), 24, UIK.CYAN if str(p.id) == my_id else Color.WHITE, 0, true)
+		nl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		nl.clip_text = true
+		row.add_child(UIK.expand(nl))
+		var rl := UIK.label("%d RP" % int(p.rating), 24, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, true)
+		rl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(rl)
+		list.add_child(UIK.panel(row))
+	UIK.fix_scroll(self)
+
+class EmblemDot extends Control:
+	var rank := 0
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _draw() -> void:
+		Emblem.draw(self, size / 2.0, minf(size.x, size.y) * 0.42, rank, 0.0)
+
 class Hero extends Control:
 	var t := 0.0
 	func _process(dt: float) -> void:
 		t += dt
 		queue_redraw()
 	func _draw() -> void:
-		var r := Rank.rating(Game.settings)
+		var r: int = Game.rank_view_rating if Game.rank_view_rating >= 0 else Rank.rating(Game.settings)
 		var i := Rank.index_for(r)
 		var c := Vector2(size.x / 2.0, 150)
 		Emblem.draw(self, c, 115.0, i, t)
@@ -109,7 +173,7 @@ class Ladder extends Control:
 		t += dt
 		queue_redraw()
 	func _draw() -> void:
-		var cur := Rank.index_for(Rank.rating(Game.settings))
+		var cur := Rank.index_for(Game.rank_view_rating if Game.rank_view_rating >= 0 else Rank.rating(Game.settings))
 		var cols := 3
 		var cw := size.x / cols
 		for i in Rank.TIERS.size():

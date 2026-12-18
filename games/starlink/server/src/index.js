@@ -54,7 +54,8 @@ export class Room {
   }
 
   sockets(role) {
-    return this.ctx.getWebSockets(role);
+    // only sockets that are still open (a closing socket can linger in the list for a moment)
+    return this.ctx.getWebSockets(role).filter((w) => w.readyState === 1);
   }
 
   send(ws, obj) {
@@ -108,7 +109,10 @@ export class Room {
     const other = role === "host" ? "guest" : "host";
     if (typeof message === "string") {
       if (message === "kick" && role === "host") {
-        for (const g of this.sockets("guest")) { this.send(g, { t: "kicked" }); g.close(4005, "kicked"); }
+        for (const g of this.sockets("guest")) {
+          this.send(g, { t: "kicked" });
+          try { g.close(4005, "kicked"); } catch (e) { /* already closed */ }
+        }
       } else if (message === "ping") {
         this.send(ws, { t: "pong" });
       }
@@ -122,7 +126,12 @@ export class Room {
   async webSocketClose(ws, code, reason, wasClean) {
     const role = this.roleOf(ws);
     const other = role === "host" ? "guest" : "host";
-    for (const o of this.sockets(other)) this.send(o, { t: "peer_left" });
+    // a fast reconnect can open the new socket before the old one finished closing:
+    // only report "left" if nobody with this role is connected any more
+    const still = this.sockets(role).filter((w) => w !== ws);
+    if (still.length === 0) {
+      for (const o of this.sockets(other)) this.send(o, { t: "peer_left" });
+    }
     try { ws.close(code, "bye"); } catch (e) { /* already closed */ }
   }
 
