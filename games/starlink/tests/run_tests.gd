@@ -427,18 +427,19 @@ func test_bot_levels() -> void:
 	for lvl in AIBrain.level_count():
 		var a := 0.0
 		var b := 0.0
-		for sd in [3, 17, 41]:
+		for sd in [3, 17, 41, 59, 77, 91]:
 			a += _bot_trial(lvl, sd, true)
 			b += _bot_trial(lvl, sd, false)
-		taken.append(a / 3.0)
-		dealt.append(b / 3.0)
+		taken.append(a / 6.0)
+		dealt.append(b / 6.0)
 	print("    damage taken per s (easy..expert): %s" % str(taken.map(func(x): return snappedf(x, 0.1))))
 	print("    damage dealt per s (easy..expert): %s" % str(dealt.map(func(x): return snappedf(x, 0.1))))
 	for i in range(1, taken.size()):
 		check(taken[i] < taken[i - 1], "level %d dodges better than level %d" % [i, i - 1])
 		check(dealt[i] > dealt[i - 1], "level %d aims better than level %d" % [i, i - 1])
 	check(taken[0] > taken[3] * 1.6, "easy bots get hit clearly more often than experts")
-	check(taken[3] > 0.5, "experts are not untouchable")
+	check(taken[3] > 2.5, "experts are not untouchable (taken %.1f/s)" % taken[3])
+	check(taken[0] > 12.0, "easy bots get hit often (taken %.1f/s)" % taken[0])
 
 func test_match_events() -> void:
 	# every event kind runs, its zones/rocks are mirrored, and both sides are affected the same way

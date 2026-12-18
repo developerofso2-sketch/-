@@ -11,11 +11,12 @@ class_name AIBrain
 ## All randomness uses the simulation RNG, so host and replays stay deterministic.
 
 const LEVELS := [
-	# think  notice wrong horizon aim_err lead duty early_ult  range
-	{"think": 0.55, "notice": 0.30, "wrong": 0.30, "horizon": 0.35, "aim_err": 110.0, "lead": 0.0, "duty": 0.45, "early_ult": 0.6, "range": 170.0, "name": "EASY"},
-	{"think": 0.35, "notice": 0.55, "wrong": 0.15, "horizon": 0.50, "aim_err": 65.0, "lead": 0.0, "duty": 0.65, "early_ult": 0.3, "range": 150.0, "name": "NORMAL"},
-	{"think": 0.22, "notice": 0.75, "wrong": 0.08, "horizon": 0.65, "aim_err": 38.0, "lead": 0.6, "duty": 0.80, "early_ult": 0.1, "range": 130.0, "name": "HARD"},
-	{"think": 0.14, "notice": 0.85, "wrong": 0.04, "horizon": 0.75, "aim_err": 24.0, "lead": 1.0, "duty": 0.88, "early_ult": 0.05, "range": 120.0, "name": "EXPERT"},
+	# notice = chance to spot ONE given shot (rolled once per shot, not every frame); react = delay before the dodge
+	# starts; dodge_cd = rest between two dodges (people do not dodge every bullet in a stream)
+	{"think": 0.55, "notice": 0.10, "wrong": 0.30, "horizon": 0.35, "react": 0.38, "dodge_cd": 1.4, "aim_err": 110.0, "lead": 0.0, "duty": 0.45, "early_ult": 0.6, "range": 170.0, "name": "EASY"},
+	{"think": 0.35, "notice": 0.30, "wrong": 0.18, "horizon": 0.50, "react": 0.30, "dodge_cd": 1.0, "aim_err": 65.0, "lead": 0.0, "duty": 0.65, "early_ult": 0.3, "range": 150.0, "name": "NORMAL"},
+	{"think": 0.24, "notice": 0.42, "wrong": 0.10, "horizon": 0.60, "react": 0.24, "dodge_cd": 0.8, "aim_err": 38.0, "lead": 0.6, "duty": 0.80, "early_ult": 0.1, "range": 130.0, "name": "HARD"},
+	{"think": 0.15, "notice": 0.55, "wrong": 0.06, "horizon": 0.70, "react": 0.19, "dodge_cd": 0.6, "aim_err": 14.0, "lead": 0.7, "duty": 0.92, "early_ult": 0.05, "range": 120.0, "name": "EXPERT"},
 ]
 
 static func level_count() -> int:
@@ -42,11 +43,19 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 	var mem: Dictionary = s.ai_mem        # bot memory lives on the ship (not networked)
 	if mem.is_empty():
 		mem = {"t": 0.0, "mx": 0.0, "my": 0.0, "dodge": 0.0, "dodge_dir": 0.0, "fire_t": 0.0, "firing": false,
-			"aim_off": 0.0, "lane_y": 0.0, "ult_target": 1.0}
+			"aim_off": 0.0, "lane_y": 0.0, "ult_target": 1.0, "judged": {}, "react": 0.0, "pend_dir": 0.0, "dodge_cd": 0.0}
 	var enemy := _enemy_of(sim, s)
 	var home_y := sim.hh * 0.32 if s.team == 1 else sim.hh * 1.68
 	mem.t -= dt
 	mem.dodge = maxf(0.0, mem.dodge - dt)
+	mem.dodge_cd = maxf(0.0, mem.dodge_cd - dt)
+	# a dodge that was decided earlier starts only after the reaction delay
+	if mem.react > 0.0:
+		mem.react -= dt
+		if mem.react <= 0.0:
+			mem.dodge = sim.rng.randf_range(0.2, 0.35)
+			mem.dodge_dir = mem.pend_dir
+			mem.dodge_cd = L.dodge_cd * sim.rng.randf_range(0.8, 1.3)
 	# ---- think: only every L.think seconds (reaction time); keep the plan in between
 	if mem.t <= 0.0:
 		mem.t = L.think * sim.rng.randf_range(0.7, 1.3)
@@ -62,13 +71,17 @@ static func _bot(sim: Sim, s: ShipState, dt: float) -> Dictionary:
 			mem.lane_y = sim.rng.randf_range(-90.0, 90.0) if sim.ai_level >= 2 else sim.rng.randf_range(-40.0, 40.0)
 		mem.my = clampf((home_y + mem.lane_y - s.pos.y) / 80.0, -1.0, 1.0)
 		# notice a dangerous shot? (not every time, and sometimes the wrong way)
+		# each shot is judged ONCE: either the bot noticed it or it did not (no re-rolls every think)
 		var threat := _threat(sim, s, L.horizon)
-		if threat != null and mem.dodge <= 0.0 and sim.rng.randf() < L.notice:
-			var side := -signf((s.pos - threat.pos).cross(threat.vel))
-			if side == 0.0: side = 1.0 if sim.rng.randf() < 0.5 else -1.0
-			if sim.rng.randf() < L.wrong: side = -side
-			mem.dodge = sim.rng.randf_range(0.25, 0.45)
-			mem.dodge_dir = side
+		if threat != null and not mem.judged.has(threat.id):
+			mem.judged[threat.id] = true
+			if mem.judged.size() > 64: mem.judged.clear()
+			if mem.dodge <= 0.0 and mem.react <= 0.0 and mem.dodge_cd <= 0.0 and sim.rng.randf() < L.notice:
+				var side := -signf((s.pos - threat.pos).cross(threat.vel))
+				if side == 0.0: side = 1.0 if sim.rng.randf() < 0.5 else -1.0
+				if sim.rng.randf() < L.wrong: side = -side
+				mem.react = L.react * sim.rng.randf_range(0.8, 1.4)
+				mem.pend_dir = side
 		# fire in bursts like a person tapping
 		mem.firing = sim.rng.randf() < L.duty
 	var mx: float = mem.mx

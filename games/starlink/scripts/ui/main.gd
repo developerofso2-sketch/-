@@ -37,17 +37,26 @@ func _ready() -> void:
 			get_tree().quit(0 if Rank.rating(Game.settings) == want else 1)
 			return
 		if a == "--ui-tests":
-			var ut = load("res://tests/ui_tests.gd").new()
+			var ut_s = load("res://tests/ui_tests.gd")
+			if ut_s == null or not ut_s.can_instantiate():
+				printerr("test script failed to load: ui_tests"); get_tree().quit(2); return
+			var ut = ut_s.new()
 			add_child(ut)
 			ut.run(self)
 			return
 		if a == "--soak":
-			var soak = load("res://tests/soak.gd").new()
+			var soak_s = load("res://tests/soak.gd")
+			if soak_s == null or not soak_s.can_instantiate():
+				printerr("test script failed to load: soak"); get_tree().quit(2); return
+			var soak = soak_s.new()
 			add_child(soak)
 			soak.run(self)
 			return
 		if a == "--shots":
-			var shooter = load("res://tests/screenshots.gd").new()
+			var shooter_s = load("res://tests/screenshots.gd")
+			if shooter_s == null or not shooter_s.can_instantiate():
+				printerr("test script failed to load: screenshots"); get_tree().quit(2); return
+			var shooter = shooter_s.new()
 			add_child(shooter)
 			shooter.run(self)
 			return

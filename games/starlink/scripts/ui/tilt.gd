@@ -102,14 +102,38 @@ static func neutral() -> Vector3:
 static func calibrated() -> bool:
 	return Game.settings.get("tilt_n", []).size() == 3
 
-## tilt in radians around the two screen axes, after axis mapping: x>0 = right, y>0 = toward the player (down)
+## tilt in radians around the two screen axes, after axis mapping: x>0 = right, y>0 = toward the player (down).
+## The tilt is the real rotation angle from the neutral pose (not the change of one gravity component, which is
+## non-linear: holding the phone at 40° and tilting it back toward upright barely changes that component, so
+## flying "backward" was slower than forward). Both directions now give the same angle for the same tilt.
 static func raw_tilt(g: Vector3) -> Vector2:
 	var n := neutral()
-	var d := g - n
-	var m: Array = Game.settings.get("tilt_map", [])
-	if m.size() != 4: m = [0, 1.0, 1, 1.0]
-	var comps := [d.x, d.y, d.z]
-	return Vector2(comps[clampi(int(m[0]), 0, 2)] * float(m[1]), comps[clampi(int(m[2]), 0, 2)] * float(m[3]))
+	var gn := g.normalized()
+	var c := clampf(n.dot(gn), -1.0, 1.0)
+	var perp := gn - n * c
+	if perp.length() < 0.00001: return Vector2.ZERO
+	var tv := perp.normalized() * acos(c)      # rotation angle along the direction the gravity moved
+	var ax := _axes(n)
+	return Vector2(tv.dot(ax[0]), tv.dot(ax[1]))
+
+## screen "right" and "down" directions in sensor space, perpendicular to the neutral gravity.
+## From the calibration samples when present; else from the older per-axis map (saves from v2/v3).
+static func _axes(n: Vector3) -> Array:
+	var rd: Array = Game.settings.get("tilt_dirs", [])
+	var r := Vector3.ZERO
+	var d := Vector3.ZERO
+	if rd.size() == 6:
+		r = Vector3(float(rd[0]), float(rd[1]), float(rd[2]))
+		d = Vector3(float(rd[3]), float(rd[4]), float(rd[5]))
+	else:
+		var m: Array = Game.settings.get("tilt_map", [])
+		if m.size() != 4: m = [0, 1.0, 1, 1.0]
+		var e := [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+		r = e[clampi(int(m[0]), 0, 2)] * float(m[1])
+		d = e[clampi(int(m[2]), 0, 2)] * float(m[3])
+	r = (r - n * n.dot(r))
+	d = (d - n * n.dot(d))
+	return [r.normalized() if r.length() > 0.0001 else Vector3.RIGHT, d.normalized() if d.length() > 0.0001 else Vector3.UP]
 
 ## -1..1 movement on screen axes
 static func move(g: Vector3) -> Vector2:
@@ -149,6 +173,13 @@ static func save_axes(right_g: Vector3, away_g: Vector3) -> bool:
 		return false   # tilts too small to measure
 	# right tilt must give +x; "top away" means the ship should go UP the screen, i.e. y must be negative
 	Game.settings.tilt_map = [ax, signf(cr[ax]), ay, -signf(ca[ay])]
+	# exact directions (perpendicular to the neutral pose): "right" and "down" (= opposite of "top away")
+	var rv := dr - n * n.dot(dr)
+	var dv := -(da - n * n.dot(da))
+	if rv.length() > 0.05 and dv.length() > 0.05:
+		rv = rv.normalized()
+		dv = (dv - rv * rv.dot(dv)).normalized()      # keep the two axes independent
+		Game.settings.tilt_dirs = [rv.x, rv.y, rv.z, dv.x, dv.y, dv.z]
 	Game.save()
 	return true
 

@@ -60,6 +60,25 @@ func test_tilt_controls() -> void:
 	var hi := Tilt.move(half).x
 	g.settings.tilt_sens = 0.5
 	check(hi > Tilt.move(half).x, "higher sensitivity = more movement for the same tilt")
+	g.settings.tilt_sens = 1.0
+	# the same tilt angle toward and away from the player gives the same speed (backward flight was slower)
+	var raxis: Vector3 = Tilt._axes(neutral)[0]
+	for deg in [8.0, 15.0, 22.0]:
+		var fwd_g := neutral.rotated(raxis, deg_to_rad(deg))
+		var back_g := neutral.rotated(raxis, -deg_to_rad(deg))
+		var f := Tilt.move(fwd_g).y
+		var b := Tilt.move(back_g).y
+		check(signf(f) != signf(b) and absf(absf(f) - absf(b)) < 0.02, "tilt %d°: forward %.3f vs backward %.3f are equal" % [deg, f, b])
+	# diagonal: never faster than straight, both axes respond
+	var daxis: Vector3 = Tilt._axes(neutral)[1]
+	var diag := neutral.rotated(raxis, deg_to_rad(20.0)).rotated(daxis, deg_to_rad(20.0))
+	var dm := Tilt.move(diag)
+	check(dm.length() <= 1.0001 and absf(dm.x) > 0.3 and absf(dm.y) > 0.3, "diagonal tilt moves on both axes, clamped (%s)" % dm)
+	# old saves without tilt_dirs still work (per-axis map)
+	var keep_dirs: Array = g.settings.tilt_dirs
+	g.settings.tilt_dirs = []
+	check(Tilt.move(right).x > 0.3 and Tilt.move(away).y < -0.3, "old calibration (axis map only) still steers")
+	g.settings.tilt_dirs = keep_dirs
 	check(not Tilt.save_axes(neutral, neutral), "a calibration without tilting is rejected")
 	check(Tilt.move(Vector3.ZERO) == Vector2.ZERO, "no sensor = no movement, no crash")
 
