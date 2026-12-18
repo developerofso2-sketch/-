@@ -1,4 +1,4 @@
-# Known issues (v2.0.0)
+# Known issues (v3.0.0)
 
 | # | Issue | Status |
 |---|---|---|
@@ -34,3 +34,15 @@ Not verified on a real phone (no device available to the build machine).
 | 12 | Server deployed 2026-12-18 at https://starlink-online.starlink-9f3k.workers.dev (Cloudflare free plan). Online needs internet on both phones. | Done |
 | 13 | Online traffic goes through the relay (no direct phone-to-phone WebRTC yet): works on every network, adds the round trip to the nearest Cloudflare location. | By design for v1 |
 | 14 | Two own phones can farm the online ladder (both reports agree). | Needs accounts/anti-cheat later |
+
+## 3.0.0
+| # | Issue | Status |
+|---|---|---|
+| 15 | Matchmaking and 2v2 are relay-only (star topology through the Cloudflare room). Direct P2P (WebRTC) needs the webrtc-native GDExtension, which was not added; relay works on every network, including mobile data behind carrier NAT. | Honest limit |
+| 16 | Tested over the internet with separate game processes (2 and 4 players) against the deployed server, not yet on four physical phones. | Needs a real-device check |
+| 17 | A 2v2 result is applied when 3 of the 4 phones report the same result; if two players leave before reporting, the match is not rated (no rating change for anyone). | By design (no double rating) |
+| 18 | The matchmaking queue needs players of the same game version online at the same time; with few players the wait ends after 120 s with "nobody found", and the rating window widens 25 points per second. | Depends on player count |
+| 19 | Ship and ultimate descriptions (50 ships) are still English in the Russian UI; all menus, events, HUD, results and customization are translated. | Planned |
+| 20 | Close handshake through Cloudflare can take ~3 s after CANCEL; the game closes its own socket at once, so the button reacts immediately. | Harmless |
+| 21 | AAB is built and signed with the debug-grade key; Google Play needs the owner's own upload key before publishing. | Owner action for a store release |
+| 22 | Free-plan limits: 100 000 Worker requests/day, Durable Objects 100 000 requests/day and 13 000 GB-s/day. One match uses a handful of requests (WebSocket messages to a Durable Object count 20:1), enough for hundreds of matches a day. | Free tier |

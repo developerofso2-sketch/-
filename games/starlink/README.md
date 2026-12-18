@@ -4,7 +4,7 @@ A two-phone space battle for Android (Godot 4.8, GDScript, 2D vector neon).
 Lay two phones top-to-top: each phone shows its half of one arena, and shots fly across the edge into the other phone.
 
 ## Install (Android)
-1. Copy `STARLINK-v2.2.0.apk` to the phone and open it.
+1. Copy `STARLINK-v3.0.0.apk` to the phone and open it.
 2. Allow "install unknown apps" for the file manager or browser if Android asks.
 3. Install the same APK on the second phone. Both phones must have the **same version**.
 
@@ -28,6 +28,23 @@ LAN play needs no internet. Network ports: UDP 47067 (game), 47068–47069 (disc
 3. Phone B: **ONLINE**, type the code, **JOIN**. Then pick ships, READY, START MATCH as in LAN.
 4. Online DUEL results go to the world ladder (RANK → ONLINE, TOP 50); a result counts only when both phones agree.
 Server: `server/` (Cloudflare Worker, free plan), address in `scripts/net/server_config.gd`.
+
+## Online matchmaking and 2v2 (v3.0.0+)
+- **ONLINE → RANKED DUEL**: the server queue finds an opponent with a close rating (window ±100, +25 per second
+  waited, up to 120 s), both phones connect and the match starts automatically. CANCEL leaves the queue.
+- **ONLINE → TEAM BATTLE 2v2**: four real players; teams are balanced by rating (strongest + weakest vs the middle
+  two). Your ship has a gold ring, your ally cyan, enemies red. A 2v2 result counts when 3 of 4 phones agree.
+- Leaving or losing the connection: the other side gets a message; no rating change if the match never started.
+- Traffic goes through the Cloudflare relay (no direct P2P).
+
+## Match events, HUD, customization (v3.0.0+)
+- Duel and 2v2 get random, mirrored events every 25–40 s after a 3 s warning: Asteroid Storm, Gravity Anomaly,
+  Energy Rift, Nebula Interference, Space Distortion. Both sides see the same event.
+- HUD: enemy cards on top (ship, pilot, HP, ultimate ring), your card (and ally's) at the bottom; the off-screen
+  arrow stays.
+- MENU → CUSTOMIZATION: hull colour, engine colour, trail, hit/spawn/destruction effects, hull pattern, victory
+  animation, with a live preview. Purely visual; saved on the phone and shown to opponents.
+- Bots (Easy / Normal / Hard / Expert) differ in reaction time, aim error and dodging, never in HP or damage.
 
 ## Ranks
 Two-phone DUEL matches with "RANKED MATCH" on change your rating: win +25, loss −15, draw 0; 18 ranks from

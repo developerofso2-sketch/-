@@ -4,3 +4,4 @@ build/
 .godot/
 server/node_modules/
 server/.wrangler/
+*.aab

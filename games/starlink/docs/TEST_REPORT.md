@@ -164,3 +164,50 @@ host=0 client=0 restart_host=0 restart_client=0 version_check=0
 ## Not verified
 - **Two physical Android phones** (no devices available here): Wi-Fi/hotspot behaviour, real duel length, tilt feel.
 - APK installation on a phone (the APK is built, signed and its manifest/settings were inspected).
+
+---
+# STARLINK 3.0.0 — online matchmaking, 2v2, HUD, events, customization, bots (2026-12-18)
+
+Server: https://starlink-online.starlink-9f3k.workers.dev (Cloudflare Workers + Durable Objects, free plan),
+redeployed 2026-12-18 with the Matchmaker class (migration v2). All online tests below ran **against this real
+server over the internet** (separate game processes; tests use the separate "test" ladder and queue).
+
+| # | Required check | How | Result |
+|---|---|---|---|
+| 1 | App launch | soak start, screenshots, release pack (LinuxCheck) start | PASS, 0 errors |
+| 2 | Single-player vs bots | soak: 6 modes × 6 arenas, scripted play | PASS |
+| 3 | All bot levels | unit test `test_bot_levels` (measured: damage taken/s Easy 18.5 → Expert 3.1; dealt 3.3 → 8.7; no HP/damage boosts); soak cycles levels 0–3 | PASS |
+| 4 | Two devices over the internet | `SERVER=… tests/online_test.sh` (room code) and `tests/mm_test.sh duel` | PASS |
+| 5 | Automatic matchmaking | `tests/mm_test.sh duel`: matched in ~1 s, auto connect, auto start, 487 snapshots on the guest | PASS |
+| 6 | Cancel search | server test "cancel leaves the queue" (real server) | PASS |
+| 7 | Finish and restart a match | soak restarts finished matches; LAN test restart_host / restart_client | PASS |
+| 8 | Four players in 2v2 | `tests/mm_test.sh team`: 4 processes, balanced teams, all see 4 ships, ~490 snapshots each | PASS |
+| 9 | Event sync | unit test `test_match_events` (5 kinds, mirrored zones, equal pull, cleanup); events travel in the snapshot (`evk/evp/evt/evx/evy`) | PASS |
+| 10 | Customization | screenshots + ui test `test_text_fit` on the screen; cosmetics sanitized against the catalog, sent in hello/cfg; no stat effect (visual only) | PASS |
+| 11 | Settings persistence | settings/cosmetics stored in the save (`Game.settings.cosmetics`), net tests read ratings back from disk | PASS |
+| 12 | Long texts | ui test `test_text_fit`: 10 screens × EN/RU with a 38-character pilot name and a long toast — nothing outside the screen or its box | PASS |
+| 13 | LAN and room codes | `tests/net_test.sh` (LAN, drop/reconnect, version check), `tests/online_test.sh` (room code) | PASS |
+| 14 | Ratings after wins and losses | duel 125/85 and 2v2 125/125/85/85 on the phones = server values; applied once (3-of-4 / 2-of-2 agreement) | PASS |
+
+Raw:
+```
+Sim unit tests: 3596 checks passed, 0 failed
+UI TESTS: 58 passed, 0 failed
+server tests (real server): 49 passed, 0 failed
+matchmaking duel: PASS (2 players, server https://starlink-online.starlink-9f3k.workers.dev)
+matchmaking team: PASS (4 players, ratings 125/125/85/85 = server)
+online room code: RESULT PASS (client rating 85, server 85)
+LAN: host=0 client=0 restart_host=0 restart_client=0 version_check=0
+SOAK duel arena=0 frames=2148 avg=18.6ms worst=29.6ms mem=67.1MB errors=0
+SOAK coop arena=3 frames=1719 avg=23.3ms worst=51.2ms mem=67.7MB errors=0
+SOAK idle restarts=2 mem=72.5MB errors=0
+SOAK all ships selected and spawned: 50/50 mem=78.2MB errors=0
+SOAK after 60 transitions mem=90.4MB nodes=46 objects=2044 errors=0
+SOAK DONE errors=0
+```
+
+Builds: `STARLINK-v3.0.0.apk` (release export, versionCode 8, signed with the same key as earlier versions so it
+installs over them, permissions INTERNET/network/Wi-Fi/vibrate) and `STARLINK-v3.0.0.aab` (Gradle build,
+signed, for Google Play; Play needs its own upload key — this one is the debug-grade key).
+
+NOT verified: real phones (tilt feel, FPS, four physical devices in 2v2), WebRTC P2P (not implemented — relay only).

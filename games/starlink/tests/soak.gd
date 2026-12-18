@@ -16,7 +16,7 @@ func run(p_main: Node) -> void:
 	print("SOAK " + _stats("start"))
 	var modes := ["duel", "survival", "chaos", "coop", "training", "duel"]
 	for i in modes.size():
-		var cfg := Screens.local_cfg(modes[i], i, 2)
+		var cfg := Screens.local_cfg(modes[i], i, i % 4)
 		cfg.ships = [(i * 5 + 3) % 24, (i * 7 + 11) % 24]
 		main.go("match", cfg)
 		main.current.scripted = true
@@ -59,7 +59,7 @@ func run(p_main: Node) -> void:
 	Net.stop()
 	print("SOAK " + _stats("after button mashing"))
 	# rapid transitions between all screens
-	var screens := ["menu", "play", "shipselect", "rank", "lan", "settings", "achievements", "credits", "calibrate", "diag", "menu"]
+	var screens := ["menu", "play", "shipselect", "rank", "lan", "settings", "achievements", "credits", "customize", "online", "calibrate", "diag", "menu"]
 	var total := int(OS.get_environment("SOAK_TRANS")) if OS.get_environment("SOAK_TRANS") != "" else 60
 	for k in total:
 		main.go(screens[k % screens.size()], {"collection": k % 3 == 0})

@@ -155,6 +155,11 @@ https://claude.ai/artifact/LM5kpFKp4uigs1HmbhPXps (republish dist/ after changes
 2026-12-18: online server deployed to the user's Cloudflare account (free plan):
 https://starlink-online.starlink-9f3k.workers.dev — deploy/redeploy steps in `games/starlink/server/DEPLOY.md`
 (environment **starlink-online**, token injected by the proxy for api.cloudflare.com). v2.2.0 (code 7) APK built with
-the real server URL. Build machine setup (not in bootstrap.sh): Godot 4.8 + Android templates in `~/godot`,
+the real server URL. **v3.0.0 (code 8), 2026-12-18:** matchmaking queue (Matchmaker DO, migration v2), 2v2 team
+battle (4-slot relay rooms, 3-of-4 ladder report), new HUD cards, 5 mirrored match events, customization screen,
+behaviour-based bot levels, text-fit pass; server redeployed; all 14 required tests PASS against the real server
+(docs/TEST_REPORT.md). APK `games/starlink/STARLINK-v3.0.0.apk` + AAB (gradle, built in a scratch copy with
+`android/build` unpacked from android_source.zip). Known limits in docs/KNOWN_ISSUES.md (relay only, no WebRTC;
+no physical-phone test). Build machine setup (not in bootstrap.sh): Godot 4.8 + Android templates in `~/godot`,
 `~/.local/share/godot/export_templates/4.8.stable`, Android SDK `~/android-sdk` (build-tools 36.1.0, platforms android-36),
 `~/.config/godot/editor_settings-4.8.tres` with sdk/java paths. Next: physical two-phone online test by the user.

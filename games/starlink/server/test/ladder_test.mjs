@@ -119,7 +119,7 @@ const d2 = await queue("duel", dupId, 500);
 await sleep(800);
 check(d1.msgs.some((m) => m.t === "replaced"), "queuing twice replaces the old entry");
 d2.ws.send("cancel");
-await sleep(500);
+await sleep(5000);   // the close handshake through the edge can take a few seconds
 check(d2.closed, "cancel leaves the queue");
 // timeout
 const to = await queue("duel", hex(16), 4000, "&timeout=2");
