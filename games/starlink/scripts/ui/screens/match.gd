@@ -687,7 +687,7 @@ class HudDraw extends Control:
 	var arrow_alpha := {}      # ship id -> 0..1 fade
 
 	## Off-screen enemy indicator: an arrow on the nearest screen edge pointing straight at the enemy,
-	## with the distance. Fades in/out; hidden while the enemy is cloaked (counterplay of the cloak ult).
+	## with the distance. Fades in/out.
 	func _enemy_arrows(mt, view: WorldView, vp: Vector2, dt: float) -> void:
 		if view.cur.is_empty(): return
 		var me := view.my_ship()
@@ -711,9 +711,8 @@ class HudDraw extends Control:
 			var id: int = c[1]
 			var e: Dictionary = c[2]
 			var sp: Vector2 = xf * e.pos
-			var hidden: bool = (e.fl & 4) != 0
 			var off := not area.grow(-10.0).has_point(sp)
-			var target := 1.0 if (off and not hidden) else 0.0
+			var target := 1.0 if off else 0.0
 			var a: float = move_toward(float(arrow_alpha.get(id, 0.0)), target, dt * 5.0)
 			arrow_alpha[id] = a
 			seen[id] = true

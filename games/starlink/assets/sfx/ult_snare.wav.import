@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cxqucc5kprpve"
-path="res://.godot/imported/ult_phase.wav-302ee171f1b495109adb47d8130103ba.sample"
+uid="uid://4ht3pos6m6bk"
+path="res://.godot/imported/ult_snare.wav-47c0991265b8d43289e7fd5ae5c2f71b.sample"
 
 [deps]
 
-source_file="res://assets/sfx/ult_phase.wav"
-dest_files=["res://.godot/imported/ult_phase.wav-302ee171f1b495109adb47d8130103ba.sample"]
+source_file="res://assets/sfx/ult_snare.wav"
+dest_files=["res://.godot/imported/ult_snare.wav-47c0991265b8d43289e7fd5ae5c2f71b.sample"]
 
 [params]
 

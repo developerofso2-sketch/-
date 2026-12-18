@@ -99,28 +99,38 @@ save("connect", mix(tone(0.12, 600, 900, "sine"), tone(0.2, 900, 1350, "sine"), 
 save("disconnect", mix(tone(0.15, 900, 600, "sine"), tone(0.25, 600, 300, "sine"), 1, 0.12), 0.4)
 
 # ---------------------------------------------------------------- 24 ultimates, each its own recipe
-ULTS = ["lance", "nova_burst", "missiles", "satellites", "phase", "ram", "cloak", "blades", "barrier", "fortify", "megashell", "turrets",
-        "pulse_waves", "chain", "twin_beams", "emp", "railgun", "decoys", "gravity_well", "darkness", "helix_stream", "prism_burst", "nebula_cloud", "black_hole"]
+ULTS = ["lance", "nova_burst", "missiles", "satellites", "ram", "blades", "megashell", "turrets",
+        "pulse_waves", "chain", "twin_beams", "emp", "railgun", "decoys", "gravity_well", "darkness", "helix_stream", "prism_burst", "nebula_cloud", "black_hole",
+        "mines", "starfall", "shockwave", "swarm",
+        # 4.0 interactive ultimates
+        "reflect", "hijack", "portal", "mirror", "bulwark", "splinter", "siphon", "tether", "snare", "echo", "orbital", "hook",
+        "jammer", "sticky", "invert", "reverse", "grid", "pursuer", "bouncer", "stasis", "vortex", "rod"]
 for idx, uid in enumerate(ULTS):
     base = 120.0 + (zlib.crc32(uid.encode()) % 200)
-    if uid in ("lance", "twin_beams", "railgun", "prism_burst"):
+    if uid in ("lance", "twin_beams", "railgun", "prism_burst", "siphon", "grid"):
         body = mix(tone(0.9, base * 4, base * 2, "saw", 0.01, 1, 0.1, 0.04, 30), tone(0.9, base * 2, base, "sine", 0.01, 0.8), 0.8)
-    elif uid in ("nova_burst", "pulse_waves", "emp"):
+    elif uid in ("nova_burst", "pulse_waves", "emp", "reverse", "invert", "jammer"):
         body = mix(tone(0.8, base * 2, base * 0.5, "square", 0.002, 1.4, 0.3, crush=3), tone(0.6, 80, 30, "sine", 0.002, 1.2), 1)
-    elif uid in ("missiles", "turrets", "helix_stream", "megashell"):
+    elif uid in ("missiles", "turrets", "helix_stream", "megashell", "pursuer", "splinter", "sticky", "bouncer"):
         body = tone(0.25, base * 3, base, "square", 0.002, 2, 0.2, crush=2)
         for i in range(4): body = mix(body, tone(0.18, base * (3.5 - i * 0.3), base, "square", 0.002, 2, 0.25, crush=2), 0.8, 0.1 * (i + 1))
-    elif uid in ("black_hole", "gravity_well", "darkness"):
+    elif uid in ("black_hole", "gravity_well", "darkness", "vortex", "stasis", "portal"):
         body = mix(tone(1.5, 300, 40, "sine", 0.05, 0.8, 0, 0.08, 3), lowpass(tone(1.5, 60, 25, "saw", 0.1, 0.6, 0.4), 0.2), 0.8)
-    elif uid in ("phase", "cloak", "decoys", "ram"):
+    elif uid in ("hijack", "decoys", "ram", "hook", "snare", "tether"):
         body = mix(tone(0.5, base * 6, base * 1.5, "sine", 0.005, 1, 0, 0.2, 18), tone(0.4, base * 3, base * 8, "tri", 0.005, 1.4), 0.5)
-    elif uid in ("barrier", "fortify", "satellites", "nebula_cloud"):
+    elif uid in ("mirror", "bulwark", "satellites", "nebula_cloud", "reflect"):
         body = mix(tone(0.9, base * 2, base * 2.5, "tri", 0.03, 0.8, 0, 0.03, 5), tone(0.9, base * 3, base * 3.75, "tri", 0.03, 0.8), 0.7)
-    elif uid in ("blades", "chain"):
+    elif uid in ("blades", "chain", "rod", "echo", "orbital"):
         body = mix(tone(0.4, 3000, 800, "noise", 0.001, 1.8), tone(0.5, base * 5, base * 2, "square", 0.001, 1.5, 0.2, crush=2), 0.6)
     else:
         body = tone(0.7, base * 3, base, "saw", 0.005, 1.2, 0.2)
     save("ult_" + uid, echo(mix(body, tone(0.15, 90, 40, "sine", 0.001, 1.5), 1.0), 0.12, 0.25, 2), 0.45)
+
+# Reflector "Payback": a glassy tick when a hit is soaked, and a deep rising boom when the shell releases
+save("reflect_absorb", mix(tone(0.08, 2400, 1800, "sine", 0.001, 2.0), tone(0.1, 900, 1200, "tri", 0.001, 1.6), 0.6), 0.25)
+v = mix(tone(0.5, 60, 220, "saw", 0.02, 0.8, 0.2), tone(0.9, 180, 40, "sine", 0.005, 1.2), 1.0, 0.25)
+v = mix(v, tone(0.7, 3000, 500, "noise", 0.002, 1.5), 0.5, 0.25)
+save("reflect_release", echo(v, 0.14, 0.3, 2), 0.5)
 
 # ---------------------------------------------------------------- music: menu (calm) and battle (driving)
 def music(bpm, chords, bars, drums, arp_gain, bass_gain, pad_gain, seed):

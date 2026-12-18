@@ -163,8 +163,22 @@ func handle_events(evs: Array) -> void:
 				shake = minf(shake + 0.35 * p, 1.0)
 				flash = 0.18 * p; flash_col = col
 				sound.emit("ult_" + str(e.u), 1.0, 1.0)
-				if str(e.u) in ["barrier", "fortify", "satellites", "phase"]: sound.emit("shield", 1.0, 0.7)
+				if str(e.u) in ["mirror", "bulwark", "satellites", "reflect"]: sound.emit("shield", 1.0, 0.7)
 				if not s.is_empty() and s.team == viewer_team: vibrate.emit(60)
+			"absorb":    # a hit soaked into a Reflector shell
+				_burst(Vector2(e.x, e.y), Color(1, 1, 1), 4, 140.0, 0.2, 2.0)
+				sound.emit("reflect_absorb", randf_range(0.9, 1.2), 0.5)
+			"payback":   # the Reflector releases its stored damage
+				var s := _ship(int(e.s))
+				var col := Color.WHITE
+				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
+				var k2 := clampf(float(e.get("d", 0.0)) / 60.0, 0.2, 1.0)
+				rings.append([Vector2(e.x, e.y), 30.0, 1400.0, 0.7, 0.7, col, 14.0 * k2 + 4.0])
+				rings.append([Vector2(e.x, e.y), 10.0, 900.0, 0.5, 0.5, Color.WHITE, 5.0])
+				_burst(Vector2(e.x, e.y), col, int(20 + 40 * k2), 520.0, 0.8, 4.0)
+				shake = minf(shake + 0.5 * k2, 1.0)
+				flash = 0.3 * k2; flash_col = col
+				sound.emit("reflect_release", 1.0, 1.0)
 			"charge":
 				sound.emit("charge", 1.0, 0.7)
 			"fizzle":
@@ -387,13 +401,117 @@ func _draw_zones(zs: Array) -> void:
 				pts.append(end)
 				draw_polyline(pts, Color(col, life), 4.0)
 				draw_polyline(pts, Color(1, 1, 1, life), 1.5)
-			"barrier":
+			"mirror":    # mirror wall: silver pane with a moving sheen
 				var a := float(z[7])
-				var front := c + Vector2.from_angle(a) * 46.0
+				var front := c + Vector2.from_angle(a) * 50.0
 				var side := Vector2.from_angle(a + PI / 2) * r * 0.75
-				draw_line(front - side, front + side, Color(col, 0.35), 16.0)
-				draw_line(front - side, front + side, Color(col, 0.9), 5.0)
-				draw_line(front - side, front + side, Color(1, 1, 1, 0.8), 1.5)
+				draw_line(front - side, front + side, Color(col, 0.3), 18.0)
+				draw_line(front - side, front + side, Color(0.85, 0.95, 1.0, 0.9), 5.0)
+				var sh := fposmod(now * 1.4, 1.0)
+				draw_line(front - side + side * 2.0 * sh, front - side + side * 2.0 * minf(1.0, sh + 0.15), Color.WHITE, 7.0)
+			"shell":     # Reflector shell: brighter, thicker and faster the more damage it holds
+				var stored := float(z[7])
+				var k2 := clampf(stored / 60.0, 0.0, 1.0)
+				var pulse := 1.0 + (0.04 + 0.08 * k2) * sin(now * (6.0 + 14.0 * k2))
+				var rr := r * pulse
+				draw_circle(c, rr, Color(col, 0.08 + 0.22 * k2))
+				var hexp := PackedVector2Array()
+				for i in 7: hexp.append(c + Vector2.from_angle(TAU * i / 6.0 + now * (0.8 + 2.5 * k2)) * rr)
+				draw_polyline(hexp, Color(col.lerp(Color.WHITE, 0.4 * k2), 0.6 + 0.4 * k2), 2.5 + 4.0 * k2)
+				draw_arc(c, rr + 6.0, 0, TAU, 36, Color(1, 1, 1, 0.15 + 0.45 * k2), 1.5 + 2.0 * k2)
+				for i in int(3 + 9 * k2):      # stored energy crackles around the hull
+					var a0 := now * 5.0 + i * 2.39
+					var p0 := c + Vector2.from_angle(a0) * rr * 0.55
+					draw_line(p0, c + Vector2.from_angle(a0 + 0.5) * rr * 0.95, Color(1, 1, 1, 0.35 + 0.5 * k2), 1.5)
+				if life < 0.25:                # about to release: warning flicker
+					draw_arc(c, rr + 14.0, 0, TAU, 36, Color(1, 0.3, 0.3, 0.6 * (1.0 if int(now * 16.0) % 2 == 0 else 0.3)), 3.0)
+			"portal":
+				for pp in [c, Vector2(z[7], z[8])]:
+					for i in 3:
+						var rr2 := r * (0.5 + 0.25 * i) + 3.0 * sin(now * 6.0 + i)
+						draw_arc(pp, rr2, now * (2.0 + i), now * (2.0 + i) + 4.6, 28, Color(col, 0.75 - i * 0.2), 3.0)
+					draw_circle(pp, r * 0.42, Color(0.05, 0.0, 0.1, 0.85))
+			"pillar":
+				var hpf := float(z[7])
+				var cr := PackedVector2Array()
+				for i in 6: cr.append(c + Vector2.from_angle(TAU * i / 6.0 + PI / 6.0) * r)
+				draw_colored_polygon(cr, Color(col.darkened(0.3), 0.55 + 0.35 * hpf))
+				cr.append(cr[0])
+				draw_polyline(cr, Color(1, 1, 1, 0.85), 2.5)
+				if hpf < 0.5:
+					draw_line(c + Vector2(-r * 0.5, -r * 0.4), c + Vector2(r * 0.3, r * 0.5), Color(1, 1, 1, 0.8), 2.0)
+			"siphon":
+				var d := Vector2.from_angle(float(z[7]))
+				var end := c + d * 2600.0
+				var n2 := d.orthogonal()
+				var pts := PackedVector2Array()
+				for i in 40:
+					var f := float(i) / 39.0
+					pts.append(c.lerp(end, f) + n2 * sin(f * 80.0 - now * 18.0) * r)
+				draw_line(c, end, Color(col, 0.2), r * 2.4)
+				draw_polyline(pts, Color(0.4, 1.0, 0.6, 0.9), 3.0)
+			"tether":
+				var end := Vector2(z[7], z[8])
+				var pts := PackedVector2Array()
+				for i in 13:
+					var f := float(i) / 12.0
+					pts.append(c.lerp(end, f) + (end - c).orthogonal().normalized() * sin(f * PI) * 18.0 * sin(now * 9.0))
+				draw_polyline(pts, Color(col, 0.5), 9.0)
+				draw_polyline(pts, Color(1, 1, 1, 0.9), 2.5)
+				for i in 4:
+					draw_circle(c.lerp(end, fposmod(now * 1.5 + i * 0.25, 1.0)), 4.0, Color.WHITE)
+			"mark":
+				var fuse := clampf(1.0 - life, 0.0, 1.0)
+				draw_circle(c, r, Color(1, 0.25, 0.3, 0.08 + 0.2 * fuse))
+				draw_arc(c, r, 0, TAU, 32, Color(1, 0.3, 0.35, 0.9), 2.5)
+				draw_arc(c, r * (1.0 - fuse), 0, TAU, 32, Color(1, 1, 1, 0.8), 2.0)
+				draw_line(c - Vector2(10, 0), c + Vector2(10, 0), Color(1, 0.4, 0.4), 2.0)
+				draw_line(c - Vector2(0, 10), c + Vector2(0, 10), Color(1, 0.4, 0.4), 2.0)
+			"orbital":
+				var locked := float(z[7]) > 0.5
+				var oc := Color(1, 0.25, 0.25) if locked else Color(1, 0.85, 0.3)
+				draw_circle(c, r, Color(oc, 0.1 if not locked else 0.18 + 0.1 * sin(now * 30.0)))
+				draw_arc(c, r, now * 2.0, now * 2.0 + TAU, 40, Color(oc, 0.9), 3.0)
+				for i in 4:
+					var a := now * 1.5 + i * PI / 2.0
+					draw_line(c + Vector2.from_angle(a) * r * 0.55, c + Vector2.from_angle(a) * r * 1.15, oc, 3.0)
+			"grid":
+				var burning := float(z[8]) > 0.5
+				for ln in Ultimates2.grid_lines(cur.get("hh", 600.0), int(z[6]), float(z[7])):
+					var y: float = ln[0]
+					var gx: float = ln[1]
+					var lc := Color(1, 0.2, 0.3, 0.95) if burning else Color(1, 0.6, 0.6, 0.35 + 0.3 * sin(now * 20.0))
+					var w := 5.0 if burning else 2.0
+					draw_line(Vector2(0, y), Vector2(gx - 70.0, y), lc, w)
+					draw_line(Vector2(gx + 70.0, y), Vector2(Sim.W, y), lc, w)
+					if burning:
+						draw_line(Vector2(0, y), Vector2(gx - 70.0, y), Color(1, 1, 1, 0.8), 1.5)
+						draw_line(Vector2(gx + 70.0, y), Vector2(Sim.W, y), Color(1, 1, 1, 0.8), 1.5)
+			"pursuer":
+				var a := float(z[7])
+				var tri := PackedVector2Array([c + Vector2.from_angle(a) * 16.0, c + Vector2.from_angle(a + 2.5) * 11.0, c + Vector2.from_angle(a - 2.5) * 11.0])
+				draw_circle(c, 18.0, Color(col, 0.2))
+				draw_colored_polygon(tri, col)
+				draw_arc(c, 13.0, now * 6.0, now * 6.0 + 4.0, 16, Color.WHITE, 2.0)
+			"stasis":
+				draw_circle(c, r, Color(0.45, 0.75, 1.0, 0.10))
+				for i in 3:
+					var rr2 := r * (0.4 + 0.3 * i)
+					draw_arc(c, rr2, now * 0.3 * (i + 1), now * 0.3 * (i + 1) + 5.0, 36, Color(0.6, 0.85, 1.0, 0.45), 2.0)
+				for i in 12:
+					var a := TAU * i / 12.0
+					draw_line(c + Vector2.from_angle(a) * r * 0.92, c + Vector2.from_angle(a) * r, Color(1, 1, 1, 0.6), 2.0)
+			"vortex":
+				var spin := float(z[7])
+				for i in 6:
+					var a := spin + i * TAU / 6.0
+					draw_arc(c, r * (0.3 + 0.12 * i), a, a + 2.2, 24, Color(col, 0.55 - i * 0.06), 3.0)
+				draw_circle(c, 16.0, Color(0, 0, 0, 0.8))
+				draw_arc(c, 16.0, 0, TAU, 20, Color.WHITE, 2.0)
+			"rod":
+				draw_line(c + Vector2(0, 18), c - Vector2(0, 26), Color(0.85, 0.9, 1.0), 4.0)
+				draw_circle(c - Vector2(0, 26), 6.0 + 2.0 * sin(now * 20.0), Color(0.7, 0.9, 1.0))
+				draw_arc(c, r, 0, TAU, 32, Color(0.7, 0.9, 1.0, 0.25), 1.5)
 			"sat":
 				for i in 3:
 					var sp := c + Vector2.from_angle(float(z[7]) + TAU * i / 3.0) * r
@@ -509,6 +627,37 @@ func _draw_projs(alpha: float) -> void:
 				draw_circle(pos, r, Color(0.15, 0.08, 0.2))
 				draw_arc(pos, r, 0, TAU, 16, col, 3.0)
 				draw_circle(pos, r * 0.35, Color(1, 0.3, 0.3) if int(now * 4.0) % 2 == 0 else Color.WHITE)
+			"net":
+				for i in 4:
+					var a := now * 2.0 + i * PI / 4.0
+					draw_line(pos - Vector2.from_angle(a) * r, pos + Vector2.from_angle(a) * r, Color(col, 0.9), 2.0)
+				draw_arc(pos, r, 0, TAU, 20, Color(1, 1, 1, 0.8), 2.0)
+			"hook":
+				draw_line(pos - dir * 70.0, pos, Color(0.8, 0.8, 0.9, 0.6), 2.5)
+				var n := dir.orthogonal()
+				draw_polyline(PackedVector2Array([pos - dir * r + n * r, pos + dir * r, pos - dir * r - n * r]), Color.WHITE, 3.0)
+			"sticky":
+				draw_circle(pos, r * 1.3, Color(1, 0.3, 0.2, 0.35))
+				draw_circle(pos, r, Color(0.2, 0.1, 0.1))
+				draw_arc(pos, r, 0, TAU, 16, Color(1, 0.4, 0.3), 2.5)
+				draw_circle(pos, 3.0, Color(1, 0.2, 0.2) if int(now * 8.0) % 2 == 0 else Color.WHITE)
+			"jam":
+				draw_line(tail, pos, Color(0.9, 0.9, 0.3, 0.4), r * 1.2)
+				for i in 3:
+					draw_line(pos + Vector2(randf_range(-r, r), randf_range(-r, r)), pos + Vector2(randf_range(-r, r), randf_range(-r, r)), Color(1, 1, 0.5), 1.5)
+				draw_circle(pos, r * 0.6, Color.WHITE)
+			"invert":
+				var n := dir.orthogonal()
+				for i in 2:
+					var arc := PackedVector2Array()
+					for k in 9:
+						var f := (k / 8.0 - 0.5) * 2.0
+						arc.append(pos + n * f * r * 1.6 + dir * (sin(f * 3.0 + now * 12.0 + i * PI) * 8.0))
+					draw_polyline(arc, Color(0.9, 0.4, 1.0, 0.85) if i == 0 else Color(0.4, 1.0, 0.9, 0.85), 3.0)
+			"bouncer":
+				draw_circle(pos, r * 1.5, Color(col, 0.25))
+				draw_circle(pos, r, col)
+				draw_arc(pos, r * 0.7, now * 9.0, now * 9.0 + 4.0, 16, Color.WHITE, 3.0)
 			"meteor":
 				draw_line(pos - dir * 40.0, pos, Color(1, 0.5, 0.1, 0.4), r * 1.4)
 				draw_circle(pos, r, Color(0.45, 0.32, 0.22))
@@ -531,8 +680,6 @@ func _draw_ships(alpha: float) -> void:
 				ang = lerp_angle(ps.ang, s.ang, alpha)
 		if override_pos.has(id): pos = override_pos[id]
 		var a := 1.0
-		if s.fl & 4:   # cloak
-			a = 0.4 if s.team == viewer_team else 0.05 + 0.05 * sin(now * 9.0)
 		if s.decoy >= 0: a *= 0.92
 		var sc := 1.0
 		if cur.get("cm", "") == "giant" and s.team < 2: sc = 1.6

@@ -1,5 +1,6 @@
 class_name Weapons
 ## Normal fire. Each ship's "weapon" entry picks a pattern; extras: gap, count, spread, curve, burst, bounce, homing, sine, slow.
+## The ship's passive trait (Traits) then changes how its shots behave.
 
 static func aim_dir(sim: Sim, s: ShipState) -> Vector2:
 	if s.ai == "drone":
@@ -31,6 +32,10 @@ static func make(sim: Sim, s: ShipState, w: Dictionary, dir: Vector2, offset := 
 	p.homing = float(w.get("homing", 0.0))
 	p.sine = float(w.get("sine", 0.0))
 	p.slow = float(w.get("slow", 0.0))
+	Traits.apply(s, p)
+	if s.has("splinter"):            # Splinter Rounds ultimate: shots ricochet and split on every wall bounce
+		p.bounce += 2
+		p.data["splinter"] = 1
 	if s.decoy_of >= 0:
 		p.dmg *= 0.25
 	if s.ai == "drone":
@@ -66,9 +71,6 @@ static func fire(sim: Sim, s: ShipState, w: Dictionary) -> void:
 			shots.append(make(sim, s, w, dir))
 		_:
 			shots.append(make(sim, s, w, dir))
-	if s.has("fortify"):
-		for a in [-0.22, 0.22]:
-			shots.append(make(sim, s, w, dir.rotated(a)))
 	for p in shots:
 		sim.spawn(p)
 	sim.ev({"e": "fire", "s": s.id, "k": kind, "x": s.pos.x, "y": s.pos.y})

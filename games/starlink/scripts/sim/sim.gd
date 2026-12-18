@@ -252,10 +252,26 @@ func _update_ships(dt: float, inputs: Dictionary, frozen: bool) -> void:
 			s.energy = minf(s.max_energy, s.energy + s.def.stats.ult_rate * dt * (1.4 if mode == "training" else 1.0))
 		else:
 			s.energy = s.max_energy
-		if s.has("regen"): s.hp = minf(s.max_hp, s.hp + s.max_hp * 0.03 * dt)
 		_weapon(s, inp, dt)
 		_ultimate(s, inp, dt)
+		_status_effects(s, dt)
 	ships = ships.filter(func(x: ShipState) -> bool: return x.alive or (x.decoy_of < 0 and x.ai != "drone"))
+
+## damage over time and delayed blasts that sit on a ship
+func _status_effects(s: ShipState, dt: float) -> void:
+	if s.has("burn") and s.burn_from >= 0:
+		damage(s, 4.0 * dt, s.burn_from, s.pos)
+	if s.bomb_dmg > 0.0 and not s.has("bomb"):
+		var dmg := s.bomb_dmg
+		var from := s.bomb_from
+		s.bomb_dmg = 0.0
+		ev({"e": "boom", "x": s.pos.x, "y": s.pos.y, "s": 0, "big": false})
+		add_zone({"k": "ring", "owner": from, "team": 3, "x": s.pos.x, "y": s.pos.y, "r": 10.0, "t": 0.4, "grow": 380.0, "col": s.idx})
+		var src := ship_by_id(from)
+		var src_team: int = src.team if src != null else 1 - s.team
+		for e in ships:
+			if e.alive and not allied(e.team, src_team) and e.pos.distance_to(s.pos) < 115.0:
+				damage(e, dmg * Balance.ULT_DMG * (1.0 if e == s else 0.7), from, e.pos)
 
 func _decoy_input(s: ShipState) -> Dictionary:
 	var src := ship_by_id(s.decoy_of)
@@ -267,11 +283,16 @@ func _decoy_input(s: ShipState) -> Dictionary:
 func _move(s: ShipState, inp: Dictionary, dt: float) -> void:
 	var st: Dictionary = s.def.stats
 	var want := Vector2(float(inp.get("mx", 0.0)), float(inp.get("my", 0.0))).limit_length(1.0)
+	if s.has("invert"): want = -want            # Inverter ultimate: controls flipped
 	var spd: float = st.speed
 	if s.charging: spd *= 0.55
-	if s.has("phase"): spd *= 1.45
 	if s.has("slow"): spd *= 0.55
-	if s.has("fortify"): spd = 0.0
+	if s.has("rooted"): spd *= 0.15             # Snare net
+	if s.has("stun"): spd = 0.0                  # Grapple hook
+	for z in zones:                              # Stasis field
+		if z.k == "stasis" and not allied(z.team, s.team) and s.pos.distance_to(Vector2(z.x, z.y)) < z.r:
+			spd *= 0.4
+			break
 	if mode == "chaos" and chaos_mod == "speed": spd *= 1.3
 	if s.has("dash"):
 		s.vel = s.forward() * st.speed * 3.2
@@ -313,12 +334,9 @@ func _weapon(s: ShipState, inp: Dictionary, dt: float) -> void:
 			s.burst_left -= 1
 			s.burst_t = 0.06
 			Weapons.fire_one(self, s, w)
-	if not bool(inp.get("fire", false)) or s.has("emp") or s.charging:
+	if not bool(inp.get("fire", false)) or s.has("emp") or s.has("jam") or s.has("stun") or s.charging:
 		return
 	var rate: float = w.rate
-	if s.has("cloak"): rate *= 1.6
-	if s.has("fortify"): rate *= 1.3
-	if s.has("overdrive"): rate *= 2.8
 	if s.fire_cd <= 0.0:
 		s.fire_cd = 1.0 / rate
 		Weapons.fire(self, s, w)
@@ -367,6 +385,10 @@ func _update_zones(dt: float) -> void:
 	for z in zones:
 		z.t -= dt
 		Ultimates.update_zone(self, z, dt)
+	for z in zones.duplicate():
+		if z.t <= 0.0 and not z.get("ended", false):
+			z.ended = true
+			Ultimates2.on_end(self, z)
 	zones = zones.filter(func(z: Dictionary) -> bool: return z.t > 0.0)
 
 # ---------------------------------------------------------------- projectiles
@@ -414,6 +436,12 @@ func _update_projs(dt: float) -> void:
 				p.pos.x = clampf(p.pos.x, p.r, W - p.r)
 				if p.bounce > 0: p.bounce -= 1
 				ev({"e": "bounce", "x": p.pos.x, "y": p.pos.y})
+				if p.data.has("splinter") and projs.size() < 260:   # Splinter Rounds: a second shard on every bounce
+					var q := Traits._copy(p)
+					q.vel = p.vel.rotated(0.35 if p.vel.x > 0.0 else -0.35)
+					q.dmg = p.dmg * 0.6
+					q.bounce = 0
+					spawn(q)
 			elif p.kind == "meteor":
 				if p.pos.x < -60 or p.pos.x > W + 60: p.dead = true
 			else:
@@ -444,7 +472,7 @@ func _nearest_enemy(team: int, at: Vector2) -> ShipState:
 	var best: ShipState = null
 	var bd := INF
 	for s in ships:
-		if not s.alive or allied(s.team, team) or s.has("cloak"): continue
+		if not s.alive or allied(s.team, team): continue
 		var d := s.pos.distance_squared_to(at)
 		if d < bd:
 			bd = d; best = s
@@ -453,12 +481,14 @@ func _nearest_enemy(team: int, at: Vector2) -> ShipState:
 func _hit_ships(p: Proj) -> void:
 	for s in ships:
 		if not s.alive or allied(s.team, p.team) or p.hit_ids.has(s.id): continue
-		if s.has("phase") and s.decoy_of < 0: continue
 		var rr := s.radius() * 0.8 + p.r
 		if p.pos.distance_squared_to(s.pos) < rr * rr:
 			damage(s, p.dmg, p.owner, p.pos)
 			if p.slow > 0.0:
 				s.status["slow"] = maxf(s.status.get("slow", 0.0), 1.2)
+			if not p.data.is_empty():
+				Traits.on_hit(self, p, s)
+				Ultimates2.on_hit(self, p, s)
 			if p.pierce > 0:
 				p.pierce -= 1
 				p.hit_ids[s.id] = true
@@ -466,12 +496,15 @@ func _hit_ships(p: Proj) -> void:
 				p.dead = true
 			return
 
-func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2) -> void:
+## `reflected` marks damage sent back by a Reflector: it is never stored again (no endless ping-pong)
+func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2, reflected := false) -> void:
 	if not s.alive or state != "play": return
-	if s.has("invuln") or (s.has("phase") and s.decoy_of < 0): return
+	if s.has("invuln"): return
 	var dmg := amount
-	if s.has("fortify"): dmg *= 0.3
 	if s.team < 2: dmg = minf(dmg, s.max_hp * Balance.MAX_HIT)   # no one-shot kills of player ships
+	if s.has("reflect") and not reflected and attacker_id != s.id:
+		s.reflect_store[attacker_id] = float(s.reflect_store.get(attacker_id, 0.0)) + dmg
+		ev({"e": "absorb", "x": at.x, "y": at.y, "s": s.id})
 	s.hp -= dmg
 	s.hit_flash = 0.12
 	ev({"e": "hit", "x": at.x, "y": at.y, "s": s.id, "a": attacker_id, "d": snappedf(dmg, 0.1)})
@@ -549,7 +582,8 @@ func _next_round() -> void:
 	state = "countdown"; state_t = 2.0
 
 # ---------------------------------------------------------------- network snapshot
-const ZONE_KINDS := ["beam", "barrier", "sat", "well", "cloud", "hole", "turret", "sweep", "ring", "dark", "emp", "helix", "chain", "rail", "anomaly", "rift", "warp"]
+const ZONE_KINDS := ["beam", "mirror", "sat", "well", "cloud", "hole", "turret", "sweep", "ring", "dark", "emp", "helix", "chain", "rail", "anomaly", "rift", "warp",
+	"shell", "portal", "pillar", "siphon", "tether", "mark", "orbital", "grid", "pursuer", "stasis", "vortex", "rod", "pulse"]
 
 func snapshot() -> Dictionary:
 	var sh := []
@@ -569,7 +603,8 @@ func snapshot() -> Dictionary:
 		"sc": score.duplicate(), "w": winner, "hh": hh, "md": mode, "ar": arena, "wv": wave, "k": kills, "cm": chaos_mod, "ob": obstacles,
 		"evk": ev_kind, "evp": ev_phase, "evt": ev_t, "evx": ev_pos.x, "evy": ev_pos.y}
 
-const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone", "mine"]
+const PROJ_KINDS := ["bolt", "orb", "heavy", "needle", "wave", "missile", "blade", "rail", "frag", "laser", "helix", "meteor", "drone", "mine",
+	"net", "hook", "sticky", "jam", "invert", "bouncer"]
 static func Proj_kind_code(k: String) -> int:
 	var i := PROJ_KINDS.find(k)
 	return maxi(0, i)

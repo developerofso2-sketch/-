@@ -45,7 +45,6 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 	var def := def_for(idx)
 	var pal := palette(idx, hue)
 	var r: float = def.stats.radius
-	if flags & 2: alpha *= 0.35 + 0.15 * sin(t * 30.0)          # phase
 	if flags & 64 and int(t * 12.0) % 2 == 0: alpha *= 0.55        # spawn invulnerability blink
 	ci.draw_set_transform(pos, ang + PI / 2.0, Vector2(sc, sc))
 	var glow: Color = pal.glow
@@ -72,19 +71,30 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 			ci.draw_polyline(e.outline, Color(1, 1, 1, 0.92 * alpha), 2.2 if e.c == "body" else 1.4)
 	# cosmetic hull decal (visual only)
 	_decal(ci, str(cos.get("decal", "none")), r, Color(pal.accent, 0.85 * alpha), t)
-	# fortify shell
-	if flags & 8:
-		var hex := PackedVector2Array()
-		for k in 7: hex.append(Vector2.from_angle(TAU * k / 6.0 + t) * (r + 9.0))
-		ci.draw_polyline(hex, Color(pal.accent, 0.8 * alpha), 3.0)
 	if flags & 16:   # EMP: sparks
 		for k in 4:
 			var a := t * 20.0 + k * 1.7
 			ci.draw_line(Vector2.from_angle(a) * r * 0.6, Vector2.from_angle(a + 0.4) * r * 1.2, Color(0.6, 0.9, 1, 0.8 * alpha), 1.5)
-	if flags & 1024:   # overdrive: hot exhaust ring
+	if flags & 4:    # caught in a snare net
+		for k in 4:
+			var a := k * PI / 4.0
+			ci.draw_line(Vector2.from_angle(a) * (r + 8.0), -Vector2.from_angle(a) * (r + 8.0), Color(1, 1, 1, 0.55 * alpha), 1.5)
+		ci.draw_arc(Vector2.ZERO, r + 8.0, 0, TAU, 20, Color(1, 1, 1, 0.7 * alpha), 2.0)
+	if flags & 8:    # stunned by a hook: circling stars
+		for k in 3:
+			var p := Vector2.from_angle(t * 6.0 + k * TAU / 3.0) * (r + 6.0)
+			ci.draw_circle(p, 3.5, Color(1, 0.95, 0.4, alpha))
+	if flags & 1024: # guns jammed
+		ci.draw_line(Vector2(-r * 0.5, -r - 6.0), Vector2(r * 0.5, -r - 16.0), Color(1, 0.9, 0.3, alpha), 3.0)
+		ci.draw_line(Vector2(-r * 0.5, -r - 16.0), Vector2(r * 0.5, -r - 6.0), Color(1, 0.9, 0.3, alpha), 3.0)
+	if flags & 2048: # sticky bomb attached: ticking light
+		ci.draw_circle(Vector2(r * 0.6, r * 0.2), 6.0, Color(0.2, 0.1, 0.1, alpha))
+		ci.draw_circle(Vector2(r * 0.6, r * 0.2), 3.5, Color(1, 0.2, 0.2, alpha) if int(t * 10.0) % 2 == 0 else Color(1, 1, 1, alpha))
+	if flags & 4096: # controls inverted: two swirling arcs
+		ci.draw_arc(Vector2.ZERO, r + 10.0, t * 5.0, t * 5.0 + 2.0, 14, Color(0.9, 0.4, 1.0, 0.8 * alpha), 2.5)
+		ci.draw_arc(Vector2.ZERO, r + 10.0, t * 5.0 + PI, t * 5.0 + PI + 2.0, 14, Color(0.4, 1.0, 0.9, 0.8 * alpha), 2.5)
+	if flags & 8192: # splinter rounds loaded
 		ci.draw_arc(Vector2.ZERO, r + 7.0, 0, TAU, 20, Color(1.0, 0.6, 0.2, 0.7 * alpha), 3.0)
-	if flags & 2048:   # regenerating
-		ci.draw_arc(Vector2.ZERO, r + 4.0 + 3.0 * sin(t * 8.0), 0, TAU, 20, Color(0.3, 1.0, 0.55, 0.6 * alpha), 2.5)
 	if flags & 32:   # slowed
 		ci.draw_arc(Vector2.ZERO, r + 5.0, 0, TAU, 20, Color(0.6, 0.4, 1.0, 0.5 * alpha), 2.0)
 	# ultimate charge ring

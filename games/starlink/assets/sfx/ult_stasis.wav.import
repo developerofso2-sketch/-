@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://ba3u42ehs0bk5"
-path="res://.godot/imported/ult_fortify.wav-877fcfe2ce71caa5df097b68a69c6b7c.sample"
+uid="uid://cly4ymcre5h82"
+path="res://.godot/imported/ult_stasis.wav-7c99d6619e5c9481abe7018802d84b69.sample"
 
 [deps]
 
-source_file="res://assets/sfx/ult_fortify.wav"
-dest_files=["res://.godot/imported/ult_fortify.wav-877fcfe2ce71caa5df097b68a69c6b7c.sample"]
+source_file="res://assets/sfx/ult_stasis.wav"
+dest_files=["res://.godot/imported/ult_stasis.wav-7c99d6619e5c9481abe7018802d84b69.sample"]
 
 [params]
 

@@ -21,6 +21,7 @@ func _init() -> void:
 		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
 		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
 		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules", "test_bot_levels", "test_match_events", "test_team_battle",
+		"test_reflector", "test_new_ultimates", "test_traits", "test_removed_stat_abilities",
 	]
 	for t in tests:
 		current = t
@@ -522,3 +523,224 @@ func test_team_battle() -> void:
 	_run(s, 0.1)
 	check(s.state == "match_over" and s.winner == 0, "best of three in team battle")
 	check(MatchEvents.enabled(s), "dynamic events are on in team battle")
+
+
+# ------------------------------------------------------------------ 4.0 ability overhaul
+## duel where player 0 flies ship 0 with ultimate `uid` (and optionally trait)
+func _with_ult(uid: String, trait_id := "none") -> Sim:
+	var s := _duel(0, 1)
+	var p0 := s.player(0)
+	var d: Dictionary = p0.def.duplicate(true)
+	d.ult.id = uid
+	d["trait"] = trait_id
+	p0.def = d
+	return s
+
+func _enemy_shot(s: Sim, at: Vector2, vel: Vector2, dmg := 5.0) -> Proj:
+	var p := Proj.new()
+	p.pos = at; p.vel = vel; p.r = 4.0; p.dmg = dmg; p.team = 1; p.owner = s.player(1).id; p.col = 1; p.life = 3.0
+	s.spawn(p)
+	return p
+
+func test_reflector() -> void:
+	var s := _with_ult("reflect")
+	var p0 := s.player(0)
+	var p1 := s.player(1)
+	Ultimates.activate(s, p0, 1.0)
+	check(p0.has("reflect") and absf(p0.status.reflect - 5.0) < 0.01, "full charge: shell lasts 5 s")
+	check(s.zones.any(func(z): return z.k == "shell"), "shell zone visible to both phones")
+	var hp0 := p0.hp
+	s.damage(p0, 10.0, p1.id, p0.pos)
+	s.damage(p0, 6.0, p1.id, p0.pos)
+	check(absf(hp0 - p0.hp - 16.0) < 0.01, "the Reflector still takes the hits (risk)")
+	check(absf(float(p0.reflect_store[p1.id]) - 16.0) < 0.01, "damage is stored per attacker")
+	_run(s, 0.1)
+	var sh: Array = s.zones.filter(func(z): return z.k == "shell")
+	check(sh.size() == 1 and absf(float(sh[0].a) - 16.0) < 0.01, "stored amount is in the zone (drives the glow)")
+	var hp1 := p1.hp
+	s.drain_events()
+	_run(s, 5.2)
+	check(not p0.has("reflect"), "shell ends after its time")
+	check(absf((hp1 - p1.hp) - 16.0 * 1.15) < 0.6, "attacker gets 115 %% back (%.1f)" % (hp1 - p1.hp))
+	var evs := s.drain_events()
+	check(evs.any(func(e): return e.e == "payback"), "payback event for the wave effect + sound")
+	# no ping-pong: both are Reflectors, reflected damage is never stored again
+	var s2 := _with_ult("reflect")
+	var a := s2.player(0)
+	var b := s2.player(1)
+	var bd: Dictionary = b.def.duplicate(true); bd.ult.id = "reflect"; b.def = bd
+	Ultimates.activate(s2, a, 1.0)
+	s2.damage(a, 10.0, b.id, a.pos)
+	Ultimates.activate(s2, b, 1.0)
+	_run(s2, 5.2)
+	check(b.reflect_store.is_empty() and a.reflect_store.is_empty(), "reflected damage is not reflected back (no endless loop)")
+	# a big hit is capped so the payback cannot one-shot
+	var s3 := _with_ult("reflect")
+	var r := s3.player(0)
+	var e := s3.player(1)
+	Ultimates.activate(s3, r, 1.0)
+	for k in 10: s3.damage(r, 9.0, e.id, r.pos)
+	r.hp = r.max_hp
+	var ehp := e.hp
+	_run(s3, 5.2)
+	check(ehp - e.hp <= e.max_hp * 0.45 + 0.01, "payback capped at 45 %% of the attacker's hull")
+	# released if the Reflector is destroyed under the shell
+	var s4 := _with_ult("reflect")
+	var r4 := s4.player(0)
+	var e4 := s4.player(1)
+	Ultimates.activate(s4, r4, 1.0)
+	s4.damage(r4, 12.0, e4.id, r4.pos)
+	var e4hp := e4.hp
+	r4.hp = 1.0
+	s4.damage(r4, 5.0, e4.id, r4.pos)
+	_run(s4, 0.1)
+	check(e4.hp < e4hp, "payback is released when the Reflector falls")
+
+func test_new_ultimates() -> void:
+	var ids := ["hijack", "portal", "mirror", "bulwark", "splinter", "siphon", "tether", "snare", "echo", "orbital", "hook",
+		"jammer", "sticky", "invert", "reverse", "grid", "pursuer", "bouncer", "stasis", "vortex", "rod"]
+	for uid in ids:
+		var s := _with_ult(uid)
+		var p0 := s.player(0)
+		var p1 := s.player(1)
+		p1.pos.x = p0.pos.x
+		Ultimates.activate(s, p0, 1.0)
+		var hp1 := p1.hp
+		_run(s, 4.0, {0: {"fire": true}, 1: {"fire": true}})
+		_run(s, 4.0)
+		check(s.zones.filter(func(z): return z.k != "ring" and z.k != "chain").is_empty() or uid == "pursuer", "%s: zones cleaned up" % uid)
+		check(p0.alive or p1.alive, "%s: runs 8 s without errors" % uid)
+	# specific interactions
+	var s := _with_ult("hijack")
+	var p0 := s.player(0)
+	var shot := _enemy_shot(s, p0.pos + Vector2(0, -120), Vector2(0, 400))
+	Ultimates.activate(s, p0, 1.0)
+	check(shot.team == 0 and shot.vel.y < 0.0, "hijack: an incoming enemy shot is turned around and becomes ours")
+	s = _with_ult("mirror")
+	p0 = s.player(0)
+	Ultimates.activate(s, p0, 1.0)
+	shot = _enemy_shot(s, p0.pos + Vector2(0, -160), Vector2(0, 500))
+	_run(s, 0.4)
+	check(shot.team == 0 and shot.vel.y < 0.0, "mirror: enemy shots bounce back as ours")
+	s = _with_ult("portal")
+	p0 = s.player(0)
+	var p1 := s.player(1)
+	Ultimates.activate(s, p0, 1.0)
+	var pz: Dictionary = s.zones.filter(func(z): return z.k == "portal")[0]
+	var mine := Proj.new()
+	mine.pos = Vector2(pz.x, pz.y + 20); mine.vel = Vector2(0, -300); mine.r = 4; mine.dmg = 5; mine.team = 0; mine.owner = p0.id; mine.life = 2.0
+	s.spawn(mine)
+	_run(s, 0.1)
+	check(mine.pos.distance_to(Vector2(pz.a, pz.b)) < 60.0, "portal: our shot comes out next to the enemy")
+	s = _with_ult("snare")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 2.2)
+	check(p1.has("rooted") or p1.hp < p1.max_hp, "snare: the net catches the enemy")
+	var x0 := p1.pos.x
+	_run(s, 0.3, {1: {"mx": 1.0}})
+	check(p1.pos.x - x0 < 60.0, "snare: a caught ship barely moves")
+	s = _with_ult("jammer")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 1.2)
+	check(p1.has("jam"), "jammer: the target's guns are jammed")
+	var n0 := s.projs.filter(func(q): return q.team == 1).size()
+	_run(s, 0.5, {1: {"fire": true}})
+	check(s.projs.filter(func(q): return q.team == 1).size() == n0, "jammer: a jammed ship cannot fire")
+	s = _with_ult("invert")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 2.0)
+	check(p1.has("invert"), "invert: the wave hits")
+	x0 = p1.pos.x
+	_run(s, 0.3, {1: {"mx": 1.0}})
+	check(p1.pos.x < x0, "invert: pushing right moves left")
+	s = _with_ult("sticky")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 1.4)
+	check(p1.has("bomb"), "sticky: the bomb clings to the enemy")
+	var hpb := p1.hp
+	_run(s, 2.2)
+	check(p1.hp < hpb - 10.0, "sticky: and blows up")
+	s = _with_ult("vortex")
+	p0 = s.player(0)
+	Ultimates.activate(s, p0, 1.0)
+	shot = _enemy_shot(s, Vector2(p0.pos.x + 60, s.hh - 60), Vector2(0, 300))
+	_run(s, 0.5)
+	check(shot.data.has("caught") and not shot.dead, "vortex: catches shots")
+	_run(s, 3.5)
+	check(shot.team == 0 or shot.dead, "vortex: flings them back as ours")
+	s = _with_ult("reverse")
+	p0 = s.player(0)
+	shot = _enemy_shot(s, p0.pos + Vector2(0, -300), Vector2(0, 400))
+	Ultimates.activate(s, p0, 1.0)
+	check(shot.vel == Vector2.ZERO and shot.team == 0, "reverse: enemy shots freeze and change sides")
+	_run(s, 0.8)
+	check(shot.vel.y < 0.0, "reverse: then fly back")
+	s = _with_ult("bulwark")
+	p0 = s.player(0)
+	Ultimates.activate(s, p0, 1.0)
+	var pil: Array = s.zones.filter(func(z): return z.k == "pillar")
+	check(pil.size() == 3, "bulwark: three pillars")
+	shot = _enemy_shot(s, Vector2(pil[1].x, pil[1].y - 80), Vector2(0, 500), 50.0)
+	_run(s, 0.4)
+	check(shot.dead and pil[1].t <= 0.0 or pil[1].hp <= 0.0, "bulwark: pillars block shots and break")
+	s = _with_ult("hook")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 0.8)
+	check(p1.hp < p1.max_hp, "hook: hits")
+	s = _with_ult("grid")
+	p0 = s.player(0); p1 = s.player(1)
+	Ultimates.activate(s, p0, 1.0)
+	var gz: Dictionary = s.zones.filter(func(z): return z.k == "grid")[0]
+	var ln: Array = Ultimates2.grid_lines(s.hh, 0, float(gz.a))
+	p1.pos = Vector2(ln[1][1], ln[1][0])    # standing in the gap of the middle line
+	var hpg := p1.hp
+	_run(s, 2.3, {1: {}})
+	check(absf(p1.hp - hpg) < 0.01, "grid: the gap is safe")
+	s = _with_ult("siphon")
+	p0 = s.player(0); p1 = s.player(1)
+	p1.pos.x = p0.pos.x
+	p0.hp = p0.max_hp * 0.5
+	var hp0 := p0.hp
+	Ultimates.activate(s, p0, 1.0)
+	_run(s, 1.0)
+	check(p1.hp < p1.max_hp and p0.hp > hp0, "siphon: drains the enemy and gives part back (only while it hits)")
+
+func test_traits() -> void:
+	for tid in Traits.LIST:
+		var s := _with_ult("lance", tid)
+		var p0 := s.player(0)
+		s.drain_events()
+		_run(s, 3.0, {0: {"fire": true}})
+		check(s.drain_events().any(func(e): return e.e == "fire"), "trait %s: firing works" % tid)
+	var s := _with_ult("lance", "ricochet")
+	_run(s, 0.3, {0: {"fire": true}})
+	check(s.projs.all(func(q): return q.bounce >= 1), "ricochet shots bounce")
+	s = _with_ult("lance", "split")
+	_run(s, 0.6, {0: {"fire": true}})
+	check(s.projs.size() >= 4, "split shots split")
+	s = _with_ult("lance", "shred")
+	var p0 := s.player(0)
+	var es := _enemy_shot(s, p0.pos + Vector2(0, -200), Vector2(0, 300))
+	_run(s, 0.6, {0: {"fire": true}})
+	check(es.dead, "shred shots shoot down enemy shots")
+	s = _with_ult("lance", "burn")
+	p0 = s.player(0)
+	var p1 := s.player(1)
+	p1.pos.x = p0.pos.x
+	_run(s, 1.2, {0: {"fire": true}})
+	check(p1.has("burn") or p1.hp < p1.max_hp, "burn: hits set the target on fire")
+
+func test_removed_stat_abilities() -> void:
+	var bad := ["phase", "cloak", "fortify", "overdrive", "repair", "barrier"]
+	for i in ShipDB.count():
+		check(not str(ShipDB.get_ship(i).ult.id) in bad, "ship %d has no plain stat ultimate" % i)

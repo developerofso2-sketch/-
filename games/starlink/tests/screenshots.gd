@@ -15,6 +15,10 @@ func run(p_main: Node) -> void:
 	for i in res.size(): Rank.apply(Game.settings, "demo%d" % i, res[i], ["Sayan", "Aru", "Dana", "Timur"][i % 4], i % 50, (i * 7) % 50)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://shots"))
 	await _wait(0.5)
+	if OS.get_environment("SHOTS") == "ults":
+		await _ult_shots()
+		get_tree().quit()
+		return
 	if OS.get_environment("SHOTS") == "match":
 		await _match_shots()
 		get_tree().quit()
@@ -95,3 +99,30 @@ func _match_shots() -> void:
 	tm.view.my_id = 1
 	tm.view.team_rings = true
 	await _shot("15_match_team_hud", 6.0)
+
+## one frame of every new ultimate in action (visual QA)
+func _ult_shots() -> void:
+	var ids := ["reflect", "hijack", "portal", "mirror", "bulwark", "splinter", "siphon", "tether", "snare", "echo", "orbital", "hook",
+		"jammer", "sticky", "invert", "reverse", "grid", "pursuer", "bouncer", "stasis", "vortex", "rod"]
+	for uid in ids:
+		var c := Screens.local_cfg("duel", 0, 1)
+		c.ships = [3, 8]
+		main.go("match", c)
+		main.current.scripted = true
+		await _wait(3.6)
+		var mt = main.current
+		var sim: Sim = mt.sim
+		var p0 := sim.player(0)
+		var p1 := sim.player(1)
+		var d: Dictionary = p0.def.duplicate(true)
+		d.ult.id = uid
+		p0.def = d
+		p1.pos.x = p0.pos.x + 30.0
+		for k in 6:   # some enemy fire in the air for the projectile tricks
+			var q := Proj.new()
+			q.pos = Vector2(p0.pos.x - 100 + k * 40, p0.pos.y - 260 - k * 30); q.vel = Vector2(0, 380); q.r = 4; q.dmg = 3; q.team = 1; q.owner = p1.id; q.col = p1.idx; q.life = 3
+			sim.spawn(q)
+		Ultimates.activate(sim, p0, 1.0)
+		if uid == "reflect":
+			for k in 5: sim.damage(p0, 8.0, p1.id, p0.pos)
+		await _shot("u_" + uid, 0.7 if uid != "grid" else 1.3)

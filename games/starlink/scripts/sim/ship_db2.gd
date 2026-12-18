@@ -46,18 +46,18 @@ static func extend(s: Array) -> void:
 		"col": _c("#7aa7ff", "#eef4ff", "#16264d", "#8fb8ff"), "stats": S._s(110, 315, 2100, 0.4, 100, 9, 11, 1.1, 22),
 		"parts": [{"pts": S._ngon(0, 0, 22, 5), "c": "body"}, {"pts": _rect(0, 0, 18, 5), "c": "accent"}, {"pts": _rect(0, 0, 5, 18), "c": "accent"}, {"pts": S._ngon(0, 0, 4, 4, PI / 4), "c": "dark"}],
 		"engines": [[-9, 16], [9, 16]], "weapon": S._w("single", 11, 4.8, 800, 4.5),
-		"ult": {"id": "repair", "name": "Field Repair", "desc": "Restores a third of the hull and keeps regenerating."}})
+		"ult": {"id": "siphon", "name": "Field Repair", "desc": "Restores a third of the hull and keeps regenerating."}})
 	# ---------------- SPEED ----------------
 	s.append({"id": "dart", "name": "DART", "cls": 1, "desc": "A thin arrow with long tail fins. Burns hot, hits fast.",
 		"col": _c("#ff6b35", "#fff1e8", "#4d1400", "#ff8c5a"), "stats": S._s(72, 465, 3600, 0.6, 100, 11, 8, 0.9, 17),
 		"parts": [{"pts": S._sym([0, -28, 5, -6, 16, 18, 4, 12, 0, 20]), "c": "body"}, {"pts": S._sym([0, -18, 2, -4, 0, 0]), "c": "accent"}, {"pts": S._sym([0, 6, 3, 12, 0, 14]), "c": "dark"}],
 		"engines": [[0, 18]], "weapon": S._w("needle", 5, 10.5, 1000, 3),
-		"ult": {"id": "overdrive", "name": "Afterburn", "desc": "Guns fire nearly three times faster for a few seconds."}})
+		"ult": {"id": "splinter", "name": "Afterburn", "desc": "Guns fire nearly three times faster for a few seconds."}})
 	s.append({"id": "swift", "name": "SWIFT", "cls": 1, "desc": "Two crescent wings around a diamond. Slips between shots.",
 		"col": _c("#b8f2e6", "#ffffff", "#1f4d45", "#7ff5dd"), "stats": S._s(75, 450, 3500, 0.6, 100, 11, 8, 0.9, 18),
 		"parts": [{"pts": _e(-11, 2, 6, 17, -0.4, 14), "c": "body"}, {"pts": _e(11, 2, 6, 17, 0.4, 14), "c": "body"}, {"pts": S._ngon(0, -3, 9, 4), "c": "accent"}, {"pts": S._ngon(0, -3, 3.5, 4), "c": "dark"}],
 		"engines": [[-11, 16], [11, 16]], "weapon": S._w("burst", 6, 2.6, 900, 3.5, {"burst": 3}),
-		"ult": {"id": "phase", "name": "Slipstream", "desc": "Untouchable and faster for a few seconds."}})
+		"ult": {"id": "hijack", "name": "Slipstream", "desc": "Untouchable and faster for a few seconds."}})
 	s.append({"id": "zephyr", "name": "ZEPHYR", "cls": 1, "desc": "Three small triangles flying in a V. Scatters like wind.",
 		"col": _c("#a0e7ff", "#f0fbff", "#103b4d", "#6fd8ff"), "stats": S._s(74, 455, 3400, 0.6, 100, 11, 8, 0.9, 19),
 		"parts": [{"pts": _tri(0, -10, 11), "c": "body"}, {"pts": _tri(-13, 9, 9), "c": "body"}, {"pts": _tri(13, 9, 9), "c": "body"}, {"pts": _tri(0, -9, 4), "c": "accent"}],
@@ -83,7 +83,7 @@ static func extend(s: Array) -> void:
 		"col": _c("#6c757d", "#e9ecef", "#212529", "#adb5bd"), "stats": S._s(155, 240, 1500, 0.25, 110, 8, 11, 1.2, 25),
 		"parts": [{"pts": S._ngon(0, 0, 24, 8, PI / 8), "c": "body"}, {"pts": _rect(0, 0, 30, 6), "c": "dark"}, {"pts": _rect(0, 0, 6, 30), "c": "dark"}, {"pts": S._ngon(0, 0, 7, 4), "c": "accent"}],
 		"engines": [[-10, 20], [10, 20]], "weapon": S._w("spread", 6, 2.6, 640, 5, {"count": 4, "spread": 26}),
-		"ult": {"id": "barrier", "name": "Bulwark", "desc": "A wide energy wall in front that eats incoming fire."}})
+		"ult": {"id": "mirror", "name": "Bulwark", "desc": "A wide energy wall in front that eats incoming fire."}})
 	s.append({"id": "mammoth", "name": "MAMMOTH", "cls": 2, "desc": "Twin armoured spheres on a spine. Leaves mines behind.",
 		"col": _c("#8d6e63", "#efebe9", "#2e1d18", "#bc8f7f"), "stats": S._s(160, 235, 1400, 0.25, 110, 8, 12, 1.3, 26),
 		"parts": [{"pts": _rect(0, 2, 26, 8), "c": "dark"}, {"pts": S._ngon(-13, 2, 12, 14), "c": "body"}, {"pts": S._ngon(13, 2, 12, 14), "c": "body"}, {"pts": S._ngon(-13, 2, 5, 8), "c": "accent"}, {"pts": S._ngon(13, 2, 5, 8), "c": "accent"}, {"pts": _tri(0, -12, 7), "c": "accent"}],
@@ -125,7 +125,7 @@ static func extend(s: Array) -> void:
 		"col": _c("#e0e1dd", "#ffffff", "#1b263b", "#c8d0e0"), "stats": S._s(82, 390, 3000, 0.5, 100, 10, 10, 1.0, 19),
 		"parts": [{"pts": [0, -22, 12, -16, 16, -2, 16, 16, 10, 10, 5, 18, 0, 11, -5, 18, -10, 10, -16, 16, -16, -2, -12, -16], "c": "body"}, {"pts": S._ngon(-6, -6, 3.5, 8), "c": "dark"}, {"pts": S._ngon(6, -6, 3.5, 8), "c": "dark"}],
 		"engines": [[0, 14]], "weapon": S._w("needle", 6.5, 7.5, 960, 3),
-		"ult": {"id": "cloak", "name": "Wraith Veil", "desc": "Turns nearly invisible on the enemy's screen and fires faster."}})
+		"ult": {"id": "portal", "name": "Wraith Veil", "desc": "Turns nearly invisible on the enemy's screen and fires faster."}})
 	s.append({"id": "oracle", "name": "ORACLE", "cls": 4, "desc": "An open eye. Its gaze blinds the other screen.",
 		"col": _c("#f4a261", "#fff6ee", "#3d2108", "#ffb983"), "stats": S._s(95, 320, 2200, 0.45, 120, 10, 12, 1.3, 21),
 		"parts": [{"pts": [-24, 0, -12, -12, 0, -15, 12, -12, 24, 0, 12, 12, 0, 15, -12, 12], "c": "body"}, {"pts": S._ngon(0, 0, 9, 14), "c": "accent"}, {"pts": S._ngon(0, 0, 4.5, 10), "c": "dark"}],

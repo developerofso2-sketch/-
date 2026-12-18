@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://3mwhko3ingrp"
-path="res://.godot/imported/ult_barrier.wav-929ac35fe3b472f1460efb419ae76ac1.sample"
+uid="uid://e48o0ei21wx4"
+path="res://.godot/imported/ult_sticky.wav-99533072426a6ea71c84ba4a9670db09.sample"
 
 [deps]
 
-source_file="res://assets/sfx/ult_barrier.wav"
-dest_files=["res://.godot/imported/ult_barrier.wav-929ac35fe3b472f1460efb419ae76ac1.sample"]
+source_file="res://assets/sfx/ult_sticky.wav"
+dest_files=["res://.godot/imported/ult_sticky.wav-99533072426a6ea71c84ba4a9670db09.sample"]
 
 [params]
 

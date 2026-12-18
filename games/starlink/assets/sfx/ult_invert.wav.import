@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://3djmuofhvhkg"
-path="res://.godot/imported/ult_cloak.wav-f34431730bba252a2453aeb1af1ee79d.sample"
+uid="uid://b2uem33pfbjnh"
+path="res://.godot/imported/ult_invert.wav-293230857576d8d719f447d068c5b652.sample"
 
 [deps]
 
-source_file="res://assets/sfx/ult_cloak.wav"
-dest_files=["res://.godot/imported/ult_cloak.wav-f34431730bba252a2453aeb1af1ee79d.sample"]
+source_file="res://assets/sfx/ult_invert.wav"
+dest_files=["res://.godot/imported/ult_invert.wav-293230857576d8d719f447d068c5b652.sample"]
 
 [params]
 

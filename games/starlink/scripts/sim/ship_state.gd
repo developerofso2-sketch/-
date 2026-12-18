@@ -23,7 +23,12 @@ var burst_t := 0.0
 var alt := false        # alternating guns
 var alive := true
 var hit_flash := 0.0
-var status := {}        # name -> seconds left: phase, cloak, fortify, emp, slow, dash, dark, invuln
+var status := {}        # name -> seconds left: reflect, rooted, stun, jam, bomb, invert, splinter, emp, slow, dash, dark, invuln
+var reflect_store := {} # Reflector: attacker id -> damage taken while the shell is up
+var shots_fired := 0    # "focus" trait counter
+var burn_from := -1     # "burn" trait: who set this ship on fire
+var bomb_from := -1     # sticky bomb attached by this ship id
+var bomb_dmg := 0.0
 var ai := ""            # "", "bot", "dummy", "drone"
 var ai_t := 0.0
 var ai_target := Vector2.ZERO
@@ -54,18 +59,36 @@ func angle() -> float:
 func forward() -> Vector2:
 	return Vector2.from_angle(angle())
 
+## status bits sent in every snapshot (drawn by Art.draw_ship and the HUD)
+const F_CHARGE := 1
+const F_REFLECT := 2
+const F_ROOTED := 4
+const F_STUN := 8
+const F_EMP := 16
+const F_SLOW := 32
+const F_INVULN := 64
+const F_DASH := 128
+const F_HIT := 256
+const F_DARK := 512
+const F_JAM := 1024
+const F_BOMB := 2048
+const F_INVERT := 4096
+const F_SPLINTER := 8192
+
 func flags() -> int:
 	var f := 0
-	if charging: f |= 1
-	if has("phase"): f |= 2
-	if has("cloak"): f |= 4
-	if has("fortify"): f |= 8
-	if has("emp"): f |= 16
-	if has("slow"): f |= 32
-	if has("invuln"): f |= 64
-	if has("dash"): f |= 128
-	if hit_flash > 0.0: f |= 256
-	if has("dark"): f |= 512
-	if has("overdrive"): f |= 1024
-	if has("regen"): f |= 2048
+	if charging: f |= F_CHARGE
+	if has("reflect"): f |= F_REFLECT
+	if has("rooted"): f |= F_ROOTED
+	if has("stun"): f |= F_STUN
+	if has("emp"): f |= F_EMP
+	if has("slow"): f |= F_SLOW
+	if has("invuln"): f |= F_INVULN
+	if has("dash"): f |= F_DASH
+	if hit_flash > 0.0: f |= F_HIT
+	if has("dark"): f |= F_DARK
+	if has("jam"): f |= F_JAM
+	if has("bomb"): f |= F_BOMB
+	if has("invert"): f |= F_INVERT
+	if has("splinter"): f |= F_SPLINTER
 	return f

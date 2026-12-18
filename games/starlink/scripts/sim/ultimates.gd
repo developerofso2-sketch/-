@@ -1,5 +1,5 @@
 class_name Ultimates
-## 24 ship-specific ultimates. `power` is 1.0 for a full charge and ~0.5–0.85 for an early release.
+## Ultimates (the original set; the newer interactive ones live in Ultimates2). `power` is 1.0 for a full charge and ~0.5–0.85 for an early release.
 ## Persistent effects are zones (see Sim.ZONE_KINDS) updated by update_zone / zone_on_proj.
 
 static func activate(sim: Sim, s: ShipState, power: float) -> void:
@@ -21,27 +21,18 @@ static func activate(sim: Sim, s: ShipState, power: float) -> void:
 				p.homing = 3.2
 		"satellites":
 			sim.add_zone({"k": "sat", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 44.0, "t": 3.0 + 4.5 * power, "a": 0.0, "col": col})
-		"phase":
-			s.status["phase"] = 1.2 + 1.8 * power
-			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 10.0, "t": 0.4, "grow": 300.0, "col": col})
 		"ram":
 			s.status["dash"] = 0.3
 			s.status["invuln"] = 0.6
 			for k in 9:
 				var a := (float(k) / 8.0 - 0.5) * 0.9
 				_shot(sim, s, fwd.rotated(a), 980.0, 5.0, 7.0 * power, "frag", {"life": 1.6})
-		"cloak":
-			s.status["cloak"] = 2.0 + 3.0 * power
 		"blades":
 			for k in 5:
 				var a := (float(k) / 4.0 - 0.5) * 1.6
 				var p := _shot(sim, s, fwd.rotated(a), 560.0, 9.0, 12.0 * power, "blade", {"life": 2.4})
 				p.pierce = 3
 				p.data = {"boomerang": 0.6, "owner": s.id}
-		"barrier":
-			sim.add_zone({"k": "barrier", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 90.0 + 30.0 * power, "t": 1.5 + 4.0 * power, "a": s.angle(), "col": col})
-		"fortify":
-			s.status["fortify"] = 1.5 + 3.5 * power
 		"megashell":
 			var p := _shot(sim, s, fwd, 300.0, 16.0 + 4.0 * power, 22.0 * power, "heavy", {"life": 3.0})
 			p.data = {"split": 0.95, "n": 12, "fdmg": 7.0 * power}
@@ -105,13 +96,6 @@ static func activate(sim: Sim, s: ShipState, power: float) -> void:
 		"black_hole":
 			sim.add_zone({"k": "hole", "owner": s.id, "team": s.team, "x": s.pos.x, "y": sim.hh, "r": 60.0 + 20.0 * power, "t": 1.6 + 2.8 * power, "pull": 260.0, "dps": 20.0, "col": col})
 		# ---- ultimates introduced with ships 25–50
-		"overdrive":
-			s.status["overdrive"] = 2.0 + 3.0 * power
-			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 10.0, "t": 0.4, "grow": 260.0, "col": col})
-		"repair":
-			s.hp = minf(s.max_hp, s.hp + s.max_hp * 0.3 * power)
-			s.status["regen"] = 2.0 + 2.5 * power
-			sim.add_zone({"k": "ring", "owner": s.id, "team": s.team, "x": s.pos.x, "y": s.pos.y, "r": 30.0, "t": 0.5, "grow": 160.0, "col": col})
 		"mines":
 			for k in 6:
 				var a := (float(k) / 5.0 - 0.5) * 2.2
@@ -145,7 +129,7 @@ static func activate(sim: Sim, s: ShipState, power: float) -> void:
 				var p := _shot(sim, s, fwd.rotated(a), 460.0, 4.0, 4.2 * power, "missile", {"life": 3.6})
 				p.homing = 4.5
 		_:
-			push_warning("unknown ultimate " + id)
+			Ultimates2.activate(sim, s, power)
 
 static func _shot(sim: Sim, s: ShipState, dir: Vector2, speed: float, r: float, dmg: float, kind: String, ex := {}) -> Proj:
 	var p := Proj.new()
@@ -185,6 +169,8 @@ static func _chain(sim: Sim, s: ShipState, power: float) -> void:
 
 ## Extra behaviour for projectiles that carry data (boomerang blades, splitting shells)
 static func proj_step(sim: Sim, p: Proj, dt: float) -> void:
+	Traits.step(sim, p, dt)
+	Ultimates2.proj_step(sim, p, dt)
 	if p.data.has("mine"):
 		p.vel *= maxf(0.0, 1.0 - 1.5 * dt)      # drifts to a stop
 		p.data.arm -= dt
@@ -257,17 +243,15 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 			z.b = base - sw
 			_beam_hits(sim, z, Vector2(z.x, z.y), z.a, z.r, z.dps * 0.5, dt)
 			_beam_hits(sim, z, Vector2(z.x, z.y), z.b, z.r, z.dps * 0.5, dt)
-		"sat", "barrier":
-			var o := _follow(sim, z)
-			if z.k == "sat":
+		"sat":
+			_follow(sim, z)
+			if true:
 				z.a += dt * 3.2
 				for k in 3:
 					var sp = Vector2(z.x, z.y) + Vector2.from_angle(z.a + TAU * k / 3.0) * z.r
 					for e in sim.ships:
 						if e.alive and not sim.allied(e.team, z.team) and e.pos.distance_to(sp) < 16.0 + e.radius() * 0.7:
 							sim.damage(e, 30.0 * dt * Balance.ULT_DMG, int(z.owner), sp)
-			elif o != null:
-				z.a = o.angle()
 		"ring", "emp":
 			z.r += float(z.get("grow", 600.0)) * dt
 		"turret":
@@ -301,23 +285,18 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 				var inside = e.pos.distance_to(Vector2(z.x, z.y)) < z.r
 				if inside and not sim.allied(e.team, z.team):
 					e.status["slow"] = maxf(e.status.get("slow", 0.0), 0.3)
-			var o := sim.ship_by_id(int(z.owner))
-			if o != null and o.alive:
-				o.hp = minf(o.max_hp, o.hp + 2.5 * dt)
 		"dark":
 			_follow(sim, z)
+		_:
+			Ultimates2.update_zone(sim, z, dt)
 
 static func zone_on_proj(sim: Sim, z: Dictionary, p: Proj, dt: float) -> void:
+	if z.k in Ultimates2.KINDS:
+		Ultimates2.zone_on_proj(sim, z, p, dt)
+		return
 	if sim.allied(p.team, z.team): return
 	var c := Vector2(z.x, z.y)
 	match z.k:
-		"barrier":
-			var front := c + Vector2.from_angle(z.a) * 46.0
-			var side := Vector2.from_angle(z.a + PI / 2)
-			var rel := p.pos - front
-			if absf(rel.dot(side)) < z.r * 0.75 and absf(rel.dot(Vector2.from_angle(z.a))) < 10.0 + p.r:
-				p.dead = true
-				sim.ev({"e": "spark", "x": p.pos.x, "y": p.pos.y})
 		"sat":
 			for k in 3:
 				var sp = c + Vector2.from_angle(z.a + TAU * k / 3.0) * z.r

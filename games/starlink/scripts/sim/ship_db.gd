@@ -118,7 +118,7 @@ static func _build() -> Array:
 		"parts": [{"pts": _sym([0, -22, 26, 14, 10, 8, 0, 20]), "c": "body"}, {"pts": _sym([0, -12, 8, 6, 0, 2]), "c": "dark"}, {"pts": _sym([0, -16, 2, -10, 0, -8]), "c": "accent"}],
 		"engines": [[-9, 10], [9, 10]],
 		"weapon": _w("needle", 4.5, 11.0, 980, 3),
-		"ult": {"id": "phase", "name": "Phase Shift", "desc": "Untouchable and faster for a few seconds."}})
+		"ult": {"id": "hijack", "name": "Phase Shift", "desc": "Untouchable and faster for a few seconds."}})
 	s.append({"id": "comet", "name": "COMET", "cls": 1, "desc": "A needle with an engine. Brutal acceleration, paper armour.",
 		"col": {"body": Color("#ff9f1c"), "accent": Color("#fff0d9"), "dark": Color("#5c3300"), "glow": Color("#ffb347")},
 		"stats": _s(72, 450, 4200, 0.42, 100, 11, 8, 0.9, 16),
@@ -132,7 +132,7 @@ static func _build() -> Array:
 		"parts": [{"pts": [-10, -22, -5, 16, -15, 16], "c": "body"}, {"pts": [10, -22, 15, 16, 5, 16], "c": "body"}, {"pts": [-6, -2, 6, -2, 6, 3, -6, 3], "c": "dark"}, {"pts": _ngon(0, 0, 3, 4), "c": "accent"}],
 		"engines": [[-10, 16], [10, 16]],
 		"weapon": _w("double", 4.5, 9.0, 900, 3, {"gap": 20}),
-		"ult": {"id": "cloak", "name": "Fade", "desc": "Turns nearly invisible on the enemy's screen and fires faster."}})
+		"ult": {"id": "portal", "name": "Fade", "desc": "Turns nearly invisible on the enemy's screen and fires faster."}})
 	s.append({"id": "razor", "name": "RAZOR", "cls": 1, "desc": "Asymmetric blade. Hits from odd angles.",
 		"col": {"body": Color("#ff4d6d"), "accent": Color("#ffd6de"), "dark": Color("#4d0717"), "glow": Color("#ff6b85")},
 		"stats": _s(76, 430, 3300, 0.6, 100, 10, 9, 1.0, 19),
@@ -147,14 +147,14 @@ static func _build() -> Array:
 		"parts": [{"pts": _ngon(0, 2, 23, 6, PI / 6), "c": "body"}, {"pts": [-18, -16, 0, -26, 18, -16, 14, -10, 0, -18, -14, -10], "c": "accent"}, {"pts": _ngon(0, 3, 9, 6, PI / 6), "c": "dark"}],
 		"engines": [[-12, 20], [-4, 22], [4, 22], [12, 20]],
 		"weapon": _w("heavy", 16, 2.6, 560, 7),
-		"ult": {"id": "barrier", "name": "Aegis Wall", "desc": "A wide energy wall in front that eats incoming fire."}})
+		"ult": {"id": "mirror", "name": "Aegis Wall", "desc": "A wide energy wall in front that eats incoming fire."}})
 	s.append({"id": "bastion", "name": "BASTION", "cls": 2, "desc": "Wide armoured platform. Plants itself and becomes a turret.",
 		"col": {"body": Color("#8d99ae"), "accent": Color("#f1f3f6"), "dark": Color("#2b2d42"), "glow": Color("#c0c9d6")},
 		"stats": _s(155, 240, 1500, 0.22, 100, 8, 10, 1.2, 28),
 		"parts": [{"pts": [-30, 4, -24, -10, -8, -14, 0, -22, 8, -14, 24, -10, 30, 4, 20, 16, -20, 16], "c": "body"}, {"pts": [-22, -6, -16, -6, -16, 4, -22, 4], "c": "dark"}, {"pts": [16, -6, 22, -6, 22, 4, 16, 4], "c": "dark"}, {"pts": _ngon(0, -4, 6, 4), "c": "accent"}],
 		"engines": [[-14, 17], [14, 17]],
 		"weapon": _w("burst", 7, 2.2, 720, 4, {"burst": 3}),
-		"ult": {"id": "fortify", "name": "Lockdown", "desc": "Anchors in place: 70% less damage and triple guns."}})
+		"ult": {"id": "bulwark", "name": "Lockdown", "desc": "Anchors in place: 70% less damage and triple guns."}})
 	s.append({"id": "colossus", "name": "COLOSSUS", "cls": 2, "desc": "Octagonal juggernaut with a cannon the size of a house.",
 		"col": {"body": Color("#b56576"), "accent": Color("#ffe5ec"), "dark": Color("#3d1520"), "glow": Color("#e5989b")},
 		"stats": _s(175, 215, 1300, 0.22, 100, 8, 11, 1.3, 28),
