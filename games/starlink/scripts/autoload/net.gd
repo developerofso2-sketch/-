@@ -107,7 +107,7 @@ func host(name: String) -> String:
 
 func _me(name: String) -> Dictionary:
 	var ship: int = Game.settings.ship
-	return {"name": name, "ship": ship, "hue": Game.hue_for(ship), "ready": false, "pid": Online.player_id()}
+	return {"name": name, "ship": ship, "hue": Game.hue_for(ship), "ready": false, "pid": Online.player_id(), "cos": Cosmetics.mine()}
 
 # ---------------------------------------------------------------- online rooms (room code)
 func host_online(name: String, code := "") -> String:
@@ -420,6 +420,7 @@ func _on_connected() -> void:
 	var h := NetProto.hello(lobby.client.get("name", "Pilot"), Game.settings.ship, Game.hue_for(Game.settings.ship), Vector2i(vp), Game.canvas_dpi())
 	if test_version != "": h.v = test_version
 	h.pid = Online.player_id()
+	h.cos = Cosmetics.mine()
 	if not mm.is_empty(): h.slot = int(mm.slot)
 	if _host_alive(): _c_hello.rpc_id(1, h)
 	status.emit("Connected. Checking versions…")
@@ -479,7 +480,8 @@ func _c_hello(h: Dictionary) -> void:
 		return
 	client_id = id
 	screen_info = {"size": Vector2(h.sw, h.sh), "dpi": float(h.get("dpi", 0.0))}
-	lobby.client = {"name": h.name, "ship": int(h.ship), "hue": float(h.get("hue", 0.0)), "ready": false, "pid": str(h.get("pid", ""))}
+	lobby.client = {"name": h.name, "ship": int(h.ship), "hue": float(h.get("hue", 0.0)), "ready": false, "pid": str(h.get("pid", "")),
+		"cos": Cosmetics.sanitize(h.get("cos", {}))}
 	lobby.state = "lobby"
 	Sfx.play("connect")
 	status.emit("%s joined." % h.name)
@@ -543,7 +545,8 @@ func start_match(my_screen: Vector2, my_dpi: float) -> void:
 		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true,
 		"ranked": bool(lobby.get("ranked", true)) and lobby.mode == "duel", "match_id": str(mm.match_id) if not mm.is_empty() else Rank.new_match_id(),
 		"matchmade": not mm.is_empty(),
-		"online": online, "pids": [str(lobby.host.get("pid", "")), str(lobby.client.get("pid", ""))]}
+		"online": online, "pids": [str(lobby.host.get("pid", "")), str(lobby.client.get("pid", ""))],
+		"cos": [Cosmetics.sanitize(lobby.host.get("cos", {})), Cosmetics.sanitize(lobby.client.get("cos", {}))]}
 	var ccfg := cfg.duplicate()
 	cfg.scale = phys.s_a
 	cfg.team = 0
@@ -828,7 +831,7 @@ func _team_hello(id: int, h: Dictionary) -> void:
 	for other in squad.keys():          # the same player reconnecting with a new peer id
 		if int(squad[other].slot) == slot: squad.erase(other)
 	squad[id] = {"slot": slot, "name": str(h.name), "ship": clampi(int(h.ship), 0, ShipDB.count() - 1), "hue": float(h.get("hue", 0.0)),
-		"pid": pid, "sw": int(h.sw), "sh": int(h.sh)}
+		"pid": pid, "sw": int(h.sw), "sh": int(h.sh), "cos": Cosmetics.sanitize(h.get("cos", {}))}
 	Sfx.play("connect")
 	if in_match:
 		_h_resume.rpc_id(id)
@@ -852,7 +855,7 @@ func _start_team() -> void:
 	var seats := []
 	seats.resize(4)
 	var me := get_viewport().get_visible_rect().size
-	seats[0] = {"name": str(Game.settings.name), "ship": int(Game.settings.ship), "hue": Game.hue_for(int(Game.settings.ship)), "pid": Online.player_id(), "sw": int(me.x), "sh": int(me.y)}
+	seats[0] = {"name": str(Game.settings.name), "ship": int(Game.settings.ship), "hue": Game.hue_for(int(Game.settings.ship)), "pid": Online.player_id(), "sw": int(me.x), "sh": int(me.y), "cos": Cosmetics.mine()}
 	for id in squad: seats[int(squad[id].slot)] = squad[id]
 	# shared half height: the shortest usable screen (each phone scales to its own width)
 	var hh := 1400.0
@@ -865,7 +868,8 @@ func _start_team() -> void:
 	_team_cfg = {"mode": "team", "arena": rng.randi() % ArenaDB.count(), "hh": hh, "seed": rng.randi() % 100000, "net": true, "online": true,
 		"ranked": true, "matchmade": true, "match_id": str(mm.match_id),
 		"ships": seats.map(func(x): return int(x.ship)), "hues": seats.map(func(x): return float(x.hue)),
-		"names": seats.map(func(x): return str(x.name)), "pids": seats.map(func(x): return str(x.pid))}
+		"names": seats.map(func(x): return str(x.name)), "pids": seats.map(func(x): return str(x.pid)),
+		"cos": seats.map(func(x): return x.get("cos", {}))}
 	in_match = true
 	ranked = {"id": str(mm.match_id), "stage": "playing", "team_battle": true}
 	for id in squad: _h_start.rpc_id(id, _team_cfg_for(int(squad[id].slot)))

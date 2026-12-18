@@ -157,3 +157,57 @@ class RankPanel extends Control:
 				if info.rank_after != info.rank_before and anim >= 1.0:
 					var up: bool = int(info.rank_after) > int(info.rank_before)
 					_txt(Vector2(size.x - 110, 40), Loc.t("RANK UP!") if up else Loc.t("RANK DOWN"), 26, UIK.GOLD if up else UIK.PINK)
+
+## Victory animation shown behind the results (cosmetic: fireworks, confetti or halo)
+class VictoryFX extends Control:
+	var style := "fireworks"
+	var idx := 0
+	var hue := 0.0
+	var t := 0.0
+	var bits: Array = []
+	var next := 0.0
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if style == "confetti":
+			for i in 90:
+				bits.append([Vector2(randf() * 720.0, randf_range(-1600.0, 0.0)), randf_range(80.0, 220.0), randf() * TAU,
+					[UIK.PINK, UIK.CYAN, UIK.GOLD, UIK.GREEN, UIK.VIOLET][i % 5]])
+	func _process(dt: float) -> void:
+		t += dt
+		if style == "fireworks":
+			next -= dt
+			if next <= 0.0:
+				next = randf_range(0.35, 0.7)
+				var c := Vector2(randf_range(80, size.x - 80), randf_range(120, size.y * 0.45))
+				var col: Color = [UIK.PINK, UIK.CYAN, UIK.GOLD, UIK.GREEN][randi() % 4]
+				for k in 26: bits.append([c, Vector2.from_angle(k * TAU / 26.0) * randf_range(150, 260), 1.2, col])
+				Sfx.play("explode", 1.6, 0.25)
+			for b in bits:
+				b[0] += b[1] * dt
+				b[1] = b[1] * 0.96 + Vector2(0, 160) * dt
+				b[2] -= dt
+			bits = bits.filter(func(b): return b[2] > 0.0)
+		elif style == "confetti":
+			for b in bits:
+				b[0].y += b[1] * dt
+				b[0].x += sin(t * 2.0 + b[2]) * 30.0 * dt
+				if b[0].y > size.y + 20: b[0].y = -20.0
+		queue_redraw()
+	func _draw() -> void:
+		match style:
+			"fireworks":
+				for b in bits: draw_circle(b[0], 3.0, Color(b[3], clampf(b[2], 0.0, 1.0)))
+			"confetti":
+				for b in bits:
+					var r := Rect2(b[0], Vector2(10, 5))
+					draw_set_transform(b[0], t * 3.0 + b[2], Vector2.ONE)
+					draw_rect(Rect2(Vector2(-5, -2.5), Vector2(10, 5)), b[3])
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			"halo":
+				var c := Vector2(size.x / 2.0, size.y * 0.16)
+				for k in 16:
+					var a := t * 0.5 + k * TAU / 16.0
+					draw_line(c, c + Vector2.from_angle(a) * size.x, Color(UIK.GOLD, 0.06), 30.0)
+				draw_arc(c, 90.0 + 6.0 * sin(t * 3.0), 0, TAU, 48, Color(UIK.GOLD, 0.7), 5.0)
+				Art.draw_ship(self, idx, hue, c, -PI / 2, 2.6, t)

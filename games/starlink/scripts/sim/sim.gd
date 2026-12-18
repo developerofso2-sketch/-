@@ -474,7 +474,7 @@ func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2) -> void:
 	if s.team < 2: dmg = minf(dmg, s.max_hp * Balance.MAX_HIT)   # no one-shot kills of player ships
 	s.hp -= dmg
 	s.hit_flash = 0.12
-	ev({"e": "hit", "x": at.x, "y": at.y, "s": s.id, "d": snappedf(dmg, 0.1)})
+	ev({"e": "hit", "x": at.x, "y": at.y, "s": s.id, "a": attacker_id, "d": snappedf(dmg, 0.1)})
 	var a := ship_by_id(attacker_id)
 	if a != null and a.team != s.team:
 		a.damage_dealt += dmg

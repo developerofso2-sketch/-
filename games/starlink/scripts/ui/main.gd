@@ -73,6 +73,7 @@ func go(name: String, data := {}, remember := true) -> void:
 		"lan": scr = preload("res://scripts/ui/screens/lan.gd").new()
 		"online": scr = preload("res://scripts/ui/screens/online.gd").new()
 		"queue": scr = preload("res://scripts/ui/screens/queue.gd").new()
+		"customize": scr = preload("res://scripts/ui/screens/customize.gd").new()
 		"lobby": scr = preload("res://scripts/ui/screens/lobby.gd").new()
 		"match": scr = preload("res://scripts/ui/screens/match.gd").new()
 		_: scr = Screens.menu(self)

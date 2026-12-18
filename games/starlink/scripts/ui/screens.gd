@@ -32,9 +32,9 @@ static func menu(m: Node) -> Control:
 	row2.add_child(UIK.expand(UIK.button("SETTINGS", func(): m.go("settings"), 84)))
 	v.add_child(row2)
 	var row3 := UIK.hbox(16)
-	for pair in [["ACHIEVEMENTS", "achievements"], ["CREDITS", "credits"]]:
+	for pair in [["CUSTOMIZATION", "customize"], ["ACHIEVEMENTS", "achievements"], ["CREDITS", "credits"]]:
 		var b := UIK.button(pair[0], func(): m.go(pair[1]), 64)
-		(b as UIK.ArcadeButton).font_size = 22
+		(b as UIK.ArcadeButton).font_size = 20
 		row3.add_child(UIK.expand(b))
 	v.add_child(row3)
 	var rk := RankChip.new()
@@ -98,7 +98,8 @@ static func local_cfg(mode: String, arena: int, ai := 1) -> Dictionary:
 	if mode == "training": other = 0
 	var vp: Vector2 = Engine.get_main_loop().root.get_visible_rect().size
 	return {"mode": mode, "arena": arena, "ships": [me, other], "hues": [Game.hue_for(me), 0.0], "hh": Calib.single_half_height(vp),
-		"seed": rng.randi() % 100000, "net": false, "team": 0, "ai": ai, "names": [Game.settings.name, "CPU"]}
+		"seed": rng.randi() % 100000, "net": false, "team": 0, "ai": ai, "names": [Game.settings.name, "CPU"],
+		"cos": [Cosmetics.mine(), Cosmetics.defaults()]}
 
 static func play(m: Node) -> Control:
 	var pg := UIK.page("START GAME", m.back)

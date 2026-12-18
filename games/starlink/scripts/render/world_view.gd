@@ -29,6 +29,9 @@ var shake := 0.0
 var flash := 0.0
 var flash_col := Color.WHITE
 var my_ship_id := -1
+var cos_by_ship := {}           # ship id -> Cosmetics dict (visual only)
+var trails := {}                # ship id -> PackedVector2Array of recent positions
+var _last_st := ""
 var override_pos := {}          # ship id -> position (client-side prediction of the own ship)
 var hp_shown := {}               # ship id -> [shown fraction, ghost fraction] for smooth health bars
 var bg_tex: Texture2D
@@ -79,6 +82,13 @@ func push(snap: Dictionary) -> void:
 		prev_t = cur_t
 	cur = d
 	cur_t = now
+	var st := str(d.get("st", ""))
+	if st == "countdown" and _last_st != "countdown":
+		for sh in d.ships.values():
+			if int(sh.team) < 2 and sh.alive: _spawn_fx(sh)
+		trails.clear()
+		if not cos_by_ship.is_empty(): sound.emit("spawn_warp", 1.0, 0.5)
+	_last_st = st
 	if hp_shown.size() > 48:   # forget bars of ships that no longer exist (survival drones)
 		for k in hp_shown.keys():
 			if not d.ships.has(k): hp_shown.erase(k)
@@ -119,7 +129,9 @@ func handle_events(evs: Array) -> void:
 				var s := _ship(int(e.s))
 				var col := Color.WHITE
 				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
-				_burst(Vector2(e.x, e.y), col, 6, 220.0, 0.35, 2.5)
+				var atk := _ship(int(e.get("a", -1)))
+				if not atk.is_empty(): col = Art.palette(atk.idx, atk.hue).glow
+				_hit_fx(Vector2(e.x, e.y), col, str(cos_by_ship.get(int(e.get("a", -1)), {}).get("hit", "sparks")))
 				if not me.is_empty() and int(e.s) == me.id:
 					shake = minf(shake + 0.25, 1.0)
 					flash = 0.25; flash_col = Color(1, 0.2, 0.2)
@@ -132,9 +144,8 @@ func handle_events(evs: Array) -> void:
 				var col := Color(1, 0.6, 0.2)
 				if not s.is_empty(): col = Art.palette(s.idx, s.hue).glow
 				var big: bool = e.big
-				_burst(Vector2(e.x, e.y), col, 60 if big else 18, 420.0 if big else 260.0, 1.2 if big else 0.6, 4.0 if big else 3.0)
-				_burst(Vector2(e.x, e.y), Color.WHITE, 20 if big else 6, 600.0, 0.5, 2.0)
-				rings.append([Vector2(e.x, e.y), 10.0, 520.0 if big else 260.0, 0.6, 0.6, col, 5.0])
+				var style := str(cos_by_ship.get(int(e.s), {}).get("death", "classic")) if big else "classic"
+				_death_fx(Vector2(e.x, e.y), col, big, style)
 				shake = minf(shake + (0.8 if big else 0.2), 1.0)
 				sound.emit("explode_big" if big else "explode", 1.0, 1.0 if big else 0.6)
 				if big: vibrate.emit(120)
@@ -176,6 +187,51 @@ func handle_events(evs: Array) -> void:
 func _ship(id: int) -> Dictionary:
 	if cur.is_empty(): return {}
 	return cur.ships.get(id, {})
+
+## cosmetic hit effects (chosen by the shooter)
+func _hit_fx(at: Vector2, col: Color, style: String) -> void:
+	match style:
+		"rings": rings.append([at, 4.0, 160.0, 0.3, 0.3, col, 3.0])
+		"stars":
+			for k in 5:
+				var v := Vector2.from_angle(k * TAU / 5.0 + randf()) * 180.0
+				particles.append([at, v, 0.4, 0.4, Color.WHITE.lerp(col, 0.4), 3.5])
+		"pixels":
+			for k in 8:
+				particles.append([at, Vector2(randf_range(-160, 160), randf_range(-160, 160)), 0.35, 0.35, col, 2.0])
+		_: _burst(at, col, 6, 220.0, 0.35, 2.5)
+
+## cosmetic destruction effects (chosen by the destroyed ship)
+func _death_fx(at: Vector2, col: Color, big: bool, style: String) -> void:
+	match style:
+		"shatter":
+			for k in 22:
+				var v := Vector2.from_angle(randf() * TAU) * randf_range(120, 420)
+				particles.append([at, v, 1.1, 1.1, col.lerp(Color.WHITE, randf() * 0.5), randf_range(3.0, 6.0)])
+			rings.append([at, 10.0, 300.0, 0.4, 0.4, Color.WHITE, 3.0])
+		"supernova":
+			_burst(at, Color.WHITE, 30, 650.0, 0.8, 3.0)
+			_burst(at, col, 50, 380.0, 1.4, 4.5)
+			for k in 3: rings.append([at, 10.0 + k * 30.0, 600.0 - k * 120.0, 0.9, 0.9, col if k != 1 else Color.WHITE, 7.0])
+			flash = 0.3; flash_col = col
+		_:
+			_burst(at, col, 60 if big else 18, 420.0 if big else 260.0, 1.2 if big else 0.6, 4.0 if big else 3.0)
+			_burst(at, Color.WHITE, 20 if big else 6, 600.0, 0.5, 2.0)
+			rings.append([at, 10.0, 520.0 if big else 260.0, 0.6, 0.6, col, 5.0])
+
+## cosmetic spawn effects at the start of every round
+func _spawn_fx(s: Dictionary) -> void:
+	var at: Vector2 = s.pos
+	var col = Art.palette(int(s.idx), float(s.hue)).glow
+	match str(cos_by_ship.get(int(s.id), {}).get("spawn", "warp")):
+		"ring": for k in 2: rings.append([at, 70.0 - k * 30.0, -90.0, 0.7, 0.7, col, 4.0])
+		"flash":
+			_burst(at, Color.WHITE, 16, 300.0, 0.5, 3.0)
+			rings.append([at, 6.0, 400.0, 0.35, 0.35, Color.WHITE, 6.0])
+		_:
+			for k in 14:
+				var v := Vector2.from_angle(k * TAU / 14.0) * 260.0
+				particles.append([at + v * 0.35, -v, 0.35, 0.35, col, 3.0])
 
 func _burst(at: Vector2, col: Color, n: int, spd: float, life: float, size: float) -> void:
 	for i in n:
@@ -479,9 +535,35 @@ func _draw_ships(alpha: float) -> void:
 		if s.decoy >= 0: a *= 0.92
 		var sc := 1.0
 		if cur.get("cm", "") == "giant" and s.team < 2: sc = 1.6
-		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a)
+		var cos: Dictionary = cos_by_ship.get(id, {})
+		_trail(id, pos, str(cos.get("trail", "none")), Art.palette(s.idx, s.hue).glow, a)
+		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a, 1.0, cos)
 		if s.mhp < 5000.0 and a > 0.3:
 			_health_bar(id, s, pos)
+
+## cosmetic movement trail (drawn under the ship; low graphics keeps it short)
+func _trail(id: int, pos: Vector2, style: String, col: Color, a: float) -> void:
+	if style == "none" or a < 0.3: return
+	var tr: PackedVector2Array = trails.get(id, PackedVector2Array())
+	if tr.is_empty() or tr[tr.size() - 1].distance_to(pos) > 6.0:
+		tr.append(pos)
+		if tr.size() > (8 if low else 16): tr.remove_at(0)
+		trails[id] = tr
+	var n := tr.size()
+	if n < 2: return
+	match style:
+		"line":
+			for i in range(1, n):
+				draw_line(tr[i - 1], tr[i], Color(col, 0.5 * float(i) / n * a), 1.0 + 3.0 * float(i) / n)
+		"ribbon":
+			for i in range(1, n):
+				draw_line(tr[i - 1], tr[i], Color(col.lerp(Color.WHITE, 0.3), 0.35 * float(i) / n * a), 2.0 + 9.0 * float(i) / n)
+		"dots":
+			for i in n: draw_circle(tr[i], 1.5 + 2.5 * float(i) / n, Color(col, 0.6 * float(i) / n * a))
+		"sparks":
+			for i in n:
+				var j := Vector2(sin(now * 30.0 + i * 1.7), cos(now * 27.0 + i)) * 4.0
+				draw_circle(tr[i] + j, 1.2 + 1.5 * float(i) / n, Color(Color.WHITE.lerp(col, 0.5), 0.7 * float(i) / n * a))
 
 ## compact bar above every ship: green -> yellow -> red, with a white "ghost" that drains after a hit
 func _health_bar(id: int, s: Dictionary, pos: Vector2) -> void:

@@ -10,6 +10,8 @@ var acc := 0.0
 var ult_t := 2.0
 var holding := 0.0
 var sound := true
+var cosm := {}           # cosmetics to show (customisation screen)
+var wide_moves := false  # fly around more so the trail is visible
 
 func _ready() -> void:
 	clip_contents = true
@@ -42,7 +44,11 @@ func _fit() -> void:
 func _process(dt: float) -> void:
 	if sim == null or not is_visible_in_tree(): return
 	acc += minf(dt, 0.1)
+	view.cos_by_ship = {1: cosm} if not cosm.is_empty() else {}
 	var inp := {"mx": sin(sim.time * 0.8) * 0.5, "my": 0.0, "fire": true, "ult": false}
+	if wide_moves:
+		inp.mx = sin(sim.time * 1.1)
+		inp.my = cos(sim.time * 0.9) * 0.8
 	ult_t -= dt
 	if ult_t <= 0.0:
 		holding += dt

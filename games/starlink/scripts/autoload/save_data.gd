@@ -11,7 +11,7 @@ static func defaults() -> Dictionary:
 		"control": "tilt", "tilt_sens": 1.0, "tilt_dead": 0.05, "tilt_n": [], "tilt_map": [], "tilt_calibrated": false, "tilt_auto": true,
 		"invert_x": false, "invert_y": false, "mute": false, "quality": "high",
 		"rating": 100, "rank_history": [], "match_ids": [],
-		"online_id": "", "online_secret": "", "online_rating": 100, "online_history": [], "online_server": "", "last_code": ""}
+		"online_id": "", "online_secret": "", "online_rating": 100, "online_history": [], "online_server": "", "last_code": "", "cosmetics": {}}
 
 static func read(path: String) -> Dictionary:
 	var d := defaults()

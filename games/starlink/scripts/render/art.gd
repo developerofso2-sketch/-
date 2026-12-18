@@ -41,7 +41,7 @@ static func _prepare(def: Dictionary) -> Array:
 	return out
 
 ## Draws a ship at pos facing `ang` (radians, world). flags = ShipState.flags() bitmask.
-static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: float, sc: float, t: float, flags := 0, charge := 0.0, alpha := 1.0, thrust := 1.0) -> void:
+static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: float, sc: float, t: float, flags := 0, charge := 0.0, alpha := 1.0, thrust := 1.0, cos := {}) -> void:
 	var def := def_for(idx)
 	var pal := palette(idx, hue)
 	var r: float = def.stats.radius
@@ -56,7 +56,7 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 	for e in def.engines:
 		var p := Vector2(e[0], e[1])
 		var len := (10.0 + 7.0 * sin(t * 40.0 + p.x)) * clampf(thrust, 0.4, 1.6)
-		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, 0), p + Vector2(3.5, 0), p + Vector2(0, len)]), Color(glow, 0.55 * alpha))
+		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-3.5, 0), p + Vector2(3.5, 0), p + Vector2(0, len)]), Color(Cosmetics.engine_color(cos, glow), 0.65 * alpha))
 		ci.draw_colored_polygon(PackedVector2Array([p + Vector2(-1.6, 0), p + Vector2(1.6, 0), p + Vector2(0, len * 0.6)]), Color(1, 1, 1, 0.8 * alpha))
 	# body parts
 	var hit := (flags & 256) != 0
@@ -70,6 +70,8 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 			if e.ok: ci.draw_colored_polygon(e.pts, c)
 			# bold flat shapes with a clean light outline (readable against any background)
 			ci.draw_polyline(e.outline, Color(1, 1, 1, 0.92 * alpha), 2.2 if e.c == "body" else 1.4)
+	# cosmetic hull decal (visual only)
+	_decal(ci, str(cos.get("decal", "none")), r, Color(pal.accent, 0.85 * alpha), t)
 	# fortify shell
 	if flags & 8:
 		var hex := PackedVector2Array()
@@ -97,3 +99,18 @@ static func draw_ship(ci: CanvasItem, idx: int, hue: float, pos: Vector2, ang: f
 ## a small ship emblem for buttons (class glyph)
 static func class_color(cls: int) -> Color:
 	return [Color("#46e0ff"), Color("#ffe066"), Color("#ff7a90"), Color("#b3a6ff"), Color("#8ff0a0"), Color("#ffb347")][cls % 6]
+
+static func _decal(ci: CanvasItem, kind: String, r: float, col: Color, t: float) -> void:
+	match kind:
+		"stripes":
+			ci.draw_line(Vector2(-r * 0.18, -r * 0.55), Vector2(-r * 0.18, r * 0.35), col, 2.0)
+			ci.draw_line(Vector2(r * 0.18, -r * 0.55), Vector2(r * 0.18, r * 0.35), col, 2.0)
+		"stars":
+			for p in [Vector2(-r * 0.3, 0.0), Vector2(r * 0.3, 0.0), Vector2(0.0, -r * 0.35)]:
+				ci.draw_line(p - Vector2(3, 0), p + Vector2(3, 0), col, 1.5)
+				ci.draw_line(p - Vector2(0, 3), p + Vector2(0, 3), col, 1.5)
+		"chevron":
+			ci.draw_polyline(PackedVector2Array([Vector2(-r * 0.35, r * 0.1), Vector2(0, -r * 0.2), Vector2(r * 0.35, r * 0.1)]), col, 2.5)
+		"dots":
+			for k in 3:
+				ci.draw_circle(Vector2(0, -r * 0.35 + k * r * 0.25), 2.2, Color(col, col.a * (0.6 + 0.4 * sin(t * 4.0 + k))))

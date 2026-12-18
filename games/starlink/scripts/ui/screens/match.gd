@@ -79,6 +79,8 @@ func _ready() -> void:
 	add_child(view)
 	view.setup(team, role == "client", int(cfg.arena), hh)
 	if team_battle: view.my_id = slot + 1
+	var cl: Array = cfg.get("cos", [])
+	for i in cl.size(): view.cos_by_ship[i + 1] = Cosmetics.sanitize(cl[i])
 	view.sound.connect(_on_sound)
 	view.vibrate.connect(_on_vibrate)
 	_apply_view()
@@ -426,6 +428,13 @@ func _show_results() -> void:
 		Game.save()
 	Sfx.play("victory" if won or survival and int(snap.get("wv", 0)) > 5 else "defeat")
 	overlay = _dim()
+	if won and not survival:
+		var vfx := Widgets.VictoryFX.new()
+		vfx.style = str(Cosmetics.mine().victory)
+		vfx.idx = int(cfg.ships[slot]) if slot < cfg.ships.size() else 0
+		vfx.hue = Game.hue_for(vfx.idx)
+		overlay.add_child(vfx)
+		if vfx.style != "fireworks": Sfx.play("victory_fanfare", 1.0, 0.6)
 	var v := UIK.vbox(16)
 	v.custom_minimum_size = Vector2(560, 0)
 	v.position = Vector2((get_viewport_rect().size.x - 560) / 2.0, get_viewport_rect().size.y * 0.22)
