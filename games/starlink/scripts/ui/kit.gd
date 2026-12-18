@@ -119,6 +119,20 @@ static func title(text: String, size := 64, col := Color.WHITE) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	return l
 
+## Touch scrolling: a ScrollContainer only gets the finger if nothing under it swallows the touch.
+## Every control inside a scroll area lets touches pass up (buttons still work: a press is cancelled
+## automatically when the list starts scrolling). Sliders and text fields keep their own touches.
+static func fix_scroll(root: Node) -> void:
+	for sc in root.find_children("*", "ScrollContainer", true, false):
+		_pass_through(sc)
+
+static func _pass_through(n: Node) -> void:
+	for c in n.get_children():
+		if c is Control and not (c is Slider or c is LineEdit or c is TextEdit or c is ScrollBar):
+			if (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+				(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		_pass_through(c)
+
 static func vbox(sep := 14) -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", sep)

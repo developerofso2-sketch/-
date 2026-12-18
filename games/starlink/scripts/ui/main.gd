@@ -77,6 +77,7 @@ func go(name: String, data := {}, remember := true) -> void:
 	scr.set_meta("data", data)
 	if scr.has_method("setup"): scr.setup(self, data)
 	holder.add_child(scr)
+	UIK.fix_scroll(scr)
 	current = scr
 	bg.visible = name != "match"
 	Diag.event("ui", "screen " + name)

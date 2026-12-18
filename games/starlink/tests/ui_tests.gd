@@ -11,9 +11,22 @@ func check(cond: bool, msg: String) -> void:
 		failed += 1
 		print("  FAIL [%s] %s" % [current, msg])
 
+var main: Node
+
 func run(_main: Node) -> void:
+	main = _main
 	var keep: Dictionary = Game.settings.duplicate(true)
 	for t in ["test_tilt_controls", "test_tap_and_hold", "test_sensor_detection", "test_sensor_filter"]:
+		current = t
+		var b0 := failed
+		call(t)
+		print(("ok   " if failed == b0 else "FAIL ") + t)
+	for t in ["test_touch_scroll"]:
+		current = t
+		var b1 := failed
+		await call(t)
+		print(("ok   " if failed == b1 else "FAIL ") + t)
+	for t in []:
 		current = t
 		var before := failed
 		call(t)
@@ -116,3 +129,60 @@ func test_sensor_filter() -> void:
 	var avg := Tilt.average(0.4)
 	check(avg.distance_to(Tilt.gravity_dir()) < 0.1, "calibration average follows the held pose")
 	Tilt.reset_monitor()
+
+## swipe a finger up across a screen and check that its ScrollContainer actually scrolls (and nothing got tapped)
+func _swipe(from: Vector2, to: Vector2) -> void:
+	var vp := get_viewport()
+	var down := InputEventScreenTouch.new(); down.index = 0; down.pressed = true; down.position = from
+	vp.push_input(down)
+	await get_tree().process_frame
+	var steps := 12
+	for i in steps:
+		var d := InputEventScreenDrag.new(); d.index = 0
+		d.position = from.lerp(to, float(i + 1) / steps)
+		d.relative = (to - from) / steps
+		d.velocity = (to - from) * 4.0
+		vp.push_input(d)
+		await get_tree().process_frame
+	var up := InputEventScreenTouch.new(); up.index = 0; up.pressed = false; up.position = to
+	vp.push_input(up)
+	for i in 3: await get_tree().process_frame
+
+func test_touch_scroll() -> void:
+	var keep_ship: int = Game.settings.ship
+	for scr in ["shipselect", "rank", "settings", "achievements"]:
+		main.go(scr)
+		for i in 4: await get_tree().process_frame
+		var scs: Array = main.current.find_children("*", "ScrollContainer", true, false)
+		var sc: ScrollContainer = null
+		for c in scs:
+			if c.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED and (sc == null or c.size.y > sc.size.y): sc = c
+		check(sc != null, scr + ": has a vertical scroll area")
+		if sc == null: continue
+		sc.scroll_vertical = 0
+		await get_tree().process_frame
+		var r := sc.get_global_rect()
+		var x := r.position.x + r.size.x * 0.3
+		await _swipe(Vector2(x, r.end.y - 40), Vector2(x, r.position.y + 60))
+		for i in 30: await get_tree().process_frame
+		check(sc.scroll_vertical > 100, "%s: a finger swipe scrolls the list (scroll=%d)" % [scr, sc.scroll_vertical])
+		if scr == "shipselect":
+			check(int(main.current.sel) == keep_ship, "shipselect: swiping does not select a ship")
+			# a plain tap on a visible card still selects it (touch + emulated mouse, like a phone)
+			var target_card: Control = null
+			for c in main.current.cards:
+				if c.idx != keep_ship and sc.get_global_rect().encloses(c.get_global_rect()):
+					target_card = c; break
+			if target_card:
+				var pos := target_card.get_global_rect().get_center()
+				var vp := get_viewport()
+				var td := InputEventScreenTouch.new(); td.index = 0; td.pressed = true; td.position = pos
+				var md := InputEventMouseButton.new(); md.button_index = MOUSE_BUTTON_LEFT; md.pressed = true; md.position = pos; md.global_position = pos
+				vp.push_input(td); vp.push_input(md)
+				await get_tree().process_frame
+				var tu := InputEventScreenTouch.new(); tu.index = 0; tu.pressed = false; tu.position = pos
+				var mu := InputEventMouseButton.new(); mu.button_index = MOUSE_BUTTON_LEFT; mu.pressed = false; mu.position = pos; mu.global_position = pos
+				vp.push_input(tu); vp.push_input(mu)
+				for i in 3: await get_tree().process_frame
+				check(int(main.current.sel) == target_card.idx, "shipselect: a tap on a card selects that ship (%d vs %d)" % [main.current.sel, target_card.idx])
+	main.go("menu")
