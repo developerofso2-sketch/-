@@ -3,6 +3,16 @@ class_name Loc
 ## Language: settings.lang = "ru" / "en" / "" (auto from the phone's locale).
 
 const RU := {
+	"Open space. Nothing between you and them.": "Открытый космос. Между вами — ничего.",
+	"Drifting pink gas clouds. Pretty, and distracting.": "Розовые газовые облака. Красиво — и отвлекает.",
+	"Four rocks block shots. Use them as cover.": "Четыре скалы гасят выстрелы. Прячься за ними.",
+	"A planet below the battle bends every shot toward the centre.": "Планета под полем боя притягивает выстрелы к центру.",
+	"Hull panels shield part of each half.": "Броневые панели прикрывают часть каждой половины.",
+	"Almost no light. Read the glow of the shots.": "Почти нет света. Следи за свечением выстрелов.",
+	"Reached wave %d  ·  %d drones destroyed": "Волна %d  ·  сбито дронов: %d",
+	"Best wave: %d": "Лучшая волна: %d",
+	"Damage dealt %d  ·  Ultimates %d": "Урон %d  ·  Ульты %d",
+	"DOWN": "СБИТ", "ALLY": "СОЮЗНИК",
 	"PLAY": "ИГРАТЬ", "START GAME": "ИГРАТЬ", "LOCAL MULTIPLAYER": "ИГРА НА 2 ТЕЛЕФОНАХ", "2 PHONES": "2 ТЕЛЕФОНА",
 	"TRAINING": "ТРЕНИРОВКА", "HANGAR": "АНГАР", "SHIP COLLECTION": "КОЛЛЕКЦИЯ", "ACHIEVEMENTS": "ДОСТИЖЕНИЯ",
 	"SETTINGS": "НАСТРОЙКИ", "CREDITS": "АВТОРЫ", "BACK": "НАЗАД", "REMATCH": "РЕВАНШ", "LAUNCH": "В БОЙ",

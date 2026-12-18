@@ -169,7 +169,7 @@ static func play(m: Node) -> Control:
 		for i in diff_btns.size(): diff_btns[i].button_pressed = i == state.ai
 		var a: Dictionary = ArenaDB.get_arena(state.arena)
 		aname.text = a.name
-		adesc.text = a.desc
+		adesc.text = Loc.t(a.desc)
 		sl.text = Loc.t("SHIP") + ":  " + ShipDB.get_ship(Game.settings.ship).name
 	state.refresh.call()
 	return root

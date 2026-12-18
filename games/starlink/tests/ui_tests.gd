@@ -21,7 +21,7 @@ func run(_main: Node) -> void:
 		var b0 := failed
 		call(t)
 		print(("ok   " if failed == b0 else "FAIL ") + t)
-	for t in ["test_touch_scroll"]:
+	for t in ["test_touch_scroll", "test_text_fit"]:
 		current = t
 		var b1 := failed
 		await call(t)
@@ -186,3 +186,56 @@ func test_touch_scroll() -> void:
 				for i in 3: await get_tree().process_frame
 				check(int(main.current.sel) == target_card.idx, "shipselect: a tap on a card selects that ship (%d vs %d)" % [main.current.sel, target_card.idx])
 	main.go("menu")
+
+
+## Every visible text on every menu screen stays inside the screen, in English and Russian,
+## and a one-line label is never wider than its box. Long pilot names and toasts wrap.
+func test_text_fit() -> void:
+	var keep_lang: String = Game.settings.get("lang", "")
+	var vp := get_viewport().get_visible_rect().size
+	for lang in ["en", "ru"]:
+		Game.settings.lang = lang
+		Game.settings.name = "Aleksandr Konstantinopolsky the Third"
+		for scr in ["menu", "play", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits"]:
+			main.go(scr)
+			for i in 6: await get_tree().process_frame
+			var bad := 0
+			for c in main.current.find_children("*", "Control", true, false):
+				if not (c is Label or c is Button) or not c.is_visible_in_tree(): continue
+				if _in_hscroll(c): continue
+				var r: Rect2 = c.get_global_rect()
+				if r.size.x <= 1.0: continue
+				var clip := _clip_rect(c)
+				if clip.size.x > 0.0 and not clip.intersects(r): continue      # scrolled out of view
+				if r.position.x < -2.0 or r.end.x > vp.x + 2.0:
+					bad += 1
+					print("    %s/%s: %s '%s' x=%d..%d" % [lang, scr, c.get_class(), str(c.get("text")).left(30), r.position.x, r.end.x])
+				elif c is Label and c.autowrap_mode == TextServer.AUTOWRAP_OFF and c.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and c.text != "":
+					var f: Font = c.get_theme_font("font")
+					var w: float = f.get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+					if w > r.size.x + 4.0:
+						bad += 1
+						print("    %s/%s: label '%s' text %d > box %d" % [lang, scr, c.text.left(30), w, r.size.x])
+			check(bad == 0, "%s/%s: %d texts outside the screen or their box" % [lang, scr, bad])
+		# a long toast wraps inside the screen
+		main.toast("Aleksandr Konstantinopolsky the Third joined the room and is choosing a ship right now")
+		for i in 4: await get_tree().process_frame
+		for p in main.toast_box.get_children():
+			var r: Rect2 = p.get_global_rect()
+			check(r.position.x >= -2.0 and r.end.x <= vp.x + 2.0, "%s: long toast stays on screen (%d..%d)" % [lang, r.position.x, r.end.x])
+	Game.settings.lang = keep_lang
+	main.go("menu")
+
+func _in_hscroll(c: Node) -> bool:
+	var p := c.get_parent()
+	while p != null:
+		if p is ScrollContainer and p.horizontal_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED: return true
+		p = p.get_parent()
+	return false
+
+func _clip_rect(c: Node) -> Rect2:
+	var p := c.get_parent()
+	while p != null:
+		if p is ScrollContainer: return p.get_global_rect()
+		p = p.get_parent()
+	return Rect2()

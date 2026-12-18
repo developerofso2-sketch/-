@@ -96,6 +96,7 @@ func push(snap: Dictionary) -> void:
 		hh = float(d.hh); arena = int(d.ar)
 		_make_background()
 
+var team_rings := false         # team battle: a coloured ring under every ship (ally / enemy)
 var my_id := -1                  # team battle: the own ship is found by id (two ships per team)
 
 func my_ship() -> Dictionary:
@@ -537,6 +538,11 @@ func _draw_ships(alpha: float) -> void:
 		if cur.get("cm", "") == "giant" and s.team < 2: sc = 1.6
 		var cos: Dictionary = cos_by_ship.get(id, {})
 		_trail(id, pos, str(cos.get("trail", "none")), Art.palette(s.idx, s.hue).glow, a)
+		if team_rings and s.team < 2 and s.decoy < 0 and a > 0.3:
+			var rr: float = Art.def_for(s.idx).stats.radius + 12.0
+			var tc: Color = UIK.GOLD if id == my_id else (UIK.CYAN if s.team == viewer_team else Color(1.0, 0.3, 0.38))
+			draw_circle(pos, rr, Color(tc, 0.1 * a))
+			draw_arc(pos, rr, 0, TAU, 32, Color(tc, 0.75 * a), 2.5)
 		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a, 1.0, cos)
 		if s.mhp < 5000.0 and a > 0.3:
 			_health_bar(id, s, pos)

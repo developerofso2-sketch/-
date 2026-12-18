@@ -105,7 +105,8 @@ static func label(text: String, size := 26, col := Color(0.95, 0.92, 1.0), align
 		theme()
 		l.add_theme_font_override("font", title_font)
 	l.horizontal_alignment = align
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if (text.length() > 22 or text == "") else TextServer.AUTOWRAP_OFF
+	# wrap by the length of the text the player actually sees (Russian is often longer than the key)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if (l.text.length() > 22 or text == "") else TextServer.AUTOWRAP_OFF
 	return l
 
 static func title(text: String, size := 64, col := Color.WHITE) -> Label:
@@ -117,7 +118,20 @@ static func title(text: String, size := 64, col := Color.WHITE) -> Label:
 	l.add_theme_constant_override("shadow_offset_y", 5)
 	l.add_theme_constant_override("shadow_outline_size", 6)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	# a title never pushes the layout wider than the screen: it gets smaller to fit its slot
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.custom_minimum_size.x = 0
+	l.resized.connect(fit_label.bind(l, size))
 	return l
+
+## shrink a one-line label's font (down to 60 %) until its text fits the width it was given
+static func fit_label(l: Label, base: int) -> void:
+	if not is_instance_valid(l) or l.size.x < 8.0: return
+	var f: Font = l.get_theme_font("font")
+	var fs := base
+	var mn := maxi(14, int(base * 0.6))
+	while fs > mn and f.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > l.size.x: fs -= 2
+	if l.get_theme_font_size("font_size") != fs: l.add_theme_font_size_override("font_size", fs)
 
 ## Touch scrolling: a ScrollContainer only gets the finger if nothing under it swallows the touch.
 ## Every control inside a scroll area lets touches pass up (buttons still work: a press is cancelled
@@ -272,10 +286,23 @@ class ArcadeButton extends Button:
 		var f: Font = UIK.heavy_font if UIK.heavy_font else get_theme_font("font")
 		var fs := font_size
 		var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		while tw > size.x - (130 if icon_play else 30) and fs > 16:
+		var room := size.x - (130 if icon_play else 30)
+		while tw > room and fs > 16:
 			fs -= 2
 			tw = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var cy := body.position.y + body.size.y / 2.0 + fs * 0.36
+		# still too long: two lines, split at the space nearest the middle
+		var lines: Array = [text]
+		if tw > room and text.contains(" "):
+			var best := -1
+			for i in text.length():
+				if text[i] == " " and (best < 0 or absi(i - text.length() / 2) < absi(best - text.length() / 2)): best = i
+			lines = [text.substr(0, best), text.substr(best + 1)]
+			fs = font_size
+			while fs > 12 and maxf(f.get_string_size(lines[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(lines[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) > room: fs -= 1
+			fs = mini(fs, int(body.size.y * 0.4))
+			tw = maxf(f.get_string_size(lines[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x, f.get_string_size(lines[1], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+			cy = body.position.y + body.size.y / 2.0 - fs * 0.18
 		var tx := (size.x - tw) / 2.0
 		if icon_play:
 			tx = 34.0
@@ -287,8 +314,12 @@ class ArcadeButton extends Button:
 			draw_colored_polygon(PackedVector2Array([tri[0] + Vector2(0, 3), tri[1] + Vector2(0, 3), tri[2] + Vector2(0, 3)]), Color(0, 0, 0, 0.25))
 			draw_colored_polygon(tri, Color.WHITE)
 		var tc := Color(1, 1, 1, 0.45) if disabled or (toggle_mode and not on) else Color.WHITE
-		draw_string(f, Vector2(tx, cy + 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.28))
-		draw_string(f, Vector2(tx, cy), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tc)
+		for li in lines.size():
+			var ln: String = lines[li]
+			var lx := tx if icon_play else (size.x - f.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) / 2.0
+			var ly := cy + li * fs * 1.05
+			draw_string(f, Vector2(lx, ly + 3), ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.28))
+			draw_string(f, Vector2(lx, ly), ln, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tc)
 
 	static func _round(r: Rect2, rad: float) -> PackedVector2Array:
 		var pts := PackedVector2Array()

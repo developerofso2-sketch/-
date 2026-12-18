@@ -78,7 +78,9 @@ func _ready() -> void:
 	view = WorldView.new()
 	add_child(view)
 	view.setup(team, role == "client", int(cfg.arena), hh)
-	if team_battle: view.my_id = slot + 1
+	if team_battle:
+		view.my_id = slot + 1
+		view.team_rings = true
 	var cl: Array = cfg.get("cos", [])
 	for i in cl.size(): view.cos_by_ship[i + 1] = Cosmetics.sanitize(cl[i])
 	view.sound.connect(_on_sound)
@@ -441,8 +443,8 @@ func _show_results() -> void:
 	overlay.add_child(v)
 	v.add_child(UIK.title(title, 96, UIK.CYAN if won else (UIK.GOLD if survival else UIK.PINK)))
 	if survival:
-		v.add_child(UIK.label("Reached wave %d  ·  %d drones destroyed" % [int(snap.wv), int(snap.k)], 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
-		v.add_child(UIK.label("Best wave: %d" % int(Game.settings.best_wave), 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
+		v.add_child(UIK.label(Loc.t("Reached wave %d  ·  %d drones destroyed") % [int(snap.wv), int(snap.k)], 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
+		v.add_child(UIK.label(Loc.t("Best wave: %d") % int(Game.settings.best_wave), 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
 	else:
 		var sc: Array = snap.get("sc", [0, 0])
 		var me_n: String = cfg.get("names", ["YOU", "CPU"])[team]
@@ -459,7 +461,7 @@ func _show_results() -> void:
 	if sim != null:
 		var p := sim.player(team)
 		if p != null:
-			v.add_child(UIK.label("Damage dealt %d  ·  Ultimates %d" % [int(p.damage_dealt), p.ults_used], 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+			v.add_child(UIK.label(Loc.t("Damage dealt %d  ·  Ultimates %d") % [int(p.damage_dealt), p.ults_used], 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	if role != "local" and not survival:
 		rank_panel = Widgets.RankPanel.new()
 		v.add_child(rank_panel)
@@ -690,7 +692,8 @@ class HudDraw extends Control:
 		if view.cur.is_empty(): return
 		var me := view.my_ship()
 		var top: float = mt.TOP_BAR if mt.role == "local" else 0.0
-		var area := Rect2(0, top, vp.x, vp.y - top - mt.strip)
+		top += 70.0        # keep clear of the enemy cards
+		var area := Rect2(0, top, vp.x, vp.y - top - mt.strip - 70.0)
 		var inner := area.grow(-46.0)
 		var xf: Transform2D = view.transform
 		var shown := 0
@@ -747,6 +750,125 @@ class HudDraw extends Control:
 			if not seen.has(id): arrow_alpha.erase(id)
 	var ready_flash := 0.0
 	var fill_shown := 0.0
+	var hp_shown := {}         # ship id -> [shown fraction, draining ghost]
+	var card_box: StyleBoxFlat
+
+	## name of a ship's pilot (2v2: by slot, duel: by team)
+	func _name_of(mt, e: Dictionary) -> String:
+		var nm: Array = mt.cfg.get("names", [])
+		var i: int = int(e.id) - 1 if mt.team_battle else int(e.team)
+		if i >= 0 and i < nm.size() and str(nm[i]) != "": return str(nm[i])
+		return Art.def_for(int(e.idx)).name
+
+	## draw `s` so it fits in `max_w`: shrink to `min_sz`, then cut with an ellipsis (never stretched)
+	func _fit(p: Vector2, s: String, max_w: float, sz: int, min_sz: int, col: Color) -> void:
+		var f: Font = UIK.heavy_font
+		var cur := sz
+		while cur > min_sz and f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, cur).x > max_w: cur -= 1
+		var out := s
+		while out.length() > 1 and f.get_string_size(out, HORIZONTAL_ALIGNMENT_LEFT, -1, cur).x > max_w:
+			out = out.substr(0, out.length() - 2) + "…"
+		draw_string(f, p + Vector2(0, 2), out, HORIZONTAL_ALIGNMENT_LEFT, -1, cur, Color(0, 0, 0, 0.4))
+		draw_string(f, p, out, HORIZONTAL_ALIGNMENT_LEFT, -1, cur, col)
+
+	## one pilot card: ship icon, name, HP bar with a draining ghost, ultimate state
+	func _card(mt, r: Rect2, e: Dictionary, accent: Color, label: String, facing: float, fade: float) -> void:
+		if card_box == null:
+			card_box = StyleBoxFlat.new()
+			card_box.set_corner_radius_all(14)
+			card_box.border_width_left = 4
+		var alive: bool = e.alive
+		card_box.bg_color = Color(0.05, 0.02, 0.12, 0.72 * fade)
+		card_box.border_color = Color(accent, 0.95 * fade)
+		draw_style_box(card_box, r)
+		var h := r.size.y
+		var ic := r.position + Vector2(10 + h * 0.42, h / 2.0)
+		draw_circle(ic, h * 0.4, Color(accent, 0.14 * fade))
+		Art.draw_ship(self, int(e.idx), float(e.hue), ic, facing, 0.42, t, 0, 0.0, fade * (1.0 if alive else 0.35))
+		var x0 := r.position.x + 18 + h * 0.84
+		var right := r.end.x - 12
+		# ultimate state on the right: ring that fills, "ULT" when ready, red blink while charging
+		var uf: float = mt.ult_fill(e)
+		var uc := Vector2(right - 15, r.position.y + h / 2.0)
+		var charging: bool = (int(e.fl) & 1) != 0
+		draw_arc(uc, 14, 0, TAU, 24, Color(1, 1, 1, 0.18 * fade), 4.0)
+		if alive:
+			var ucol: Color = Color(1, 0.3, 0.35) if charging and int(t * 8.0) % 2 == 0 else (UIK.CYAN if uf >= 0.999 else Color("#2a6cff"))
+			draw_arc(uc, 14, -PI / 2.0, -PI / 2.0 + TAU * uf, 24, Color(ucol, fade), 4.0)
+			if uf >= 0.999 or charging:
+				draw_circle(uc, 7.0 + sin(t * 6.0), Color(ucol, 0.8 * fade))
+		var text_w := uc.x - 22 - x0
+		var name_col := Color(1, 1, 1, fade)
+		_fit(Vector2(x0, r.position.y + 22), label, text_w, 19, 13, name_col)
+		# the ship model next to the name, only when there is room for it
+		var nw: float = UIK.heavy_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+		var rest: float = text_w - nw - 10.0
+		if rest > 56.0:
+			_fit(Vector2(x0 + nw + 10.0, r.position.y + 21), Art.def_for(int(e.idx)).name.to_upper(), rest, 13, 11, Color(accent, 0.75 * fade))
+		# HP bar
+		var f: float = clampf(float(e.hp) / maxf(1.0, float(e.mhp)), 0.0, 1.0) if alive else 0.0
+		var id := int(e.id)
+		var st: Array = hp_shown.get(id, [f, f])
+		st[0] = lerpf(st[0], f, 0.3)
+		st[1] = maxf(st[0], st[1] - 0.5 * get_process_delta_time()) if st[1] > st[0] else st[0]
+		hp_shown[id] = st
+		var br := Rect2(x0, r.position.y + h - 22, text_w, 11)
+		draw_rect(br, Color(0, 0, 0, 0.55 * fade))
+		draw_rect(Rect2(br.position, Vector2(br.size.x * st[1], br.size.y)), Color(1, 1, 1, 0.7 * fade))
+		var hc := Color(1.0, 0.25, 0.3).lerp(Color(1.0, 0.85, 0.2), clampf(f * 2.0, 0.0, 1.0)) if f < 0.5 else Color(1.0, 0.85, 0.2).lerp(UIK.GREEN, (f - 0.5) * 2.0)
+		draw_rect(Rect2(br.position, Vector2(br.size.x * st[0], br.size.y)), Color(hc, fade))
+		if not alive:
+			_fit(Vector2(br.position.x, br.position.y - 3), Loc.t("DOWN"), text_w, 14, 11, Color(1, 0.4, 0.45, fade))
+
+	## cards fade when a ship flies under them so they never hide the fight
+	func _card_fade(view: WorldView, r: Rect2) -> float:
+		var xf: Transform2D = view.transform
+		for s in view.cur.ships.values():
+			if s.alive and r.grow(30.0).has_point(xf * s.pos): return 0.35
+		return 1.0
+
+	func _cards(mt, view: WorldView, vp: Vector2, strip_top: float) -> void:
+		if view.cur.is_empty(): return
+		var md := String(mt.cfg.get("mode", ""))
+		if md in ["survival", "coop"]: return
+		var me := view.my_ship()
+		var my_id: int = int(me.get("id", -1))
+		var foes: Array = []
+		var allies: Array = []
+		var ids: Array = view.cur.ships.keys()
+		ids.sort()
+		for id in ids:
+			var e: Dictionary = view.cur.ships[id]
+			if int(e.team) > 1 or int(e.decoy) >= 0 or int(e.idx) < 0 or float(e.mhp) >= 5000.0: continue
+			if id == my_id: continue
+			if int(e.team) == mt.team: allies.append(e)
+			else: foes.append(e)
+		var enemy_col := Color(1.0, 0.3, 0.38)
+		var h := 58.0
+		# --- top: enemies
+		if not foes.is_empty():
+			var y0: float = (mt.TOP_BAR + 8.0) if mt.role == "local" else 12.0
+			var w: float = minf(340.0, (vp.x - 24.0 - 10.0 * (foes.size() - 1)) / foes.size())
+			var x: float = (vp.x - (w * foes.size() + 10.0 * (foes.size() - 1))) / 2.0
+			for e in foes:
+				var r := Rect2(x, y0, w, h)
+				_card(mt, r, e, enemy_col, _name_of(mt, e), PI / 2.0, _card_fade(view, r))
+				x += w + 10.0
+		# --- bottom: me (+ ally in 2v2)
+		if me.is_empty(): return
+		var row: Array = [me] + allies
+		var bw: float = minf(330.0, (vp.x - 24.0 - 10.0 * (row.size() - 1)) / row.size())
+		var bx := 12.0
+		var by := strip_top - h - 10.0
+		for i in row.size():
+			var e: Dictionary = row[i]
+			var r := Rect2(bx, by, bw, h)
+			var lbl := _name_of(mt, e)
+			var acc: Color = UIK.GOLD if i == 0 else UIK.CYAN
+			if i > 0: lbl = Loc.t("ALLY") + " · " + lbl
+			_card(mt, r, e, acc, lbl, -PI / 2.0, _card_fade(view, r))
+			bx += bw + 10.0
+
 	func _process(dt: float) -> void:
 		t += dt
 		ready_flash = maxf(0.0, ready_flash - dt * 1.5)
@@ -806,6 +928,7 @@ class HudDraw extends Control:
 			var def := Art.def_for(int(me.idx))
 			_text(Vector2(r.position.x + 4, r.position.y + r.size.y + 26), def.ult.name.to_upper(), 18, Color(UIK.CYAN, 0.8), false)
 		_enemy_arrows(mt, view, vp, get_process_delta_time())
+		_cards(mt, view, vp, strip_top)
 		if snap.is_empty(): return
 		var info := ""
 		match String(snap.md):
@@ -820,7 +943,7 @@ class HudDraw extends Control:
 			if Net.rtt_ms > 0:
 				_text(Vector2(vp.x - 170, strip_top + 38), "%d ms" % int(Net.rtt_ms), 18, Color(1, 1, 1, 0.45), false)
 		if t < 6.0 and mt.controls.mode == "tilt" and not mt.calibrating:
-			_text(Vector2(vp.x / 2.0, strip_top - 24), Loc.t("TAP = SHOOT   ·   HOLD = ULTIMATE   ·   TILT = FLY"), 20, Color(1, 1, 1, clampf(6.0 - t, 0.0, 1.0) * 0.8))
+			_text(Vector2(vp.x / 2.0, strip_top - 88), Loc.t("TAP = SHOOT   ·   HOLD = ULTIMATE   ·   TILT = FLY"), 20, Color(1, 1, 1, clampf(6.0 - t, 0.0, 1.0) * 0.8))
 		if mt.calibrating:
 			var xf: Transform2D = view.transform
 			var top := xf * Vector2(Sim.W / 2.0, mt.hh)
