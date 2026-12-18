@@ -86,8 +86,12 @@ func push(snap: Dictionary) -> void:
 		hh = float(d.hh); arena = int(d.ar)
 		_make_background()
 
+var my_id := -1                  # team battle: the own ship is found by id (two ships per team)
+
 func my_ship() -> Dictionary:
 	if cur.is_empty(): return {}
+	if my_id > 0:
+		return cur.ships.get(my_id, {})
 	for s in cur.ships.values():
 		if s.team == viewer_team and s.decoy < 0 and s.idx >= 0:
 			return s

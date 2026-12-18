@@ -86,9 +86,11 @@ export class Room {
   }
 
   refuse(server, t, code) {
+    // send the reason, let the client close; close ourselves only if it does not (some clients drop a message
+    // that arrives in the same moment as the close frame)
     server.accept();
     this.send(server, { t });
-    server.close(code, t);
+    setTimeout(() => { try { server.close(code, t); } catch (e) { /* closed */ } }, 5000);
   }
 
   async fetch(request) {
@@ -392,7 +394,8 @@ export class Matchmaker {
     };
     for (const old of this.queue.filter((q) => q.id === id)) {   // same player twice: keep the newest
       this.send(old.ws, { t: "replaced" });
-      try { old.ws.close(4010, "replaced"); } catch (err) { /* closed */ }
+      const ow = old.ws;
+      setTimeout(() => { try { ow.close(4010, "replaced"); } catch (err) { /* closed */ } }, 3000);
       this.remove(old);
     }
     this.queue.push(e);
@@ -418,7 +421,8 @@ export class Matchmaker {
       if (e.ws.readyState !== 1) { this.remove(e); continue; }
       if (now - e.t > e.timeout) {
         this.send(e.ws, { t: "timeout" });
-        try { e.ws.close(4008, "timeout"); } catch (err) { /* closed */ }
+        const w = e.ws;
+        setTimeout(() => { try { w.close(4008, "timeout"); } catch (err) { /* closed */ } }, 3000);
         this.remove(e);
       }
     }
@@ -459,7 +463,8 @@ export class Matchmaker {
     const players = order.map((g, i) => ({ id: g.id, name: g.name, rating: g.rating, slot: i, team: mode === "team" ? (i < 2 ? 0 : 1) : i }));
     order.forEach((g, i) => {
       this.send(g.ws, { t: "match", mode, code, match_id: matchId, slot: i, host: i === 0, team: players[i].team, players });
-      try { g.ws.close(1000, "matched"); } catch (err) { /* closed */ }
+      // the client closes after reading "match"; close ourselves later only as a fallback
+      setTimeout(() => { try { g.ws.close(1000, "matched"); } catch (err) { /* closed */ } }, 10000);
     });
   }
 }

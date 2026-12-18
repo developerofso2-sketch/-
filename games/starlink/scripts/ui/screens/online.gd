@@ -18,11 +18,32 @@ func _ready() -> void:
 	var v: VBoxContainer = pg[1]
 	server_l = UIK.label("Checking the server…", 22, UIK.DIM)
 	v.add_child(server_l)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var outer := v
+	v = UIK.vbox(16)
+	UIK.expand(v)
+	sc.add_child(v)
+	outer.add_child(sc)
+	# automatic matchmaking
+	for mdef in [["duel", "RANKED DUEL", "Find a random opponent with a similar rating."], ["team", "TEAM BATTLE 2v2", "Four real players, two teams. Teams are balanced by rating."]]:
+		var card := Widgets.Card.new()
+		card.title = Loc.t(mdef[1])
+		card.subtitle = Loc.t(mdef[2])
+		card.icon = "join"
+		card.cols = [Color("#3ee6ff"), Color("#2a9cf0"), Color("#3c4fd6"), Color("#1c2470")] if mdef[0] == "duel" else [Color("#ffd23f"), Color("#ff8a3d"), Color("#e8305a"), Color("#4d0a2c")]
+		card.custom_minimum_size = Vector2(0, 160)
+		var md: String = mdef[0]
+		card.pressed.connect(func(): Sfx.ui("select"); m.go("queue", {"mode": md}))
+		v.add_child(card)
+	v.add_child(UIK.spacer(6))
+	v.add_child(UIK.label("PLAY WITH A FRIEND", 26, UIK.PINK, 0, true))
 	var host := Widgets.Card.new()
 	host.title = Loc.t("CREATE ROOM")
 	host.subtitle = Loc.t("You get a code. Send it to your friend — they can be anywhere.")
 	host.icon = "host"
-	host.custom_minimum_size = Vector2(0, 170)
+	host.custom_minimum_size = Vector2(0, 150)
 	host.pressed.connect(_create)
 	v.add_child(host)
 	v.add_child(UIK.spacer(8))

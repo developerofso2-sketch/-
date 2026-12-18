@@ -63,10 +63,12 @@ func start(ship0: int, ship1: int) -> void:
 	player_ships = [ship0, ship1]
 	ships.clear(); projs.clear(); zones.clear()
 	var a := ShipState.new().setup(1, ship0, 0, ShipDB.get_ship(ship0))
+	a.slot = 0
 	a.color_shift = colors[0]
 	ships.append(a)
 	if mode in ["duel", "chaos", "training"]:
 		var b := ShipState.new().setup(2, ship1, 1, ShipDB.get_ship(ship1))
+		b.slot = 1
 		b.color_shift = colors[1]
 		ships.append(b)
 		if mode == "training":
@@ -74,6 +76,7 @@ func start(ship0: int, ship1: int) -> void:
 			b.max_hp = 9999; b.hp = 9999
 	elif mode == "coop":
 		var b2 := ShipState.new().setup(2, ship1, 1, ShipDB.get_ship(ship1))
+		b2.slot = 1
 		b2.color_shift = colors[1]
 		ships.append(b2)
 	_place_players()
@@ -84,12 +87,33 @@ func start(ship0: int, ship1: int) -> void:
 	if mode == "training":
 		for s in ships: s.energy = s.max_energy
 
+## TEAM BATTLE 2v2: four real players; slots 0,1 = team 0 (bottom half), slots 2,3 = team 1 (top half)
+func start_team(ship_list: Array, hue_list: Array) -> void:
+	player_ships = ship_list.duplicate()
+	ships.clear(); projs.clear(); zones.clear()
+	for i in 4:
+		var sh := ShipState.new().setup(i + 1, int(ship_list[i]), 0 if i < 2 else 1, ShipDB.get_ship(int(ship_list[i])))
+		sh.slot = i
+		sh.color_shift = float(hue_list[i]) if i < hue_list.size() else 0.0
+		ships.append(sh)
+	_next_id = 10
+	_place_players()
+	state = "countdown"; state_t = 3.0
+	round_time = ROUND_TIME
+	MatchEvents.reset(self)
+
+func players_of(team: int) -> Array:
+	return ships.filter(func(s: ShipState) -> bool: return s.team == team and s.ai != "drone" and s.decoy_of < 0)
+
 func _place_players() -> void:
 	for s in ships:
+		var x := W / 2
+		if mode == "team" and s.slot >= 0:
+			x = W * (0.3 if s.slot % 2 == 0 else 0.7)
 		if s.team == 0:
-			s.pos = Vector2(W / 2, hh * 2 - 150)
+			s.pos = Vector2(x, hh * 2 - 150)
 		elif s.team == 1:
-			s.pos = Vector2(W / 2, 150)
+			s.pos = Vector2(W - x, 150)
 		s.vel = Vector2.ZERO
 		s.bank = 0.0
 		s.status["invuln"] = 1.5
@@ -141,7 +165,7 @@ func step(dt: float, inputs: Dictionary) -> void:
 			_update_projs(dt)
 			return
 	# play
-	if mode in ["duel", "chaos", "coop"]:
+	if mode in ["duel", "chaos", "coop", "team"]:
 		round_time -= dt
 	_update_mode(dt)
 	MatchEvents.update(self, dt)
@@ -218,7 +242,7 @@ func _update_ships(dt: float, inputs: Dictionary, frozen: bool) -> void:
 		elif s.ai != "":
 			inp = AIBrain.input(self, s, dt)
 		else:
-			inp = inputs.get(s.team, {})
+			inp = inputs.get(s.slot if s.slot >= 0 else s.team, {})
 		if frozen:
 			inp = {}
 		_move(s, inp, dt)
@@ -467,6 +491,14 @@ func damage(s: ShipState, amount: float, attacker_id: int, at: Vector2) -> void:
 					pl.energy = minf(pl.max_energy, pl.energy + 12.0)
 
 # ---------------------------------------------------------------- rounds
+func _team_hp(list: Array) -> float:
+	var hp := 0.0
+	var mx := 0.0
+	for x in list:
+		hp += maxf(0.0, x.hp) if x.alive else 0.0
+		mx += x.max_hp
+	return hp / maxf(1.0, mx)
+
 func _check_round() -> void:
 	if mode == "training":
 		var d := player(1)
@@ -480,18 +512,19 @@ func _check_round() -> void:
 			state = "match_over"; winner = 2
 			ev({"e": "match_over", "w": 2})
 		return
-	var a := player(0)
-	var b := player(1)
-	var a_dead := a == null or not a.alive
-	var b_dead := b == null or not b.alive
+	# a side is out when every ship of that team is destroyed (duel: one ship each, team battle: two)
+	var ta := players_of(0)
+	var tb := players_of(1)
+	var a_dead := ta.filter(func(x): return x.alive).is_empty()
+	var b_dead := tb.filter(func(x): return x.alive).is_empty()
 	var timeout := round_time <= 0.0
 	if not (a_dead or b_dead or timeout): return
 	var w := -2
 	if a_dead and not b_dead: w = 1
 	elif b_dead and not a_dead: w = 0
 	elif timeout and not a_dead and not b_dead:
-		var fa := a.hp / a.max_hp
-		var fb := b.hp / b.max_hp
+		var fa := _team_hp(ta)
+		var fb := _team_hp(tb)
 		w = 0 if fa > fb + 0.001 else (1 if fb > fa + 0.001 else -2)
 	if w >= 0: score[w] += 1
 	winner = w

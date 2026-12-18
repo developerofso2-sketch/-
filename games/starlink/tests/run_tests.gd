@@ -20,7 +20,7 @@ func _init() -> void:
 		"test_ult_early_release_weaker", "test_ult_cancel_early", "test_all_ultimates_activate", "test_ult_cooldown",
 		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
 		"test_chaos_modifiers", "test_arenas_obstacles", "test_snapshot_roundtrip", "test_net_messages",
-		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules", "test_bot_levels", "test_match_events",
+		"test_save_load", "test_coordinate_transform", "test_determinism", "test_rank_system", "test_balance_rules", "test_bot_levels", "test_match_events", "test_team_battle",
 	]
 	for t in tests:
 		current = t
@@ -482,3 +482,38 @@ func test_match_events() -> void:
 	t.start(0, 0); t.state = "play"
 	_run(t, 60.0)
 	check(t.ev_phase == "", "no events in training")
+
+func test_team_battle() -> void:
+	var s := Sim.new("team", 0, 620.0, 5)
+	s.start_team([0, 10, 20, 30], [0.0, 0.1, 0.2, 0.3])
+	s.state = "play"
+	for sh in s.ships: sh.status.clear()
+	check(s.ships.size() == 4 and s.players_of(0).size() == 2 and s.players_of(1).size() == 2, "four ships, two per team")
+	var p1: ShipState = s.ships[1]
+	var start1 := p1.pos
+	var start0: Vector2 = s.ships[0].pos
+	_run(s, 0.5, {1: {"mx": 1.0}})
+	check(p1.pos.x > start1.x + 40 and s.ships[0].pos.distance_to(start0) < 1.0, "input for slot 1 moves only that ship")
+	check(s.snapshot().sh.size() == 4, "snapshot carries all four ships")
+	# no friendly fire
+	var ally_before: float = s.ships[1].hp
+	var p := Weapons.make(s, s.ships[0], s.ships[0].def.weapon, Vector2.RIGHT)
+	p.pos = s.ships[1].pos
+	s._hit_ships(p)
+	check(s.ships[1].hp == ally_before, "allies cannot hurt each other")
+	# the round continues while one ship of a team is alive
+	for i in 3: s.damage(s.ships[2], 999.0, 1, Vector2.ZERO)
+	_run(s, 0.1)
+	check(not s.ships[2].alive and s.state == "play", "one enemy down: the fight goes on")
+	for i in 3: s.damage(s.ships[3], 999.0, 1, Vector2.ZERO)
+	_run(s, 0.1)
+	check(s.state == "round_over" and s.score[0] == 1, "both enemies down: team 0 wins the round")
+	_run(s, 3.0)
+	check(s.state == "countdown" and s.ships.filter(func(x): return x.alive).size() == 4, "everyone respawns for round 2")
+	_run(s, 2.5)
+	for i in 3:
+		s.damage(s.ships[2], 999.0, 1, Vector2.ZERO)
+		s.damage(s.ships[3], 999.0, 1, Vector2.ZERO)
+	_run(s, 0.1)
+	check(s.state == "match_over" and s.winner == 0, "best of three in team battle")
+	check(MatchEvents.enabled(s), "dynamic events are on in team battle")

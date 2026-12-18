@@ -19,6 +19,8 @@ signal input_received(inp: Dictionary)
 signal rematch_changed(host_wants: bool, client_wants: bool)
 signal remote_paused(paused: bool)
 signal calib_state(host_ready: bool, client_ready: bool)
+signal input_slot(slot: int, inp: Dictionary)      # team battle: input from the player in `slot`
+signal squad_event(text: String)                   # team battle: someone left / came back
 
 const PORT := NetProto.PORT
 const PROBE_PORT := NetProto.DISCOVERY_PORT        # host listens for probes here
@@ -43,6 +45,10 @@ var rematch := [false, false]
 var screen_info := {}         # remote phone's screen metrics
 var calib := [false, false]
 var test_version := ""        # self-test only: pretend to be another version
+# matchmade games (online PLAY): info from the matchmaker {mode, code, match_id, slot, host, players}
+var mm := {}
+var squad := {}               # host, team battle: peer id -> {slot, name, ship, hue, pid, sw, sh}
+var _mm_wait := 0.0           # seconds left for everyone to join the matchmade room
 
 var _udp_host: PacketPeerUDP  # host: probe listener + beacon sender
 var _udp_client: PacketPeerUDP
@@ -136,13 +142,47 @@ func join_online(code: String, name: String) -> String:
 
 func _open_relay(p_role: String) -> String:
 	var rp := RelayPeer.new()
-	var url := "%s/ws?code=%s&role=%s" % [ServerConfig.ws_base(), room_code, p_role]
-	if rp.start(url, p_role) != OK:
+	var slot := int(mm.get("slot", 1)) if p_role == "guest" and not mm.is_empty() else 1
+	var url := "%s/ws?code=%s&role=%s&slot=%d" % [ServerConfig.ws_base(), room_code, p_role, slot]
+	if rp.start(url, p_role, slot) != OK:
 		return "Cannot start the connection to the online server."
 	rp.control.connect(_on_relay_control)
 	peer = rp
 	multiplayer.multiplayer_peer = rp
 	return ""
+
+## Joins the room the matchmaker created. No lobby: the host starts as soon as everyone is in.
+func join_matchmade(info: Dictionary) -> String:
+	stop()
+	online = true
+	mm = info.duplicate(true)
+	room_code = str(info.code)
+	var me := _me(str(Game.settings.name))
+	if bool(info.host):
+		var err := _open_relay("host")
+		if err != "": return err
+		role = "host"
+		lobby = {"host": me, "client": {}, "mode": "duel", "arena": 0, "state": "waiting", "ranked": true, "code": room_code}
+	else:
+		var err2 := _open_relay("guest")
+		if err2 != "": return err2
+		role = "client"
+		lobby = {"client": me}
+	_mm_wait = 25.0
+	Diag.event("net", "matchmade %s room %s slot %d host=%s" % [info.mode, room_code, int(info.slot), str(info.host)])
+	return ""
+
+func _retry_guest() -> void:
+	if role == "client" and not mm.is_empty() and not in_match and _mm_wait > 0.0:
+		_open_relay("guest")
+
+func team_mode() -> bool:
+	return str(mm.get("mode", "")) == "team"
+
+func _mm_slot_of(pid: String) -> int:
+	for p in mm.get("players", []):
+		if str(p.id) == pid: return int(p.slot)
+	return -1
 
 func _on_relay_control(t: String) -> void:
 	match t:
@@ -157,6 +197,10 @@ func _on_relay_control(t: String) -> void:
 				_open_relay("host")
 				lobby_changed.emit(lobby)
 		"no_room":
+			if not mm.is_empty() and role == "client" and _mm_wait > 0.0:
+				# matchmade: the host may simply not have opened the room yet -> try again shortly
+				get_tree().create_timer(0.7).timeout.connect(_retry_guest)
+				return
 			if not remote_lost:
 				rejected.emit("No room with the code %s. Check the code with your friend." % room_code)
 				stop()
@@ -220,6 +264,9 @@ func stop() -> void:
 	stop_discovery()
 	online = false
 	room_code = ""
+	mm = {}
+	squad = {}
+	_mm_wait = 0.0
 	if _udp_host != null:
 		_udp_host.close(); _udp_host = null
 	if peer != null:
@@ -284,6 +331,12 @@ func _process(dt: float) -> void:
 			_ping_t = 1.0
 			if _client_alive(): _ping.rpc_id(client_id, Time.get_ticks_msec())
 	_process_ranked(dt)
+	if _mm_wait > 0.0 and not in_match:
+		_mm_wait -= dt
+		if _mm_wait <= 0.0:
+			Diag.event("net", "matchmade room %s: not everyone joined" % room_code)
+			rejected.emit("The other player did not connect. No rating change.")
+			stop()
 	if online and role == "host" and peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 		_host_retry -= dt
 		if _host_retry <= 0.0:
@@ -329,6 +382,7 @@ func _probe_subnets() -> void:
 # ---------------------------------------------------------------- connection events
 func _on_peer_connected(id: int) -> void:
 	if role != "host": return
+	if team_mode(): return            # team battle: up to three guests, checked in _c_hello
 	if client_id != 0 and id != client_id and not remote_lost:
 		peer.disconnect_peer(id)   # only one opponent
 		return
@@ -340,6 +394,13 @@ func _set_timeout(id: int) -> void:
 	if p != null: p.set_timeout(32, 3000, 6000)
 
 func _on_peer_disconnected(id: int) -> void:
+	if role == "host" and squad.has(id):
+		var who: Dictionary = squad[id]
+		squad.erase(id)
+		Sfx.play("disconnect")
+		squad_event.emit("%s left the battle — waiting for them to come back" % str(who.name))
+		Diag.event("net", "team: slot %d (%s) disconnected" % [int(who.slot), str(who.name)])
+		return
 	if role == "host" and id == client_id:
 		if in_match:
 			remote_lost = true
@@ -359,6 +420,7 @@ func _on_connected() -> void:
 	var h := NetProto.hello(lobby.client.get("name", "Pilot"), Game.settings.ship, Game.hue_for(Game.settings.ship), Vector2i(vp), Game.canvas_dpi())
 	if test_version != "": h.v = test_version
 	h.pid = Online.player_id()
+	if not mm.is_empty(): h.slot = int(mm.slot)
 	if _host_alive(): _c_hello.rpc_id(1, h)
 	status.emit("Connected. Checking versions…")
 
@@ -405,6 +467,9 @@ func _c_hello(h: Dictionary) -> void:
 		_h_reject.rpc_id(id, why)
 		get_tree().create_timer(0.5).timeout.connect(func(): if peer and multiplayer.get_peers().has(id): peer.disconnect_peer(id))
 		return
+	if team_mode():
+		_team_hello(id, h)
+		return
 	if remote_lost and in_match:
 		client_id = id
 		remote_lost = false
@@ -419,6 +484,10 @@ func _c_hello(h: Dictionary) -> void:
 	Sfx.play("connect")
 	status.emit("%s joined." % h.name)
 	_push_lobby()
+	if not mm.is_empty() and not in_match:
+		# matchmade duel: no lobby, start right away with both players' current ships
+		var vp := get_viewport().get_visible_rect().size
+		start_match(vp, 0.0)
 
 @rpc("authority", "call_remote", "reliable")
 func _h_reject(reason: String) -> void:
@@ -472,7 +541,8 @@ func start_match(my_screen: Vector2, my_dpi: float) -> void:
 	var phys := Calib.physical(my_screen - strip, 0.0 if online else my_dpi, cs - strip, 0.0 if online else float(screen_info.get("dpi", 0.0)))
 	var cfg := {"mode": lobby.mode, "arena": lobby.arena, "ships": [lobby.host.ship, lobby.client.ship], "hues": [lobby.host.hue, lobby.client.hue],
 		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true,
-		"ranked": bool(lobby.get("ranked", true)) and lobby.mode == "duel", "match_id": Rank.new_match_id(),
+		"ranked": bool(lobby.get("ranked", true)) and lobby.mode == "duel", "match_id": str(mm.match_id) if not mm.is_empty() else Rank.new_match_id(),
+		"matchmade": not mm.is_empty(),
 		"online": online, "pids": [str(lobby.host.get("pid", "")), str(lobby.client.get("pid", ""))]}
 	var ccfg := cfg.duplicate()
 	cfg.scale = phys.s_a
@@ -501,14 +571,26 @@ func send_input(inp: Dictionary) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
 func _c_input(p: PackedFloat32Array) -> void:
-	if role != "host" or multiplayer.get_remote_sender_id() != client_id: return
+	if role != "host": return
+	var sender := multiplayer.get_remote_sender_id()
+	if squad.has(sender):
+		var ti := NetProto.unpack_input(p)
+		if not ti.is_empty(): input_slot.emit(int(squad[sender].slot), ti)
+		return
+	if sender != client_id: return
 	var inp := NetProto.unpack_input(p)
 	if not inp.is_empty(): input_received.emit(inp)
 
 func _client_alive() -> bool:
 	return role == "host" and client_id != 0 and not remote_lost and multiplayer.get_peers().has(client_id)
 
+func _squad_ids() -> Array:
+	return squad.keys().filter(func(id): return multiplayer.get_peers().has(id))
+
 func send_snapshot(snap: Dictionary) -> void:
+	if team_mode():
+		for id in _squad_ids(): _h_snap.rpc_id(id, snap)
+		return
 	if _client_alive():
 		_h_snap.rpc_id(client_id, snap)
 
@@ -517,6 +599,9 @@ func _h_snap(snap: Dictionary) -> void:
 	snapshot.emit(snap)
 
 func send_events(evs: Array) -> void:
+	if team_mode() and evs.size() > 0:
+		for id in _squad_ids(): _h_events.rpc_id(id, evs)
+		return
 	if _client_alive() and evs.size() > 0:
 		_h_events.rpc_id(client_id, evs)
 
@@ -570,7 +655,9 @@ func _rematch_state(a: bool, b: bool) -> void:
 func leave_match() -> void:
 	in_match = false
 	_drop_ranked("left the match")
-	if role == "host" and client_id != 0:
+	if role == "host" and team_mode():
+		for id in _squad_ids(): _bye.rpc_id(id)
+	elif role == "host" and client_id != 0:
 		_bye.rpc_id(client_id)
 	elif role == "client" and connected_peer():
 		_bye.rpc_id(1)
@@ -730,3 +817,81 @@ func _apply_online(r: Dictionary, res: String) -> void:
 		Diag.event("net", "online ranked %s not counted: %s" % [r.id, out])
 		rank_unconfirmed.emit({"timeout": "the other phone did not confirm", "disputed": "the phones disagreed",
 			"expired": "too late", "error": "no connection to the server"}.get(str(out.get("status", "")), str(out.get("status", ""))))
+
+# ---------------------------------------------------------------- TEAM BATTLE 2v2 (matchmade, four phones)
+func _team_hello(id: int, h: Dictionary) -> void:
+	var pid := str(h.get("pid", ""))
+	var slot := _mm_slot_of(pid)
+	if slot < 1 or slot != int(h.get("slot", -1)):
+		_h_reject.rpc_id(id, "This seat belongs to another player.")
+		return
+	for other in squad.keys():          # the same player reconnecting with a new peer id
+		if int(squad[other].slot) == slot: squad.erase(other)
+	squad[id] = {"slot": slot, "name": str(h.name), "ship": clampi(int(h.ship), 0, ShipDB.count() - 1), "hue": float(h.get("hue", 0.0)),
+		"pid": pid, "sw": int(h.sw), "sh": int(h.sh)}
+	Sfx.play("connect")
+	if in_match:
+		_h_resume.rpc_id(id)
+		_h_start.rpc_id(id, _team_cfg_for(slot))
+		squad_event.emit("%s is back" % str(h.name))
+		Diag.event("net", "team: slot %d back" % slot)
+		return
+	status.emit("%d / %d players" % [squad.size() + 1, 4])
+	if squad.size() == 3:
+		_start_team()
+
+var _team_cfg := {}
+
+func _team_cfg_for(slot: int) -> Dictionary:
+	var c := _team_cfg.duplicate(true)
+	c.slot = slot
+	c.team = 0 if slot < 2 else 1
+	return c
+
+func _start_team() -> void:
+	var seats := []
+	seats.resize(4)
+	var me := get_viewport().get_visible_rect().size
+	seats[0] = {"name": str(Game.settings.name), "ship": int(Game.settings.ship), "hue": Game.hue_for(int(Game.settings.ship)), "pid": Online.player_id(), "sw": int(me.x), "sh": int(me.y)}
+	for id in squad: seats[int(squad[id].slot)] = squad[id]
+	# shared half height: the shortest usable screen (each phone scales to its own width)
+	var hh := 1400.0
+	for st in seats:
+		var sz := Vector2(float(st.sw), float(st.sh) - CONTROL_H)
+		hh = minf(hh, sz.y * Sim.W / maxf(1.0, sz.x))
+	hh = clampf(hh, 420.0, 1400.0)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	_team_cfg = {"mode": "team", "arena": rng.randi() % ArenaDB.count(), "hh": hh, "seed": rng.randi() % 100000, "net": true, "online": true,
+		"ranked": true, "matchmade": true, "match_id": str(mm.match_id),
+		"ships": seats.map(func(x): return int(x.ship)), "hues": seats.map(func(x): return float(x.hue)),
+		"names": seats.map(func(x): return str(x.name)), "pids": seats.map(func(x): return str(x.pid))}
+	in_match = true
+	ranked = {"id": str(mm.match_id), "stage": "playing", "team_battle": true}
+	for id in squad: _h_start.rpc_id(id, _team_cfg_for(int(squad[id].slot)))
+	Diag.event("net", "team battle %s starts" % str(mm.match_id))
+	match_start.emit(_team_cfg_for(0))
+
+## host: the team battle ended -> every phone reports to the online ladder (applied when 3 of 4 agree)
+func report_team_result(match_id: String, winner: int) -> void:
+	if role != "host" or not team_mode(): return
+	for id in _squad_ids(): _h_team_result.rpc_id(id, match_id, winner)
+	_report_team(match_id, winner, _team_cfg.get("pids", []))
+
+@rpc("authority", "call_remote", "reliable")
+func _h_team_result(match_id: String, winner: int) -> void:
+	_report_team(match_id, winner, ranked_pids)
+
+var ranked_pids: Array = []     # set by the match screen on clients (cfg.pids)
+
+func _report_team(match_id: String, winner: int, pids: Array) -> void:
+	if pids.size() != 4 or match_id in confirmed_ids: return
+	confirmed_ids.append(match_id)
+	var w := "a" if winner == 0 else ("b" if winner == 1 else "draw")
+	var out: Dictionary = await Online.report_team_and_wait(match_id, [pids[0], pids[1]], [pids[2], pids[3]], w)
+	if str(out.get("status", "")) == "applied":
+		var info := {"before": int(out.before), "after": int(out.after), "delta": int(out.delta), "result": str(out.result),
+			"rank_before": Rank.index_for(int(out.before)), "rank_after": Rank.index_for(int(out.after)), "online": true}
+		rank_applied.emit(info)
+	else:
+		rank_unconfirmed.emit({"timeout": "not enough players confirmed", "error": "no connection to the server"}.get(str(out.get("status", "")), str(out.get("status", ""))))

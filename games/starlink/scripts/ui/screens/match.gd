@@ -22,6 +22,9 @@ var acc := 0.0
 var snap_acc := 0
 var pending_events: Array = []
 var remote_input := {}
+var remote_inputs := {}        # team battle: slot -> input
+var slot := 0
+var team_battle := false
 var paused := false
 var remote_paused := false
 var calibrating := false
@@ -46,6 +49,8 @@ func setup(main: Node, data: Dictionary) -> void:
 	m = main
 	cfg = data
 	team = int(cfg.get("team", 0))
+	slot = int(cfg.get("slot", team))
+	team_battle = str(cfg.get("mode", "")) == "team"
 	if cfg.get("net", false):
 		role = Net.role
 	strip = Net.CONTROL_H if role != "local" else (120.0 if Game.settings.get("control", "tilt") == "tilt" else 230.0)
@@ -63,13 +68,17 @@ func _ready() -> void:
 		sim = Sim.new(cfg.mode, int(cfg.arena), hh, int(cfg.seed))
 		sim.colors = [float(cfg.hues[0]), float(cfg.hues[1])]
 		sim.ai_level = int(cfg.get("ai", 1))
-		sim.start(int(cfg.ships[0]), int(cfg.ships[1]))
+		if team_battle:
+			sim.start_team(cfg.ships, cfg.hues)
+		else:
+			sim.start(int(cfg.ships[0]), int(cfg.ships[1]))
 		if role == "local" and cfg.mode in ["duel", "chaos", "coop"]:
 			var p1 := sim.player(1)
 			if p1: p1.ai = "bot"
 	view = WorldView.new()
 	add_child(view)
 	view.setup(team, role == "client", int(cfg.arena), hh)
+	if team_battle: view.my_id = slot + 1
 	view.sound.connect(_on_sound)
 	view.vibrate.connect(_on_vibrate)
 	_apply_view()
@@ -100,6 +109,8 @@ func _ready() -> void:
 	if role != "local":
 		# bound methods (not lambdas): Godot disconnects them automatically when this screen is freed
 		Net.input_received.connect(_on_remote_input)
+		Net.input_slot.connect(_on_input_slot)
+		Net.squad_event.connect(_on_squad_event)
 		Net.snapshot.connect(_on_snapshot)
 		Net.events.connect(_on_net_events)
 		Net.peer_lost.connect(_on_peer_lost)
@@ -110,7 +121,11 @@ func _ready() -> void:
 		Net.lobby_return.connect(_on_lobby_return)
 		Net.rank_applied.connect(_on_rank_applied)
 		Net.rank_unconfirmed.connect(_on_rank_unconfirmed)
-		if cfg.get("online", false):
+		if team_battle:
+			# four phones, nothing to line up: the host simulates at once, guests start with the first snapshot
+			calibrating = role == "client"
+			Net.ranked_pids = cfg.get("pids", [])
+		elif cfg.get("online", false):
 			# players are far apart: nothing to line up; both phones say "ready" at once
 			calibrating = true
 			my_ready = true
@@ -129,6 +144,12 @@ func _on_vibrate(ms: int) -> void:
 
 func _on_remote_input(inp: Dictionary) -> void:
 	remote_input = inp
+
+func _on_input_slot(s_idx: int, inp: Dictionary) -> void:
+	remote_inputs[s_idx] = inp
+
+func _on_squad_event(text: String) -> void:
+	m.toast(text, UIK.GOLD, 3.0)
 
 func _on_net_events(evs: Array) -> void:
 	if not is_instance_valid(view): return
@@ -208,14 +229,16 @@ func _process(dt: float) -> void:
 			Net.send_input(inp)
 		_predict_own(inp, dt)
 		return
-	if calibrating or paused or (role == "host" and (Net.remote_lost or remote_paused)) or ended and result_shown and role == "local":
+	if calibrating or paused or (role == "host" and not team_battle and (Net.remote_lost or remote_paused)) or ended and result_shown and role == "local":
 		return
 	acc += minf(dt, 0.1)
 	var stepped := false
 	while acc >= STEP:
 		acc -= STEP
-		var inputs := {team: inp}
-		if role == "host": inputs[1] = remote_input
+		var inputs := {slot: inp}
+		if team_battle:
+			for k in remote_inputs: inputs[k] = remote_inputs[k]
+		elif role == "host": inputs[1] = remote_input
 		sim.step(STEP, inputs)
 		stepped = true
 		if cfg.mode == "training":
@@ -326,7 +349,10 @@ func _on_state(snap: Dictionary) -> void:
 	elif st == "match_over" and not ended:
 		ended = true
 		if role == "host" and cfg.get("ranked", false):
-			Net.report_result(str(cfg.match_id), int(snap.w))
+			if team_battle:
+				Net.report_team_result(str(cfg.match_id), int(snap.w))
+			else:
+				Net.report_result(str(cfg.match_id), int(snap.w))
 		get_tree().create_timer(1.4).timeout.connect(_show_results)
 	if st == "countdown":
 		round_dmg_taken = 0.0
@@ -412,7 +438,15 @@ func _show_results() -> void:
 		var sc: Array = snap.get("sc", [0, 0])
 		var me_n: String = cfg.get("names", ["YOU", "CPU"])[team]
 		var them_n: String = cfg.get("names", ["YOU", "CPU"])[1 - team]
-		v.add_child(UIK.label("%s  %d  :  %d  %s" % [me_n, sc[team], sc[1 - team], them_n], 34, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
+		if team_battle:
+			var nm: Array = cfg.get("names", ["?", "?", "?", "?"])
+			var mine := "%s + %s" % [nm[0], nm[1]] if team == 0 else "%s + %s" % [nm[2], nm[3]]
+			var theirs := "%s + %s" % [nm[2], nm[3]] if team == 0 else "%s + %s" % [nm[0], nm[1]]
+			var tl := UIK.label("%s   %d : %d   %s" % [mine, sc[team], sc[1 - team], theirs], 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true)
+			tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(tl)
+		else:
+			v.add_child(UIK.label("%s  %d  :  %d  %s" % [me_n, sc[team], sc[1 - team], them_n], 34, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, true))
 	if sim != null:
 		var p := sim.player(team)
 		if p != null:
@@ -427,6 +461,10 @@ func _show_results() -> void:
 	if role == "local":
 		v.add_child(UIK.button("PLAY AGAIN", func(): m.go("match", _fresh_cfg(), false), 96, UIK.CYAN))
 		v.add_child(UIK.button("CHANGE SHIP", func(): m.go("hangar", {}, false), 86))
+		v.add_child(UIK.button("MAIN MENU", _to_menu, 86))
+	elif cfg.get("matchmade", false):
+		var again_mode := "team" if team_battle else "duel"
+		v.add_child(UIK.play_button("FIND NEXT MATCH", func(): Net.leave_match(); Net.stop(); m.go("queue", {"mode": again_mode}, false), 100))
 		v.add_child(UIK.button("MAIN MENU", _to_menu, 86))
 	else:
 		var rb := UIK.button("REMATCH", func(): Net.want_rematch(), 96, UIK.CYAN)

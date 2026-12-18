@@ -28,6 +28,14 @@ func run(p_main: Node, p_role: String) -> void:
 		_log("host: " + (err if err != "" else "listening on %d" % Net.PORT))
 		main.go("lobby", {}, false)
 		phase = "wait_client"
+	elif role.begins_with("mm"):
+		# mm:duel:N / mm:team:N — full matchmaking path through the real UI screens
+		var parts := role.split(":")
+		Game.settings.name = "Bot%s" % parts[2]
+		Game.settings.ship = (int(parts[2]) * 11 + 3) % ShipDB.count()
+		Game.settings.online_rating = 100
+		main.go("queue", {"mode": parts[1]})
+		phase = "mm_queue"
 	elif role == "ohost":
 		Game.settings.name = "HostBot"
 		Game.settings.ship = 30
@@ -154,6 +162,44 @@ func _process(dt: float) -> void:
 				else:
 					var ok: bool = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross and rank_ok and ships_ok
 					_finish(ok)
+		"mm_queue":
+			if main.current_name == "match":
+				var mt = main.current
+				mt.scripted = true
+				result.team_battle = mt.team_battle
+				result.slot = mt.slot
+				_log("match started: mode=%s slot=%d team=%d host=%s ships=%s" % [mt.cfg.mode, mt.slot, mt.team, str(Net.role == "host"), str(mt.cfg.ships)])
+				phase = "mm_match"
+				t = 0.0
+			elif t > 40.0:
+				_log("never got into a match")
+				_finish(false)
+		"mm_match":
+			var mt = main.current
+			if mt == null or main.current_name != "match":
+				return
+			if Net.role == "host" and t > 8.0 and not result.has("forced"):
+				var s: Sim = mt.sim
+				if s.state == "play":
+					result.forced = true
+					_log("forcing the end: team 0 wins")
+					s.score[0] = 1
+					for sh in s.ships:
+						if sh.team == 1:
+							sh.hp = 0.0
+							sh.alive = false
+			if t > 16.0:
+				phase = "finishing"
+				var ships_seen: int = mt.view.cur.get("ships", {}).size() if not mt.view.cur.is_empty() else 0
+				var my_team: int = mt.team
+				var expect := 125 if my_team == 0 else 85
+				var got := int(Game.settings.get("online_rating", -1))
+				var srv: Dictionary = await Online.me()
+				var srv_r := int(srv.get("player", {}).get("rating", -1))
+				_log("ships seen %d, snapshots %d, rating %d (server %d), expected %d" % [ships_seen, snaps, got, srv_r, expect])
+				var need_ships := 4 if result.get("team_battle", false) else 2
+				var ok: bool = ships_seen == need_ships and got == expect and srv_r == expect and (Net.role == "host" or snaps > 100)
+				_finish(ok)
 		"bad":
 			if t > 6.0:
 				_log("badclient was NOT rejected")

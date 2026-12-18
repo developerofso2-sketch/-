@@ -3,6 +3,7 @@ extends RefCounted
 ## Authoritative state of one ship (player, AI opponent, drone, decoy).
 
 var id := 0
+var slot := -1          # player slot (input key): duel 0/1 = team; team battle 0..3 (0,1 = team 0, 2,3 = team 1)
 var idx := 0            # index into ShipDB (or -1 - drone kind for drones)
 var def: Dictionary
 var team := 0           # 0 = bottom player (host), 1 = top player (client), 2 = AI enemies
