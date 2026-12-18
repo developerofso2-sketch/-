@@ -16,13 +16,13 @@ func setup(main: Node, _data: Dictionary) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pg := UIK.page("FRIENDS' ROOM", _leave)
+	var pg := UIK.page("FRIENDS' ROOM" if Net.online else "2 VS 2  ·  LAN", _leave)
 	add_child(pg[0])
 	var v: VBoxContainer = pg[1]
 	v.add_theme_constant_override("separation", 14)
 	code_l = UIK.title("", 52, UIK.CYAN)
 	v.add_child(code_l)
-	var hint := UIK.label("Send the code to your friends: ONLINE → JOIN BY CODE. Empty seats are played by bots.", 22, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	var hint := UIK.label("Send the code to your friends: ONLINE → JOIN BY CODE. Empty seats are played by bots." if Net.online else "Other phones on this Wi-Fi: 2 PHONES → JOIN A GAME. Empty seats are played by Normal bots.", 22, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
 	var host := Net.role == "host"
@@ -61,7 +61,10 @@ func _ready() -> void:
 
 func _refresh(info: Dictionary) -> void:
 	if not is_instance_valid(seats_box): return
-	code_l.text = "%s:  %s" % [Loc.t("ROOM CODE"), Net.room_code]
+	if Net.online:
+		code_l.text = "%s:  %s" % [Loc.t("ROOM CODE"), Net.room_code]
+	else:
+		code_l.text = "%s:  %s" % [Loc.t("YOUR IP"), Net.my_ip() if Net.role == "host" else "LAN"]
 	var mode := str(info.get("mode", "team"))
 	for k in mode_btns: mode_btns[k].button_pressed = k == mode
 	for i in ai_btns.size(): ai_btns[i].button_pressed = i == int(info.get("ai", 1))
@@ -90,11 +93,12 @@ func _on_event(text: String) -> void:
 
 func _on_rejected(reason: String) -> void:
 	m.toast(Loc.t(reason), UIK.PINK, 3.5)
-	m.go("online", {}, false)
+	m.go("online" if Net.online else "lan", {}, false)
 
 func _leave() -> void:
+	var was_online := Net.online
 	Net.stop()
-	m.go("online", {}, false)
+	m.go("online" if was_online else "lan", {}, false)
 
 func on_back() -> bool:
 	_leave()

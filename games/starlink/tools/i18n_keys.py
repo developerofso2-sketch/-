@@ -46,6 +46,18 @@ for f, pat in [("scripts/sim/arena_db.gd", r'"(?:name|desc)": "([^"]+)"'), ("scr
 for f in glob.glob(os.path.join(ROOT, "scripts", "autoload", "*.gd")):
     src = open(f, encoding="utf-8").read()
     for m in re.finditer(r'"(?:title|name|desc|text)": "([^"]+)"', src): add(m.group(1))
+# achievements, chaos modifiers, runtime-collected texts
+src = open(os.path.join(ROOT, "scripts/autoload/game.gd"), encoding="utf-8").read()
+for blk in re.findall(r'const ACHIEVEMENTS := \{(.*?)\n\}', src, re.S):
+    for s_ in strings_in(blk):
+        if not re.fullmatch(r"[a-z_0-9]+", s_): add(s_)
+src = open(os.path.join(ROOT, "scripts/ui/screens/match.gd"), encoding="utf-8").read()
+for blk in re.findall(r'const CHAOS_NAMES := \{(.*?)\}', src, re.S):
+    for s_ in strings_in(blk):
+        if not re.fullmatch(r"[a-z_0-9]+", s_): add(s_)
+extra = os.path.join(ROOT, "data/i18n/_runtime_keys.json")
+if os.path.exists(extra):
+    for s_ in json.load(open(extra, encoding="utf-8")): add(s_)
 keys = sorted(k for k in keys if k not in ("SELECT SHIP_BIG", "LANGUAGE_AUTO"))
 if len(sys.argv) > 2 and sys.argv[1] == "--missing":
     have = json.load(open(os.path.join(ROOT, "data/i18n/%s.json" % sys.argv[2]), encoding="utf-8"))

@@ -36,6 +36,21 @@ func run(p_main: Node, p_role: String) -> void:
 		Game.settings.online_rating = 100
 		main.go("queue", {"mode": parts[1]})
 		phase = "mm_queue"
+	elif role == "lhost":
+		# LAN lobby -> 2v2 room: host + two phones on the Wi-Fi, one Normal bot
+		Game.settings.name = "LanHost"
+		Game.settings.ship = 60
+		Game.settings.online_rating = 100
+		_log("host: " + Net.host("LanHost"))
+		main.go("lobby", {}, false)
+		phase = "l_wait"
+	elif role.begins_with("lclient"):
+		Game.settings.name = "Lan" + role.substr(7)
+		Game.settings.ship = 70 + int(role.substr(7))
+		Game.settings.online_rating = 100
+		main.go("lan", {}, false)
+		_log("join: " + Net.join("127.0.0.1", Game.settings.name))
+		phase = "f_join"
 	elif role == "fhost":
 		# friends' room: host + one friend vs two bots, Territory Control, unranked
 		Game.settings.name = "Captain"
@@ -179,8 +194,19 @@ func _process(dt: float) -> void:
 				else:
 					var ok: bool = snaps > 200 and evs > 10 and result.get("reconnect", "") == "ok" and saw_cross and rank_ok and ships_ok
 					_finish(ok)
+		"l_wait":
+			if Net.client_id != 0 and not result.has("converted"):
+				result.converted = true
+				_log("first phone in the lobby; switching to 2 VS 2")
+				main.current._to_squad()
+				t = 0.0
+			if result.has("converted"):
+				phase = "f_wait"
+			elif t > 30.0:
+				_log("nobody joined"); _finish(false)
 		"f_wait":
-			if Net.squad.size() >= 1 and t > 4.0:
+			var need_friends := 2 if role == "lhost" else 1
+			if Net.squad.size() >= need_friends and t > 4.0:
 				_log("friend in the room: %s; starting with %d bots" % [str(Net.squad_info.get("seats", [])), 2])
 				Net.start_squad()
 				phase = "mm_queue"
@@ -228,15 +254,19 @@ func _process(dt: float) -> void:
 				var ships_seen: int = mt.view.cur.get("ships", {}).size() if not mt.view.cur.is_empty() else 0
 				var my_team: int = mt.team
 				var expect := 125 if my_team == 0 else 85
-				if role.begins_with("f"): expect = 100     # friends' rooms are not ranked
+				if role.begins_with("f") or role.begins_with("l"): expect = 100     # friends' / LAN rooms are not ranked
 				var got := int(Game.settings.get("online_rating", -1))
-				var srv: Dictionary = await Online.me()
+				var srv: Dictionary = {}
+				if not role.begins_with("l"): srv = await Online.me()
 				var srv_r := int(srv.get("player", {}).get("rating", -1))
 				_log("ships seen %d, snapshots %d, rating %d (server %d), expected %d" % [ships_seen, snaps, got, srv_r, expect])
 				var need_ships := 4 if result.get("team_battle", false) else 2
-				var ok: bool = ships_seen == need_ships and got == expect and (srv_r == expect or role.begins_with("f")) and (Net.role == "host" or snaps > 100)
+				var lan := role.begins_with("l")
+				var ok: bool = ships_seen == need_ships and got == expect and (srv_r == expect or role.begins_with("f") or lan) and (Net.role == "host" or snaps > 100)
 				if role.begins_with("f"):
 					ok = ok and str(mt.cfg.mode) == "capture" and mt.cfg.get("bots", []).size() == 2 and (role == "fhost" or result.has("saw_squad"))
+				if lan:
+					ok = ok and str(mt.cfg.mode) == "team" and mt.cfg.get("bots", []).size() == 1 and int(mt.cfg.get("ai", -1)) == 1 and mt.full_view
 				_finish(ok)
 		"bad":
 			if t > 6.0:

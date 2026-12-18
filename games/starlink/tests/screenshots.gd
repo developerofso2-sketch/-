@@ -15,6 +15,29 @@ func run(p_main: Node) -> void:
 	for i in res.size(): Rank.apply(Game.settings, "demo%d" % i, res[i], ["Sayan", "Aru", "Dana", "Timur"][i % 4], i % 50, (i * 7) % 50)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://shots"))
 	await _wait(0.5)
+	if OS.get_environment("SHOTS") == "online":
+		# what the second (top) player sees in an online duel: the whole arena, own half at the bottom
+		var c := Screens.local_cfg("duel", 0, 1)
+		c.ships = [12, 33]
+		c.online = true
+		c.hh = minf(Calib.split_half_height(get_viewport().get_visible_rect().size, Net.CONTROL_H), 1400.0)
+		main.go("match", c)
+		main.current.scripted = true
+		await _wait(5.0)
+		var mt = main.current
+		mt.team = 1
+		mt.role = "client"
+		mt.strip = Net.CONTROL_H
+		mt.full_view = true
+		mt.view.viewer_team = 1
+		mt._apply_view()
+		await _shot("o_client_view", 0.3)
+		get_tree().quit()
+		return
+	if OS.get_environment("SHOTS") == "sweep":
+		await _i18n_sweep()
+		get_tree().quit()
+		return
 	if OS.get_environment("SHOTS") == "catalog":
 		main.go("shipselect"); await _shot("c_shipselect", 1.2)
 		main.current._pick(ShipDB.index_of("reflector")); main.current._open_details(); await _shot("c_details", 2.0)
@@ -157,3 +180,39 @@ class FleetSheet extends Control:
 			Art.draw_ship(self, i, 0.0, c, -PI / 2, 1.25, 0.0)
 			var n: String = "%d %s" % [i + 1, ShipDB.get_ship(i).name]
 			draw_string(UIK.body_font, c + Vector2(-cw / 2.0 + 4, ch / 2.0 - 2), n, HORIZONTAL_ALIGNMENT_LEFT, cw - 6, 11, Color(1, 1, 1, 0.7))
+
+## walks every screen and every mode with miss-tracking on, writes the untranslated texts to user://i18n_misses.json
+func _i18n_sweep() -> void:
+	Game.settings.lang = OS.get_environment("SHOTS_LANG") if OS.get_environment("SHOTS_LANG") != "" else "kk"
+	Loc.track_misses = true
+	Loc.misses.clear()
+	for scr in ["menu", "play", "solo", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits", "calibrate", "diag"]:
+		main.go(scr)
+		await _wait(0.4)
+	main.go("rank", {"tab": "online"}); await _wait(0.4)
+	main.go("shipselect"); await _wait(0.3)
+	main.current._open_details(); await _wait(0.3)
+	Net.host("Pilot"); main.go("lobby"); await _wait(0.5); Net.stop()
+	Net.host_squad("Pilot", "capture"); main.go("squad"); await _wait(0.5); Net.stop()
+	for mode in ["duel", "survival", "chaos", "coop", "training", "team", "capture"]:
+		var c := Screens.local_cfg(mode, 0, 1)
+		main.go("match", c)
+		main.current.scripted = true
+		await _wait(4.0)
+		var mt = main.current
+		if mt.sim != null and mode != "training":
+			for k in MatchEvents.KINDS:
+				mt.sim.ev_kind = k; mt.sim.ev_phase = "warn"; mt.sim.ev_t = 0.05
+				await _wait(0.2)
+			mt.sim.state = "match_over"; mt.sim.winner = 0
+			var snap: Dictionary = mt.sim.snapshot()
+			mt.last_snap = snap
+			mt.ended = true
+			mt._show_results()
+			await _wait(0.6)
+	main.go("menu")
+	await _wait(0.3)
+	var f := FileAccess.open("user://i18n_misses.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(Loc.misses.keys()))
+	f.close()
+	print("misses ", Loc.misses.size())

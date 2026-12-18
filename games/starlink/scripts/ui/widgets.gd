@@ -54,7 +54,13 @@ class Card extends BaseButton:
 		while f.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - tx - 20 and fs > 20: fs -= 2
 		draw_string(f, Vector2(tx, body.position.y + body.size.y * 0.46 + 3), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0, 0, 0, 0.3))
 		draw_string(f, Vector2(tx, body.position.y + body.size.y * 0.46), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
-		draw_multiline_string(UIK.body_font, Vector2(tx, body.position.y + body.size.y * 0.46 + 34), subtitle, HORIZONTAL_ALIGNMENT_LEFT, size.x - tx - 24, 20, 2, Color(1, 1, 1, 0.85))
+		# subtitle: as large as fits in the space under the title (long translations get a smaller size, never cut)
+		var sy := body.position.y + body.size.y * 0.46 + 34
+		var room := body.end.y - sy + 8.0
+		var sw := size.x - tx - 24
+		var ss := 20
+		while ss > 13 and UIK.body_font.get_multiline_string_size(subtitle, HORIZONTAL_ALIGNMENT_LEFT, sw, ss).y > room: ss -= 1
+		draw_multiline_string(UIK.body_font, Vector2(tx, sy), subtitle, HORIZONTAL_ALIGNMENT_LEFT, sw, ss, 4, Color(1, 1, 1, 0.85))
 
 ## radar sweep shown while searching for rooms
 class Radar extends Control:

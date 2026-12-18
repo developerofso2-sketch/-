@@ -21,7 +21,7 @@ const ACHIEVEMENTS := {
 	"chaos_win": ["ENTROPY", "Win a Chaos match."],
 	"lan_match": ["LINKED", "Finish a match across two phones."],
 	"collector": ["FLEET ADMIRAL", "Fly 12 different ships."],
-	"all_ships": ["STARLINK", "Fly all 24 ships."],
+	"all_ships": ["STARLINK", "Fly every ship in the fleet."],
 	"painter": ["CUSTOM JOB", "Change a ship's colour in the hangar."],
 	"trainee": ["CADET", "Spend 60 seconds in Training."],
 	"streak_3": ["ON FIRE", "Win 3 matches in a row."],

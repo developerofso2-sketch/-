@@ -21,7 +21,7 @@ func run(_main: Node) -> void:
 		var b0 := failed
 		call(t)
 		print(("ok   " if failed == b0 else "FAIL ") + t)
-	for t in ["test_touch_scroll", "test_text_fit", "test_ship_catalog"]:
+	for t in ["test_touch_scroll", "test_text_fit", "test_ship_catalog", "test_languages"]:
 		current = t
 		var b1 := failed
 		await call(t)
@@ -212,7 +212,7 @@ func test_touch_scroll() -> void:
 func test_text_fit() -> void:
 	var keep_lang: String = Game.settings.get("lang", "")
 	var vp := get_viewport().get_visible_rect().size
-	for lang in ["en", "ru"]:
+	for lang in ["en", "ru", "kk", "zh"]:
 		Game.settings.lang = lang
 		Game.settings.name = "Aleksandr Konstantinopolsky the Third"
 		for scr in ["menu", "play", "solo", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits"]:
@@ -288,3 +288,65 @@ func test_ship_catalog() -> void:
 	check(is_instance_valid(scr.sheet), "details sheet opens for a new ship")
 	scr._close_details()
 	main.go("menu")
+
+
+## all four languages: every text shown on every screen has a translation, Chinese screens contain no stray
+## English words, the language switch applies at once (no restart), and every ship text is translated.
+func test_languages() -> void:
+	var keep_lang: String = Game.settings.get("lang", "")
+	Game.settings.name = "Pilot"
+	for lang in ["ru", "kk", "zh"]:
+		Game.settings.lang = lang
+		Loc.track_misses = true
+		Loc.misses.clear()
+		var latin := []
+		for scr in ["menu", "play", "solo", "shipselect", "rank", "settings", "customize", "online", "lan", "achievements", "credits"]:
+			main.go(scr)
+			for i in 5: await get_tree().process_frame
+			if lang == "zh":
+				for c in main.current.find_children("*", "Control", true, false):
+					if not (c is Label or c is Button) or not c.is_visible_in_tree(): continue
+					var tx: String = str(c.get("text"))
+					var words := RegEx.create_from_string("[A-Za-z]{3,}").search_all(tx)
+					for w in words:
+						var ww: String = w.get_string()
+						if not ww in ["STARLINK", "Pilot", "LAN", "ENGLISH", "Wi", "Fi", "Oswald", "Rubik", "Godot", "Engine", "MIT", "SIL", "Open", "Font", "Licence", "Noto", "Sans", "CJK", "claude", "Onest", "YTPO", "PACCBET"]:
+							latin.append("%s:%s" % [scr, ww])
+		# a "miss" that has no English word in it is a text built from parts that are already translated
+		var real_misses: Array = Loc.misses.keys().filter(func(k): return _is_real_miss(k))
+		check(real_misses.is_empty(), "%s: every visible text is translated (missing: %s)" % [lang, str(real_misses.slice(0, 6))])
+		if lang == "zh": check(latin.is_empty(), "zh: no English words on screen (%s)" % str(latin.slice(0, 8)))
+		# every ship / ultimate / trait text
+		var miss_ship := 0
+		for i in ShipDB.count():
+			var d := ShipDB.get_ship(i)
+			for en in [d.name, d.desc, ShipText.ULTS[d.ult.id][0], ShipText.ULTS[d.ult.id][1], ShipText.TRAITS[d.trait][0], ShipText.TRAITS[d.trait][1]]:
+				if not Loc.table(lang).has(en): miss_ship += 1
+		check(miss_ship == 0, "%s: all 151 ships, ultimates and traits translated (%d missing)" % [lang, miss_ship])
+	Loc.track_misses = false
+	# live switch: the settings screen rebuilds in the new language at once
+	Game.settings.lang = "en"
+	main.go("settings")
+	for i in 3: await get_tree().process_frame
+	var title_en := _first_title(main.current)
+	Game.settings.lang = "ru"
+	main.go("settings", {}, false)
+	for i in 3: await get_tree().process_frame
+	check(_first_title(main.current) != title_en and _first_title(main.current) == Loc.t("SETTINGS"), "language applies immediately (%s -> %s)" % [title_en, _first_title(main.current)])
+	# Chinese glyphs actually render (fallback font present)
+	check(UIK.heavy_font.fallbacks.size() > 0 and UIK.heavy_font.fallbacks[0].has_char("战".unicode_at(0)), "Chinese fallback font has the glyphs")
+	check(UIK.heavy_font.has_char("Қ".unicode_at(0)) and UIK.body_font.has_char("Ә".unicode_at(0)) and UIK.title_font.has_char("Ұ".unicode_at(0)), "Kazakh letters are in the game fonts")
+	Game.settings.lang = keep_lang
+	main.go("menu")
+
+func _first_title(n: Node) -> String:
+	for c in n.find_children("*", "Label", true, false):
+		if c.is_visible_in_tree() and str(c.text) != "": return str(c.text)
+	return ""
+
+## a recorded "miss" that is really untranslated English (not a name, a number or a text built from translated parts)
+func _is_real_miss(k: String) -> bool:
+	if RegEx.create_from_string("[A-Za-z]{2,}").search(k) == null: return false
+	for skip in ["·", "Pilot", "vs ", "%", "@", "☆", "★", "dr.claude"]:
+		if k.contains(skip): return false
+	return RegEx.create_from_string("\\d").search(k) == null

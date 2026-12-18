@@ -14,7 +14,7 @@ func run(p_main: Node) -> void:
 	var secs := float(OS.get_environment("SOAK_SECS")) if OS.get_environment("SOAK_SECS") != "" else 40.0
 	await get_tree().create_timer(1.0).timeout
 	print("SOAK " + _stats("start"))
-	var modes := ["duel", "survival", "chaos", "coop", "training", "duel"]
+	var modes := ["duel", "survival", "chaos", "coop", "training", "team", "capture", "duel"]
 	for i in modes.size():
 		var cfg := Screens.local_cfg(modes[i], i, i % 4)
 		cfg.ships = [(i * 5 + 3) % 24, (i * 7 + 11) % 24]

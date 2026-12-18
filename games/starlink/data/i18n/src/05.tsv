@@ -1,0 +1,64 @@
+AGAIN	=	ҚАЙТА	再来
+Best wave	=	Ең жақсы толқын	最佳波次
+CHARGE TIME	=	ЗАРЯД УАҚЫТЫ	蓄力时间
+Cannot reach the STARLINK online server. Check the internet connection.	=	STARLINK онлайн серверіне қосылу мүмкін емес. Интернетті тексер.	无法连接STARLINK在线服务器，请检查网络。
+DEFEAT	=	ЖЕҢІЛІС	失败
+DRAW	=	ТЕҢ	平局
+Damage dealt	=	Зақым	伤害
+Duel, but the rules change every 12 seconds.	=	Жекпе-жек, бірақ ережелер әр 12 секунд сайын өзгереді.	决斗，但规则每12秒改变一次。
+Endless drone waves. How far can you go?	=	Шексіз дрон толқындары. Қаншалықты алысқа барасың?	无尽的无人机波次，你能坚持多久？
+FIREPOWER	=	ОҚ ҚУАТЫ	火力
+Find a room on this Wi-Fi or hotspot.	=	Осы Wi-Fi немесе хотспоттағы бөлмені тап.	在此Wi-Fi或热点中寻找房间。
+HANGAR	=	АНГАР	机库
+Hold the phone the way you will play, then tap the button.	=	Телефонды ойнайтындай ұстап, батырманы бас.	按游戏时的姿势拿好手机，然后点击按钮。
+LANGUAGE_AUTO	АВТО	АВТО	自动
+LOCAL MULTIPLAYER	=	ЖЕРГІЛІКТІ ОЙЫН	本地联机
+Lost the connection to the server.	=	Сервермен байланыс үзілді.	与服务器的连接已断开。
+NAME	=	ЕСІМ	名称
+Nobody with a similar rating is searching right now. Try again in a minute.	=	Қазір рейтингі ұқсас ешкім іздемей жатыр. Бір минуттан соң қайталап көр.	暂时没有评分相近的玩家在匹配，请稍后再试。
+OPPONENT PAUSED	=	ҚАРСЫЛАС ҮЗІЛІС ЖАСАДЫ	对手已暂停
+Online rating	=	Онлайн рейтинг	在线评分
+RANKED	=	РЕЙТИНГТІК	排位
+RANKED DUEL	=	РЕЙТИНГТІК ЖЕКПЕ-ЖЕК	排位决斗
+RECONNECTED	=	ҚАЙТА ҚОСЫЛДЫ	已重新连接
+RESET	=	ТАСТАУ	重置
+ROUND LOST	=	РАУНД ҰТЫЛДЫ	回合失败
+ROUND WON	=	РАУНД ЖЕҢІЛДІ	回合胜利
+Reached wave	=	Жеткен толқын	到达波次
+Room codes have 5 letters, like K7F2P.	=	Бөлме кодында 5 таңба бар, мысалы K7F2P.	房间代码为5个字符，例如K7F2P。
+SELECT SHIP	=	КЕМЕ ТАҢДАУ	选择飞船
+SELECT SHIP_BIG	=	КЕМЕ ТАҢДАУ	选择飞船
+SELECTED	=	ТАҢДАЛДЫ	已选择
+SHIP COLLECTION	=	КЕМЕЛЕР ЖИНАҒЫ	飞船收藏
+START GAME	=	ОЙЫНДЫ БАСТАУ	开始游戏
+TEAM BATTLE 2v2	=	КОМАНДАЛЫҚ ШАЙҚАС 2v2	团队战 2v2
+The other player did not connect. No rating change.	=	Екінші ойыншы қосылмады. Рейтинг өзгермейді.	另一位玩家未连接，评分不变。
+This account started searching on another screen.	=	Бұл аккаунт басқа экранда іздеуді бастады.	该账号已在另一个屏幕开始匹配。
+ULT GAIN	=	УЛЬТА ЖИНАУ	大招充能
+Ultimates	=	Ульталар	大招
+YOUR SHIP	=	СЕНІҢ КЕМЕҢ	你的飞船
+You and a CPU wingman hold the middle line.	=	Сен және ЖИ-серік орталық шепті ұстайсыңдар.	你和电脑僚机一起守住中线。
+drones destroyed	=	атылған дрон	击毁无人机
+searching	=	іздеуде	匹配中
+unlocked	=	ашылды	已解锁
+1v1, 2v2 and Territory Control against players anywhere. Or a private room for friends.	1v1, 2v2 и захват территории против игроков со всего мира. Или своя комната для друзей.	Кез келген жердегі ойыншыларға қарсы 1v1, 2v2 және аумақты басып алу. Немесе достарға жеке бөлме.	与各地玩家进行1v1、2v2和领地争夺，或为好友开设私人房间。
+2 VS 2	2 НА 2	2-ГЕ 2	2对2
+2v2 for three points on the centre line. Hold them to score.	2 на 2 за три точки на центральной линии. Удерживай их, чтобы набирать очки.	Орталық сызықтағы үш нүкте үшін 2-ге 2. Ұпай жинау үшін оларды ұста.	2对2争夺中线上的三个据点，占领即可得分。
+RANKED DUEL 1v1	РЕЙТИНГОВАЯ ДУЭЛЬ 1v1	РЕЙТИНГТІК ЖЕКПЕ-ЖЕК 1v1	排位决斗 1v1
+You and a CPU wingman against two CPU ships. Revive your ally by hovering over its wreck.	Ты и ИИ-напарник против двух кораблей ИИ. Подними союзника, зависнув над его обломками.	Сен және ЖИ-серік екі ЖИ кемесіне қарсы. Одақтасыңды оның сынықтарының үстінде тұрып тірілт.	你和电脑僚机对战两艘电脑飞船。悬停在队友残骸上方即可将其救起。
+2 vs 2 for three points on the centre line. Hold them to score; first to 100 wins.	2 на 2 за три точки на центральной линии. Удерживай их ради очков; побеждает тот, кто первым наберёт 100.	Орталық сызықтағы үш нүкте үшін 2-ге 2. Ұпай үшін ұста; 100-ге бірінші жеткен жеңеді.	2对2争夺中线上的三个据点。占领得分，先到100分者获胜。
+Duel, 2v2, Territory Control, survival and more against the computer on this phone.	Дуэль, 2 на 2, захват территории, выживание и другое против компьютера на этом телефоне.	Осы телефонда компьютерге қарсы жекпе-жек, 2-ге 2, аумақты басып алу, аман қалу және т.б.	在这部手机上对战电脑：决斗、2v2、领地争夺、生存等。
+SPD	СКР	ЖЫЛ	速度
+MAN	МАН	МАН	机动
+HP	ПРЧ	БЕР	耐久
+DMG	УРН	ЗАҚ	伤害
+Godot Engine 4 (MIT licence)	Godot Engine 4 (лицензия MIT)	Godot Engine 4 (MIT лицензиясы)	Godot Engine 4（MIT许可）
+SPECTATING	НАБЛЮДЕНИЕ	БАҚЫЛАУ	观战中
+2 VS 2  ·  UP TO 4 PHONES	2 НА 2  ·  ДО 4 ТЕЛЕФОНОВ	2-ГЕ 2  ·  4 ТЕЛЕФОНҒА ДЕЙІН	2对2  ·  最多4部手机
+2 VS 2  ·  LAN	2 НА 2  ·  LAN	2-ГЕ 2  ·  LAN	2对2  ·  局域网
+Other phones on this Wi-Fi: 2 PHONES → JOIN A GAME. Empty seats are played by Normal bots.	Другие телефоны в этой Wi-Fi: 2 ТЕЛЕФОНА → ПОДКЛЮЧИТЬСЯ. За свободные места играют средние боты.	Осы Wi-Fi-дағы басқа телефондар: 2 ТЕЛЕФОН → ОЙЫНҒА ҚОСЫЛУ. Бос орындарда орташа боттар ойнайды.	同一Wi-Fi下的其他手机：双机对战 → 加入游戏。空位由普通难度机器人补充。
+This room is full.	Комната заполнена.	Бөлме толы.	房间已满。
+This seat is taken.	Это место занято.	Бұл орын бос емес.	该座位已被占用。
+The battle has already started.	Бой уже начался.	Шайқас басталып кетті.	对战已经开始。
+Room %s is full.	Комната %s заполнена.	%s бөлмесі толы.	房间 %s 已满。
+This room already has two players.	В комнате уже два игрока.	Бөлмеде екі ойыншы бар.	此房间已有两名玩家。

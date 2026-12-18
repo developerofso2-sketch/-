@@ -17,7 +17,12 @@ var present := {}                  # peer ids currently connected on the other s
 var _status := MultiplayerPeer.CONNECTION_DISCONNECTED
 var _incoming: Array = []          # [PackedByteArray, from_peer]
 var _target := 0
+var _mode := MultiplayerPeer.TRANSFER_MODE_RELIABLE
 var _was_open := false
+var dropped := 0                   # unreliable packets skipped because the connection was backed up
+## When more than this is still waiting to leave the phone, unreliable packets (snapshots, inputs) are skipped:
+## a newer one will follow. Queuing them would only add delay (the "suddenly 800 ms ping" effect on mobile data).
+const BACKLOG_LIMIT := 12 * 1024
 var last_error := ""
 
 func start(url: String, p_role: String, p_slot := 1) -> Error:
@@ -69,6 +74,9 @@ func _get_packet_script() -> PackedByteArray:
 func _put_packet_script(buffer: PackedByteArray) -> Error:
 	if ws.get_ready_state() != WebSocketPeer.STATE_OPEN or present.is_empty():
 		return ERR_UNAVAILABLE
+	if _mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE and ws.get_current_outbound_buffered_amount() > BACKLOG_LIMIT:
+		dropped += 1
+		return OK
 	if role != "host":
 		return ws.put_packet(buffer)
 	# host: one frame per target ([target] + packet); 0 = everyone, negative = everyone except that peer
@@ -98,13 +106,13 @@ func _get_transfer_channel() -> int:
 	return 0
 
 func _get_transfer_mode() -> MultiplayerPeer.TransferMode:
-	return MultiplayerPeer.TRANSFER_MODE_RELIABLE
+	return _mode
 
 func _set_transfer_channel(_ch: int) -> void:
 	pass
 
-func _set_transfer_mode(_m: MultiplayerPeer.TransferMode) -> void:
-	pass
+func _set_transfer_mode(m: MultiplayerPeer.TransferMode) -> void:
+	_mode = m
 
 func _disconnect_peer(p_peer: int, _force: bool) -> void:
 	if role == "host" and p_peer >= 2 and ws.get_ready_state() == WebSocketPeer.STATE_OPEN:

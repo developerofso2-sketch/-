@@ -1,0 +1,200 @@
+%+d  →  %d	%+d  →  %d	%+d  →  %d	%+d  →  %d
+%d	%d	%d	%d
+%d / %d unlocked	Открыто: %d / %d	Ашылды: %d / %d	已解锁 %d / %d
+%d RP	%d RP	%d RP	%d RP
+%s\n%s	%s\n%s	%s\n%s	%s\n%s
+%s   %d : %d   %s	%s   %d : %d   %s	%s   %d : %d   %s	%s   %d : %d   %s
+%s  %d  :  %d  %s	%s  %d  :  %d  %s	%s  %d  :  %d  %s	%s  %d  :  %d  %s
+2 PHONES	=	2 ТЕЛЕФОН	双机对战
+A 3×3 grid of tiles that never stops rearranging. Shatters light.	Сетка 3×3, которая всё время перестраивается. Дробит свет.	Үнемі қайта құрылатын 3×3 тор. Жарықты бөлшектейді.	一个不停重组的3×3方阵，能把光线击碎。
+A LAN match cannot be paused.	=	Жергілікті желідегі ойынды тоқтатуға болмайды.	局域网对战无法暂停。
+A ball of plasma with nowhere to stop.	Шар плазмы, которому негде остановиться.	Тоқтайтын жері жоқ плазма шары.	一团停不下来的等离子球。
+A barrel with wings. Slow guns, enormous damage.	Ствол с крыльями. Медленно стреляет, страшно бьёт.	Қанатты зеңбірек. Баяу атады, қатты соғады.	长着翅膀的炮管。射速慢，伤害巨大。
+A blast that throws nearby enemies back and erases their shots.	Взрыв отбрасывает врагов рядом и стирает их выстрелы.	Жарылыс жақын жауларды лақтырып, оқтарын жояды.	冲击波击退附近敌人并抹除其子弹。
+A bubble of slow time around the enemy: its ship and its shots crawl.	Пузырь замедленного времени вокруг врага: его корабль и выстрелы ползут.	Жау айналасында баяу уақыт көпіршігі: кемесі мен оқтары жорғалайды.	在敌人周围生成慢时间泡：其飞船和子弹都变得迟缓。
+A burning dash forward that throws fragments ahead.	Огненный рывок вперёд с осколками перед собой.	Алдына сынықтар шашатын отты екпін.	向前燃烧冲刺并抛出碎片。
+A burst that switches you off.	Вспышка, которая тебя выключает.	Сені сөндіріп тастайтын жарқыл.	一道让你停机的爆发。
+A clockwork of orbiting moons.	Часовой механизм из летающих лун.	Айналып ұшатын айлардың сағат механизмі.	由环绕卫星组成的钟表机构。
+A cloud over the enemy that slows their ship and their shots.	Облако над врагом замедляет его корабль и выстрелы.	Жаудың үстіндегі бұлт кемесі мен оқтарын баяулатады.	敌人上方的星云减慢其飞船和子弹。
+A crown of fire that rings in every direction.	Огненная корона, бьющая во все стороны.	Жан-жаққа соғатын от тәжі.	向四面八方扩散的火焰之冠。
+A cube folded through four dimensions.	Куб, сложенный в четырёх измерениях.	Төрт өлшемде бүктелген текше.	在四维中折叠的立方体。
+A dark crescent. Brings the night to the other screen.	Тёмный полумесяц. Приносит ночь на чужой экран.	Қараңғы жарты ай. Қарсыластың экранына түн әкеледі.	一弯暗月，把黑夜带到对方屏幕。
+A diamond keep with four square towers. Builds a garrison.	Ромбовидная крепость с четырьмя башнями. Строит гарнизон.	Төрт мұнаралы ромб бекініс. Гарнизон тұрғызады.	四座方塔的菱形堡垒，会建立驻军。
+A draining beam: hurts the target and gives back part of what it drains, only while it hits.	Вытягивающий луч: ранит цель и возвращает часть отнятого — только пока попадает.	Сорғыш сәуле: нысанды жаралайды және тартып алғанының бір бөлігін қайтарады — тек тиіп тұрғанда.	汲取光束：伤害目标，并在命中期间回收部分汲取值。
+A drifting cloud of plasma. Slows everything around it.	Дрейфующее облако плазмы. Замедляет всё вокруг.	Қалқыған плазма бұлты. Айналасын баяулатады.	漂浮的等离子云，减慢周围的一切。
+A drone that shadows the enemy and fires until it is shot down.	Дрон следует за врагом и стреляет, пока его не собьют.	Жаудың соңынан еріп, атып түсірілгенше оқ ататын дрон.	跟随敌人射击的无人机，直到被击落。
+A flying hexagon of armour with a mirror-bright face.	Летающий бронешестиугольник с зеркальной гранью.	Айнадай жарқыраған бетті ұшатын сауыт алтыбұрыш.	正面如镜的飞行装甲六边形。
+A ghost with a ragged hem. Slips its shots through folded space.	Призрак в рваном плаще. Пропускает выстрелы сквозь сложенное пространство.	Етегі жыртық елес. Оқтарын бүктелген кеңістік арқылы өткізеді.	衣摆破碎的幽灵，让子弹穿过折叠的空间。
+A heavy orb that ricochets around the enemy half.	Тяжёлый шар, что рикошетит по половине врага.	Жау жартысында рикошет жасайтын ауыр шар.	在敌方半场反弹的重型能量球。
+A hole on the centre line that pulls ships and turns enemy shots around.	Дыра на центральной линии тянет корабли и разворачивает выстрелы врага.	Орталық сызықтағы тесік кемелерді тартып, жау оқтарын кері бұрады.	中线上的黑洞吸引飞船并让敌方子弹掉头。
+A lightning rod that zaps the nearest enemy and burns shots passing close.	Громоотвод бьёт ближайшего врага и сжигает пролетающие рядом выстрелы.	Найзағай білігі ең жақын жауды соғып, жанынан өткен оқтарды күйдіреді.	避雷针电击最近的敌人，并烧毁靠近的子弹。
+A long rhombus with a side ring. Dashes through you.	Длинный ромб с боковым кольцом. Пролетает сквозь тебя.	Бүйір сақинасы бар ұзын ромб. Сен арқылы өтіп кетеді.	带侧环的长菱形，从你身上冲过。
+A loop with one side and one answer.	Петля с одной стороной и одним ответом.	Бір жақты, бір жауапты тұзақ.	只有一面、只有一个答案的环。
+A magnetic heart that pulls every shot in.	Магнитное сердце, которое втягивает все выстрелы.	Барлық оқты тартатын магнит жүрек.	吸入所有子弹的磁性核心。
+A moving wall with a mirror finish.	Движущаяся стена с зеркальной отделкой.	Айна беті бар жылжымалы қабырға.	表面如镜的移动之墙。
+A needle with an engine. Brutal acceleration, paper armour.	Игла с двигателем. Бешеный разгон, бумажная броня.	Қозғалтқышы бар ине. Қатты үдеу, қағаз сауыт.	装了引擎的针。加速凶猛，装甲如纸。
+A planet below the battle bends every shot toward the centre.	=	Шайқас астындағы ғаламшар әр оқты ортаға қарай бұрады.	战场下方的行星把每发子弹拉向中心。
+A plasma blob with four orbiting droplets. Makes it rain.	Плазменная капля с четырьмя спутниками. Устраивает дождь.	Төрт тамшысы айналған плазма тамшысы. Жаңбыр жаудырады.	带着四颗环绕液滴的等离子团，降下火雨。
+A polished hull that sends trouble back where it came from.	Отполированный корпус, возвращающий беду туда, откуда пришла.	Пәлені келген жеріне қайтаратын жылтыр корпус.	光亮的船体，把麻烦送回原处。
+A shell for 3–5 s stores every hit you take, then returns 115% of it to the attackers in one wave.	Оболочка на 3–5 с копит весь полученный урон, затем одной волной возвращает атакующим 115%.	3–5 с қабық алған әр соққыны жинап, кейін шабуылдаушыларға бір толқынмен 115%-ын қайтарады.	护壳在3–5秒内储存所受的全部伤害，随后以一道冲击波向攻击者返还115%。
+A ship the universe did not render right.	Корабль, который вселенная отрисовала с ошибкой.	Ғалам дұрыс сызбаған кеме.	宇宙没渲染好的一艘船。
+A slow wide net; a caught ship can barely move.	Медленная широкая сеть; пойманный корабль едва двигается.	Баяу, кең тор; ұсталған кеме әрең қозғалады.	缓慢的宽网，被困的飞船几乎无法移动。
+A spear on a chain.	Копьё на цепи.	Шынжырдағы найза.	链上的长矛。
+A square tower with four pods. Deploys turrets.	Квадратная башня с четырьмя модулями. Ставит турели.	Төрт модульді шаршы мұнара. Турельдер қояды.	带四个吊舱的方塔，会部署炮台。
+A stream of fire that eats its own tail.	Поток огня, пожирающий свой хвост.	Өз құйрығын жейтін от ағыны.	吞噬自己尾巴的火流。
+A target circle follows the enemy, locks, then the strike lands. Move!	Прицел следует за врагом, фиксируется — и бьёт удар. Уходи!	Көздеу шеңбері жауды аңдып, бекиді, сосын соққы түседі. Қозғал!	瞄准圈跟随敌人、锁定后打击落下。快躲！
+A thin arrow with long tail fins. Its shots never stop bouncing.	Тонкая стрела с длинным оперением. Её выстрелы не перестают отскакивать.	Ұзын құйрық қанатты жіңішке жебе. Оқтары секіруін тоқтатпайды.	长尾翼的细箭，子弹弹个不停。
+A thin spear with a crossguard. One straight answer.	Тонкое копьё с гардой. Один прямой ответ.	Қорғанышы бар жіңішке найза. Бір тура жауап.	带护手的细矛，一个直接的回答。
+A tower of three stacked coils. Discharges in bursts.	Башня из трёх катушек. Разряжается очередями.	Үш орамнан тұратын мұнара. Сериямен разрядталады.	三层线圈之塔，成串放电。
+A trapezoid of iron with a stubby cannon. Drops heavy things.	Железная трапеция с короткой пушкой. Роняет тяжёлое.	Қысқа зеңбіректі темір трапеция. Ауыр заттар тастайды.	装着短炮的铁梯形，会扔下重物。
+A triangle inside a bright ring. Pushes everything away.	Треугольник в ярком кольце. Отталкивает всё вокруг.	Жарық сақина ішіндегі үшбұрыш. Бәрін итеріп тастайды.	明亮光环中的三角，推开一切。
+A triangle made of triangles. Blooms outward.	Треугольник из треугольников. Распускается наружу.	Үшбұрыштардан тұратын үшбұрыш. Сыртқа гүлдейді.	由三角组成的三角，向外绽放。
+A twisting double stream of fire.	Закрученный двойной поток огня.	Ширатылған қос от ағыны.	扭转的双股火流。
+A two-phone space battle	=	Екі телефондағы ғарыш шайқасы	双机太空对战
+A wave that flips the enemy's controls for a few seconds.	Волна, которая на несколько секунд переворачивает управление врага.	Жаудың басқаруын бірнеше секундқа төңкеретін толқын.	让敌人操作在几秒内左右颠倒的波。
+A well in the enemy half pulls ships in and hurts them.	Колодец на половине врага затягивает корабли и ранит их.	Жау жартысындағы құдық кемелерді тартып, жаралайды.	敌方半场的引力井吸入飞船并造成伤害。
+A wide band of light. Draws curtains across the sky.	Широкая полоса света. Задёргивает небо занавесом.	Кең жарық жолағы. Аспанға перде тартады.	一道宽阔的光带，为天空拉上帷幕。
+A wide mirror in front of you bounces enemy shots back as yours.	Широкое зеркало перед тобой отражает выстрелы врага — теперь они твои.	Алдыңдағы кең айна жау оқтарын қайтарады — енді олар сенікі.	面前的宽镜把敌方子弹反弹回去，变成你的。
+A wide piercing beam straight ahead that also burns enemy shots.	Широкий пробивающий луч вперёд, сжигающий и выстрелы врага.	Алға кең тесіп өтетін сәуле, жау оқтарын да күйдіреді.	向前发射穿透性宽光束，同时烧毁敌方子弹。
+ACHIEVEMENT	=	ЖЕТІСТІК	成就
+ACHIEVEMENTS	=	ЖЕТІСТІКТЕР	成就
+AEGIS	ЭГИДА	ЭГИДА	神盾
+ALCHEMIST	АЛХИМИК	АЛХИМИК	炼金术士
+ALL	=	БАРЛЫҒЫ	全部
+ALL RANKS	=	БАРЛЫҚ ДӘРЕЖЕЛЕР	全部段位
+ALLY	=	ОДАҚТАС	队友
+ANOMALY	АНОМАЛИЯ	АНОМАЛИЯ	异象
+ANVIL	НАКОВАЛЬНЯ	ТӨС	铁砧
+ARC	ДУГА	ДОҒА	电弧
+ARCHITECT	АРХИТЕКТОР	СӘУЛЕТШІ	建筑师
+ARENA	=	АРЕНА	竞技场
+ASSASSIN	АССАСИН	ҚАСТАНДЫҚШЫ	刺客
+ASTEROID FIELD	ПОЛЕ АСТЕРОИДОВ	АСТЕРОИД АЛАҢЫ	小行星带
+ASTEROID STORM	=	АСТЕРОИД ДАУЫЛЫ	小行星风暴
+ASTRA	АСТРА	АСТРА	星辰
+AURORA	АВРОРА	АВРОРА	极光
+AUTO FIRE (touch mode)	=	АВТОАТУ (жанасу режимі)	自动射击（触屏模式）
+Accelerometer	=	Акселерометр	加速度计
+Almost no light. Read the glow of the shots.	=	Жарық жоқтың қасы. Оқтардың жарқылына қара.	几乎没有光，看子弹的光芒。
+Alternating guns	Поочерёдные орудия	Кезекті зеңбіректер	交替炮
+An empty square frame. Snares whatever wanders in.	Пустая квадратная рама. Ловит всё, что в неё залетит.	Бос шаршы жақтау. Ішіне кіргеннің бәрін ұстайды.	空心方框，困住闯入的一切。
+An expanding ring of energy fired in every direction.	Расширяющееся кольцо энергии во все стороны.	Жан-жаққа таралатын энергия сақинасы.	向四面八方扩张的能量环。
+An open eye. Its gaze blinds the other screen.	Открытый глаз. Его взгляд ослепляет чужой экран.	Ашық көз. Көзқарасы қарсылас экранын соқыр етеді.	睁开的眼睛，目光让对方屏幕失明。
+Ascendant	=	Өрлеуші	超凡
+Asymmetric blade. Hits from odd angles.	Асимметричный клинок. Бьёт под неожиданными углами.	Асимметриялы жүз. Күтпеген бұрыштан соғады.	不对称之刃，从刁钻角度出击。
+BACK	=	АРТҚА	返回
+BACK TO LOBBY	=	ЛОББИГЕ	返回大厅
+BALANCED	=	ТЕПЕ-ТЕҢ	均衡
+BASALT	БАЗАЛЬТ	БАЗАЛЬТ	玄武岩
+BASTION	БАСТИОН	БАСТИОН	棱堡
+BEHEMOTH	БЕГЕМОТ	АЛЫП	巨兽
+BLACKOUT	ОТКЛЮЧЕНИЕ СВЕТА	ЖАРЫҚ СӨНДІ	全面断电
+BLINK	МИГ	ЖЫП	瞬闪
+BOTS	БОТЫ	БОТТАР	机器人
+BRUTE	ГРОМИЛА	ДӨРЕКІ	蛮兵
+BULWARK	ОПЛОТ	ҚАМАЛ	壁垒
+Balance restored: every shot goes back.	Равновесие восстановлено: каждый выстрел возвращается.	Тепе-теңдік қалпына келді: әр оқ кері қайтады.	平衡恢复：每发子弹都会返回。
+Best of three against the CPU.	=	Компьютерге қарсы үш ойыннан екеуін ұт.	对战电脑，三局两胜。
+Best wave: %d	=	Ең жақсы толқын: %d	最佳波次：%d
+Bites and does not let go.	Кусает и не отпускает.	Тістейді де жібермейді.	咬住就不松口。
+Black Hole	Чёрная дыра	Қара құрдым	黑洞
+Blackout	Затмение	Тұтылу	遮天
+Bolt-shaped frame. Fires fast, sparks constantly.	Корпус-молния. Быстро стреляет и вечно искрит.	Найзағай пішінді корпус. Жылдам атады, үнемі ұшқындайды.	闪电形机身，射速快，火花不断。
+Boomerang Blades	Клинки-бумеранги	Бумеранг жүздер	回旋刃
+Both phones on the same Wi-Fi — or one phone turns on its hotspot and the other connects to it. No internet needed.	=	Екі телефон бір Wi-Fi желісінде — немесе біреуі хотспот қосады, екіншісі оған қосылады. Интернет керек емес.	两部手机连接同一个Wi-Fi，或一部开热点、另一部连接。无需联网。
+Both tap READY, then the host starts.	=	Екеуі «ДАЙЫН» басады, сосын хост бастайды.	双方点击“准备”，然后由房主开始。
+Bouncer Orb	Прыгучий шар	Секіргіш шар	弹跳球
+Brands a pattern of light into space.	Выжигает узор света в пространстве.	Кеңістікке жарық өрнегін күйдіреді.	在太空中烙下光之图案。
+Brings its own guard towers.	Привозит свои сторожевые башни.	Өз күзет мұнараларын ала келеді.	自带岗哨塔。
+Brings its own weather.	Приносит свою погоду.	Өз ауа райын ала келеді.	自带天气。
+Bronze	=	Қола	青铜
+Builds the fight it wants.	Строит бой под себя.	Шайқасты өзіне ыңғайлап құрады.	打造它想要的战斗。
+Burn	Поджог	Күйдіру	灼烧
+Burst fire	Очереди	Сериялы ату	连发
+CADET	КАДЕТ	КУРСАНТ	学员
+CALIBRATE TILT	=	ЕҢКЕЮДІ БАПТАУ	校准倾斜
+CALIBRATION	=	БАПТАУ	校准
+CANCEL	=	БАС ТАРТУ	取消
+CAPTURE	ЗАХВАТ	БАСЫП АЛУ	占领
+CARAPACE	ПАНЦИРЬ	САУЫТ	甲壳
+CATHODE	КАТОД	КАТОД	阴极
+CHANGE SHIP	=	КЕМЕНІ АУЫСТЫРУ	更换飞船
+CHAOS	=	ХАОС	混乱
+CHARGING	=	ЗАРЯДТАЛУДА	蓄力中
+CHIMERA	ХИМЕРА	ХИМЕРА	奇美拉
+CIPHER	ШИФР	ШИФР	密码
+CITADEL	ЦИТАДЕЛЬ	ЦИТАДЕЛЬ	城塞
+CO-OP	=	БІРЛЕСКЕН	合作
+COLOSSUS	КОЛОСС	КОЛОСС	巨像
+COLOUR	=	ТҮС	颜色
+COMET	КОМЕТА	ҚҰЙРЫҚТЫ ЖҰЛДЫЗ	彗星
+COMPASS	КОМПАС	КОМПАС	罗盘
+CONFIRM	=	РАСТАУ	确认
+CONNECT	=	ҚОСЫЛУ	连接
+CONNECTION LOST	=	БАЙЛАНЫС ҮЗІЛДІ	连接中断
+CONTACT	=	БАЙЛАНЫС	联系
+CONTINUE	=	ЖАЛҒАСТЫРУ	继续
+CONTROLS	=	БАСҚАРУ	操作
+COPY	=	КӨШІРУ	复制
+COPY REPORT	=	ЕСЕПТІ КӨШІРУ	复制报告
+CORONA	КОРОНА	ТӘЖ	日冕
+COURIER	КУРЬЕР	ЖЕТКІЗУШІ	信使
+CPU	ИИ	ЖИ	电脑
+CPU (bot)	ИИ (бот)	ЖИ (бот)	电脑（机器人）
+CPU WINGMAN	ИИ-НАПАРНИК	ЖИ-СЕРІК	电脑僚机
+CREATE ROOM	=	БӨЛМЕ АШУ	创建房间
+CREDITS	=	АВТОРЛАР	制作人员
+CUBE	КУБ	ТЕКШЕ	立方
+CUSTOM JOB	СВОЙ СТИЛЬ	ӨЗ СТИЛІ	专属涂装
+CUSTOMIZATION	=	БЕЗЕНДІРУ	个性化
+Calls the sky down on you.	Обрушивает на тебя небо.	Аспанды басыңа құлатады.	召唤天空砸向你。
+Calls the strike, then waits for you to flinch.	Вызывает удар и ждёт, когда ты дрогнешь.	Соққыны шақырады да, сенің қалт еткеніңді күтеді.	召唤打击，然后等你慌乱。
+Catches every shot near the centre line, then flings them all at the enemy.	Ловит все выстрелы у центральной линии, затем швыряет их во врага.	Орталық сызық маңындағы барлық оқты ұстап, бәрін жауға лақтырады.	捕获中线附近的所有子弹，再全部甩向敌人。
+Chain Lightning	Цепная молния	Тізбекті найзағай	连锁闪电
+Chains the nearest enemy: drags it toward you and burns it while the chain holds.	Приковывает ближайшего врага: тянет к тебе и жжёт, пока цепь держит.	Ең жақын жауды шынжырлайды: шынжыр тұрғанда өзіңе тартып, күйдіреді.	锁住最近的敌人：在锁链持续期间把它拉向你并灼烧。
+Champion	=	Чемпион	冠军
+Change a ship's colour in the hangar.	Измени цвет корабля в ангаре.	Ангарда кеменің түсін өзгерт.	在机库中更改飞船颜色。
+Checking sensors…	=	Датчиктерді тексерудемін…	正在检测传感器…
+Checking the server…	=	Серверді тексерудемін…	正在检查服务器…
+Circular hull with a gyro ring. Turns on a coin.	Круглый корпус с гирокольцом. Разворачивается на месте.	Гиро сақиналы дөңгелек корпус. Орнында бұрылады.	带陀螺环的圆形机身，原地转向。
+Classic	=	Классика	经典
+Clear wave 5 together in Co-op.	Пройдите вместе волну 5 в кооперативе.	Бірлескен режимде 5-толқынды бірге өтіңдер.	在合作模式中一起通过第5波。
+Clings to the ship it hits and explodes 2 s later, hurting its allies nearby too.	Прилипает к кораблю и взрывается через 2 с, задевая и его союзников рядом.	Тиген кемеге жабысып, 2 с кейін жарылады, жақын одақтастарына да зиян келтіреді.	粘在命中的飞船上，2秒后爆炸，波及附近的队友。
+Cluster Shell	Кассетный снаряд	Кассеталы снаряд	集束弹
+Comet Run	Бросок кометы	Құйрықты жұлдыз екпіні	彗星冲刺
+Compact star-frame. Quick to turn, bursts outward when cornered.	Компактная звезда. Быстро поворачивает, в углу взрывается наружу.	Шағын жұлдыз-корпус. Тез бұрылады, қысылғанда сыртқа жарылады.	小巧的星形机身，转向灵活，被逼时向外爆发。
+Concentric diamond. Everything it fires comes in waves.	Концентрический ромб. Всё, что он выпускает, идёт волнами.	Концентрлі ромб. Атқанының бәрі толқынмен келеді.	同心菱形，射出的一切都化为波。
+Confirming the result with the other phone…	=	Нәтижені екінші телефонмен растаудамын…	正在与另一部手机确认结果…
+Connected. Tap READY.	=	Қосылды. «ДАЙЫН» бас.	已连接。点击“准备”。
+Connecting…	=	Қосылуда…	连接中…
+Cooled lava, hot temper.	Остывшая лава, горячий нрав.	Суыған лава, ыстық мінез.	冷却的熔岩，火爆的脾气。
+Copied	=	Көшірілді	已复制
+Cosmetics never change a ship's stats. Other players see them online.	=	Безендіру кеменің сипаттамаларын өзгертпейді. Басқа ойыншылар оны онлайн көреді.	外观不会改变飞船属性，其他玩家在线时可以看到。
+Create a room. The other phone will find it.	=	Бөлме аш — екінші телефон оны табады.	创建房间，另一部手机会找到它。
+Crossing Beams	Скрещённые лучи	Айқасқан сәулелер	交叉光束
+Crystal Bulwark	Кристальный оплот	Кристалл қамал	水晶壁垒
+DAMAGE	=	ЗАҚЫМ	伤害
+DART	ДРОТИК	САДАҚ ОҒЫ	飞镖
+DEEP SPACE	ГЛУБОКИЙ КОСМОС	ТЕРЕҢ ҒАРЫШ	深空
+DEMOLISHER	ПОДРЫВНИК	ҚИРАТУШЫ	爆破手
+DESTRUCTION	=	ҚИРАУ	毁灭
+DETAILS	=	ТОЛЫҒЫРАҚ	详情
+DIAGNOSTICS	=	ДИАГНОСТИКА	诊断
+DIFFICULTY	=	ҚИЫНДЫҚ	难度
+DONE	=	ДАЙЫН	完成
+DOWN	=	ҚҰЛАДЫ	被击落
+DREADNOUGHT	ДРЕДНОУТ	ДРЕДНОУТ	无畏舰
+DRIFT	ДРЕЙФ	ДРЕЙФ	漂流
+DUEL	=	ЖЕКПЕ-ЖЕК	决斗
+DUELIST	ДУЭЛЯНТ	ЖЕКПЕ-ЖЕКШІ	决斗者
+Damage dealt %d  ·  Ultimates %d	=	Зақым %d  ·  Ульталар %d	伤害 %d  ·  大招 %d
+Dart Swarm	Рой дротиков	Садақ оғы тобы	飞镖群
+Delivers a drone right to your door.	Доставляет дрона прямо к твоей двери.	Дронды тура есігіңе жеткізеді.	把无人机送到你家门口。
+Delta wing around a square cockpit. Steady and precise.	Дельта-крыло вокруг квадратной кабины. Ровный и точный.	Шаршы кабинаны айнала дельта-қанат. Тұрақты әрі дәл.	方形座舱外的三角翼，稳定而精准。
+Diamond	=	Алмас	钻石
+Disables enemy ultimates and drains their energy.	Отключает ульты врагов и высасывает их энергию.	Жау ульталарын өшіріп, энергиясын сорады.	使敌方大招失效并吸取其能量。
+Does not stop. Does not turn. Does not need to.	Не останавливается. Не сворачивает. И не нужно.	Тоқтамайды. Бұрылмайды. Қажеті де жоқ.	不停，不转，也无需如此。
+Done! Try it: the ship follows your tilt.	=	Дайын! Байқап көр: кеме еңкеюіңе бағынады.	完成！试试看：飞船会跟随你的倾斜。
+Drags the enemy toward the centre line and stuns it for a moment.	Тянет врага к центральной линии и ненадолго оглушает.	Жауды орталық сызыққа тартып, біраз есеңгіретеді.	把敌人拉向中线并短暂眩晕。
+Draws the arena the way it likes.	Рисует арену так, как ему нравится.	Аренаны өзіне ұнағандай сызады.	随心所欲地描绘竞技场。
+Draws the current right out of you.	Вытягивает из тебя весь ток.	Сенен токты сорып алады.	把你的电流直接吸走。

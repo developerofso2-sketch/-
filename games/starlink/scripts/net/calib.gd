@@ -40,3 +40,20 @@ static func shared_half_height(a: Vector2, b: Vector2) -> float:
 ## half height for a single phone showing both halves
 static func single_half_height(screen: Vector2) -> float:
 	return clampf(screen.y * Sim.W / screen.x / 2.0, 520.0, 900.0)
+
+## ONLINE / TEAM split view: one phone shows the whole arena split in two halves (own half at the bottom,
+## the enemy's half above it), between the top bar and the control strip. Team 1 sees it rotated 180°.
+const SPLIT_TOP := 96.0
+
+static func view_split(team: int, hh: float, screen: Vector2, top: float, bottom: float) -> Transform2D:
+	var avail := screen.y - top - bottom
+	var s := minf(screen.x / Sim.W, avail / (hh * 2.0))
+	var ox := (screen.x - Sim.W * s) / 2.0
+	var oy := top + (avail - hh * 2.0 * s) / 2.0
+	if team == 0:
+		return Transform2D(0.0, Vector2(s, s), 0.0, Vector2(ox, oy))
+	return Transform2D(Vector2(-s, 0), Vector2(0, -s), Vector2(ox + Sim.W * s, oy + hh * 2.0 * s))
+
+## half height that lets this screen show both halves in the split view
+static func split_half_height(screen: Vector2, bottom: float) -> float:
+	return clampf((screen.y - SPLIT_TOP - bottom) / 2.0 * Sim.W / maxf(1.0, screen.x), 420.0, 1400.0)

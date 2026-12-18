@@ -52,7 +52,7 @@ func _ready() -> void:
 		var rl := UIK.label({"win": "WIN", "loss": "LOSS", "draw": "DRAW"}.get(res, res), 22, UIK.GREEN if res == "win" else (UIK.PINK if res == "loss" else UIK.DIM), 0, true)
 		rl.custom_minimum_size = Vector2(130, 0)
 		row.add_child(rl)
-		var ol := UIK.label("vs %s · %s" % [str(h.get("opp", "?")), ShipDB.get_ship(int(h.get("opp_ship", 0))).name], 20, Color.WHITE)
+		var ol := UIK.label(Loc.t("vs %s · %s") % [str(h.get("opp", "?")), Loc.ship_name(ShipDB.get_ship(int(h.get("opp_ship", 0))))], 20, Color.WHITE)
 		ol.autowrap_mode = TextServer.AUTOWRAP_OFF
 		ol.clip_text = true
 		row.add_child(UIK.expand(ol))

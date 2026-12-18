@@ -72,7 +72,12 @@ static func decode(s: Dictionary) -> Dictionary:
 	out.projs = projs
 	return out
 
+var _obstacles: Array = []
 func push(snap: Dictionary) -> void:
+	if not snap.has("ob"):
+		# network snapshots leave out the static obstacles: rebuild them from the arena (same on every phone)
+		if _obstacles.is_empty(): _obstacles = ArenaDB.obstacles(arena, Sim.W, float(snap.get("hh", hh)))
+		snap["ob"] = _obstacles
 	var d := decode(snap)
 	if cur.is_empty() or not interpolate:
 		prev = d
@@ -96,6 +101,7 @@ func push(snap: Dictionary) -> void:
 		hh = float(d.hh); arena = int(d.ar)
 		_make_background()
 
+var spectate_id := -1            # co-op: the partner this phone is watching (highlighted)
 var team_rings := false         # team battle: a coloured ring under every ship (ally / enemy)
 var my_id := -1                  # team battle: the own ship is found by id (two ships per team)
 
@@ -739,6 +745,11 @@ func _draw_ships(alpha: float) -> void:
 			var tc: Color = UIK.GOLD if id == my_id else (UIK.CYAN if s.team == viewer_team else Color(1.0, 0.3, 0.38))
 			draw_circle(pos, rr, Color(tc, 0.1 * a))
 			draw_arc(pos, rr, 0, TAU, 32, Color(tc, 0.75 * a), 2.5)
+		if id == spectate_id:
+			var rr2: float = Art.def_for(s.idx).stats.radius + 16.0 + 3.0 * sin(now * 5.0)
+			draw_arc(pos, rr2, 0, TAU, 32, Color(UIK.GOLD, 0.9), 3.0)
+			draw_arc(pos, rr2 + 8.0, now * 2.0, now * 2.0 + 1.2, 12, Color(UIK.GOLD, 0.6), 3.0)
+			draw_arc(pos, rr2 + 8.0, now * 2.0 + PI, now * 2.0 + PI + 1.2, 12, Color(UIK.GOLD, 0.6), 3.0)
 		if bo and s.team < 2:
 			draw_arc(pos, Art.def_for(s.idx).stats.radius + 8.0, 0, TAU, 28, Color(Art.palette(s.idx, s.hue).glow, 0.9), 2.5)
 		Art.draw_ship(self, s.idx, s.hue, pos, ang, sc, now + id, s.fl, s.ch, a, 1.0, cos)

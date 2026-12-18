@@ -257,7 +257,7 @@ class ShipCard extends BaseButton:
 		var st: Dictionary = preload("res://scripts/ui/screens/shipselect.gd").stats_of(d)
 		var y := 236.0
 		for k in [["SPD", "speed"], ["MAN", "maneuver"], ["HP", "hull"], ["DMG", "damage"]]:
-			draw_string(UIK.body_font, Vector2(14, y + 12), k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIK.DIM)
+			draw_string(UIK.body_font, Vector2(14, y + 12), Loc.t(k[0]), HORIZONTAL_ALIGNMENT_LEFT, 44, 14, UIK.DIM)
 			var bw := size.x - 76.0
 			draw_rect(Rect2(60, y + 2, bw, 9), Color(1, 1, 1, 0.1))
 			draw_rect(Rect2(60, y + 2, bw * float(st[k[1]]), 9), pal.glow)

@@ -93,7 +93,7 @@ func my_ip() -> String:
 func host(name: String) -> String:
 	stop()
 	var ep := ENetMultiplayerPeer.new()
-	var err := ep.create_server(PORT, 1)
+	var err := ep.create_server(PORT, 3)        # one guest for a duel, up to three for a 2v2 room
 	peer = ep
 	if err != OK:
 		return "Could not open port %d (error %d). Close other copies of the game and try again." % [PORT, err]
@@ -299,6 +299,11 @@ func _host_alive() -> bool:
 func connected_peer() -> bool:
 	return role == "host" and client_id != 0 or role == "client" and peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 
+## LAN host still takes players: no guest yet, or a 2v2 room with free seats before the start
+func _lan_open() -> bool:
+	if mm.get("friends", false): return not in_match and squad.size() < 3
+	return client_id == 0
+
 # ---------------------------------------------------------------- process
 func _process(dt: float) -> void:
 	if role == "host" and _udp_host != null:
@@ -306,11 +311,11 @@ func _process(dt: float) -> void:
 			var pkt := _udp_host.get_packet()
 			var ip := _udp_host.get_packet_ip()
 			var port := _udp_host.get_packet_port()
-			if pkt.get_string_from_utf8().begins_with("STARLINK?") and client_id == 0:
+			if pkt.get_string_from_utf8().begins_with("STARLINK?") and _lan_open():
 				_udp_host.set_dest_address(ip, port)
 				_udp_host.put_packet(NetProto.beacon(lobby.host.name, PORT))
 		_beacon_t -= dt
-		if _beacon_t <= 0.0 and client_id == 0:
+		if _beacon_t <= 0.0 and _lan_open():
 			_beacon_t = 0.5
 			var b := NetProto.beacon(lobby.host.name, PORT)
 			for target in _broadcast_targets():
@@ -488,7 +493,7 @@ func _c_hello(h: Dictionary) -> void:
 	if team_mode():
 		_team_hello(id, h)
 		return
-	if id != 2 and peer is RelayPeer:
+	if (id != 2 and peer is RelayPeer) or (peer is ENetMultiplayerPeer and client_id != 0 and id != client_id and not remote_lost):
 		_h_reject.rpc_id(id, "This room already has two players.")
 		return
 	if remote_lost and in_match:
@@ -561,8 +566,11 @@ func start_match(my_screen: Vector2, my_dpi: float) -> void:
 	var cs: Vector2 = screen_info.get("size", my_screen)
 	var strip := Vector2(0, CONTROL_H)
 	var phys := Calib.physical(my_screen - strip, 0.0 if online else my_dpi, cs - strip, 0.0 if online else float(screen_info.get("dpi", 0.0)))
+	# online: players are far apart, each phone shows the whole arena split in two (the opponent is visible)
+	var hh: float = phys.hh
+	if online: hh = minf(Calib.split_half_height(my_screen, CONTROL_H), Calib.split_half_height(cs, CONTROL_H))
 	var cfg := {"mode": lobby.mode, "arena": lobby.arena, "ships": [lobby.host.ship, lobby.client.ship], "hues": [lobby.host.hue, lobby.client.hue],
-		"hh": phys.hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true,
+		"hh": hh, "seed": randi() % 100000, "names": [lobby.host.name, lobby.client.name], "net": true,
 		"ranked": bool(lobby.get("ranked", true)) and lobby.mode == "duel", "match_id": str(mm.match_id) if not mm.is_empty() else Rank.new_match_id(),
 		"matchmade": not mm.is_empty(),
 		"online": online, "pids": [str(lobby.host.get("pid", "")), str(lobby.client.get("pid", ""))],
@@ -610,20 +618,44 @@ func _client_alive() -> bool:
 func _squad_ids() -> Array:
 	return squad.keys().filter(func(id): return multiplayer.get_peers().has(id))
 
+## Snapshots travel compressed (deflate, ~40 % of the raw size) and without the static obstacle list, which every
+## phone rebuilds from the arena itself. In team modes one broadcast goes to the relay, which fans it out, instead
+## of one copy per player from the host's phone. They are unreliable: a stale one is dropped, never queued.
+static func pack_snapshot(snap: Dictionary) -> PackedByteArray:
+	var s := snap.duplicate()
+	s.erase("ob")
+	var raw := var_to_bytes(s)
+	var out := PackedByteArray()
+	out.resize(4)
+	out.encode_u32(0, raw.size())
+	out.append_array(raw.compress(FileAccess.COMPRESSION_DEFLATE))
+	return out
+
+static func unpack_snapshot(b: PackedByteArray) -> Dictionary:
+	if b.size() < 5: return {}
+	var n := b.decode_u32(0)
+	if n <= 0 or n > 4 * 1024 * 1024: return {}
+	var raw := b.slice(4).decompress(n, FileAccess.COMPRESSION_DEFLATE)
+	if raw.size() != n: return {}
+	var v = bytes_to_var(raw)
+	return v if v is Dictionary else {}
+
 func send_snapshot(snap: Dictionary) -> void:
+	var b := pack_snapshot(snap)
 	if team_mode():
-		for id in _squad_ids(): _h_snap.rpc_id(id, snap)
+		if not _squad_ids().is_empty(): _h_snapz.rpc(b)
 		return
 	if _client_alive():
-		_h_snap.rpc_id(client_id, snap)
+		_h_snapz.rpc_id(client_id, b)
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _h_snap(snap: Dictionary) -> void:
-	snapshot.emit(snap)
+func _h_snapz(b: PackedByteArray) -> void:
+	var snap := unpack_snapshot(b)
+	if not snap.is_empty(): snapshot.emit(snap)
 
 func send_events(evs: Array) -> void:
 	if team_mode() and evs.size() > 0:
-		for id in _squad_ids(): _h_events.rpc_id(id, evs)
+		if not _squad_ids().is_empty(): _h_events.rpc(evs)
 		return
 	if _client_alive() and evs.size() > 0:
 		_h_events.rpc_id(client_id, evs)
@@ -884,6 +916,22 @@ func host_squad(name: String, mode: String, code := "") -> String:
 	Diag.event("net", "friends room %s (%s)" % [room_code, mode])
 	return ""
 
+## LAN lobby -> 2v2 room on the same Wi-Fi: up to four phones, bots (Normal) take the empty seats.
+## A guest who is already in the lobby keeps seat 2 (your teammate).
+func lan_to_squad() -> void:
+	if role != "host" or online or in_match: return
+	mm = {"mode": "team", "friends": true, "slot": 0, "lan": true, "match_id": "lan-" + Rank.new_match_id(), "ai": 1}
+	squad = {}
+	if client_id != 0 and not lobby.get("client", {}).is_empty():
+		var c: Dictionary = lobby.client
+		var sz: Vector2 = screen_info.get("size", get_viewport().get_visible_rect().size)
+		squad[client_id] = {"slot": 1, "name": str(c.name), "ship": int(c.ship), "hue": float(c.get("hue", 0.0)), "pid": str(c.get("pid", "")),
+			"sw": int(sz.x), "sh": int(sz.y), "cos": c.get("cos", {})}
+	client_id = 0
+	lobby.state = "squad"
+	_push_squad()
+	Diag.event("net", "LAN lobby became a 2v2 room")
+
 func set_squad_mode(mode: String, ai: int) -> void:
 	if role != "host" or not mm.get("friends", false): return
 	mm.mode = mode
@@ -905,9 +953,17 @@ func _friend_hello(id: int, h: Dictionary, pid: String) -> void:
 				return
 		_h_reject.rpc_id(id, "The battle has already started.")
 		return
+	var taken := {}
 	for other in squad.keys():
-		if int(squad[other].slot) == seat and other != id:
-			_h_reject.rpc_id(id, "This seat is taken.")
+		if other != id: taken[int(squad[other].slot)] = true
+	if taken.has(seat):
+		seat = -1
+		for k in [1, 2, 3]:
+			if not taken.has(k):
+				seat = k
+				break
+		if seat < 0:
+			_h_reject.rpc_id(id, "This room is full.")
 			return
 	squad[id] = {"slot": seat, "name": str(h.name), "ship": clampi(int(h.ship), 0, ShipDB.count() - 1), "hue": float(h.get("hue", 0.0)),
 		"pid": pid, "sw": int(h.sw), "sh": int(h.sh), "cos": Cosmetics.sanitize(h.get("cos", {}))}
@@ -955,11 +1011,10 @@ func _start_team() -> void:
 			bots.append(i)
 			seats[i] = {"name": "CPU", "ship": brng.randi() % ShipDB.count(), "hue": 0.0, "pid": "", "sw": int(me.x), "sh": int(me.y), "cos": Cosmetics.defaults()}
 	# shared half height: the shortest usable screen (each phone scales to its own width)
+	# every phone shows the whole arena split in two: the shortest screen decides the height
 	var hh := 1400.0
 	for st in seats:
-		var sz := Vector2(float(st.sw), float(st.sh) - CONTROL_H)
-		hh = minf(hh, sz.y * Sim.W / maxf(1.0, sz.x))
-	hh = clampf(hh, 420.0, 1400.0)
+		hh = minf(hh, Calib.split_half_height(Vector2(float(st.sw), float(st.sh)), CONTROL_H))
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	_team_cfg = {"mode": str(mm.get("mode", "team")), "arena": rng.randi() % ArenaDB.count(), "hh": hh, "seed": rng.randi() % 100000, "net": true, "online": true,

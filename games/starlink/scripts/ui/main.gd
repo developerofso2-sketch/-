@@ -121,7 +121,7 @@ func back() -> void:
 	go(h[0], h[1], false)
 
 func _on_achievement(_id: String, title: String) -> void:
-	toast(Loc.t("ACHIEVEMENT") + "  ·  " + title, UIK.GOLD)
+	toast(Loc.t("ACHIEVEMENT") + "  ·  " + Loc.t(title), UIK.GOLD)
 
 func _calibrate_screen() -> Control:
 	var w := CalibWizard.new()

@@ -82,6 +82,10 @@ func _ready() -> void:
 		mode_btns[md] = b
 		mr.add_child(UIK.expand(b))
 	v.add_child(mr)
+	if host and not Net.online:
+		# 2v2 for up to four phones on this Wi-Fi; empty seats are taken by Normal bots
+		var sq := UIK.button("2 VS 2  ·  UP TO 4 PHONES", _to_squad, 72, UIK.PINK)
+		v.add_child(sq)
 	var ar := UIK.hbox()
 	if host: ar.add_child(UIK.button("‹", func(): _arena(-1), 72))
 	arena_l = UIK.label("", 30, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true)
@@ -107,6 +111,11 @@ func _ready() -> void:
 	_refresh(Net.lobby)
 	if not Net.squad_info.is_empty() and Net.role == "client":
 		_on_squad.call_deferred(Net.squad_info)
+
+func _to_squad() -> void:
+	Sfx.ui("select")
+	Net.lan_to_squad()
+	m.go("squad", {}, false)
 
 ## the code belonged to a friends' 2v2 room: show its seats instead
 func _on_squad(_info: Dictionary) -> void:
@@ -140,12 +149,12 @@ func _refresh(l: Dictionary) -> void:
 			c[0].visible = true
 			c[0].idx = int(who.ship); c[0].hue = float(who.hue)
 			c[1].text = who.name
-			c[2].text = ShipDB.get_ship(int(who.ship)).name
+			c[2].text = Loc.ship_name(ShipDB.get_ship(int(who.ship)))
 			c[3].text = Loc.t("READY") if who.ready else Loc.t("not ready")
 			c[3].add_theme_color_override("font_color", UIK.GREEN if who.ready else UIK.DIM)
 	var md: String = l.get("mode", "duel")
 	for k in mode_btns: mode_btns[k].button_pressed = k == md
-	arena_l.text = ArenaDB.get_arena(int(l.get("arena", 0))).name
+	arena_l.text = Loc.t(ArenaDB.get_arena(int(l.get("arena", 0))).name)
 	if ranked_btn:
 		ranked_btn.button_pressed = bool(l.get("ranked", true)) and md == "duel"
 		ranked_btn.disabled = Net.role != "host" or md != "duel"

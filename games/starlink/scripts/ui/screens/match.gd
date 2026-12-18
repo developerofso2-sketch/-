@@ -25,6 +25,7 @@ var remote_input := {}
 var remote_inputs := {}        # team battle: slot -> input
 var slot := 0
 var team_battle := false
+var full_view := true           # one phone shows the whole arena (single phone, online, team modes); false = LAN two-screen
 var paused := false
 var remote_paused := false
 var calibrating := false
@@ -51,6 +52,7 @@ func setup(main: Node, data: Dictionary) -> void:
 	team = int(cfg.get("team", 0))
 	slot = int(cfg.get("slot", team))
 	team_battle = str(cfg.get("mode", "")) in ["team", "capture"]
+	full_view = role == "local" or bool(cfg.get("online", false)) or team_battle
 	if cfg.get("net", false):
 		role = Net.role
 	strip = Net.CONTROL_H if role != "local" else (120.0 if Game.settings.get("control", "tilt") == "tilt" else 230.0)
@@ -105,7 +107,7 @@ func _ready() -> void:
 	add_child(banner)
 	var pause_b := UIK.button("II", _toggle_pause, 64)
 	pause_b.custom_minimum_size = Vector2(76, 64)
-	pause_b.position = Vector2(vp.x - 96, vp.y - strip - 84) if role != "local" else Vector2(vp.x - 92, 14)
+	pause_b.position = Vector2(vp.x - 96, vp.y - strip - 84) if not full_view else Vector2(vp.x - 92, 14)
 	pause_b.size = Vector2(76, 64)
 	add_child(pause_b)
 	controls.ult_denied.connect(_on_ult_denied)
@@ -214,6 +216,8 @@ func _apply_view() -> void:
 	if role == "local":
 		var s := vp.x / Sim.W
 		view.set_view(Transform2D(0.0, Vector2(s, s), 0.0, Vector2(0, TOP_BAR)), vp, false)
+	elif full_view:
+		view.set_view(Calib.view_split(team, hh, vp, TOP_BAR, strip), vp, false)
 	else:
 		x_offset = float(Game.settings.get("x_offset", 0.0))
 		view.set_view(Calib.view_for(team, hh, vp, x_offset, float(cfg.get("scale", vp.x / Sim.W))), vp, true)
@@ -257,7 +261,7 @@ func _process(dt: float) -> void:
 	if role == "host":
 		pending_events.append_array(evs)
 		snap_acc += 1
-		if snap_acc >= 2:
+		if snap_acc >= (3 if cfg.get("online", false) else 2):     # 20 Hz over the internet, 30 Hz on LAN
 			snap_acc = 0
 			Net.send_snapshot(snap)
 			if pending_events.size() > 0:
@@ -334,8 +338,35 @@ func _on_snapshot(snap: Dictionary) -> void:
 	_on_state(snap)
 
 # ---------------------------------------------------------------- state changes, banners, results
+## CO-OP: when your ship is down and your partner still flies, you watch them (two-screen LAN play switches
+## this phone to the partner's half; the split view highlights them) until the wave ends or the game is over.
+var spectating := false
+var spectate_id := -1
+
+func _update_spectate() -> void:
+	if cfg.mode != "coop" or view == null or view.cur.is_empty(): return
+	var me := view.my_ship()
+	var mate := {}
+	for sh in view.cur.ships.values():
+		if sh.team < 2 and sh.team != team and sh.alive and sh.decoy < 0: mate = sh
+	var want: bool = not me.is_empty() and not me.alive and not mate.is_empty()
+	if want and not spectating:
+		spectating = true
+		spectate_id = int(mate.id)
+		_show_banner(Loc.t("SPECTATING") + "  ·  " + str(cfg.get("names", ["", ""])[1 - team]), 2.5)
+		view.spectate_id = spectate_id
+		if not full_view:
+			var vp := get_viewport_rect().size
+			view.set_view(Calib.view_for(1 - team, hh, vp, x_offset, float(cfg.get("scale", vp.x / Sim.W))), vp, true)
+	elif spectating and not want:
+		spectating = false
+		spectate_id = -1
+		view.spectate_id = -1
+		_apply_view()
+
 func _on_state(snap: Dictionary) -> void:
 	last_snap = snap
+	_update_spectate()
 	var st: String = snap.st
 	if st == "countdown":
 		var n := int(ceil(float(snap.stt)))
@@ -386,8 +417,9 @@ func _track_events(evs: Array) -> void:
 			"event_warn":
 				_show_banner(Loc.t(MatchEvents.NAMES.get(str(e.k), str(e.k))), 2.6)
 			"chaos":
-				var names := {"gravity": "HEAVY GRAVITY", "speed": "OVERDRIVE", "giant": "GIANT SHIPS", "bounce": "RICOCHET", "meteors": "METEOR SHOWER", "slowmo": "SLOW MOTION"}
-				_show_banner(names.get(e.mod, str(e.mod).to_upper()), 1.8)
+				_show_banner(CHAOS_NAMES.get(e.mod, str(e.mod).to_upper()), 1.8)
+
+const CHAOS_NAMES := {"gravity": "HEAVY GRAVITY", "speed": "TURBO", "giant": "GIANT SHIPS", "bounce": "RICOCHET", "meteors": "METEOR SHOWER", "slowmo": "SLOW MOTION"}
 
 func _show_banner(t: String, secs: float) -> void:
 	var parts := t.split(" ")
@@ -691,7 +723,7 @@ class HudDraw extends Control:
 	func _enemy_arrows(mt, view: WorldView, vp: Vector2, dt: float) -> void:
 		if view.cur.is_empty(): return
 		var me := view.my_ship()
-		var top: float = mt.TOP_BAR if mt.role == "local" else 0.0
+		var top: float = mt.TOP_BAR if mt.full_view else 0.0
 		top += 70.0        # keep clear of the enemy cards
 		var area := Rect2(0, top, vp.x, vp.y - top - mt.strip - 70.0)
 		var inner := area.grow(-46.0)
@@ -757,7 +789,7 @@ class HudDraw extends Control:
 		var nm: Array = mt.cfg.get("names", [])
 		var i: int = int(e.id) - 1 if mt.team_battle else int(e.team)
 		if i >= 0 and i < nm.size() and str(nm[i]) != "": return str(nm[i])
-		return Art.def_for(int(e.idx)).name
+		return Loc.ship_name(Art.def_for(int(e.idx)))
 
 	## draw `s` so it fits in `max_w`: shrink to `min_sz`, then cut with an ellipsis (never stretched)
 	func _fit(p: Vector2, s: String, max_w: float, sz: int, min_sz: int, col: Color) -> void:
@@ -803,7 +835,7 @@ class HudDraw extends Control:
 		var nw: float = UIK.heavy_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 		var rest: float = text_w - nw - 10.0
 		if rest > 56.0:
-			_fit(Vector2(x0 + nw + 10.0, r.position.y + 21), Art.def_for(int(e.idx)).name.to_upper(), rest, 13, 11, Color(accent, 0.75 * fade))
+			_fit(Vector2(x0 + nw + 10.0, r.position.y + 21), Loc.ship_name(Art.def_for(int(e.idx))).to_upper(), rest, 13, 11, Color(accent, 0.75 * fade))
 		# HP bar
 		var f: float = clampf(float(e.hp) / maxf(1.0, float(e.mhp)), 0.0, 1.0) if alive else 0.0
 		var id := int(e.id)
@@ -827,6 +859,15 @@ class HudDraw extends Control:
 		return 1.0
 
 	## capture mode scoreboard: both teams' points toward the target, the three points' owners, time left
+	## connection quality: green / yellow / red with the round-trip time
+	func _ping_chip(p: Vector2) -> void:
+		var ms := int(Net.rtt_ms)
+		var col := UIK.GREEN if ms < 90 else (UIK.GOLD if ms < 180 else Color(1, 0.3, 0.35))
+		for k in 3:
+			var on := (k == 0) or (k == 1 and ms < 180) or (k == 2 and ms < 90)
+			draw_rect(Rect2(p.x + k * 7, p.y - 6 - k * 5, 5, 6 + k * 5), col if on else Color(1, 1, 1, 0.2))
+		draw_string(UIK.body_font, Vector2(p.x + 26, p.y), "%d ms" % ms, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(col, 0.9))
+
 	func _capture_bar(mt, snap: Dictionary, vp: Vector2, y: float) -> void:
 		var cs: Array = snap.get("cs", [0, 0])
 		var mine := float(cs[mt.team])
@@ -874,7 +915,7 @@ class HudDraw extends Control:
 		var h := 58.0
 		# --- top: enemies
 		if not foes.is_empty():
-			var y0: float = (mt.TOP_BAR + 8.0) if mt.role == "local" else 12.0
+			var y0: float = (mt.TOP_BAR + 8.0) if mt.full_view else 12.0
 			var w: float = minf(340.0, (vp.x - 24.0 - 10.0 * (foes.size() - 1)) / foes.size())
 			var x: float = (vp.x - (w * foes.size() + 10.0 * (foes.size() - 1))) / 2.0
 			for e in foes:
@@ -922,7 +963,7 @@ class HudDraw extends Control:
 		# bottom strip
 		draw_rect(Rect2(0, strip_top, vp.x, mt.strip), Color(0.06, 0.02, 0.14, 0.86))
 		draw_line(Vector2(0, strip_top), Vector2(vp.x, strip_top), Color(UIK.VIOLET, 0.6), 2.0)
-		if mt.role == "local":
+		if mt.full_view:
 			draw_rect(Rect2(0, 0, vp.x, mt.TOP_BAR), Color(0.06, 0.02, 0.14, 0.8))
 			draw_line(Vector2(0, mt.TOP_BAR), Vector2(vp.x, mt.TOP_BAR), Color(UIK.PINK, 0.45), 2.0)
 		# ---- ultimate cooldown bar (blue), bottom of the screen
@@ -953,21 +994,23 @@ class HudDraw extends Control:
 			var label := Loc.t("CHARGING") if ch > 0.0 else (Loc.t("ULTIMATE READY") + "  ·  " + Loc.t("HOLD TO CHARGE") if ready else Loc.t("RECHARGING") + "  %d%%" % int(fill * 100.0))
 			_text(Vector2(r.position.x + r.size.x / 2.0, r.position.y - 12), label, 22, Color.WHITE if ready or ch > 0.0 else Color(1, 1, 1, 0.6))
 			var def := Art.def_for(int(me.idx))
-			_text(Vector2(r.position.x + 4, r.position.y + r.size.y + 26), def.ult.name.to_upper(), 18, Color(UIK.CYAN, 0.8), false)
+			_text(Vector2(r.position.x + 4, r.position.y + r.size.y + 26), Loc.ult_name(def.ult.id).to_upper(), 18, Color(UIK.CYAN, 0.8), false)
 		_enemy_arrows(mt, view, vp, get_process_delta_time())
 		_cards(mt, view, vp, strip_top)
 		if snap.is_empty(): return
 		if String(snap.md) == "capture":
-			_capture_bar(mt, snap, vp, 14.0 if mt.role == "local" else strip_top + 14.0)
+			_capture_bar(mt, snap, vp, 14.0 if mt.full_view else strip_top + 14.0)
 			return
 		var info := ""
 		match String(snap.md):
 			"survival", "coop": info = "%s %d   ·   %d" % [Loc.t("WAVE"), int(snap.wv), int(snap.k)]
 			"training": info = Loc.t("TRAINING")
 			_: info = "%d   %d:%02d   %d" % [int(snap.sc[mt.team]), int(snap.rt) / 60, int(snap.rt) % 60, int(snap.sc[1 - mt.team])]
-		if String(snap.md) == "chaos" and String(snap.cm) != "": info += "   ·   " + String(snap.cm).to_upper()
-		if mt.role == "local":
+		if String(snap.md) == "chaos" and String(snap.cm) != "": info += "   ·   " + Loc.t(mt.CHAOS_NAMES.get(String(snap.cm), String(snap.cm).to_upper()))
+		if mt.full_view:
 			_text(Vector2(vp.x / 2.0, 60), info, 32, Color.WHITE)
+			if Net.rtt_ms > 0 and mt.role != "local":
+				_ping_chip(Vector2(16, 34))
 		else:
 			_text(Vector2(vp.x / 2.0, strip_top + 38), info, 26, Color.WHITE)
 			if Net.rtt_ms > 0:

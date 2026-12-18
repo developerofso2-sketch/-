@@ -101,10 +101,10 @@ static func local_cfg(mode: String, arena: int, ai := 1) -> Dictionary:
 			if not k in ships: ships.append(k)
 		return {"mode": mode, "arena": arena, "ships": ships, "hues": [Game.hue_for(me), 0.0, 0.0, 0.0], "hh": Calib.single_half_height(vp),
 			"seed": rng.randi() % 100000, "net": false, "team": 0, "slot": 0, "ai": ai, "bots": [1, 2, 3],
-			"names": [Game.settings.name, Loc.t("CPU WINGMAN"), "CPU", "CPU"],
+			"names": [Game.settings.name, Loc.t("CPU WINGMAN"), Loc.t("CPU"), Loc.t("CPU")],
 			"cos": [Cosmetics.mine(), Cosmetics.defaults(), Cosmetics.defaults(), Cosmetics.defaults()]}
 	return {"mode": mode, "arena": arena, "ships": [me, other], "hues": [Game.hue_for(me), 0.0], "hh": Calib.single_half_height(vp),
-		"seed": rng.randi() % 100000, "net": false, "team": 0, "ai": ai, "names": [Game.settings.name, "CPU"],
+		"seed": rng.randi() % 100000, "net": false, "team": 0, "ai": ai, "names": [Game.settings.name, Loc.t("CPU")],
 		"cos": [Cosmetics.mine(), Cosmetics.defaults()]}
 
 ## PLAY: where to play — online, two phones side by side, or against the computer on this phone
@@ -205,9 +205,9 @@ static func play(m: Node) -> Control:
 		desc.text = Loc.t(mode_btns[state.mode][1])
 		for i in diff_btns.size(): diff_btns[i].button_pressed = i == state.ai
 		var a: Dictionary = ArenaDB.get_arena(state.arena)
-		aname.text = a.name
+		aname.text = Loc.t(a.name)
 		adesc.text = Loc.t(a.desc)
-		sl.text = Loc.t("SHIP") + ":  " + ShipDB.get_ship(Game.settings.ship).name
+		sl.text = Loc.t("SHIP") + ":  " + Loc.ship_name(ShipDB.get_ship(Game.settings.ship))
 	state.refresh.call()
 	return root
 
@@ -367,7 +367,7 @@ static func credits(m: Node) -> Control:
 	v.add_child(UIK.label("A two-phone space battle", 26, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	v.add_child(UIK.spacer(30))
 	for line in [["GAME DESIGN & CODE", "dr.claude"], ["PRODUCER", "Курбанов Саян"], ["CONTACT", "@YTPO_PACCBET"],
-			["ENGINE", "Godot Engine 4 (MIT licence)"], ["FONTS", "Oswald, Rubik (SIL Open Font Licence)"], ["SOUND & ART", "Generated in code, original"]]:
+			["ENGINE", "Godot Engine 4 (MIT licence)"], ["FONTS", "Oswald, Rubik, Onest, Noto Sans CJK (SIL Open Font Licence)"], ["SOUND & ART", "Generated in code, original"]]:
 		v.add_child(UIK.label(line[0], 22, UIK.CYAN, HORIZONTAL_ALIGNMENT_CENTER, true))
 		v.add_child(UIK.label(line[1], 32, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER))
 		v.add_child(UIK.spacer(8))
@@ -377,7 +377,7 @@ static func achievements(m: Node) -> Control:
 	var pg := UIK.page("ACHIEVEMENTS", m.back)
 	var v: VBoxContainer = pg[1]
 	var got: Dictionary = Game.settings.achievements
-	v.add_child(UIK.label("%d / %d " % [got.size(), Game.ACHIEVEMENTS.size()] + Loc.t("unlocked"), 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
+	v.add_child(UIK.label(Loc.t("%d / %d unlocked") % [got.size(), Game.ACHIEVEMENTS.size()], 26, UIK.GOLD, HORIZONTAL_ALIGNMENT_CENTER, true))
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -389,9 +389,9 @@ static func achievements(m: Node) -> Control:
 		var a: Array = Game.ACHIEVEMENTS[id]
 		var on := got.has(id)
 		var box := UIK.vbox(4)
-		box.add_child(UIK.label(("★  " if on else "☆  ") + a[0], 30, UIK.GOLD if on else Color(1, 1, 1, 0.45), 0, true))
+		box.add_child(UIK.label(("★  " if on else "☆  ") + Loc.t(a[0]), 30, UIK.GOLD if on else Color(1, 1, 1, 0.45), 0, true))
 		box.add_child(UIK.label(a[1], 22, UIK.DIM if on else Color(1, 1, 1, 0.3)))
 		list.add_child(UIK.panel(box))
 	var st := Game.settings
-	list.add_child(UIK.label("Wins %d  ·  Losses %d  ·  Best wave %d" % [st.wins, st.losses, st.best_wave], 22, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
+	list.add_child(UIK.label(Loc.t("Wins %d  ·  Losses %d  ·  Best wave %d") % [st.wins, st.losses, st.best_wave], 22, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER))
 	return pg[0]
