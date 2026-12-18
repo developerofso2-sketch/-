@@ -15,7 +15,7 @@ func check(cond: bool, msg: String) -> void:
 
 func _init() -> void:
 	var tests := [
-		"test_fleet_is_50_unique", "test_movement_and_bounds", "test_normal_fire", "test_weapon_kinds_all_fire",
+		"test_fleet_is_151_unique", "test_movement_and_bounds", "test_normal_fire", "test_weapon_kinds_all_fire",
 		"test_projectile_crosses_halves", "test_damage_and_energy", "test_ult_requires_energy", "test_ult_charge_and_release",
 		"test_ult_early_release_weaker", "test_ult_cancel_early", "test_all_ultimates_activate", "test_ult_cooldown",
 		"test_round_and_match_flow", "test_training_dummy", "test_survival_waves", "test_coop_allies",
@@ -44,19 +44,25 @@ func _run(s: Sim, secs: float, inputs := {}) -> void:
 		s.step(1.0 / 60.0, inputs)
 
 # ------------------------------------------------------------------
-func test_fleet_is_50_unique() -> void:
+func test_fleet_is_151_unique() -> void:
 	var ships := ShipDB.all()
-	check(ships.size() == 50, "exactly 50 ships (got %d)" % ships.size())
+	check(ships.size() >= 150, "150+ ships (got %d)" % ships.size())
 	var names := {}
-	var ult_names := {}
+	var combos := {}
 	for sh in ships:
 		check(not names.has(sh.name), "unique name " + sh.name)
 		names[sh.name] = true
-		check(not ult_names.has(sh.ult.name), "unique ultimate name " + sh.ult.name)
-		ult_names[sh.ult.name] = true
+		var combo := "%s/%s/%s" % [sh.ult.id, sh.weapon.kind, sh.trait]
+		check(not combos.has(combo), "unique mechanic combination %s (%s and %s)" % [combo, sh.id, combos.get(combo, "")])
+		combos[combo] = sh.id
+		check(ShipText.ULTS.has(sh.ult.id) and sh.ult.name != "" and sh.ult.desc != "", "%s: ultimate has a name and description" % sh.id)
+		check(Traits.LIST.has(sh.trait), "%s: known trait %s" % [sh.id, sh.trait])
+		check(str(sh.desc).length() > 10, "%s: has a description" % sh.id)
 	var mechanics := {}
 	for sh in ships: mechanics[sh.ult.id] = true
-	check(mechanics.size() >= 30, "at least 30 different ultimate mechanics (%d)" % mechanics.size())
+	check(mechanics.size() >= 45, "at least 45 different ultimate mechanics (%d)" % mechanics.size())
+	check(ShipDB.get_ship(ShipDB.index_of("reflector")).ult.id == "reflect", "REFLECTOR has Payback")
+	check(ships.filter(func(x): return x.ult.id == "reflect").size() == 1, "Payback is unique to REFLECTOR")
 	var ids := {}
 	var shapes := {}
 	var ults := {}
@@ -81,7 +87,8 @@ func test_fleet_is_50_unique() -> void:
 		for b in ships:
 			if a == b: continue
 			var dps_b: float = b.weapon.dmg * b.weapon.rate
-			var dom: bool = a.stats.hp > b.stats.hp * 1.05 and a.stats.speed > b.stats.speed * 1.05 and dps_a > dps_b * 1.05
+			# (a sniper trades sustained damage for one huge shot: only compare like with like)
+			var dom: bool = a.stats.hp > b.stats.hp * 1.05 and a.stats.speed > b.stats.speed * 1.05 and dps_a > dps_b * 1.05 and a.weapon.dmg >= b.weapon.dmg * 0.8
 			check(not dom, "%s should not dominate %s" % [a.id, b.id])
 
 func test_movement_and_bounds() -> void:

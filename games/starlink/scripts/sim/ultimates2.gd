@@ -167,7 +167,7 @@ static func update_zone(sim: Sim, z: Dictionary, dt: float) -> void:
 		"tether":
 			var o := _owner(sim, z)
 			var tg := sim.ship_by_id(int(z.tgt))
-			if o == null or tg == null or not tg.alive or tg.pos.distance_to(o.pos) > 900.0:
+			if o == null or tg == null or not tg.alive or tg.pos.distance_to(o.pos) > 1600.0:
 				z.t = 0.0; return
 			z.x = o.pos.x; z.y = o.pos.y; z.a = tg.pos.x; z.b = tg.pos.y
 			var pull := (o.pos - tg.pos).normalized()

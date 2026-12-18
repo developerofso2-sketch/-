@@ -1,0 +1,75 @@
+class_name ShipText
+## English names and descriptions of every ultimate, weapon trait and weapon pattern. These English strings are
+## the keys of the translation tables (Loc), so the same text appears in all four languages.
+
+const ULTS := {
+	"lance": ["Lance Beam", "A wide piercing beam straight ahead that also burns enemy shots."],
+	"nova_burst": ["Supernova", "An expanding ring of energy fired in every direction."],
+	"missiles": ["Homing Volley", "Six homing missiles that hunt the enemy."],
+	"satellites": ["Gyro Moons", "Three orbiting satellites that block shots and burn enemies they touch."],
+	"ram": ["Comet Run", "A burning dash forward that throws fragments ahead."],
+	"blades": ["Boomerang Blades", "Spinning blades that cut through and fly back to you."],
+	"megashell": ["Cluster Shell", "One slow shell that bursts into a dozen fragments."],
+	"turrets": ["Guard Turrets", "Two turrets that shoot at the nearest enemy."],
+	"pulse_waves": ["Pulse Waves", "Three wide waves that pass through everything."],
+	"chain": ["Chain Lightning", "Lightning jumps from enemy to enemy, slows them and fries nearby shots."],
+	"twin_beams": ["Crossing Beams", "Two beams sweep across the arena in opposite directions."],
+	"emp": ["EMP Blast", "Disables enemy ultimates and drains their energy."],
+	"railgun": ["Railgun", "One hyper-fast round that pierces everything in its line."],
+	"decoys": ["Mirror Decoys", "Two copies that fly and fire beside you and draw the fire."],
+	"gravity_well": ["Gravity Well", "A well in the enemy half pulls ships in and hurts them."],
+	"darkness": ["Blackout", "The enemy's screen goes dark around them; only shots glow."],
+	"helix_stream": ["Helix Stream", "A twisting double stream of fire."],
+	"prism_burst": ["Prism Burst", "Seven lasers that bounce off the walls."],
+	"nebula_cloud": ["Nebula Cloud", "A cloud over the enemy that slows their ship and their shots."],
+	"black_hole": ["Black Hole", "A hole on the centre line that pulls ships and turns enemy shots around."],
+	"mines": ["Minefield", "Six mines that drift, arm and burst when an enemy comes close."],
+	"starfall": ["Starfall", "Meteors rain down on the enemy's position."],
+	"shockwave": ["Shockwave", "A blast that throws nearby enemies back and erases their shots."],
+	"swarm": ["Dart Swarm", "Ten small homing darts that flock to the enemy."],
+	"reflect": ["Payback", "A shell for 3–5 s stores every hit you take, then returns 115% of it to the attackers in one wave."],
+	"hijack": ["Hijack", "Seizes every enemy shot close to you and fires it back at them."],
+	"portal": ["Portal", "Opens a gate in front of you; your shots that enter it come out right beside the enemy."],
+	"mirror": ["Mirror Wall", "A wide mirror in front of you bounces enemy shots back as yours."],
+	"bulwark": ["Crystal Bulwark", "Three crystal pillars block shots of both sides and burst into shards toward the enemy."],
+	"splinter": ["Splinter Rounds", "For a few seconds your shots ricochet off the walls and split on every bounce."],
+	"siphon": ["Siphon Beam", "A draining beam: hurts the target and gives back part of what it drains, only while it hits."],
+	"tether": ["Tether", "Chains the nearest enemy: drags it toward you and burns it while the chain holds."],
+	"snare": ["Snare Net", "A slow wide net; a caught ship can barely move."],
+	"echo": ["Echo Strike", "Marks where the enemy is heading; the marks explode a moment later."],
+	"orbital": ["Orbital Strike", "A target circle follows the enemy, locks, then the strike lands. Move!"],
+	"hook": ["Grapple Hook", "Drags the enemy toward the centre line and stuns it for a moment."],
+	"jammer": ["Jammer Dart", "Jams the target's guns and fizzles its shots in flight."],
+	"sticky": ["Sticky Bomb", "Clings to the ship it hits and explodes 2 s later, hurting its allies nearby too."],
+	"invert": ["Inverter Wave", "A wave that flips the enemy's controls for a few seconds."],
+	"reverse": ["Reversal", "Every enemy shot on the field stops, then flies back as yours."],
+	"grid": ["Laser Grid", "Laser lines burn across the enemy half; each line has one safe gap."],
+	"pursuer": ["Hunter Drone", "A drone that shadows the enemy and fires until it is shot down."],
+	"bouncer": ["Bouncer Orb", "A heavy orb that ricochets around the enemy half."],
+	"stasis": ["Stasis Field", "A bubble of slow time around the enemy: its ship and its shots crawl."],
+	"vortex": ["Vortex", "Catches every shot near the centre line, then flings them all at the enemy."],
+	"rod": ["Storm Rod", "A lightning rod that zaps the nearest enemy and burns shots passing close."],
+}
+
+const TRAITS := {
+	"none": ["Steady", "Plain, dependable shots."],
+	"ricochet": ["Ricochet", "Shots bounce off the side walls once."],
+	"pierce": ["Piercing", "Shots go through one target and keep flying."],
+	"frost": ["Frost", "Hits slow the target down."],
+	"split": ["Splitting", "Each shot splits in two after a short flight."],
+	"seeker": ["Seeker", "Shots curve gently toward the enemy."],
+	"kinetic": ["Kinetic", "Hits knock the target back."],
+	"leech": ["Leech", "Hits charge your ultimate faster."],
+	"wobble": ["Wobble", "Shots weave from side to side, hard to read."],
+	"focus": ["Focus", "Every fifth shot is a heavy focused round."],
+	"burn": ["Burn", "Hits set the target on fire for a moment."],
+	"shred": ["Shredder", "Shots destroy enemy shots they touch."],
+}
+
+const WEAPONS := {
+	"single": "Single cannon", "double": "Twin cannons", "twin_alt": "Alternating guns", "spread": "Spread shot",
+	"scatter": "Scatter gun", "burst": "Burst fire", "orb": "Plasma orbs", "heavy": "Heavy shells", "needle": "Needle gun",
+	"wave": "Wave emitter",
+}
+
+const CLASSES := ["BALANCED", "SPEED", "HEAVY", "ENERGY", "SPECIALIZED", "EXPERIMENTAL"]

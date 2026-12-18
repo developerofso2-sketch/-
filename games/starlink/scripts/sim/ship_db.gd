@@ -1,5 +1,5 @@
 class_name ShipDB
-## The STARLINK fleet: 50 spacecraft (1–24 here, 25–50 in ShipDB2), each with its own silhouette, palette, engines,
+## The STARLINK fleet: 151 spacecraft (1–24 here, 25–50 in ShipDB2, 51–151 in ShipDB3), each with its own silhouette, palette, engines,
 ## statistics, normal weapon and ultimate. Adding ship #25 = adding one entry to SHIPS.
 ##
 ## Shapes are in ship-local units, nose pointing up (-y), roughly radius 26.
@@ -37,16 +37,21 @@ static func _star(cx: float, cy: float, r1: float, r2: float, n: int, rot := 0.0
 	return out
 
 static func _crescent(r: float, cut: float, off: float, n := 20) -> Array:
-	# outer arc of circle r minus a circle of radius cut offset by off on +x
+	# a disc of radius r minus a disc of radius `cut` centred at (off, 0): a simple (non-crossing) outline,
+	# so it fills properly. Outer arc through the left side, then the inner arc back.
+	var ix := (r * r - cut * cut + off * off) / (2.0 * off)
+	var iy := sqrt(maxf(0.0, r * r - ix * ix))
+	var t0 := atan2(iy, ix)
 	var out := []
 	for k in n + 1:
-		var a := -PI / 2 - PI * 0.05 + (PI * 1.1 + PI * 0.9) * k / n
-		out.append(cos(a) * r)
-		out.append(sin(a) * r)
-	for k in n + 1:
-		var a := PI / 2 + PI * 0.9 - (PI * 1.8) * k / n
-		out.append(off + cos(a) * cut)
-		out.append(sin(a) * cut)
+		var a := t0 + (TAU - 2.0 * t0) * k / n
+		out.append(cos(a) * r); out.append(sin(a) * r)
+	var p2 := atan2(-iy, ix - off)
+	var p1 := atan2(iy, ix - off)
+	if p1 > p2: p1 -= TAU
+	for k in range(1, n):
+		var a := p2 + (p1 - p2) * k / n
+		out.append(off + cos(a) * cut); out.append(sin(a) * cut)
 	return out
 
 # weapon kinds: single, double, spread, burst, orb, heavy, needle, wave, scatter, twin_alt
@@ -257,6 +262,8 @@ static func _build() -> Array:
 		"weapon": _w("single", 9, 5.0, 700, 4.5, {"homing": 0.8}),
 		"ult": {"id": "black_hole", "name": "Event Horizon", "desc": "A black hole that reflects every enemy shot."}})
 	ShipDB2.extend(s)     # ships 25–50
+	ShipDB3.extend(s)     # ships 51–151
+	ShipDB3.finish(s)     # traits + ultimate texts for everyone
 	return s
 
 static func _singularity_parts() -> Array:

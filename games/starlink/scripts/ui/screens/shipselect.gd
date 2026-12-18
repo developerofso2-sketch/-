@@ -12,6 +12,9 @@ var name_l: Label
 var confirm_b: Button
 var sheet: Control
 var filter_btns: Array = []
+var query := ""
+var search: LineEdit
+var empty_l: Label
 
 const STAT_RANGES := {"speed": [230.0, 480.0], "maneuver": [1300.0, 3800.0], "hull": [65.0, 165.0], "damage": [40.0, 190.0]}
 
@@ -39,6 +42,14 @@ func _ready() -> void:
 	add_child(pg[0])
 	var v: VBoxContainer = pg[1]
 	v.add_theme_constant_override("separation", 12)
+	# search by name (any language), ultimate or trait
+	search = LineEdit.new()
+	search.placeholder_text = Loc.t("Search: name, ultimate, trait")
+	search.custom_minimum_size = Vector2(0, 64)
+	search.add_theme_font_size_override("font_size", 26)
+	search.clear_button_enabled = true
+	search.text_changed.connect(func(x): query = x.strip_edges().to_lower(); _apply_filter())
+	v.add_child(search)
 	var fs := ScrollContainer.new()
 	fs.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	fs.custom_minimum_size = Vector2(0, 74)
@@ -64,10 +75,13 @@ func _ready() -> void:
 	UIK.expand(grid)
 	sc.add_child(grid)
 	v.add_child(sc)
+	empty_l = UIK.label("No ships match the search.", 24, UIK.DIM, HORIZONTAL_ALIGNMENT_CENTER)
+	empty_l.visible = false
+	v.add_child(empty_l)
 	for i in ShipDB.count():
 		var c := ShipCard.new()
 		c.idx = i
-		c.custom_minimum_size = Vector2(0, 300)
+		c.custom_minimum_size = Vector2(0, 318)
 		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c.pressed.connect(_pick.bind(i))
 		grid.add_child(c)
@@ -92,15 +106,28 @@ func _ready() -> void:
 func _filter(cls: int) -> void:
 	filter = cls
 	for i in filter_btns.size(): filter_btns[i].button_pressed = (i - 1) == cls
+	_apply_filter()
+
+## text that a search can match: names, ultimate and trait in English and in the current language
+static func search_text(d: Dictionary) -> String:
+	return " ".join([d.name, Loc.ship_name(d), d.ult.name, Loc.ult_name(d.ult.id), Loc.trait_name(d.trait),
+		ShipText.TRAITS.get(d.trait, [""])[0], Loc.t(ShipDB.CLASSES[d.cls])]).to_lower()
+
+func _apply_filter() -> void:
+	var shown := 0
 	for c in cards:
-		c.visible = cls < 0 or int(ShipDB.get_ship(c.idx).cls) == cls
+		var d := ShipDB.get_ship(c.idx)
+		var ok: bool = (filter < 0 or int(d.cls) == filter) and (query == "" or search_text(d).contains(query))
+		c.visible = ok
+		if ok: shown += 1
+	empty_l.visible = shown == 0
 
 func _pick(i: int, silent := false) -> void:
 	sel = i
 	if not silent: Sfx.ui("select")
 	for c in cards: c.selected = c.idx == sel
 	var d := ShipDB.get_ship(i)
-	name_l.text = "%d · %s" % [i + 1, d.name]
+	name_l.text = "%d · %s" % [i + 1, Loc.ship_name(d)]
 
 func _confirm() -> void:
 	Game.settings.ship = sel
@@ -124,7 +151,7 @@ func _open_details() -> void:
 	var head := UIK.hbox()
 	var back := UIK.button("‹", _close_details, 76)
 	head.add_child(back)
-	var t := UIK.title(d.name, 52)
+	var t := UIK.title(Loc.ship_name(d), 52)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	head.add_child(UIK.expand(t))
 	var cl := UIK.label(Loc.t(ShipDB.CLASSES[d.cls]), 22, Art.class_color(d.cls), HORIZONTAL_ALIGNMENT_RIGHT, true)
@@ -135,7 +162,9 @@ func _open_details() -> void:
 	lp.hue = Game.hue_for(sel)
 	lp.custom_minimum_size = Vector2(0, 380)
 	v.add_child(UIK.panel(lp))
-	v.add_child(UIK.label(d.desc, 22, UIK.DIM))
+	var dl := UIK.label(Loc.ship_desc(d), 22, UIK.DIM)
+	dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(dl)
 	var st := stats_of(d)
 	for row in [["SPEED", "speed", "%d"], ["MANEUVER", "maneuver", "%d"], ["HULL", "hull", "%d"], ["DAMAGE", "damage", "%d dps"]]:
 		var r := UIK.hbox(10)
@@ -150,9 +179,13 @@ func _open_details() -> void:
 		vl.custom_minimum_size = Vector2(110, 0)
 		r.add_child(vl)
 		v.add_child(r)
-	var wl := UIK.label(Loc.t("WEAPON") + "  ·  " + str(d.weapon.kind).capitalize().replace("_", " "), 22, Color.WHITE)
+	var wl := UIK.label(Loc.t("WEAPON") + "  ·  " + Loc.weapon_name(d.weapon.kind), 22, Color.WHITE)
+	wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(wl)
-	var ul := UIK.label(Loc.t("ULTIMATE") + "  ·  %s — %s" % [d.ult.name, d.ult.desc], 22, Color.WHITE)
+	var tl := UIK.label(Loc.t("TRAIT") + "  ·  %s — %s" % [Loc.trait_name(d.trait), Loc.trait_desc(d.trait)], 22, Color.WHITE)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(tl)
+	var ul := UIK.label(Loc.t("ULTIMATE") + "  ·  %s — %s" % [Loc.ult_name(d.ult.id), Loc.ult_desc(d.ult.id)], 22, Color.WHITE)
 	ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ul)
 	var hr := UIK.hbox()
@@ -213,11 +246,16 @@ class ShipCard extends BaseButton:
 		var cl := Loc.t(ShipDB.CLASSES[d.cls])
 		var cw := UIK.body_font.get_string_size(cl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string(UIK.body_font, Vector2(size.x - cw - 14, 32), cl, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Art.class_color(d.cls))
+		var nm := Loc.ship_name(d)
 		var fs := 28
-		while f.get_string_size(d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 24 and fs > 16: fs -= 2
-		draw_string(f, Vector2(14, 200), d.name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+		while f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > size.x - 24 and fs > 14: fs -= 2
+		draw_string(f, Vector2(14, 200), nm, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24, fs, Color.WHITE)
+		var un := Loc.ult_name(d.ult.id)
+		var us := 16
+		while UIK.body_font.get_string_size(un, HORIZONTAL_ALIGNMENT_LEFT, -1, us).x > size.x - 24 and us > 11: us -= 1
+		draw_string(UIK.body_font, Vector2(14, 222), un, HORIZONTAL_ALIGNMENT_LEFT, size.x - 24, us, Color(pal.glow, 0.95))
 		var st: Dictionary = preload("res://scripts/ui/screens/shipselect.gd").stats_of(d)
-		var y := 218.0
+		var y := 236.0
 		for k in [["SPD", "speed"], ["MAN", "maneuver"], ["HP", "hull"], ["DMG", "damage"]]:
 			draw_string(UIK.body_font, Vector2(14, y + 12), k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UIK.DIM)
 			var bw := size.x - 76.0

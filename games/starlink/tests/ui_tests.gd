@@ -21,7 +21,7 @@ func run(_main: Node) -> void:
 		var b0 := failed
 		call(t)
 		print(("ok   " if failed == b0 else "FAIL ") + t)
-	for t in ["test_touch_scroll", "test_text_fit"]:
+	for t in ["test_touch_scroll", "test_text_fit", "test_ship_catalog"]:
 		current = t
 		var b1 := failed
 		await call(t)
@@ -258,3 +258,33 @@ func _clip_rect(c: Node) -> Rect2:
 		if p is ScrollContainer: return p.get_global_rect()
 		p = p.get_parent()
 	return Rect2()
+
+
+## SELECT SHIP: 151 ships, search by name / ultimate, class filter, nothing found message
+func test_ship_catalog() -> void:
+	main.go("shipselect")
+	for i in 4: await get_tree().process_frame
+	var scr = main.current
+	check(scr.cards.size() == ShipDB.count() and ShipDB.count() >= 150, "catalog shows all %d ships" % ShipDB.count())
+	scr.search.text = "reflector"
+	scr.search.text_changed.emit("reflector")
+	var vis: Array = scr.cards.filter(func(c): return c.visible)
+	check(vis.size() == 1 and ShipDB.get_ship(vis[0].idx).name == "REFLECTOR", "search finds REFLECTOR (%d shown)" % vis.size())
+	scr.search.text_changed.emit("payback")
+	vis = scr.cards.filter(func(c): return c.visible)
+	check(vis.size() == 1, "search by ultimate name works")
+	scr.search.text_changed.emit("")
+	scr._filter(2)
+	vis = scr.cards.filter(func(c): return c.visible)
+	check(vis.size() > 20 and vis.all(func(c): return int(ShipDB.get_ship(c.idx).cls) == 2), "class filter shows only HEAVY ships (%d)" % vis.size())
+	scr.search.text_changed.emit("zzzz")
+	for i in 2: await get_tree().process_frame
+	check(scr.empty_l.visible, "no results message")
+	scr.search.text_changed.emit("")
+	scr._filter(-1)
+	scr._pick(ShipDB.index_of("reflector"))
+	scr._open_details()
+	for i in 3: await get_tree().process_frame
+	check(is_instance_valid(scr.sheet), "details sheet opens for a new ship")
+	scr._close_details()
+	main.go("menu")

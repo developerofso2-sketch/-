@@ -3,6 +3,7 @@ class_name Loc
 ## Language: settings.lang = "ru" / "en" / "" (auto from the phone's locale).
 
 const RU := {
+	"Search: name, ultimate, trait": "Поиск: имя, ульта, свойство", "No ships match the search.": "Ничего не найдено.", "TRAIT": "СВОЙСТВО",
 	"Iron": "Железо", "Bronze": "Бронза", "Silver": "Серебро", "Platinum": "Платина", "Diamond": "Алмаз",
 	"Ascendant": "Восходящий", "Immortal": "Бессмертный", "Radiant": "Сияющий", "Legend": "Легенда", "Champion": "Чемпион",
 	"Master": "Мастер", "Grandmaster": "Грандмастер", "Supreme": "Верховный",
@@ -121,3 +122,25 @@ static func t(s: String) -> String:
 static func rank_name(i: int) -> String:
 	var tier: Array = Rank.TIERS[clampi(i, 0, Rank.TIERS.size() - 1)]
 	return t(Rank.FAMILY_NAMES[Rank.FAMILIES.find(tier[2])]) + " " + Rank.ROMAN[int(tier[3]) - 1]
+
+# ---- ship texts (the English text is the key in every language table)
+static func ship_name(d: Dictionary) -> String:
+	return t(str(d.name))
+
+static func ship_desc(d: Dictionary) -> String:
+	return t(str(d.desc))
+
+static func ult_name(id: String) -> String:
+	return t(str(ShipText.ULTS.get(id, ["", ""])[0]))
+
+static func ult_desc(id: String) -> String:
+	return t(str(ShipText.ULTS.get(id, ["", ""])[1]))
+
+static func trait_name(id: String) -> String:
+	return t(str(ShipText.TRAITS.get(id, ["", ""])[0]))
+
+static func trait_desc(id: String) -> String:
+	return t(str(ShipText.TRAITS.get(id, ["", ""])[1]))
+
+static func weapon_name(kind: String) -> String:
+	return t(str(ShipText.WEAPONS.get(kind, kind)))

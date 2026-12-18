@@ -15,6 +15,21 @@ func run(p_main: Node) -> void:
 	for i in res.size(): Rank.apply(Game.settings, "demo%d" % i, res[i], ["Sayan", "Aru", "Dana", "Timur"][i % 4], i % 50, (i * 7) % 50)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://shots"))
 	await _wait(0.5)
+	if OS.get_environment("SHOTS") == "catalog":
+		main.go("shipselect"); await _shot("c_shipselect", 1.2)
+		main.current._pick(ShipDB.index_of("reflector")); main.current._open_details(); await _shot("c_details", 2.0)
+		get_tree().quit()
+		return
+	if OS.get_environment("SHOTS") == "fleet":
+		for page in 2:
+			var c := FleetSheet.new()
+			c.first = page * 76
+			c.size = get_viewport().get_visible_rect().size
+			main.add_child(c)
+			await _shot("fleet_%d" % page, 0.5)
+			c.queue_free()
+		get_tree().quit()
+		return
 	if OS.get_environment("SHOTS") == "ults":
 		await _ult_shots()
 		get_tree().quit()
@@ -126,3 +141,18 @@ func _ult_shots() -> void:
 		if uid == "reflect":
 			for k in 5: sim.damage(p0, 8.0, p1.id, p0.pos)
 		await _shot("u_" + uid, 0.7 if uid != "grid" else 1.3)
+
+class FleetSheet extends Control:
+	var first := 0
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.03, 0.1))
+		var cols := 7
+		var cw := size.x / cols
+		var ch := size.y / 11.0
+		for k in 77:
+			var i := first + k
+			if i >= ShipDB.count(): break
+			var c := Vector2(cw * (k % cols) + cw / 2.0, ch * (k / cols) + ch / 2.0 - 8)
+			Art.draw_ship(self, i, 0.0, c, -PI / 2, 1.25, 0.0)
+			var n: String = "%d %s" % [i + 1, ShipDB.get_ship(i).name]
+			draw_string(UIK.body_font, c + Vector2(-cw / 2.0 + 4, ch / 2.0 - 2), n, HORIZONTAL_ALIGNMENT_LEFT, cw - 6, 11, Color(1, 1, 1, 0.7))
