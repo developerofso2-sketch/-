@@ -234,3 +234,12 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   (peak-normalised real SFX, distinct per beat). User verdict: «type» (j41) good; glow/icon and card-heavy looks rejected as
   too busy / AI-slop → j40, j42 v3 restrained «pro» edits. Short captions (< entrance time) used to stick on screen — fixed in
   lib5.caps_js and merged in lib7.
+
+## 2026-12-19 — colour fix (phone look)
+- User: renders looked washed out ("аппақ") next to the source on their phone. Rule: **do not colour-correct**; match the phone.
+- `assets/luts/phone_look.cube`: fitted from the naive iPhone-HLG matrix decode to the user's phone screenshot (IMG_4012 @1.067 s), median error <1/255.
+  `tools/cut_multi.py` grade `srcwb` = this LUT. Use it for all iPhone-HLG sources.
+- All 13 re-rendered with this LUT (montage/graphics/sound unchanged): b10 j49–j51, b9 j44–j48, b5 j31–j35 → `deliveries/*_жаңа_түс.mp4`
+  (CRF 18 light copies, min PSNR ≥ 45 dB vs full).
+- lib7 has a `pop` style (soft "bubble pop" on accent captions, from b10 refs). Drive connector can't upload >7 MB, so send videos as files in chat.
+- Open: b10 j49 word checks («снр»→SNR?, «айтын курс»→«ай сайын курс»?) not yet answered.
