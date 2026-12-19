@@ -243,3 +243,11 @@ Render target: 1080×1920, 30 fps (or source fps), H.264 high, CRF 16–18 / ≥
   (CRF 18 light copies, min PSNR ≥ 45 dB vs full).
 - lib7 has a `pop` style (soft "bubble pop" on accent captions, from b10 refs). Drive connector can't upload >7 MB, so send videos as files in chat.
 - Open: b10 j49 word checks («снр»→SNR?, «айтын курс»→«ай сайын курс»?) not yet answered.
+
+## 2026-12-19 — new SFX library + style baseline (prep for future jobs, no re-render asked)
+- User: sounds were low quality (explosion-like) → deleted `sfx_user` (old 200 files), `sfx_drive`, `sfx_library`.
+  New `sfx_user/` = their pack (Drive 1gr15VhTFiOZvn5P3q9Hwn2pRKVJemtFJ, 23 files, raw in `sfx_drive2/`) + 14 CC0
+  Freesound picks (earshot rank + noise floor), built by `tools/sfx_main_build.py`; candidates via `tools/fs_fetch.py`.
+  `tools/sfx_user_map.json` and lib7 `POPS` point to it; real-sfx config keeps only `user_drive`. Old jobs' sfx cue files
+  reference removed files (re-render them only with new cues).
+- User: b9/b10 edits too plain. Baseline = b5 j31 / j33 graphic level (plates, cards, mock-ups). Written in CLAUDE.md.

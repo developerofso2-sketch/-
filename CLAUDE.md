@@ -35,6 +35,9 @@ session runs `research/AGENT.md` (audit → discover → analyse frame sequences
 are *not* used (login wall + terms); never claim otherwise unless this cycle's `research/audit.json` says USED.
 
 ## Edit craft
+- **Baseline look (user, 2026-12-19):** rich graphic edits like b5 j31 (step cards, form mock-up, «#2 қадам» plates) and
+  b5 j33 (schematic cards, chips ЖАБУ/АШУ, numbers beside her) — plates, cards, icons, numbers on the spoken word.
+  Too-plain edits (captions + a few pops, as b9/b10) are rejected. Still no effect spam / «нейрослоп».
 - Hook in the first 1–2 s: no greetings/intros. Open on the strongest line or a visual contrast.
 - Every 2–4 s something new: punch-in/out (1.0→1.12 on emphasis), B-roll, graphic, layout change — motivated by
   the words. Kill dead air (keep natural breaths, ~0.15–0.25 s).
@@ -74,12 +77,12 @@ beat give a reason to keep watching? Fix and re-check before saying "done". Send
 | Guide-subtitle transcript | `tools/ocr_subs.py` |
 | Font checks | `tools/kk_font_check.py`, `tools/ass_font_guard.py` |
 | Sound design (event map → real SFX → MP4 + SFX stem) | `tools/sfx_auto.sh draft|mix` (Real SFX skill) — rules in `docs/SOUND_DESIGN.md` |
-| **SFX source (main)** | the user's own collection `sfx_user/` (Drive folder, built by `tools/sfx_user_build.py`, default kind map `tools/sfx_user_map.json`). The user calls the old Openverse/Mixkit sounds bad: use them only if the collection has nothing for a cue |
-| Find licensed SFX (fallback only) | `tools/openverse_sfx.py` → `sfx_library/` (CC0/PDM/CC BY, credits kept) |
+| **SFX source (only)** | `sfx_user/` = the user's own pack (Drive 1gr15VhT…, 23 files) + 14 clean CC0 picks, built by `tools/sfx_main_build.py`, kind map `tools/sfx_user_map.json`. No booms/explosions, no Openverse/Mixkit/synthesized sounds (deleted 2026-12-19, user: bad quality). Meme sounds only on real jokes |
+| Find a missing SFX | `tools/fs_fetch.py` (Freesound CC0, no key) → `earshot rank` + noise floor check → add to `WEB` in `tools/sfx_main_build.py` |
 | Credit lines for a finished mix | `tools/sfx_credits.py RESOLVED_CUES.json` — give CC BY lines to the user with the video |
 | Visual research / technique library | `research/AGENT.md`, `tools/vi/*.py`, `research/kb/TECHNIQUES.md` |
 | AE-style comps in Remotion | `remotion/` kit (Kazakh fonts verified; `npx remotion still/render src/index.ts KitDemo`) |
-| Make / hear missing sounds | `earshot` CLI, skill and MCP (`earshot make`, `build`, `timeline`, `describe`) |
+| Hear / judge sounds | `earshot` CLI, skill and MCP (`rank`, `timeline`, `describe`, `measure`); do **not** use `earshot make` for SFX in reels |
 
 ## Housekeeping
 Keep `PROJECT_CONTEXT.md` current (progress, decisions, known issues, next steps) before a session ends; commit and

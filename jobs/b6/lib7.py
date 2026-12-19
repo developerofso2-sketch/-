@@ -46,9 +46,9 @@ def icon_svg(name, size, color, sw=1.6, glow=None):
             f'stroke-linecap="round" stroke-linejoin="round" style="{flt}overflow:visible">{body}</svg>')
 
 
-# the user's favourite text-appearance sound (b10 refs: soft round «chat message» bubble pop); variants keep it alive
-POPS = ["03_pop/es-pops-wobble-bloop-pops.wav", "03_pop/es-pops-wobble-bloop-pops.wav@1.06", "03_pop/pops1.wav@0.9",
-        "03_pop/es-pops-wobble-bloop-pops.wav@0.94", "03_pop/pops6.wav@0.8"]
+# the user's own text-appearance pops (DA - Pop, their pack 2026-12-19); variants keep it alive
+POPS = ["03_pop/da-pop-3.wav", "03_pop/da-pop-4.wav", "03_pop/da-pop-3.wav@1.06", "03_pop/fs-soft-pop.wav",
+        "03_pop/da-pop-4.wav@0.94"]
 
 STYLES = {
  "glow": dict(fonts=["oswald", "golos", "playfair-i"], cap_top=1300, maxc=14, css="""

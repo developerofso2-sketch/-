@@ -29,3 +29,5 @@ remotion/node_modules
 jobs/b6asr/*.wav
 jobs/*/cut.log
 jobs/b10asr/*.wav
+sfx_drive2/
+build/_fs/
